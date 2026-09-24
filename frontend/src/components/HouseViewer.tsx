@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { HouseModel } from "@/lib/houseModel";
-import { validateHouseModel } from "@/lib/houseModel";
+import { type ProjectModel, validateProjectModel } from "@/lib/projectModel";
 import {
   boundsCenter,
   buildBlockers,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/materials";
 import { HouseScene } from "./HouseScene";
 import { Lighting } from "./Lighting";
+import { SiteScene } from "./SiteScene";
 import { WalkControls } from "./WalkControls";
 import styles from "./HouseViewer.module.css";
 
@@ -32,13 +33,14 @@ const SURFACES: { id: Surface; label: string }[] = [
   { id: "roof", label: "Roof" },
 ];
 
-export function HouseViewer({ model }: { model: HouseModel }) {
+export function HouseViewer({ project }: { project: ProjectModel }) {
+  const model = project.house;
   const [mode, setMode] = useState<ViewMode>("orbit");
   const [materials, setMaterials] = useState<MaterialSelection>(DEFAULT_SELECTION);
   const [showRoof, setShowRoof] = useState(true);
   const [pendingTextures, setPendingTextures] = useState<Surface[]>([]);
 
-  const errors = useMemo(() => validateHouseModel(model), [model]);
+  const errors = useMemo(() => validateProjectModel(project), [project]);
   const blockers = useMemo(() => buildBlockers(buildWallPieces(model)), [model]);
   const spawn = useMemo(() => spawnPoint(model), [model]);
   const orbitPose = useMemo(() => defaultOrbitPose(model), [model]);
@@ -55,7 +57,7 @@ export function HouseViewer({ model }: { model: HouseModel }) {
   if (errors.length > 0) {
     return (
       <div className={styles.error} role="alert">
-        <h2>HouseModel is invalid</h2>
+        <h2>Project is invalid</h2>
         <ul>
           {errors.map((e) => (
             <li key={e}>{e}</li>
@@ -69,7 +71,7 @@ export function HouseViewer({ model }: { model: HouseModel }) {
     <div className={styles.shell}>
       <aside className={styles.panel} aria-label="Viewer controls">
         <header>
-          <h1 className={styles.title}>{model.name}</h1>
+          <h1 className={styles.title}>{project.name}</h1>
           <p className={styles.meta}>
             {model.rooms.length} rooms · {model.walls.length} walls ·{" "}
             {model.openings.filter((o) => o.type === "door").length} doors ·{" "}
@@ -163,11 +165,13 @@ export function HouseViewer({ model }: { model: HouseModel }) {
       <div className={styles.stage} data-testid="stage" data-mode={mode}>
         <Canvas
           shadows="percentage"
-          dpr={[1, 2]}
-          camera={{ fov: 50, near: 0.05, far: 500, position: orbitPose.position }}
+          dpr={[1, 1.5]}
+          camera={{ fov: 50, near: 0.05, far: 1000, position: orbitPose.position }}
           gl={{ preserveDrawingBuffer: true, antialias: true }}
         >
           <Lighting model={model} />
+          <StaticShadows version={showRoof ? 1 : 0} />
+          <SiteScene site={project.site} house={model} />
 
           <HouseScene
             model={model}
@@ -227,9 +231,32 @@ function OrbitRig({ pose }: { pose: OrbitPose }) {
 
 /** Dev-only hook so the browser console / e2e checks can inspect the scene. */
 function DebugHandle({ mode }: { mode: ViewMode }) {
-  const { camera, scene } = useThree();
+  const { camera, scene, gl } = useThree();
   useEffect(() => {
-    (window as unknown as Record<string, unknown>).__houseViewer = { camera, scene, mode };
-  }, [camera, scene, mode]);
+    (window as unknown as Record<string, unknown>).__houseViewer = { camera, scene, gl, mode };
+  }, [camera, scene, gl, mode]);
+  return null;
+}
+
+/**
+ * The scene is static apart from the camera, so the 4096² sun shadow map
+ * only needs re-rendering when geometry changes (e.g. the roof toggle), not
+ * every frame. It refreshes for the first few frames (while meshes mount)
+ * and whenever `version` changes.
+ */
+function StaticShadows({ version }: { version: number }) {
+  const gl = useThree((s) => s.gl);
+  const warmup = useRef(0);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    warmup.current = 0;
+  }, [gl, version]);
+  useFrame(() => {
+    if (warmup.current < 30) {
+      warmup.current++;
+      gl.shadowMap.needsUpdate = true;
+    }
+  });
   return null;
 }

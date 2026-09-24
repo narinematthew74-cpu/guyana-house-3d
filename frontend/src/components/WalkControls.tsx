@@ -26,7 +26,7 @@ const STRIDE = 0.75; // m per step
  * tone-mapping exposure up (like a camera's auto-exposure) and orbit mode
  * returns it to the outdoor value.
  */
-const INDOOR_EXPOSURE = 1.6;
+const INDOOR_EXPOSURE = 2.0;
 const ADAPTATION_RATE = 2.5; // 1/s
 
 interface WalkControlsProps {

@@ -2,8 +2,16 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 2** — a 3D viewer driven by a hard-coded `HouseModel` JSON, with realistic
+**Current status: Milestone 3** — a realistic 3D viewer for a hard-coded project (a yard plus a house), with
 materials based on what is sold and used in Guyana. Floor-plan import (PDF / SVG / images) comes in later milestones.
+
+## Quick start (Windows)
+
+Double-click **`Start Viewer.cmd`** in this folder. It installs dependencies the first time, starts the viewer and
+opens it in your browser. Keep that window open while you use the viewer; close it to stop.
+
+There is also a published web version of the viewer (private to the owner's Claude account, no install):
+https://claude.ai/artifact/AYCeaBap1XFDakXMYoeD3E. It is a static build of this frontend and is republished each milestone.
 
 ## What's in Milestone 1
 
@@ -38,6 +46,25 @@ materials based on what is sold and used in Guyana. Floor-plan import (PDF / SVG
 Switching materials still never rebuilds geometry. Each surface has one material instance whose maps and
 parameters are swapped.
 
+## What's in Milestone 3 (visual quality + site foundation)
+
+- **Lighting:** a procedural high-dynamic-range sky (gradient, sun glow, soft clouds) is used for both the visible
+  sky and the environment lighting and reflections. The sun is ~46° up with soft 4096² PCF shadows fitted to the
+  house. AgX tone mapping and light distance haze are on.
+- **Baked ambient occlusion** (`lib/ao.ts`) is computed from the model, so it costs nothing per frame:
+  - floors darken where they meet walls, and more in corners
+  - walls darken at the floor and ceiling edges
+  - the ground darkens where it meets the slab and under the eaves
+- **Architectural detail** (`lib/details.ts`) is derived from the existing HouseModel, with no format change:
+  - aluminium window frames with meeting rails, glass, and projecting sills
+  - door linings and architraves on both faces
+  - fascia boards, barge boards and a ridge cap
+  - a concrete step outside each exterior door
+- **Materials:** roof normal-map anti-aliasing (no moiré on distant corrugations), reflective glass, outdoor
+  broom-finished concrete, and procedural lawn with large-scale colour variation so the texture doesn't visibly repeat.
+- **Site / yard foundation:** a new `ProjectModel { site: SiteModel, house: HouseModel }`. The yard has a lawn, a
+  concrete apron around the house, walkways and a concrete edging along the lot boundary.
+
 ## Project structure
 
 ```
@@ -47,26 +74,39 @@ guyana-house-3d/
 │       ├── app/                Next.js App Router (page + layout)
 │       ├── components/
 │       │   ├── HouseViewer.tsx     UI panel, Canvas, orbit/walk switching
-│       │   ├── HouseScene.tsx      Renders a HouseModel as meshes
-│       │   ├── Lighting.tsx        Sun, sky, environment reflections, shadows
+│       │   ├── HouseScene.tsx      Renders a HouseModel (walls, roof, details, AO)
+│       │   ├── SiteScene.tsx       Renders the SiteModel (lawn, apron, paths, steps)
+│       │   ├── Lighting.tsx        Sun, shadows, environment, tone mapping, haze
+│       │   ├── SkyDome.tsx         Procedural HDR sky shader
 │       │   ├── surfaceMaterials.ts Presets → three.js textures/materials
+│       │   ├── meshUtils.ts        Geometry helpers (meter-scale UVs)
 │       │   └── WalkControls.tsx    First-person movement + collision
-│       ├── data/sample-house.json  The hard-coded HouseModel
+│       ├── data/
+│       │   ├── sample-house.json   The hard-coded HouseModel
+│       │   ├── sample-project.json The site + a reference to the house
+│       │   └── sampleProject.ts    Combines them into a ProjectModel
 │       └── lib/
+│           ├── projectModel.ts ProjectModel / SiteModel types + validation
 │           ├── houseModel.ts   HouseModel types + validation
+│           ├── details.ts      Window/door/roof trim detail from the model
+│           ├── ao.ts           Baked ambient occlusion
 │           ├── geometry.ts     Pure HouseModel → geometry functions (no three.js)
 │           ├── materials.ts    Guyana material catalogue per surface
 │           ├── textures.ts     Procedural PBR texture generators (pure TS)
 │           └── __tests__/      Vitest unit tests
 └── backend/                    FastAPI app
     ├── app/main.py             API routes
-    ├── app/models.py           Pydantic mirror of HouseModel
+    ├── app/models.py           Pydantic mirror of HouseModel / ProjectModel
     └── tests/                  pytest tests
 ```
 
 ### How it fits together
 
 ```
+ProjectModel
+ ├── SiteModel  ──► SiteScene.tsx (lawn, apron, walkways, steps, ground AO)
+ └── HouseModel ──► (below)
+
 sample-house.json ──► validateHouseModel() ──► geometry.ts (pure functions)
                                                   │  wall boxes split around openings
                                                   │  roof triangles, door leaves, glass
@@ -150,6 +190,8 @@ Endpoints:
 - `GET /api/health` → `{"status": "ok"}`
 - `GET /api/houses` → list of available houses
 - `GET /api/houses/sample` → the sample HouseModel
+- `GET /api/projects` → list of projects
+- `GET /api/projects/sample` → the sample ProjectModel (site + embedded house)
 - Interactive docs: http://localhost:8000/docs
 
 Run the tests with `pytest` from the `backend/` folder.
@@ -169,6 +211,24 @@ All units are meters. Plan coordinates are `[x, z]`; in 3D, `y` is up and the fl
 
 The TypeScript definition is in `frontend/src/lib/houseModel.ts`, and the Pydantic mirror is in `backend/app/models.py`. Keep them in sync.
 
+## The ProjectModel / SiteModel format
+
+A project wraps the (unchanged) HouseModel with its site. The site uses the same plan coordinates as the house
+(meters, `[x, z]`, floor at y = 0).
+
+| Field                  | Meaning |
+| ---------------------- | ------- |
+| `site.lot.polygon`     | Lot boundary (property line) |
+| `site.ground.finish`   | Open-ground finish (`grass` for now) |
+| `site.apron.width`     | Concrete apron around the house, in meters (0 = none) |
+| `site.walkways[]`      | Concrete paths: centreline `points`, `width` |
+| `site.groundLevel`     | Ground height relative to the house floor (e.g. −0.15) |
+
+On disk, `sample-project.json` stores the site and a `houseId`. The frontend (`data/sampleProject.ts`) and the
+backend (`/api/projects/{id}`) both combine it with the house file. Types: `frontend/src/lib/projectModel.ts`,
+`backend/app/models.py`.
+
 ## Not yet included
 
-AI floor-plan recognition, PDF/SVG/image import, maps / site and yard features, multiple floors, authentication, payments and marketplace features are intentionally out of scope for now.
+AI floor-plan recognition, PDF/SVG/image import, maps, fences / gates / landscaping, multiple floors,
+authentication, payments and marketplace features are intentionally out of scope for now.

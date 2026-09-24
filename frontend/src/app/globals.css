@@ -7,18 +7,28 @@
   --accent: #1f6f5c;
 }
 
+/* Dark palette: follows the OS setting unless a host page pins a theme with
+   data-theme="light" / "dark" on <html> (e.g. when shared as a web link). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #111416;
     --foreground: #e8eaec;
     --panel: #181c1f;
     --border: #2c3236;
     --muted: #9aa5ae;
     --accent: #2f8f77;
-  }
-  html {
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --background: #111416;
+  --foreground: #e8eaec;
+  --panel: #181c1f;
+  --border: #2c3236;
+  --muted: #9aa5ae;
+  --accent: #2f8f77;
+  color-scheme: dark;
 }
 
 * {

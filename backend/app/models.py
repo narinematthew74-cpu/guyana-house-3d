@@ -64,3 +64,52 @@ class HouseModel(BaseModel):
     rooms: list[Room]
     roof: Roof
     spawn: Optional[Spawn] = None
+
+
+class Lot(BaseModel):
+    polygon: list[Vec2] = Field(min_length=3)
+
+
+class Ground(BaseModel):
+    finish: Literal["grass"]
+
+
+class Apron(BaseModel):
+    width: float = Field(ge=0)
+
+
+class Walkway(BaseModel):
+    id: str
+    points: list[Vec2] = Field(min_length=2)
+    width: float = Field(gt=0)
+    finish: Literal["concrete"]
+
+
+class SiteModel(BaseModel):
+    """Mirror of frontend/src/lib/projectModel.ts (same plan frame as the house)."""
+
+    lot: Lot
+    ground: Ground
+    apron: Apron
+    walkways: list[Walkway]
+    groundLevel: float = Field(le=0)
+
+
+class ProjectFile(BaseModel):
+    """A project as stored on disk: the site plus a reference to its house."""
+
+    schemaVersion: Literal[1]
+    id: str
+    name: str
+    houseId: str
+    site: SiteModel
+
+
+class ProjectModel(BaseModel):
+    """A project as served to the frontend: ProjectModel { site, house }."""
+
+    schemaVersion: Literal[1]
+    id: str
+    name: str
+    site: SiteModel
+    house: HouseModel

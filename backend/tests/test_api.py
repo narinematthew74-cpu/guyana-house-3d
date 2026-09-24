@@ -38,3 +38,26 @@ def test_sample_house_references_are_consistent():
 def test_unknown_house_is_404():
     res = client.get("/api/houses/does-not-exist")
     assert res.status_code == 404
+
+
+def test_list_projects():
+    res = client.get("/api/projects")
+    assert res.status_code == 200
+    assert res.json() == [{"id": "sample", "name": "Sample Georgetown Bungalow"}]
+
+
+def test_sample_project_has_site_and_house():
+    res = client.get("/api/projects/sample")
+    assert res.status_code == 200
+    project = res.json()
+    assert set(project) >= {"schemaVersion", "id", "name", "site", "house"}
+    # The embedded house is exactly the house endpoint's payload.
+    assert project["house"] == client.get("/api/houses/sample").json()
+    site = project["site"]
+    assert len(site["lot"]["polygon"]) >= 3
+    assert site["apron"]["width"] >= 0
+    assert all(len(w["points"]) >= 2 for w in site["walkways"])
+
+
+def test_unknown_project_is_404():
+    assert client.get("/api/projects/nope").status_code == 404

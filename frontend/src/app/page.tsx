@@ -1,11 +1,8 @@
 import { HouseViewer } from "@/components/HouseViewer";
-import sampleHouse from "@/data/sample-house.json";
-import type { HouseModel } from "@/lib/houseModel";
+import { sampleProject } from "@/data/sampleProject";
 
-// Milestone 1: the house is hard-coded JSON. Later milestones will load it
-// from the FastAPI backend (GET /api/houses/{id}).
-const model = sampleHouse as unknown as HouseModel;
-
+// The project (site + house) is hard-coded JSON for now. Later milestones will
+// load it from the FastAPI backend (GET /api/projects/{id}).
 export default function Home() {
-  return <HouseViewer model={model} />;
+  return <HouseViewer project={sampleProject} />;
 }

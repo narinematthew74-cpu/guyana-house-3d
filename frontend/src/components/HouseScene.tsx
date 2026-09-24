@@ -5,15 +5,24 @@ import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import type { HouseModel } from "@/lib/houseModel";
 import {
-  type BoxPiece,
   buildOpeningFills,
   buildRoof,
   buildWallPieces,
   exteriorBounds,
   labelPoint,
 } from "@/lib/geometry";
-import { type MaterialSelection, type Surface, getPreset } from "@/lib/materials";
-import { applyBase, applyMaps, getSurfaceMaps, installNormalAntiAliasing } from "./surfaceMaterials";
+import { type DetailBox, SLAB_PAD, buildOpeningDetails, buildRoofTrim } from "@/lib/details";
+import { floorAO, wallAOProfile } from "@/lib/ao";
+import { type MaterialSelection, SITE_PRESETS, type Surface, getPreset } from "@/lib/materials";
+import {
+  applyBase,
+  applyMaps,
+  getSurfaceMaps,
+  installNormalAntiAliasing,
+  wallAOTexture,
+  worldAOTexture,
+} from "./surfaceMaterials";
+import { meterBoxGeometry, planPolygonGeometry, trianglesToGeometry, wallPieceGeometry } from "./meshUtils";
 
 interface HouseSceneProps {
   model: HouseModel;
@@ -29,30 +38,76 @@ interface HouseSceneProps {
  * selection updates a few shared material instances in place (colour,
  * textures, roughness …), so switching a preset never rebuilds or replaces
  * any geometry.
+ *
+ * Realism comes from three things layered on the plain massing:
+ *  - architectural detail derived from the model (window frames, sills,
+ *    architraves, fascia and barge boards, ridge cap) — lib/details.ts
+ *  - baked ambient occlusion for floors, ceilings and walls — lib/ao.ts
+ *  - procedural PBR textures at real-world scale — lib/textures.ts
  */
 export function HouseScene({ model, materials, showRoof, showLabels, onPendingChange }: HouseSceneProps) {
   const gl = useThree((s) => s.gl);
   const pieces = useMemo(() => buildWallPieces(model), [model]);
-  const fills = useMemo(() => buildOpeningFills(model), [model]);
+  const doorLeaves = useMemo(() => buildOpeningFills(model).filter((f) => f.kind === "door-leaf"), [model]);
   const roof = useMemo(() => buildRoof(model), [model]);
   const bounds = useMemo(() => exteriorBounds(model), [model]);
+  const openingDetails = useMemo(
+    () => buildOpeningDetails(model).filter((d) => d.kind !== "step"),
+    [model],
+  );
+  const roofTrim = useMemo(() => buildRoofTrim(model), [model]);
 
   const roofGeometry = useMemo(() => trianglesToGeometry(roof.slopes, roof.slopeUVs), [roof]);
   const gableGeometry = useMemo(() => trianglesToGeometry(roof.gables, roof.gableUVs), [roof]);
-  const wallGeometries = useMemo(() => pieces.map((p) => boxWithMeterUVs(p)), [pieces]);
+  const wallGeometries = useMemo(
+    () => pieces.map((p) => wallPieceGeometry(p, model.defaults.wallHeight)),
+    [pieces, model],
+  );
   const floorGeometries = useMemo(
-    () => model.rooms.map((room) => ({ room, geometry: polygonToFloor(room.polygon) })),
+    () => model.rooms.map((room) => ({ room, geometry: planPolygonGeometry(room.polygon) })),
+    [model],
+  );
+
+  const pad = SLAB_PAD;
+  const slab = useMemo(() => {
+    const size: [number, number, number] = [
+      bounds.maxX - bounds.minX + pad * 2,
+      0.2,
+      bounds.maxZ - bounds.minZ + pad * 2,
+    ];
+    return {
+      geometry: meterBoxGeometry(size),
+      center: [(bounds.minX + bounds.maxX) / 2, -0.1, (bounds.minZ + bounds.maxZ) / 2] as [number, number, number],
+    };
+  }, [bounds, pad]);
+
+  // Baked ambient occlusion (computed once per model).
+  const ao = useMemo(
+    () => ({
+      floor: worldAOTexture(floorAO(model)),
+      walls: wallAOTexture(wallAOProfile(model.defaults.wallHeight)),
+    }),
     [model],
   );
 
   // One material instance per surface, created once and mutated on change.
   const mats = useMemo(() => {
     const m = {
-      walls: new THREE.MeshPhysicalMaterial({ name: "walls" }),
+      walls: new THREE.MeshPhysicalMaterial({ name: "walls", aoMap: ao.walls }),
+      // End faces of wall pieces (window/door reveals and hidden joints).
+      // Pushed back slightly in depth so where a piece's end face meets the
+      // wall surface edge-on, the surface wins and no hairline shows.
+      wallEnds: new THREE.MeshPhysicalMaterial({
+        name: "wall-ends",
+        aoMap: ao.walls,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 2,
+      }),
       gables: new THREE.MeshPhysicalMaterial({ name: "gables", side: THREE.DoubleSide }),
       // Indoors a polished floor mirrors walls and ceiling, not open sky, so
       // tone down the (outdoor) environment reflection on it.
-      floor: new THREE.MeshPhysicalMaterial({ name: "floor", envMapIntensity: 0.45 }),
+      floor: new THREE.MeshPhysicalMaterial({ name: "floor", envMapIntensity: 0.45, aoMap: ao.floor }),
       roof: new THREE.MeshPhysicalMaterial({ name: "roof", side: THREE.DoubleSide }),
       ceiling: new THREE.MeshStandardMaterial({
         name: "ceiling",
@@ -63,20 +118,44 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
         // Lit mostly by bounce light in reality; keep it from going murky.
         envMapIntensity: 0.4,
         emissive: "#c9c4ba",
-        emissiveIntensity: 0.4,
+        emissiveIntensity: 0.35,
+        aoMap: ao.floor,
       }),
+      slab: new THREE.MeshStandardMaterial({ name: "slab" }),
+      // Powder-coated aluminium window frames.
+      frame: new THREE.MeshStandardMaterial({ name: "frame", color: "#e4e4e0", roughness: 0.32, metalness: 0.55 }),
+      // Clear float glass: mostly reflection, a little tint.
+      glass: new THREE.MeshPhysicalMaterial({
+        name: "glass",
+        color: "#9fb6bf",
+        roughness: 0.03,
+        metalness: 0,
+        transparent: true,
+        opacity: 0.32,
+        envMapIntensity: 1.6,
+        specularIntensity: 1,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+      // Semi-gloss white paint on boards, linings and architraves.
+      trim: new THREE.MeshStandardMaterial({ name: "trim", color: "#f1efe8", roughness: 0.45 }),
+      // Ridge cap uses the roof sheet's colour and finish.
+      ridge: new THREE.MeshStandardMaterial({ name: "ridge", side: THREE.DoubleSide }),
+      doorLeaf: new THREE.MeshStandardMaterial({ name: "door", color: "#5b3a22", roughness: 0.55 }),
     };
-    for (const pm of [m.walls, m.gables, m.floor, m.roof]) installNormalAntiAliasing(pm);
+    for (const pm of [m.walls, m.wallEnds, m.gables, m.floor, m.roof]) installNormalAntiAliasing(pm);
     return m;
-  }, []);
+  }, [ao]);
 
   useEffect(() => {
     const anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-    const targets: [Surface, THREE.MeshPhysicalMaterial[]][] = [
-      ["walls", [mats.walls, mats.gables]],
+    const targets: [Surface, THREE.MeshStandardMaterial[]][] = [
+      ["walls", [mats.walls, mats.wallEnds, mats.gables]],
       ["floor", [mats.floor]],
       ["roof", [mats.roof]],
     ];
+    // The ridge cap follows the roof colour without its ribbed textures.
+    applyBase(mats.ridge, getPreset("roof", materials.roof));
     // Show the flat colour right away, then swap in textures once generated.
     // Generation takes a few hundred ms, so it runs after this frame paints.
     for (const [surface, list] of targets) {
@@ -104,28 +183,56 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
     };
   }, [mats, materials, gl, onPendingChange]);
 
+  // Slab: outdoor concrete (same finish as the yard's apron and paths).
+  useEffect(() => {
+    const preset = SITE_PRESETS.concrete;
+    applyBase(mats.slab, preset);
+    const t = window.setTimeout(() => {
+      applyMaps(mats.slab, preset, getSurfaceMaps(preset, Math.min(8, gl.capabilities.getMaxAnisotropy())));
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [mats, gl]);
+
   useEffect(
     () => () => {
       Object.values(mats).forEach((m) => m.dispose());
+      ao.floor.dispose();
+      ao.walls.dispose();
     },
+    [mats, ao],
+  );
+
+  const wallFaceMaterials = useMemo(
+    () => [mats.wallEnds, mats.wallEnds, mats.walls, mats.walls, mats.walls, mats.walls],
     [mats],
   );
 
-  const pad = 0.4;
-  const slab = {
-    w: bounds.maxX - bounds.minX + pad * 2,
-    d: bounds.maxZ - bounds.minZ + pad * 2,
-    cx: (bounds.minX + bounds.maxX) / 2,
-    cz: (bounds.minZ + bounds.maxZ) / 2,
+  const detailMaterial = (d: DetailBox): THREE.Material => {
+    switch (d.kind) {
+      case "window-frame":
+        return mats.frame;
+      case "window-glass":
+        return mats.glass;
+      case "window-sill":
+        return mats.walls;
+      case "ridge-cap":
+        return mats.ridge;
+      default:
+        return mats.trim;
+    }
   };
 
   return (
     <group name="house">
       {/* Concrete base slab under the footprint. */}
-      <mesh position={[slab.cx, -0.1, slab.cz]} castShadow receiveShadow name="slab">
-        <boxGeometry args={[slab.w, 0.2, slab.d]} />
-        <meshStandardMaterial color="#9a978f" roughness={0.92} />
-      </mesh>
+      <mesh
+        name="slab"
+        geometry={slab.geometry}
+        material={mats.slab}
+        position={slab.center}
+        castShadow
+        receiveShadow
+      />
 
       <group name="floors">
         {floorGeometries.map(({ room, geometry }) => (
@@ -148,7 +255,8 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
             geometry={wallGeometries[i]}
             position={p.center}
             rotation={[0, p.rotationY, 0]}
-            material={mats.walls}
+            // BoxGeometry groups: +x, −x (end faces), +y, −y, +z, −z.
+            material={wallFaceMaterials}
             castShadow
             receiveShadow
           />
@@ -156,37 +264,28 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
       </group>
 
       <group name="openings">
-        {fills.map((f) => (
+        {doorLeaves.map((f) => (
           <mesh
             key={f.id}
             name={`fill:${f.id}`}
             position={f.center}
             rotation={[0, f.rotationY, 0]}
-            castShadow={f.kind === "door-leaf"}
+            material={mats.doorLeaf}
+            castShadow
             receiveShadow
           >
             <boxGeometry args={f.size} />
-            {f.kind === "glass" ? (
-              <meshPhysicalMaterial
-                color="#cfe3ea"
-                transparent
-                opacity={0.28}
-                roughness={0.04}
-                metalness={0}
-                envMapIntensity={1.4}
-              />
-            ) : (
-              <meshStandardMaterial color="#5b3a22" roughness={0.6} />
-            )}
           </mesh>
         ))}
+        <DetailMeshes items={openingDetails} materialFor={detailMaterial} />
       </group>
 
-      {/* Roof, gable ends and ceilings toggle together, so hiding the roof
-          gives a clean open plan view and showing it closes the house. */}
+      {/* Roof, gable ends, trim and ceilings toggle together, so hiding the
+          roof gives a clean open plan view and showing it closes the house. */}
       <group name="roof" visible={showRoof}>
         <mesh name="roof:slopes" geometry={roofGeometry} material={mats.roof} castShadow receiveShadow />
         <mesh name="roof:gables" geometry={gableGeometry} material={mats.gables} castShadow receiveShadow />
+        <DetailMeshes items={roofTrim} materialFor={detailMaterial} />
         <group name="ceilings">
           {floorGeometries.map(({ room, geometry }) => (
             <mesh
@@ -211,59 +310,32 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
   );
 }
 
-function trianglesToGeometry(positions: number[], uvs: number[]): THREE.BufferGeometry {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/**
- * Box for a wall piece with UVs in meters, offset by the piece's position
- * along the wall and its height above the floor, so textures run
- * continuously across neighbouring pieces (around windows and doors).
- */
-function boxWithMeterUVs(p: BoxPiece): THREE.BoxGeometry {
-  const [len, hgt, thk] = p.size;
-  const geometry = new THREE.BoxGeometry(len, hgt, thk);
-  const uv = geometry.getAttribute("uv") as THREE.BufferAttribute;
-  // Along-wall coordinate of the piece's start, measured in world space.
-  const dirX = Math.cos(p.rotationY);
-  const dirZ = -Math.sin(p.rotationY);
-  const u0 = p.center[0] * dirX + p.center[2] * dirZ - len / 2;
-  const v0 = p.center[1] - hgt / 2;
-  // BoxGeometry face order: +x, −x, +y, −y, +z, −z (4 vertices each).
-  const faces: [number, number, number, number][] = [
-    [thk, hgt, 0, v0],
-    [thk, hgt, 0, v0],
-    [len, thk, u0, 0],
-    [len, thk, u0, 0],
-    [len, hgt, u0, v0],
-    [len, hgt, u0, v0],
-  ];
-  for (let f = 0; f < 6; f++) {
-    const [su, sv, ou, ov] = faces[f];
-    for (let k = 0; k < 4; k++) {
-      const i = f * 4 + k;
-      // The −z face runs right-to-left; flip it so both faces share direction.
-      const u = f === 5 ? 1 - uv.getX(i) : uv.getX(i);
-      uv.setXY(i, ou + u * su, ov + uv.getY(i) * sv);
-    }
-  }
-  uv.needsUpdate = true;
-  return geometry;
-}
-
-/** Room polygon ([x, z] points) → horizontal plane at y = 0 facing up. */
-function polygonToFloor(polygon: [number, number][]): THREE.BufferGeometry {
-  // Shape lives in the XY plane; rotating -90° about X maps (x, y) → (x, 0, -y),
-  // so feed it (x, -z) to land back on (x, 0, z). UVs are the shape
-  // coordinates, i.e. already in meters.
-  const shape = new THREE.Shape(polygon.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const geometry = new THREE.ShapeGeometry(shape);
-  geometry.rotateX(-Math.PI / 2);
-  return geometry;
+/** Renders detail boxes; geometry is built once per item list. */
+export function DetailMeshes({
+  items,
+  materialFor,
+}: {
+  items: DetailBox[];
+  materialFor: (d: DetailBox) => THREE.Material;
+}) {
+  const geometries = useMemo(() => items.map((d) => meterBoxGeometry(d.size)), [items]);
+  useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
+  return (
+    <>
+      {items.map((d, i) => (
+        <mesh
+          key={d.id}
+          name={`detail:${d.id}`}
+          geometry={geometries[i]}
+          material={materialFor(d)}
+          position={d.center}
+          rotation={[d.rotation[0], d.rotation[1], d.rotation[2], "YXZ"]}
+          castShadow={d.kind !== "window-glass"}
+          receiveShadow
+        />
+      ))}
+    </>
+  );
 }
 
 /**

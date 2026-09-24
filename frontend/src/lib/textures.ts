@@ -40,7 +40,12 @@ export type Finish =
       weathering: number;
     }
   | { kind: "paint"; texture: "smooth" | "troweltex" }
-  | { kind: "concrete" }
+  | {
+      kind: "concrete";
+      /** false = outdoor broom-finished concrete (apron, walkways, steps). */
+      polished?: boolean;
+    }
+  | { kind: "grass" }
   | {
       kind: "tile";
       /** Tile edge length in meters (0.6 for 60×60 cm porcelain). */
@@ -89,7 +94,11 @@ export function generateTextureSet(
         ? troweltex(appearance, size, seed)
         : smoothPaint(appearance, size, seed);
     case "concrete":
-      return polishedConcrete(appearance, size, seed);
+      return finish.polished === false
+        ? broomConcrete(appearance, size, seed)
+        : polishedConcrete(appearance, size, seed);
+    case "grass":
+      return grass(appearance, size, seed);
     case "tile":
       return ceramicTile(finish, appearance, size, seed);
     case "wood":
@@ -305,6 +314,85 @@ function polishedConcrete(a: Appearance, size: number, seed: number): TextureSet
     tileMeters: [tile, tile],
     color,
     normal: heightToNormal(height, w, h, tile / w, tile / h, 1),
+    orm,
+  };
+}
+
+function broomConcrete(a: Appearance, size: number, seed: number): TextureSet {
+  // Outdoor slab: broom-textured across the path, slightly weathered, matte.
+  const w = size;
+  const h = size;
+  const tile = 2.0;
+  const mottle = fbm(w, h, 5, 5, 5, 0.55, seed + 61);
+  const broom = fbm(w, h, 2, 420, 2, 0.5, seed + 62); // fine lines along u
+  const pits = cellular(w, h, 300, 300, seed + 63);
+  const stain = fbm(w, h, 3, 3, 4, 0.5, seed + 64);
+  const base = hexToRgb(a.color);
+  const height = new Float32Array(w * h);
+  const color = new Uint8Array(w * h * 4);
+  const orm = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const pit = pits.f1[i] < 0.12 && pits.cellValue[i] > 0.7 ? 1 : 0;
+    let shade = 1 + (mottle[i] - 0.5) * 0.16 + (broom[i] - 0.5) * 0.035 - pit * 0.12;
+    shade -= smoothstep(0.6, 0.85, stain[i]) * 0.08; // rain / soil staining
+    writeRgb(color, i, base[0] * shade, base[1] * shade, base[2] * shade * 0.98);
+    writeOrm(orm, i, a.roughness + (broom[i] - 0.5) * 0.08, 0);
+    height[i] = (broom[i] - 0.5) * 0.0006 - pit * 0.0006;
+  }
+  return {
+    width: w,
+    height: h,
+    tileMeters: [tile, tile],
+    color,
+    normal: heightToNormal(height, w, h, tile / w, tile / h, 1),
+    orm,
+  };
+}
+
+function grass(a: Appearance, size: number, seed: number): TextureSet {
+  // Tropical lawn seen from standing height: mixed blade colours, clumps,
+  // a few dry / sandy patches. Tiles every 3 m; the renderer adds a second,
+  // much larger variation on top so the repeat isn't visible.
+  const w = size;
+  const h = size;
+  const tile = 3.0;
+  const clumps = fbm(w, h, 24, 24, 4, 0.55, seed + 71);
+  const blades = cellular(w, h, 280, 280, seed + 72); // ~11 mm cells ≈ tufts of blades
+  const fineBlades = fbm(w, h, 200, 200, 2, 0.5, seed + 73);
+  const patch = fbm(w, h, 4, 4, 5, 0.55, seed + 74);
+  const hue = fbm(w, h, 10, 10, 3, 0.5, seed + 75);
+  const base = hexToRgb(a.color);
+  const dry: [number, number, number] = [0.55, 0.52, 0.3];
+  const soil: [number, number, number] = [0.42, 0.35, 0.25];
+  const height = new Float32Array(w * h);
+  const color = new Uint8Array(w * h * 4);
+  const orm = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const tip = 1 - smoothstep(0.0, 0.55, blades.f1[i]);
+    const blade = tip * (0.6 + blades.cellValue[i] * 0.8);
+    let r = base[0] * (0.9 + hue[i] * 0.2);
+    let g = base[1] * (0.94 + (1 - hue[i]) * 0.12);
+    let b = base[2];
+    const dryAmt = smoothstep(0.62, 0.85, patch[i]) * 0.6;
+    r = mix(r, dry[0], dryAmt);
+    g = mix(g, dry[1], dryAmt);
+    b = mix(b, dry[2], dryAmt);
+    const soilAmt = smoothstep(0.78, 0.95, patch[i] * 0.6 + (1 - clumps[i]) * 0.4) * 0.7;
+    r = mix(r, soil[0], soilAmt);
+    g = mix(g, soil[1], soilAmt);
+    b = mix(b, soil[2], soilAmt);
+    // Self-shadowing between blades: tips bright, base dark.
+    const shade = 0.62 + blade * 0.38 + (fineBlades[i] - 0.5) * 0.18 + (clumps[i] - 0.5) * 0.22;
+    writeRgb(color, i, r * shade, g * shade, b * shade);
+    writeOrm(orm, i, a.roughness - blade * 0.1, 0);
+    height[i] = blade * 0.004 + clumps[i] * 0.01;
+  }
+  return {
+    width: w,
+    height: h,
+    tileMeters: [tile, tile],
+    color,
+    normal: heightToNormal(height, w, h, tile / w, tile / h, 0.6),
     orm,
   };
 }

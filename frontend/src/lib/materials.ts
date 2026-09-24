@@ -219,3 +219,28 @@ export function groupedPresets(surface: Surface): { group: string; presets: Mate
   }
   return groups;
 }
+
+/**
+ * Site finishes (not user-selectable yet): lawn and outdoor broom-finished
+ * concrete for the apron, walkways and door steps.
+ */
+export const SITE_PRESETS = {
+  grass: {
+    id: "site-grass",
+    label: "Lawn",
+    group: "Site",
+    color: "#6f8f3e",
+    roughness: 0.95,
+    metalness: 0,
+    finish: { kind: "grass" },
+  },
+  concrete: {
+    id: "site-concrete",
+    label: "Broom-finished concrete",
+    group: "Site",
+    color: "#b3ada2",
+    roughness: 0.86,
+    metalness: 0,
+    finish: { kind: "concrete", polished: false },
+  },
+} satisfies Record<string, MaterialPreset>;

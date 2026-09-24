@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-project",
+  "name": "Sample Georgetown Bungalow",
+  "houseId": "sample",
+  "site": {
+    "lot": {
+      "polygon": [[-5.1, -8.1], [17.1, -8.1], [17.1, 14.1], [-5.1, 14.1]]
+    },
+    "ground": { "finish": "grass" },
+    "apron": { "width": 0.6 },
+    "walkways": [
+      { "id": "walk-front", "points": [[3.5, 0], [3.5, -8.1]], "width": 1.2, "finish": "concrete" },
+      { "id": "walk-back", "points": [[5.0, 8], [5.0, 11.5]], "width": 1.0, "finish": "concrete" }
+    ],
+    "groundLevel": -0.15
+  }
+}
