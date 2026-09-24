@@ -155,3 +155,9 @@
   font-style: normal;
   font-weight: 600;
 }
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

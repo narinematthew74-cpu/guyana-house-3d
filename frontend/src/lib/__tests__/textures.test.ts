@@ -146,3 +146,16 @@ describe("material catalogue", () => {
     }
   });
 });
+
+describe("photo textures", () => {
+  it("every photo texture in the catalogue is in the download script", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { fileURLToPath } = await import("node:url");
+    const script = readFileSync(fileURLToPath(new URL("../../../../tools/get-photo-textures.ps1", import.meta.url)), "utf8");
+    const { SITE_PRESETS: site } = await import("../materials");
+    const all = [...MATERIAL_PRESETS.roof, ...MATERIAL_PRESETS.walls, ...MATERIAL_PRESETS.floor, ...Object.values(site)];
+    const ids = all.flatMap((p) => (p.photo ? [p.photo.id] : []));
+    expect(ids.length).toBeGreaterThan(3);
+    for (const id of ids) expect(script).toContain(`"${id}"`);
+  });
+});

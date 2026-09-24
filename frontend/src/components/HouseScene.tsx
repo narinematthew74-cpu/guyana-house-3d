@@ -17,8 +17,8 @@ import { type MaterialSelection, SITE_PRESETS, type Surface, getPreset } from "@
 import {
   applyBase,
   applyMaps,
-  getSurfaceMaps,
   installNormalAntiAliasing,
+  resolveSurfaceMaps,
   wallAOTexture,
   worldAOTexture,
 } from "./surfaceMaterials";
@@ -162,7 +162,8 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
       const preset = getPreset(surface, materials[surface]);
       for (const m of list) if (!m.map) applyBase(m, preset);
     }
-    onPendingChange?.(targets.map(([s]) => s));
+    const pending = new Set<Surface>(targets.map(([s]) => s));
+    onPendingChange?.([...pending]);
     let cancelled = false;
     const timers: number[] = [];
     targets.forEach(([surface, list], i) => {
@@ -170,10 +171,12 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
         window.setTimeout(() => {
           if (cancelled) return;
           const preset = getPreset(surface, materials[surface]);
-          const maps = getSurfaceMaps(preset, anisotropy);
-          for (const m of list) applyMaps(m, preset, maps);
-          const remaining = targets.slice(i + 1).map(([s]) => s);
-          onPendingChange?.(remaining);
+          void resolveSurfaceMaps(preset, anisotropy).then((maps) => {
+            if (cancelled) return;
+            for (const m of list) applyMaps(m, preset, maps);
+            pending.delete(surface);
+            onPendingChange?.([...pending]);
+          });
         }, 16 * (i + 1)),
       );
     });
@@ -187,10 +190,16 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
   useEffect(() => {
     const preset = SITE_PRESETS.concrete;
     applyBase(mats.slab, preset);
+    let cancelled = false;
     const t = window.setTimeout(() => {
-      applyMaps(mats.slab, preset, getSurfaceMaps(preset, Math.min(8, gl.capabilities.getMaxAnisotropy())));
+      void resolveSurfaceMaps(preset, Math.min(8, gl.capabilities.getMaxAnisotropy())).then((maps) => {
+        if (!cancelled) applyMaps(mats.slab, preset, maps);
+      });
     }, 80);
-    return () => window.clearTimeout(t);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
   }, [mats, gl]);
 
   useEffect(

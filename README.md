@@ -2,8 +2,8 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 3** — a realistic 3D viewer for a hard-coded project (a yard plus a house), with
-materials based on what is sold and used in Guyana. Floor-plan import (PDF / SVG / images) comes in later milestones.
+**Current status: Milestone 4** — a realistic 3D viewer for a hard-coded project (a Guyanese yard plus a house),
+with yard presets and a large catalogue of materials based on what is sold and used in Guyana. Floor-plan import (PDF / SVG / images) comes in later milestones.
 
 ## Quick start (Windows)
 
@@ -65,6 +65,69 @@ parameters are swapped.
 - **Site / yard foundation:** a new `ProjectModel { site: SiteModel, house: HouseModel }`. The yard has a lawn, a
   concrete apron around the house, walkways and a concrete edging along the lot boundary.
 
+## What's in Milestone 4 (Guyanese yard + big material catalogue)
+
+- **Yard presets** (side panel → *Yard*). Each choice writes real SiteModel data (fences, gates, drain, driveway):
+  - **Lot:** the sample lot, or a **50 × 100 ft** CH&PA house lot.
+  - **Fences** (front, and sides & back separately):
+    - 5 ft galvanized chain-link on pipe posts
+    - plastered block wall with pillars and caps
+    - low block wall with steel grill
+    - steel grill fence
+    - zinc sheet fence on timber posts
+    - wooden paling fence
+  - **Gates:** steel grill double swing, sliding, or solid sheet, plus a pedestrian gate at the front path. Wall and
+    steel colours are selectable.
+  - **Street drain:** a square concrete drain (~2 ft) or an earth trench along the road, with concrete "bridges" into
+    the yard at the gates, and an asphalt street.
+  - **Driveway and paths:** broom-finished concrete, or Bestcrete-style pavers (Brick 198×100 mm in five colours,
+    Pathway 40×40 slabs).
+- **Material catalogue:** 67 options (14 roof, 27 wall, 26 floor), most tied to a real local product (hover an option to see its source):
+  - **Floors:**
+    - Ceramic 43×43 / 45×45 / 55×55 / 60×60 and non-skid tiles
+    - Porcelain 60×60, polished 74×74 Calacata, 60×120 Statuario / cream
+    - Wood-look planks
+    - Purpleheart, Greenheart, Demerara Oak and Crabwood boards
+    - SPC vinyl plank
+    - Polished concrete, and painted concrete (floor green, porch red)
+  - **Walls:**
+    - Named Sissons / Harris paint colours (approximate) and Caribbean pastels
+    - Troweltex fine / medium / coarse and Berger Trowel-On
+    - Exposed block and painted wood boards
+  - **Roof:** Roofcote-painted zinc (Venetian Red, Middle Green, Aluminium), plus photo-scan galvanized and rusty zinc.
+- **Photo textures (optional):** double-click **`Get Photo Textures.cmd`** to download free CC0 photo textures from
+  Poly Haven (~15 MB) into `frontend/public/textures/`. Materials that have one (lawn, yard concrete, photo zinc,
+  exposed block, white stucco, terrazzo) use it automatically; without the download everything falls back to the
+  procedural textures.
+
+## Material sources
+
+These are the Guyanese suppliers and brands the catalogue is based on. Useful for adding more options:
+
+| Supplier / brand | What they list | Link |
+| --- | --- | --- |
+| A. Ally & Sons | Largest online tile catalogue with GYD prices (17×17 in to 28×28 in, planks), paints (Sissons, Harris, Dutch Boy), chain-link, water tanks | https://www.aallyandsons.com |
+| Gafoors (Gafsons) | Tiles (Brazilian ceramic, Indian porcelain), paint, roofing & ridging, water tanks | https://shopgafoors.com |
+| Harris Paints | Troweltex (fine/medium/coarse), Ulttima emulsions, porch & patio enamel; stores in Georgetown | https://championsofcolour.com |
+| Berger Paints Caribbean | WeatherProof, Everglow, Trowel-On textures, floor paint | https://www.bergerpaintscaribbean.com |
+| ABS Guyana / Bestcrete | Concrete & clay blocks, interlocking pavers (Brick, Tri-Hex, Pathway, Woodgrain; 5 colours) | https://buildwithabs.com/guyana |
+| Cummings Wood Products | Guyanese hardwood T&G flooring & panelling (Purpleheart, Greenheart, Crabwood, Mora…) | https://cwpgy.com |
+| Floor It (Georgetown) | Tiles, SPC flooring, Demerara Oak hardwood flooring, wall panels | https://www.flooritgy.com |
+| Guyana Flooring | Porcelain tile, UltraCore SPC vinyl | https://www.guyanaflooring.com |
+| National Hardware | Hardware, ceramics, paint, chain-link, aluzinc (site not reachable during research) | nationalhardwareguyana.com |
+
+**Texture and model libraries** (all free for commercial use):
+
+| Library | Licence | Good for |
+| --- | --- | --- |
+| Poly Haven | CC0 | Textures (corrugated iron, concrete, block, pavers, grass, laterite soil, planks), HDRI skies, plant scans. Used by `Get Photo Textures.cmd`. https://polyhaven.com |
+| ambientCG | CC0 | Large PBR texture library (tiles, terrazzo, metal, fences). https://ambientcg.com |
+| ShareTextures, 3dtextures.me | CC0 | More PBR textures |
+| Quaternius, Kenney | CC0 | Low-poly palms, trees and nature kits (for future landscaping) |
+
+To add a photo texture to a material, give its preset a `photo: { source: "polyhaven", id, tileMeters }` and add the
+id to `tools/get-photo-textures.ps1`.
+
 ## Project structure
 
 ```
@@ -89,6 +152,8 @@ guyana-house-3d/
 │           ├── projectModel.ts ProjectModel / SiteModel types + validation
 │           ├── houseModel.ts   HouseModel types + validation
 │           ├── details.ts      Window/door/roof trim detail from the model
+│           ├── yardPresets.ts  Yard choices → SiteModel data (fences, gates, drain…)
+│           ├── yard.ts         Fence / gate / drain geometry from the SiteModel
 │           ├── ao.ts           Baked ambient occlusion
 │           ├── geometry.ts     Pure HouseModel → geometry functions (no three.js)
 │           ├── materials.ts    Guyana material catalogue per surface
@@ -223,6 +288,11 @@ A project wraps the (unchanged) HouseModel with its site. The site uses the same
 | `site.apron.width`     | Concrete apron around the house, in meters (0 = none) |
 | `site.walkways[]`      | Concrete paths: centreline `points`, `width` |
 | `site.groundLevel`     | Ground height relative to the house floor (e.g. −0.15) |
+| `site.pavements[]`     | Paved areas (driveway): `polygon`, `finish` (`concrete` or a paver id) |
+| `site.fences[]`        | Fence runs: `style`, `points`, `height`, `color`, optional `accentColor` (grill on block-grill) |
+| `site.gates[]`         | Gates in a fence: `style`, `fenceId`, `offset` along the fence, `width`, `color` |
+| `site.drain`           | Street drain: `kind` (`concrete`/`earth`), `line`, `width`, `depth`, `bridges[]` |
+| `site.street`          | Road beyond the drain: `width` |
 
 On disk, `sample-project.json` stores the site and a `houseId`. The frontend (`data/sampleProject.ts`) and the
 backend (`/api/projects/{id}`) both combine it with the house file. Types: `frontend/src/lib/projectModel.ts`,
@@ -230,5 +300,5 @@ backend (`/api/projects/{id}`) both combine it with the house file. Types: `fron
 
 ## Not yet included
 
-AI floor-plan recognition, PDF/SVG/image import, maps, fences / gates / landscaping, multiple floors,
+AI floor-plan recognition, PDF/SVG/image import, maps / real parcels, trees and planting, multiple floors,
 authentication, payments and marketplace features are intentionally out of scope for now.

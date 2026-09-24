@@ -4,8 +4,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
-import type { HouseModel } from "@/lib/houseModel";
-import { boundsCenter, buildRoof, exteriorBounds } from "@/lib/geometry";
+import type { HouseModel, Vec2 } from "@/lib/houseModel";
+import { type Bounds, boundsCenter, buildRoof, exteriorBounds } from "@/lib/geometry";
 import { SKY_COLORS, SkyDome } from "./SkyDome";
 
 /**
@@ -24,13 +24,15 @@ export const SUN_DIRECTION = new THREE.Vector3(0.52, 0.72, -0.46).normalize();
 /** Outdoor exposure; walk mode raises it indoors like eye adaptation. */
 export const BASE_EXPOSURE = 1.25;
 
-export function Lighting({ model }: { model: HouseModel }) {
+export function Lighting({ model, lot }: { model: HouseModel; lot?: Vec2[] }) {
   const rig = useMemo(() => {
-    const b = exteriorBounds(model);
+    const hb = exteriorBounds(model);
+    // Shadow frustum: the whole lot (fences cast shadows too), or the house
+    // plus room for its shadow when there's no lot.
+    const b = lot && lot.length >= 3 ? lotBounds(lot, hb) : hb;
     const [cx, cz] = boundsCenter(b);
     const roof = buildRoof(model);
-    // Shadow frustum: the house plus room for its shadow on the yard.
-    const half = Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 + model.roof.overhang + 5;
+    const half = Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 + model.roof.overhang + (lot ? 2 : 5);
     const target = new THREE.Vector3(cx, roof.ridgeHeight / 3, cz);
     const distance = 45;
     return {
@@ -39,7 +41,7 @@ export function Lighting({ model }: { model: HouseModel }) {
       half,
       far: distance * 2,
     };
-  }, [model]);
+  }, [model, lot]);
 
   const sun = useRef<THREE.DirectionalLight>(null);
   // The light's target isn't part of the scene graph, so place it by hand.
@@ -91,4 +93,10 @@ function ToneMapping() {
     gl.toneMappingExposure = BASE_EXPOSURE;
   }, [gl]);
   return null;
+}
+
+function lotBounds(lot: Vec2[], house: Bounds): Bounds {
+  const xs = [...lot.map((p) => p[0]), house.minX, house.maxX];
+  const zs = [...lot.map((p) => p[1]), house.minZ, house.maxZ];
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
 }

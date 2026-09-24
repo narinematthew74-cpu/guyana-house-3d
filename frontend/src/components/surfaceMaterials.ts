@@ -6,12 +6,17 @@
 import * as THREE from "three";
 import { fbm, generateTextureSet } from "@/lib/textures";
 import type { AOMap } from "@/lib/ao";
-import type { MaterialPreset } from "@/lib/materials";
+import type { MaterialPreset, PhotoTexture } from "@/lib/materials";
 
 export interface SurfaceMaps {
-  color: THREE.DataTexture;
-  normal: THREE.DataTexture;
-  orm: THREE.DataTexture;
+  color: THREE.Texture;
+  normal: THREE.Texture;
+  /** Roughness in G, metalness in B (ORM / Poly Haven "arm" layout). */
+  orm: THREE.Texture;
+  /** Colour multiplier for the map (photo textures can be tinted). */
+  tint?: string;
+  /** True when the maps come from a downloaded photo texture. */
+  photo?: boolean;
 }
 
 const cache = new Map<string, SurfaceMaps>();
@@ -20,6 +25,18 @@ const cache = new Map<string, SurfaceMaps>();
 function resolutionFor(preset: MaterialPreset): number {
   if (preset.finish.kind === "paint" && preset.finish.texture === "smooth") return 512;
   return 1024;
+}
+
+/**
+ * Maps for a preset: the downloaded photo texture when the preset has one and
+ * it's present (see "Get Photo Textures.cmd"), otherwise procedural.
+ */
+export async function resolveSurfaceMaps(preset: MaterialPreset, anisotropy: number): Promise<SurfaceMaps> {
+  if (preset.photo) {
+    const photo = await loadPhotoMaps(preset.photo, anisotropy);
+    if (photo) return photo;
+  }
+  return getSurfaceMaps(preset, anisotropy);
 }
 
 export function getSurfaceMaps(preset: MaterialPreset, anisotropy: number): SurfaceMaps {
@@ -70,12 +87,13 @@ export function applyMaps(material: THREE.MeshStandardMaterial, preset: Material
   material.normalMap = maps.normal;
   material.roughnessMap = maps.orm;
   material.metalnessMap = maps.orm;
-  material.color.set("#ffffff");
+  material.color.set(maps.tint ?? "#ffffff");
   material.roughness = 1;
   material.metalness = 1;
   const s = preset.normalScale ?? 1;
   material.normalScale.set(s, s);
   setClearcoat(material, preset);
+  (material.userData.updateMacroScale as (() => void) | undefined)?.();
   // Adding maps changes the shader; swapping one map for another does not.
   if (!hadMaps) material.needsUpdate = true;
 }
@@ -146,13 +164,20 @@ export function wallAOTexture(profile: { data: Uint8Array; height: number }): TH
 
 /**
  * Large-scale colour variation for tiled ground textures, so a 3 m grass
- * tile doesn't visibly repeat across a 20 m yard. `scale` converts the
- * material's map UVs (in tiles) to macro-texture UVs.
+ * tile doesn't visibly repeat across a 20 m yard. `macroTile` is the size
+ * of one macro-variation tile in meters.
  */
-export function installMacroVariation(material: THREE.MeshStandardMaterial, macro: THREE.Texture, scale: number) {
+export function installMacroVariation(material: THREE.MeshStandardMaterial, macro: THREE.Texture, macroTile: number) {
+  // The scale depends on the map's tile size (procedural vs photo), so keep
+  // the uniform object and update it whenever maps are applied.
+  const scaleUniform = { value: 1 / macroTile };
+  material.userData.updateMacroScale = () => {
+    const rep = material.map?.repeat.x ?? 1;
+    scaleUniform.value = 1 / (rep * macroTile);
+  };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uMacro = { value: macro };
-    shader.uniforms.uMacroScale = { value: scale };
+    shader.uniforms.uMacroScale = scaleUniform;
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nuniform sampler2D uMacro;\nuniform float uMacroScale;")
       .replace(
@@ -191,4 +216,98 @@ export function macroNoiseTexture(size = 256): THREE.DataTexture {
   tex.colorSpace = THREE.NoColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+// ---------------------------------------------------------------------------
+// Photo textures (optional, downloaded onto the user's PC)
+// ---------------------------------------------------------------------------
+
+interface PhotoManifestEntry {
+  files: { diff: string; nor_gl?: string; arm?: string; rough?: string };
+  /** Real-world size in millimetres, when the library provides it. */
+  dimensions?: number[] | null;
+}
+
+interface PhotoManifest {
+  assets: Record<string, PhotoManifestEntry>;
+}
+
+let manifestPromise: Promise<PhotoManifest | null> | null = null;
+const photoCache = new Map<string, Promise<SurfaceMaps | null>>();
+
+/** The manifest written by tools/get-photo-textures.ps1, or null if absent. */
+export function loadPhotoManifest(): Promise<PhotoManifest | null> {
+  if (!manifestPromise) {
+    // Relative URL so it works both under Next.js (/textures/…) and when the
+    // viewer is published as a static page with the textures beside it.
+    manifestPromise = fetch("textures/manifest.json")
+      .then((r) => (r.ok ? (r.json() as Promise<PhotoManifest>) : null))
+      .catch(() => null);
+  }
+  return manifestPromise;
+}
+
+export function loadPhotoMaps(photo: PhotoTexture, anisotropy: number): Promise<SurfaceMaps | null> {
+  const key = `${photo.id}:${photo.tileMeters}:${photo.rotate90 ? 1 : 0}:${photo.tint ?? ""}`;
+  let p = photoCache.get(key);
+  if (!p) {
+    p = (async () => {
+      const manifest = await loadPhotoManifest();
+      const entry = manifest?.assets?.[photo.id];
+      if (!entry?.files?.diff) return null;
+      const loader = new THREE.TextureLoader();
+      const dims = entry.dimensions && entry.dimensions.length >= 2 ? entry.dimensions : null;
+      const tileU = dims ? dims[0] / 1000 : photo.tileMeters;
+      const tileV = dims ? dims[1] / 1000 : photo.tileMeters;
+      const prep = (tex: THREE.Texture, srgb: boolean) => {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1 / tileU, 1 / tileV);
+        if (photo.rotate90) {
+          tex.center.set(0.5, 0.5);
+          tex.rotation = Math.PI / 2;
+        }
+        tex.anisotropy = anisotropy;
+        tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        tex.needsUpdate = true;
+        return tex;
+      };
+      try {
+        const [color, normal, orm] = await Promise.all([
+          loader.loadAsync(entry.files.diff),
+          entry.files.nor_gl ? loader.loadAsync(entry.files.nor_gl) : Promise.resolve(null),
+          entry.files.arm
+            ? loader.loadAsync(entry.files.arm)
+            : entry.files.rough
+              ? loader.loadAsync(entry.files.rough)
+              : Promise.resolve(null),
+        ]);
+        const flat = flatNormalTexture();
+        return {
+          color: prep(color, true),
+          normal: normal ? prep(normal, false) : flat,
+          orm: orm ? prep(orm, false) : defaultOrmTexture(),
+          tint: photo.tint,
+          photo: true,
+        };
+      } catch {
+        return null; // a missing or broken file falls back to procedural
+      }
+    })();
+    photoCache.set(key, p);
+  }
+  return p;
+}
+
+function flatNormalTexture(): THREE.DataTexture {
+  const t = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+}
+
+function defaultOrmTexture(): THREE.DataTexture {
+  // Roughness 0.8, metalness 0.
+  const t = new THREE.DataTexture(new Uint8Array([255, 204, 0, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
 }

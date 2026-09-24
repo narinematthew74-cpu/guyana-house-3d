@@ -22,6 +22,7 @@ import {
 import { HouseScene } from "./HouseScene";
 import { Lighting } from "./Lighting";
 import { SiteScene } from "./SiteScene";
+import { DEFAULT_YARD_OPTIONS, YARD_CHOICES, type YardOptions, applyYardOptions } from "@/lib/yardPresets";
 import { WalkControls } from "./WalkControls";
 import styles from "./HouseViewer.module.css";
 
@@ -39,6 +40,13 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
   const [materials, setMaterials] = useState<MaterialSelection>(DEFAULT_SELECTION);
   const [showRoof, setShowRoof] = useState(true);
   const [pendingTextures, setPendingTextures] = useState<Surface[]>([]);
+  const [yardOptions, setYardOptions] = useState<YardOptions>(DEFAULT_YARD_OPTIONS);
+  // The yard presets write concrete SiteModel data (fences, gates, drain…).
+  const site = useMemo(() => applyYardOptions(project.site, project.house, yardOptions), [project, yardOptions]);
+  const setYard = <K extends keyof YardOptions>(key: K, value: YardOptions[K]) =>
+    setYardOptions((o) => ({ ...o, [key]: value }));
+  // Bumped whenever geometry changes, so the static shadow map refreshes.
+  const geometryVersion = useMemo(() => JSON.stringify([showRoof, yardOptions]), [showRoof, yardOptions]);
 
   const errors = useMemo(() => validateProjectModel(project), [project]);
   const blockers = useMemo(() => buildBlockers(buildWallPieces(model)), [model]);
@@ -125,7 +133,7 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
                 {groupedPresets(id).map(({ group, presets }) => (
                   <optgroup key={group} label={group}>
                     {presets.map((p) => (
-                      <option key={p.id} value={p.id}>
+                      <option key={p.id} value={p.id} title={p.source}>
                         {p.label}
                       </option>
                     ))}
@@ -137,6 +145,27 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
           <p className={styles.hint} data-testid="texture-status" aria-live="polite">
             {pendingTextures.length > 0 ? `Generating ${pendingTextures.join(", ")} texture…` : "\u00a0"}
           </p>
+        </section>
+
+        <section aria-label="Yard">
+          <h2 className={styles.heading}>Yard</h2>
+          <YardSelect label="Lot" id="yard-lot" value={yardOptions.lot} choices={YARD_CHOICES.lot} onChange={(v) => setYard("lot", v)} />
+          <YardSelect label="Front fence" id="yard-front-fence" value={yardOptions.frontFence} choices={YARD_CHOICES.fence} onChange={(v) => setYard("frontFence", v)} />
+          <YardSelect label="Side & back fence" id="yard-boundary-fence" value={yardOptions.boundaryFence} choices={YARD_CHOICES.fence} onChange={(v) => setYard("boundaryFence", v)} />
+          <YardSelect label="Driveway gate" id="yard-gate" value={yardOptions.gate} choices={YARD_CHOICES.gate} onChange={(v) => setYard("gate", v)} />
+          <div className={styles.pair}>
+            <YardSelect label="Wall paint" id="yard-wall-color" value={yardOptions.wallColor} choices={YARD_CHOICES.wallColor} onChange={(v) => setYard("wallColor", v)} />
+            <YardSelect label="Steel paint" id="yard-steel-color" value={yardOptions.steelColor} choices={YARD_CHOICES.steelColor} onChange={(v) => setYard("steelColor", v)} />
+          </div>
+          <YardSelect label="Street drain" id="yard-drain" value={yardOptions.drain} choices={YARD_CHOICES.drain} onChange={(v) => setYard("drain", v)} />
+          <YardSelect
+            label="Driveway"
+            id="yard-driveway"
+            value={yardOptions.driveway}
+            choices={[{ id: "none", label: "No driveway" }, ...YARD_CHOICES.surface]}
+            onChange={(v) => setYard("driveway", v)}
+          />
+          <YardSelect label="Paths" id="yard-paths" value={yardOptions.paths} choices={YARD_CHOICES.surface} onChange={(v) => setYard("paths", v)} />
         </section>
 
         <section>
@@ -169,9 +198,9 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
           camera={{ fov: 50, near: 0.05, far: 1000, position: orbitPose.position }}
           gl={{ preserveDrawingBuffer: true, antialias: true }}
         >
-          <Lighting model={model} />
-          <StaticShadows version={showRoof ? 1 : 0} />
-          <SiteScene site={project.site} house={model} />
+          <Lighting model={model} lot={site.lot.polygon} />
+          <StaticShadows version={geometryVersion} />
+          <SiteScene site={site} house={model} />
 
           <HouseScene
             model={model}
@@ -231,10 +260,10 @@ function OrbitRig({ pose }: { pose: OrbitPose }) {
 
 /** Dev-only hook so the browser console / e2e checks can inspect the scene. */
 function DebugHandle({ mode }: { mode: ViewMode }) {
-  const { camera, scene, gl } = useThree();
+  const { camera, scene, gl, controls } = useThree();
   useEffect(() => {
-    (window as unknown as Record<string, unknown>).__houseViewer = { camera, scene, gl, mode };
-  }, [camera, scene, gl, mode]);
+    (window as unknown as Record<string, unknown>).__houseViewer = { camera, scene, gl, controls, mode };
+  }, [camera, scene, gl, controls, mode]);
   return null;
 }
 
@@ -244,7 +273,7 @@ function DebugHandle({ mode }: { mode: ViewMode }) {
  * every frame. It refreshes for the first few frames (while meshes mount)
  * and whenever `version` changes.
  */
-function StaticShadows({ version }: { version: number }) {
+function StaticShadows({ version }: { version: string }) {
   const gl = useThree((s) => s.gl);
   const warmup = useRef(0);
   useEffect(() => {
@@ -259,4 +288,31 @@ function StaticShadows({ version }: { version: number }) {
     }
   });
   return null;
+}
+
+function YardSelect<T extends string>({
+  label,
+  id,
+  value,
+  choices,
+  onChange,
+}: {
+  label: string;
+  id: string;
+  value: T;
+  choices: readonly { id: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <label className={styles.field} htmlFor={id}>
+      <span>{label}</span>
+      <select id={id} data-testid={id} value={value} onChange={(e) => onChange(e.target.value as T)}>
+        {choices.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }

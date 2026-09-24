@@ -61,3 +61,39 @@ def test_sample_project_has_site_and_house():
 
 def test_unknown_project_is_404():
     assert client.get("/api/projects/nope").status_code == 404
+
+
+def test_site_model_accepts_yard_features():
+    from app.models import SiteModel
+
+    site = SiteModel.model_validate(
+        {
+            "lot": {"polygon": [[0, 0], [15.24, 0], [15.24, 30.48], [0, 30.48]]},
+            "ground": {"finish": "grass"},
+            "apron": {"width": 0.6},
+            "walkways": [{"id": "w", "points": [[3, 0], [3, 5]], "width": 1.2, "finish": "pavers-brick-charcoal"}],
+            "groundLevel": -0.15,
+            "pavements": [{"id": "drive", "polygon": [[10, 0], [13, 0], [13, 6], [10, 6]], "finish": "concrete"}],
+            "fences": [
+                {
+                    "id": "front",
+                    "style": "block-grill",
+                    "points": [[0, 0], [15.24, 0]],
+                    "height": 1.8,
+                    "color": "#ece5d6",
+                    "accentColor": "#1f2326",
+                }
+            ],
+            "gates": [{"id": "g", "style": "grill-double", "fenceId": "front", "offset": 11.5, "width": 3.6, "color": "#1f2326"}],
+            "drain": {
+                "kind": "concrete",
+                "line": [[-40, -1.1], [55, -1.1]],
+                "width": 0.6,
+                "depth": 0.9,
+                "bridges": [{"id": "b", "offset": 51.5, "width": 4.0}],
+            },
+            "street": {"width": 6},
+        }
+    )
+    assert site.fences[0].style == "block-grill"
+    assert site.drain.bridges[0].width == 4.0

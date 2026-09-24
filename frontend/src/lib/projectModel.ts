@@ -38,14 +38,106 @@ export interface SiteModel {
   walkways: Walkway[];
   /** Elevation of the natural ground relative to the house floor (y = 0). */
   groundLevel: number;
+  /** Paved areas: driveway, yard slabs, parking. */
+  pavements?: Pavement[];
+  /** Fences / boundary walls, as polylines (usually along the lot line). */
+  fences?: FenceRun[];
+  /** Gates set into a fence run. */
+  gates?: Gate[];
+  /** The street-side drain in front of the lot, with its culvert "bridges". */
+  drain?: FrontDrain | null;
+  /** The road beyond the drain (context only). */
+  street?: { width: number } | null;
 }
+
+/**
+ * Site surface finishes. `concrete` is broom-finished concrete; `pavers-*`
+ * are interlocking concrete pavers in the shapes and colours sold locally
+ * (e.g. Bestcrete "Brick" 198×100 mm and "Pathway" 398×398 mm).
+ */
+export type SiteSurface =
+  | "concrete"
+  | "pavers-brick-charcoal"
+  | "pavers-brick-terracotta"
+  | "pavers-brick-sandstone"
+  | "pavers-brick-grey"
+  | "pavers-brick-mauve"
+  | "pavers-slab-grey"
+  | "pavers-slab-sandstone";
 
 export interface Walkway {
   id: string;
   /** Centreline, at least two points. */
   points: Vec2[];
   width: number;
-  finish: "concrete";
+  finish: SiteSurface;
+}
+
+export interface Pavement {
+  id: string;
+  polygon: Vec2[];
+  finish: SiteSurface;
+}
+
+/**
+ * Fence styles common in Guyana:
+ *  - chain-link: galvanized chain-link mesh (5 ft, 12.5 gauge) on pipe posts
+ *  - block-wall: plastered and painted concrete block wall with pillars
+ *  - block-grill: low block wall with steel "grill" panels above
+ *  - steel-grill: steel bar fence on square posts
+ *  - zinc-sheet: corrugated zinc sheets on wooden posts and rails
+ *  - wood-paling: vertical wooden palings on posts and rails
+ */
+export type FenceStyle = "chain-link" | "block-wall" | "block-grill" | "steel-grill" | "zinc-sheet" | "wood-paling";
+
+export interface FenceRun {
+  id: string;
+  style: FenceStyle;
+  /** Polyline along the fence line, at least two points. */
+  points: Vec2[];
+  /** Overall height in meters. */
+  height: number;
+  /** Paint colour for walls / steelwork (sRGB hex). */
+  color: string;
+  /** Colour of the steel grill on a block-grill fence. */
+  accentColor?: string;
+}
+
+/**
+ * Gate styles: steel grill double swing, sliding, single (pedestrian), solid
+ * sheet double swing, or just an opening in the fence (pillars, no leaves).
+ */
+export type GateStyle = "grill-double" | "grill-sliding" | "grill-single" | "solid-double" | "opening";
+
+export interface Gate {
+  id: string;
+  style: GateStyle;
+  /** Fence run the gate sits in. */
+  fenceId: string;
+  /** Distance along the fence polyline to the centre of the gate opening. */
+  offset: number;
+  /** Clear opening width. */
+  width: number;
+  color: string;
+}
+
+export interface FrontDrain {
+  /** Square concrete drain, or an unlined earth trench. */
+  kind: "concrete" | "earth";
+  /** Drain centreline (runs along the street, outside the lot). */
+  line: [Vec2, Vec2];
+  /** Width of the opening at the top (m). */
+  width: number;
+  depth: number;
+  /** Culvert "bridges" across the drain into the yard. */
+  bridges: Bridge[];
+}
+
+export interface Bridge {
+  id: string;
+  /** Distance along the drain line to the bridge centre. */
+  offset: number;
+  width: number;
 }
 
 /** Where the site plane sits if a project doesn't say (floor is 0.15 m up). */
@@ -65,6 +157,41 @@ export function validateSiteModel(site: SiteModel, house?: HouseModel): string[]
     ids.add(w.id);
     if (w.points.length < 2) errors.push(`Walkway "${w.id}" needs at least 2 points`);
     if (!(w.width > 0)) errors.push(`Walkway "${w.id}" must have a positive width`);
+  }
+
+  for (const p of site.pavements ?? []) {
+    if (ids.has(p.id)) errors.push(`Duplicate site id "${p.id}"`);
+    ids.add(p.id);
+    if (p.polygon.length < 3) errors.push(`Pavement "${p.id}" needs at least 3 points`);
+  }
+  const fences = new Map<string, FenceRun>();
+  for (const f of site.fences ?? []) {
+    if (ids.has(f.id)) errors.push(`Duplicate site id "${f.id}"`);
+    ids.add(f.id);
+    fences.set(f.id, f);
+    if (f.points.length < 2) errors.push(`Fence "${f.id}" needs at least 2 points`);
+    if (!(f.height > 0 && f.height <= 4)) errors.push(`Fence "${f.id}" height must be between 0 and 4 m`);
+  }
+  for (const g of site.gates ?? []) {
+    if (ids.has(g.id)) errors.push(`Duplicate site id "${g.id}"`);
+    ids.add(g.id);
+    const f = fences.get(g.fenceId);
+    if (!f) {
+      errors.push(`Gate "${g.id}" references unknown fence "${g.fenceId}"`);
+      continue;
+    }
+    const len = polylineLength(f.points);
+    if (!(g.width > 0) || g.offset - g.width / 2 < 0 || g.offset + g.width / 2 > len) {
+      errors.push(`Gate "${g.id}" does not fit on fence "${f.id}"`);
+    }
+  }
+  if (site.drain) {
+    const d = site.drain;
+    if (!(d.width > 0 && d.depth > 0)) errors.push("site.drain width and depth must be positive");
+    const len = Math.hypot(d.line[1][0] - d.line[0][0], d.line[1][1] - d.line[0][1]);
+    for (const b of d.bridges) {
+      if (!(b.width > 0) || b.offset < 0 || b.offset > len) errors.push(`Bridge "${b.id}" is not on the drain`);
+    }
   }
 
   if (house && lot.length >= 3) {
@@ -173,4 +300,12 @@ export function walkwayQuads(points: Vec2[], width: number): Vec2[][] {
     ]);
   }
   return quads;
+}
+
+export function polylineLength(points: Vec2[]): number {
+  let len = 0;
+  for (let i = 0; i + 1 < points.length; i++) {
+    len += Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]);
+  }
+  return len;
 }

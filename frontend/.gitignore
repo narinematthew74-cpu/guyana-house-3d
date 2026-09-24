@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Photo textures downloaded by "Get Photo Textures.cmd" (CC0, re-downloadable)
+/public/textures/

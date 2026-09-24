@@ -78,11 +78,65 @@ class Apron(BaseModel):
     width: float = Field(ge=0)
 
 
+SiteSurface = Literal[
+    "concrete",
+    "pavers-brick-charcoal",
+    "pavers-brick-terracotta",
+    "pavers-brick-sandstone",
+    "pavers-brick-grey",
+    "pavers-brick-mauve",
+    "pavers-slab-grey",
+    "pavers-slab-sandstone",
+]
+
+
 class Walkway(BaseModel):
     id: str
     points: list[Vec2] = Field(min_length=2)
     width: float = Field(gt=0)
-    finish: Literal["concrete"]
+    finish: SiteSurface
+
+
+class Pavement(BaseModel):
+    id: str
+    polygon: list[Vec2] = Field(min_length=3)
+    finish: SiteSurface
+
+
+class FenceRun(BaseModel):
+    id: str
+    style: Literal["chain-link", "block-wall", "block-grill", "steel-grill", "zinc-sheet", "wood-paling"]
+    points: list[Vec2] = Field(min_length=2)
+    height: float = Field(gt=0, le=4)
+    color: str
+    accentColor: Optional[str] = None
+
+
+class Gate(BaseModel):
+    id: str
+    style: Literal["grill-double", "grill-sliding", "grill-single", "solid-double", "opening"]
+    fenceId: str
+    offset: float = Field(ge=0)
+    width: float = Field(gt=0)
+    color: str
+
+
+class Bridge(BaseModel):
+    id: str
+    offset: float = Field(ge=0)
+    width: float = Field(gt=0)
+
+
+class FrontDrain(BaseModel):
+    kind: Literal["concrete", "earth"]
+    line: tuple[Vec2, Vec2]
+    width: float = Field(gt=0)
+    depth: float = Field(gt=0)
+    bridges: list[Bridge]
+
+
+class Street(BaseModel):
+    width: float = Field(gt=0)
 
 
 class SiteModel(BaseModel):
@@ -93,6 +147,11 @@ class SiteModel(BaseModel):
     apron: Apron
     walkways: list[Walkway]
     groundLevel: float = Field(le=0)
+    pavements: Optional[list[Pavement]] = None
+    fences: Optional[list[FenceRun]] = None
+    gates: Optional[list[Gate]] = None
+    drain: Optional[FrontDrain] = None
+    street: Optional[Street] = None
 
 
 class ProjectFile(BaseModel):

@@ -39,7 +39,12 @@ export type Finish =
       /** 0 = new sheet, 1 = heavily weathered (streaks, white rust / chalking). */
       weathering: number;
     }
-  | { kind: "paint"; texture: "smooth" | "troweltex" }
+  | {
+      kind: "paint";
+      texture: "smooth" | "troweltex";
+      /** Troweltex grade (Harris sells fine, medium and coarse). */
+      grade?: "fine" | "medium" | "coarse";
+    }
   | {
       kind: "concrete";
       /** false = outdoor broom-finished concrete (apron, walkways, steps). */
@@ -48,12 +53,22 @@ export type Finish =
   | { kind: "grass" }
   | {
       kind: "tile";
-      /** Tile edge length in meters (0.6 for 60×60 cm porcelain). */
-      tileSize: number;
+      /** Tile size in meters: 0.6 for 60×60 cm, or [0.2, 1.2] for a 20×120 cm plank. */
+      tileSize: number | [number, number];
       groutColor: string;
-      pattern: "plain" | "speckle" | "marble";
+      /** "block" = cast concrete units (exposed block walls). */
+      pattern: "plain" | "speckle" | "marble" | "stone" | "wood" | "block";
+      /** Row offset as a fraction of the tile length (0.5 = half bond for planks). */
+      stagger?: 0 | 0.5 | 0.33;
     }
-  | { kind: "wood"; boardWidth: number };
+  | { kind: "wood"; boardWidth: number }
+  | {
+      kind: "pavers";
+      /** Bestcrete-style "Brick" (198×100 mm, half bond) or "Pathway" slab (398×398 mm). */
+      pattern: "brick" | "slab";
+      jointColor: string;
+    }
+  | { kind: "asphalt" };
 
 /** Base appearance shared with the preset (color is sRGB hex). */
 export interface Appearance {
@@ -91,7 +106,7 @@ export function generateTextureSet(
       return roofSheet(finish, appearance, size, seed);
     case "paint":
       return finish.texture === "troweltex"
-        ? troweltex(appearance, size, seed)
+        ? troweltex(appearance, size, seed, finish.grade ?? "coarse")
         : smoothPaint(appearance, size, seed);
     case "concrete":
       return finish.polished === false
@@ -100,7 +115,39 @@ export function generateTextureSet(
     case "grass":
       return grass(appearance, size, seed);
     case "tile":
-      return ceramicTile(finish, appearance, size, seed);
+      return tiles(
+        {
+          size: typeof finish.tileSize === "number" ? [finish.tileSize, finish.tileSize] : finish.tileSize,
+          joint: finish.groutColor,
+          pattern: finish.pattern === "block" ? "paver" : finish.pattern,
+          stagger: finish.stagger ?? 0,
+          jointWidth: 0.003,
+          bevel: 0.0025,
+          bevelDepth: 0.0008,
+          toneVariation: finish.pattern === "wood" ? 0.12 : 0.025,
+        },
+        appearance,
+        size,
+        seed,
+      );
+    case "pavers":
+      return tiles(
+        {
+          size: finish.pattern === "brick" ? [0.198, 0.1] : [0.398, 0.398],
+          joint: finish.jointColor,
+          pattern: "paver",
+          stagger: finish.pattern === "brick" ? 0.5 : 0,
+          jointWidth: 0.004,
+          bevel: 0.006,
+          bevelDepth: 0.004,
+          toneVariation: 0.1,
+        },
+        appearance,
+        size,
+        seed,
+      );
+    case "asphalt":
+      return asphalt(appearance, size, seed);
     case "wood":
       return woodBoards(finish, appearance, size, seed);
   }
@@ -250,12 +297,20 @@ function smoothPaint(a: Appearance, size: number, seed: number): TextureSet {
   };
 }
 
-function troweltex(a: Appearance, size: number, seed: number): TextureSet {
-  // Coarse textured coating: sand-sized aggregate plus trowel/roller ridges.
+function troweltex(
+  a: Appearance,
+  size: number,
+  seed: number,
+  grade: "fine" | "medium" | "coarse",
+): TextureSet {
+  // Textured coating: sand-sized aggregate plus trowel/roller ridges.
+  // Coarse ≈ 3.6 mm grains, medium ≈ 2.5 mm, fine ≈ 1.6 mm with less relief.
   const w = size;
   const h = size;
   const tile = 0.8;
-  const grains = cellular(w, h, 220, 220, seed + 21); // ~3.6 mm grains
+  const cells = grade === "coarse" ? 220 : grade === "medium" ? 320 : 480;
+  const relief = grade === "coarse" ? 1 : grade === "medium" ? 0.7 : 0.45;
+  const grains = cellular(w, h, cells, cells, seed + 21);
   const swirl = fbm(w, h, 10, 14, 5, 0.55, seed + 22);
   const ridgeNoise = fbm(w, h, 24, 8, 4, 0.5, seed + 23);
   const cloud = fbm(w, h, 4, 4, 3, 0.5, seed + 24);
@@ -264,7 +319,7 @@ function troweltex(a: Appearance, size: number, seed: number): TextureSet {
   for (let i = 0; i < w * h; i++) {
     const grain = 1 - smoothstep(0, 0.9, grains.f1[i]); // dome per grain
     const ridge = 1 - Math.abs(Math.sin((swirl[i] * 7 + ridgeNoise[i] * 3) * Math.PI));
-    height[i] = grain * 0.0011 * (0.6 + grains.cellValue[i] * 0.8) + ridge * 0.0012;
+    height[i] = (grain * 0.0011 * (0.6 + grains.cellValue[i] * 0.8) + ridge * 0.0012) * relief;
   }
   const { min, max } = range(height);
   const color = new Uint8Array(w * h * 4);
@@ -397,81 +452,200 @@ function grass(a: Appearance, size: number, seed: number): TextureSet {
   };
 }
 
-function ceramicTile(
-  f: Extract<Finish, { kind: "tile" }>,
-  a: Appearance,
-  size: number,
-  seed: number,
-): TextureSet {
-  // One texture holds a 4×4 block of tiles so neighbours differ slightly
-  // without an obvious repeat.
-  const tilesPer = 4;
+interface TileLayout {
+  /** Tile / paver size [along u, along v] in meters. */
+  size: [number, number];
+  joint: string;
+  pattern: "plain" | "speckle" | "marble" | "stone" | "wood" | "paver";
+  stagger: 0 | 0.5 | 0.33;
+  jointWidth: number;
+  bevel: number;
+  bevelDepth: number;
+  toneVariation: number;
+}
+
+/**
+ * Rectangular tiles, planks or pavers with joints, bevelled edges and
+ * per-unit tone variation. One texture covers roughly 2.4 m so neighbouring
+ * units differ without an obvious repeat; rows can be offset (half bond).
+ */
+function tiles(t: TileLayout, a: Appearance, size: number, seed: number): TextureSet {
+  const [tw, th] = t.size;
+  const nu = Math.max(1, Math.round(2.4 / tw));
+  let nv = Math.max(1, Math.round(2.4 / th));
+  // Keep the row offset periodic across the texture.
+  if (t.stagger === 0.5 && nv % 2) nv += 1;
+  if (t.stagger === 0.33) nv = Math.max(3, Math.round(nv / 3) * 3);
   const w = size;
   const h = size;
-  const tile = f.tileSize * tilesPer;
-  const px = w / tilesPer;
-  const grout = 0.003; // 3 mm joint
-  const bevel = 0.0025;
-  const mPerPx = tile / w;
+  const tileU = nu * tw;
+  const tileV = nv * th;
+  const mu = tileU / w;
+  const mv = tileV / h;
   const base = hexToRgb(a.color);
-  const groutRgb = hexToRgb(f.groutColor);
+  const jointRgb = hexToRgb(t.joint);
   const cloud = fbm(w, h, 8, 8, 5, 0.5, seed + 41);
   const turb = fbm(w, h, 3, 3, 4, 0.45, seed + 42);
-  const speck = cellular(w, h, Math.round(tile / 0.004), Math.round(tile / 0.004), seed + 43);
+  const grain = fbm(w, h, 6, 90, 5, 0.55, seed + 45); // long streaks along u
+  const speck = cellular(w, h, Math.round(tileU / 0.004), Math.round(tileV / 0.004), seed + 43);
   const rng = mulberry32(seed + 44);
-  const tileShade = Array.from({ length: tilesPer * tilesPer }, () => 1 + (rng() - 0.5) * 0.025);
-  const tileAngle = Array.from({ length: tilesPer * tilesPer }, () => rng() * Math.PI);
+  const count = nu * nv;
+  const tone = Array.from({ length: count }, () => 1 + (rng() - 0.5) * 2 * t.toneVariation);
+  const angle = Array.from({ length: count }, () => rng() * Math.PI);
+  const phase = Array.from({ length: count }, () => rng() * 10);
 
   const height = new Float32Array(w * h);
   const color = new Uint8Array(w * h * 4);
   const orm = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) {
+    const yw = (y + 0.5) * mv;
+    const row = Math.min(nv - 1, Math.floor(yw / th));
+    const shift = ((row * t.stagger) % 1) * tw;
+    const ly = yw - row * th;
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
-      const tx = Math.floor(x / px);
-      const ty = Math.floor(y / px);
-      const lx = (x - tx * px + 0.5) * mPerPx;
-      const ly = (y - ty * px + 0.5) * mPerPx;
-      const edge = Math.min(lx, ly, f.tileSize - lx, f.tileSize - ly) - grout / 2;
-      const t = ty * tilesPer + tx;
+      const xs = mod((x + 0.5) * mu - shift, tileU);
+      const col = Math.min(nu - 1, Math.floor(xs / tw));
+      const lx = xs - col * tw;
+      const edge = Math.min(lx, ly, tw - lx, th - ly) - t.jointWidth / 2;
+      const id = row * nu + col;
       if (edge <= 0) {
-        const s = 0.95 + cloud[i] * 0.1;
-        writeRgb(color, i, groutRgb[0] * s, groutRgb[1] * s, groutRgb[2] * s);
-        writeOrm(orm, i, 0.9, 0);
-        height[i] = -0.0015;
+        const s = 0.93 + cloud[i] * 0.12;
+        writeRgb(color, i, jointRgb[0] * s, jointRgb[1] * s, jointRgb[2] * s);
+        writeOrm(orm, i, 0.92, 0);
+        height[i] = -t.bevelDepth * 1.5;
         continue;
       }
-      let shade = tileShade[t] + (cloud[i] - 0.5) * 0.04;
+      let shade = tone[id] + (cloud[i] - 0.5) * 0.04;
       let r = base[0];
       let g = base[1];
       let b = base[2];
-      if (f.pattern === "marble") {
-        const ang = tileAngle[t];
-        const coord = (lx * Math.cos(ang) + ly * Math.sin(ang)) / f.tileSize;
-        const vein = Math.abs(Math.sin((coord * 2 + turb[i] * 1.6) * Math.PI));
-        // Thin grey veins with a soft cloudy halo, like printed marble-look porcelain.
-        const v = 1 - smoothstep(0.0, 0.05, vein);
-        const soft = 1 - smoothstep(0.0, 0.45, vein);
-        shade -= v * 0.16 + soft * 0.07 + (turb[i] - 0.5) * 0.05;
-        r = mix(r, r * 0.97, soft);
-        g = mix(g, g * 0.975, soft);
-      } else if (f.pattern === "speckle") {
-        const cv = speck.cellValue[i];
-        if (speck.f1[i] < 0.3 && cv > 0.8) shade -= 0.18 * (cv - 0.8) * 5;
+      let rough = a.roughness + (cloud[i] - 0.5) * 0.04;
+      switch (t.pattern) {
+        case "marble": {
+          const ang = angle[id];
+          const coord = (lx * Math.cos(ang) + ly * Math.sin(ang)) / Math.max(tw, th);
+          const vein = Math.abs(Math.sin((coord * 2 + turb[i] * 1.6) * Math.PI));
+          const v = 1 - smoothstep(0.0, 0.05, vein);
+          const soft = 1 - smoothstep(0.0, 0.45, vein);
+          shade -= v * 0.16 + soft * 0.07 + (turb[i] - 0.5) * 0.05;
+          r = mix(r, r * 0.97, soft);
+          g = mix(g, g * 0.975, soft);
+          break;
+        }
+        case "speckle": {
+          const cv = speck.cellValue[i];
+          if (speck.f1[i] < 0.3 && cv > 0.8) shade -= 0.18 * (cv - 0.8) * 5;
+          break;
+        }
+        case "stone": {
+          // Printed stone look: cloudy mottling with darker patches.
+          shade += (turb[i] - 0.5) * 0.18 + (cloud[i] - 0.5) * 0.06;
+          if (speck.f1[i] < 0.25 && speck.cellValue[i] > 0.9) shade -= 0.1;
+          break;
+        }
+        case "wood": {
+          // Wood-look porcelain plank: grain streaks along the plank.
+          const rings = 0.5 + 0.5 * Math.sin((grain[i] * 12 + phase[id] + (ly / th) * 1.5) * Math.PI);
+          shade *= 0.88 + rings * 0.1 + (grain[i] - 0.5) * 0.1;
+          break;
+        }
+        case "paver": {
+          // Cast concrete: pitted aggregate texture, slightly rough.
+          const pit = speck.f1[i] < 0.18 && speck.cellValue[i] > 0.75 ? 1 : 0;
+          shade += (turb[i] - 0.5) * 0.1 - pit * 0.12;
+          rough += pit * 0.05;
+          break;
+        }
       }
       writeRgb(color, i, r * shade, g * shade, b * shade);
-      writeOrm(orm, i, a.roughness + (cloud[i] - 0.5) * 0.04, 0);
-      height[i] = smoothstep(0, bevel, edge) * 0.0008;
+      writeOrm(orm, i, rough, 0);
+      height[i] = smoothstep(0, t.bevel, edge) * t.bevelDepth - (t.pattern === "paver" ? (1 - speck.f1[i]) * 0.0002 : 0);
     }
+  }
+  return {
+    width: w,
+    height: h,
+    tileMeters: [tileU, tileV],
+    color,
+    normal: heightToNormal(height, w, h, mu, mv, 1),
+    orm,
+  };
+}
+
+function asphalt(a: Appearance, size: number, seed: number): TextureSet {
+  // Road surface: dark binder with light aggregate showing through.
+  const w = size;
+  const h = size;
+  const tile = 2.0;
+  const stones = cellular(w, h, 300, 300, seed + 81); // ~6.7 mm stones
+  const mottle = fbm(w, h, 5, 5, 5, 0.55, seed + 82);
+  const fine = fbm(w, h, 200, 200, 2, 0.5, seed + 83);
+  const base = hexToRgb(a.color);
+  const height = new Float32Array(w * h);
+  const color = new Uint8Array(w * h * 4);
+  const orm = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const stone = 1 - smoothstep(0.2, 0.6, stones.f1[i]);
+    const light = stones.cellValue[i] > 0.55 ? stone * (0.25 + stones.cellValue[i] * 0.35) : 0;
+    const shade = 1 + (mottle[i] - 0.5) * 0.25 + (fine[i] - 0.5) * 0.1 + light;
+    writeRgb(color, i, base[0] * shade, base[1] * shade, base[2] * shade);
+    writeOrm(orm, i, a.roughness - light * 0.2, 0);
+    height[i] = stone * 0.0015;
   }
   return {
     width: w,
     height: h,
     tileMeters: [tile, tile],
     color,
-    normal: heightToNormal(height, w, h, mPerPx, mPerPx, 1),
+    normal: heightToNormal(height, w, h, tile / w, tile / h, 1),
     orm,
   };
+}
+
+/**
+ * Chain-link mesh (≈50 mm diamonds, 12.5 gauge ≈ 2.5 mm wire) as a colour
+ * texture with alpha, for an alpha-tested vertical panel.
+ */
+export function generateChainLink(size = 256, color = "#b8bcbf"): TextureSet {
+  const pitch = 0.05;
+  const cells = 4;
+  const tile = pitch * cells;
+  const w = size;
+  const h = size;
+  const m = tile / w;
+  const wire = 0.0013; // half the wire thickness
+  const base = hexToRgb(color);
+  const out = new Uint8Array(w * h * 4);
+  const normal = new Uint8Array(w * h * 4);
+  const orm = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const X = (x + 0.5) * m;
+      const Y = (y + 0.5) * m;
+      // Distances to the two families of diagonal wires.
+      const d1 = Math.abs(mod(X + Y + pitch / 2, pitch) - pitch / 2) / Math.SQRT2;
+      const d2 = Math.abs(mod(X - Y + pitch / 2, pitch) - pitch / 2) / Math.SQRT2;
+      const d = Math.min(d1, d2);
+      const on = d < wire;
+      // Round wire: normal tilts across the wire.
+      const t = on ? d / wire : 0;
+      const nz = Math.sqrt(Math.max(0, 1 - t * t));
+      const shade = on ? 0.75 + 0.25 * nz : 0;
+      const o = i * 4;
+      out[o] = toByte(base[0] * shade);
+      out[o + 1] = toByte(base[1] * shade);
+      out[o + 2] = toByte(base[2] * shade);
+      out[o + 3] = on ? 255 : 0;
+      normal[o] = 128;
+      normal[o + 1] = 128;
+      normal[o + 2] = 255;
+      normal[o + 3] = 255;
+      writeOrm(orm, i, 0.45, 0.8);
+    }
+  }
+  return { width: w, height: h, tileMeters: [tile, tile], color: out, normal, orm };
 }
 
 function woodBoards(
