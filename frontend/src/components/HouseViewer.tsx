@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { HouseModel, Vec2 } from "@/lib/houseModel";
@@ -22,16 +23,15 @@ import {
 } from "@/lib/placement";
 import { type TerrainData, flatTerrain, terrainProviderFor } from "@/lib/terrain";
 import { boundsCenter, buildBlockers, buildRoof, buildWallPieces, spawnPoint } from "@/lib/geometry";
-import {
-  DEFAULT_SELECTION,
-  type MaterialSelection,
-  type Surface,
-  groupedPresets,
-} from "@/lib/materials";
+import { type Surface, groupedPresets } from "@/lib/materials";
+import { effectiveMaterials, effectiveYard } from "@/lib/projectDocument";
+import type { CameraPose } from "@/lib/projectRepository";
+import type { Surroundings } from "@/lib/surroundings";
 import { HouseScene } from "./HouseScene";
 import { Lighting } from "./Lighting";
 import { SiteScene } from "./SiteScene";
-import { DEFAULT_YARD_OPTIONS, YARD_CHOICES, type YardOptions, applyYardOptions } from "@/lib/yardPresets";
+import { YARD_CHOICES, type YardOptions, applyYardOptions } from "@/lib/yardPresets";
+import { SurroundingsScene } from "./SurroundingsScene";
 import { WalkControls } from "./WalkControls";
 import { SiteOverlay } from "./SiteOverlay";
 import { SitePanel } from "./SitePanel";
@@ -47,42 +47,57 @@ const SURFACES: { id: Surface; label: string }[] = [
 
 interface HouseViewerProps {
   project: ProjectModel;
-  /** Called when the viewer edits the site (e.g. moves the house). */
-  onSiteChange?: (site: SiteModel) => void;
+  /** Called with the updated project when the viewer edits it (placement, materials, yard, surroundings). */
+  onProjectChange?: (project: ProjectModel) => void;
   /** False while another view (the map) is shown: rendering pauses, state stays. */
   active?: boolean;
+  /** Saved camera (presentation state) to start from, if any. */
+  initialCamera?: CameraPose | null;
+  /** Called when the user finishes moving the orbit camera. */
+  onCameraChange?: (pose: CameraPose) => void;
 }
 
-export function HouseViewer({ project, onSiteChange, active = true }: HouseViewerProps) {
+export function HouseViewer({ project, onProjectChange, active = true, initialCamera = null, onCameraChange }: HouseViewerProps) {
   const model = project.house;
   const placement = sitePlacement(project.site);
   const frontBearing = siteFrontBearing(project.site);
   const [mode, setMode] = useState<ViewMode>("orbit");
-  const [materials, setMaterials] = useState<MaterialSelection>(DEFAULT_SELECTION);
   const [showRoof, setShowRoof] = useState(true);
   const [pendingTextures, setPendingTextures] = useState<Surface[]>([]);
-  const [yardOptions, setYardOptions] = useState<YardOptions>(DEFAULT_YARD_OPTIONS);
+  // Finishes and yard choices live in the ProjectModel (so they are saved);
+  // unknown saved ids render as the defaults (see projectDocument.ts).
+  const materials = useMemo(() => effectiveMaterials(project), [project]);
+  const yardOptions = useMemo(() => effectiveYard(project), [project]);
   // The yard presets write concrete SiteModel data (fences, gates, drain…).
-  const site = useMemo(() => applyYardOptions(project.site, project.house, yardOptions), [project, yardOptions]);
+  const site = useMemo(() => {
+    const resolved = applyYardOptions(project.site, project.house, yardOptions);
+    // With real surroundings loaded, the real roads replace the stand-in street.
+    return resolved.surroundings ? { ...resolved, street: null } : resolved;
+  }, [project, yardOptions]);
   const terrain = useTerrain(project.site, site.lot.polygon);
   const [showSurvey, setShowSurvey] = useState(true);
+  const [showSurroundings, setShowSurroundings] = useState(true);
   const [placementNote, setPlacementNote] = useState<string | null>(null);
+  const update = (next: ProjectModel) => onProjectChange?.(next);
   /** Apply a new house placement if the house still fits the lot. */
   const placeHouse = (next: HousePlacement) => {
-    if (!onSiteChange) return;
+    if (!onProjectChange) return;
     if (!houseFitsLot(model, next, site.lot.polygon)) {
       setPlacementNote("Not moved: the house would cross the lot boundary.");
       return;
     }
     setPlacementNote(null);
-    onSiteChange({ ...project.site, housePlacement: next });
+    update({ ...project, site: { ...project.site, housePlacement: next } });
   };
   const setYard = <K extends keyof YardOptions>(key: K, value: YardOptions[K]) =>
-    setYardOptions((o) => ({ ...o, [key]: value }));
+    update({ ...project, yard: { ...(project.yard ?? yardOptions), [key]: value } });
+  const setMaterial = (surface: Surface, id: string) =>
+    update({ ...project, finishes: { materials: { ...materials, ...(project.finishes?.materials ?? {}), [surface]: id } } });
+  const setSurroundings = (surroundings: Surroundings | null) => update({ ...project, site: { ...project.site, surroundings } });
   // Bumped whenever geometry changes, so the static shadow map refreshes.
   const geometryVersion = useMemo(
-    () => JSON.stringify([showRoof, yardOptions, placement, frontBearing, showSurvey]),
-    [showRoof, yardOptions, placement, frontBearing, showSurvey],
+    () => JSON.stringify([showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings?.retrievedAt ?? null]),
+    [showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings],
   );
 
   const errors = useMemo(() => validateProjectModel(project), [project]);
@@ -92,6 +107,14 @@ export function HouseViewer({ project, onSiteChange, active = true }: HouseViewe
     return { position: houseToSite(s.position, placement), yaw: houseYawToSite(s.yaw, placement) };
   }, [model, placement]);
   const orbitPose = useMemo(() => defaultOrbitPose(model, placement), [model, placement]);
+  // The last orbit camera (presentation state), per site: a new parcel re-frames the view.
+  const [lastPose, setLastPose] = useState<{ key: string; pose: OrbitPose } | null>(
+    initialCamera ? { key: project.site.parcel?.id ?? "local", pose: initialCamera } : null,
+  );
+  const onOrbitEnd = (pose: OrbitPose) => {
+    setLastPose({ key: project.site.parcel?.id ?? "local", pose });
+    onCameraChange?.(pose);
+  };
   // Re-frame the orbit camera only when the site itself changes, not on every house nudge.
   const orbitKey = project.site.parcel?.id ?? "local";
 
@@ -134,11 +157,14 @@ export function HouseViewer({ project, onSiteChange, active = true }: HouseViewe
           house={model}
           lot={site.lot.polygon}
           terrain={terrain}
-          editable={Boolean(onSiteChange)}
+          editable={Boolean(onProjectChange)}
           onPlace={placeHouse}
           note={placementNote}
           showSurvey={showSurvey}
           onShowSurvey={setShowSurvey}
+          showSurroundings={showSurroundings}
+          onShowSurroundings={setShowSurroundings}
+          onSurroundings={setSurroundings}
         />
 
         <section>
@@ -182,7 +208,7 @@ export function HouseViewer({ project, onSiteChange, active = true }: HouseViewe
               <select
                 value={materials[id]}
                 data-testid={`material-${id}`}
-                onChange={(e) => setMaterials((m) => ({ ...m, [id]: e.target.value }))}
+                onChange={(e) => setMaterial(id, e.target.value)}
               >
                 {groupedPresets(id).map(({ group, presets }) => (
                   <optgroup key={group} label={group}>
@@ -262,6 +288,9 @@ export function HouseViewer({ project, onSiteChange, active = true }: HouseViewe
           <Lighting model={model} lot={site.lot.polygon} placement={placement} frontBearing={frontBearing} />
           <StaticShadows version={geometryVersion} />
           <SiteScene site={site} house={model} placement={placement} terrain={terrain} />
+          {showSurroundings && project.site.surroundings && (
+            <SurroundingsScene surroundings={project.site.surroundings} groundLevel={site.groundLevel} />
+          )}
           {showSurvey && (
             <SiteOverlay
               site={site}
@@ -287,13 +316,18 @@ export function HouseViewer({ project, onSiteChange, active = true }: HouseViewe
           </group>
 
           {mode === "orbit" ? (
-            <OrbitRig key={orbitKey} pose={orbitPose} />
+            <OrbitRig key={orbitKey} pose={lastPose?.key === orbitKey ? lastPose.pose : orbitPose} onEnd={onOrbitEnd} />
           ) : (
             <WalkControls start={spawn} blockers={blockers} />
           )}
           {process.env.NODE_ENV !== "production" && <DebugHandle mode={mode} />}
         </Canvas>
         {mode === "walk" && <div className={styles.crosshair} aria-hidden />}
+        {showSurroundings && project.site.surroundings && (
+          <p className={styles.attribution} data-testid="surroundings-attribution">
+            {project.site.surroundings.attribution} · heights approximate
+          </p>
+        )}
       </div>
     </div>
   );
@@ -320,9 +354,18 @@ function defaultOrbitPose(model: HouseModel, placement: HousePlacement): OrbitPo
  * rig is re-keyed for a new site). Later pose changes — e.g. nudging the
  * house — don't move the camera.
  */
-function OrbitRig({ pose: latestPose }: { pose: OrbitPose }) {
+function OrbitRig({ pose: latestPose, onEnd }: { pose: OrbitPose; onEnd?: (pose: OrbitPose) => void }) {
   const [pose] = useState(latestPose);
   const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3 } | null;
+  const round = (v: number) => Math.round(v * 1000) / 1000;
+  const handleEnd = () => {
+    if (!onEnd || !controls) return;
+    onEnd({
+      position: camera.position.toArray().map(round) as [number, number, number],
+      target: controls.target.toArray().map(round) as [number, number, number],
+    });
+  };
   useLayoutEffect(() => {
     camera.position.set(...pose.position);
     camera.lookAt(...pose.target);
@@ -334,7 +377,8 @@ function OrbitRig({ pose: latestPose }: { pose: OrbitPose }) {
       enableDamping
       maxPolarAngle={Math.PI / 2 - 0.05}
       minDistance={2}
-      maxDistance={60}
+      maxDistance={140}
+      onEnd={handleEnd}
     />
   );
 }

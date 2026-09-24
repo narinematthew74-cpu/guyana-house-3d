@@ -10,6 +10,7 @@ before any public or commercial launch, because providers change them.
 | Map library | [Leaflet](https://leafletjs.com) 1.9.4 (npm `leaflet`) | BSD-2-Clause | No | Yes |
 | Base map tiles (dev default) | OpenStreetMap Standard tiles, `tile.openstreetmap.org` | Data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright); service under the [OSMF Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) | No | Allowed but **not recommended**: no SLA, and access can be withdrawn |
 | Place search | Nominatim (public OSMF instance) through our `/api/geocode` route | Data ODbL; service under the [Nominatim Usage Policy](https://operations.osmfoundation.org/policies/nominatim/) | No | Limited: max 1 req/s, no autocomplete, no bulk geocoding |
+| Surroundings (3D context) | OpenStreetMap buildings + roads via the public Overpass API, through our `/api/osm-context` route | Data ODbL ("© OpenStreetMap contributors"); Overpass instance usage guidance | No | Public instance: light use only; commercial use should self-host or use a paid Overpass |
 | Parcels | **Demo only** (`DEMO-001`, made-up test coordinates) | n/a — our own test data | n/a | n/a |
 | Terrain | **Flat placeholder only** | n/a | n/a | n/a |
 | Town quick-jump list | Town-centre coordinates to ~1 km (degrees/minutes) | Public facts, used only to move the map | n/a | n/a |
@@ -93,15 +94,43 @@ mainly around geocoding must run their own.
 Without a server (for example the static web-link build) search shows
 "Search is unavailable", and the town quick-jump buttons still work.
 
+## Surroundings (neighbouring buildings and roads in 3D)
+
+**Choice:** OpenStreetMap data from the Overpass API. The alternative, Google Photorealistic 3D Tiles, was
+considered and not used. It needs a Google Cloud key with billing, and its terms forbid storing, caching or
+recreating the models ("3D objects aren't extracted, traced, or otherwise derived … from Photorealistic 3D
+Tiles"). Its detailed coverage of Georgetown is also unconfirmed.
+
+How the app uses Overpass:
+
+- **Only on a user action.** Nothing loads until **Load surroundings** is clicked.
+- **Through our server route.** `/api/osm-context` sends one query at a time with an identifying `User-Agent`,
+  caches for 24 h, and is limited to a radius of 250 m or less inside Guyana.
+- **Usage limits.** The Overpass wiki gives guidance of under 10,000 queries and under 1 GB per day. Pause on
+  429/504 responses. Commercial use should self-host or use a paid instance. Set `OVERPASS_URL` to switch.
+- **ODbL data is stored in the project** (site-frame metres). The app always shows "© OpenStreetMap
+  contributors (ODbL)" with it in the 3D view and records the retrieval date. Before *publicly distributing*
+  data derived from OSM, check the ODbL share-alike terms.
+
+Accuracy:
+
+- **Buildings** are plain massing blocks.
+- **Heights** come from `height` or `building:levels` × 3 m when mapped. Otherwise they are **estimated at
+  6 m** (two storeys). The panel counts how many of each.
+- **Road widths** are typical values for each road class, not measurements.
+- Mapped buildings that overlap the project's lot are hidden, and counted.
+- Missing buildings in OSM do not mean a plot is empty.
+
 ## Parcels (lot boundaries)
 
 **There is no official parcel data in this app.**
 
-- `DEMO-001` is a 50 × 100 ft rectangle at arbitrary coordinates in central
-  Georgetown, facing an arbitrary bearing (20°). It is **not** a surveyed lot,
-  **not** government-allocated, and may overlap real property on the map. The
-  UI labels it **DEMO LOCATION** everywhere it appears (map, tooltips, 3D
-  scene, panels).
+- `DEMO-001` is a 50 × 100 ft rectangle at made-up coordinates in central Georgetown.
+  - Its frontage is lined up with a real mapped street (Bent Street in OpenStreetMap, facing 14.5°), so the
+    loaded surroundings line up around it.
+  - The lot itself is invented. It is **not** a surveyed lot and **not** government-allocated.
+  - It overlaps real mapped houses. In 3D those are hidden, and the panel says how many.
+  - The UI labels it **DEMO LOCATION** everywhere it appears: map, tooltips, 3D scene and panels.
 - What we found about Guyanese sources (24 Sep 2026):
   - The **Guyana Lands & Surveys Commission (GL&SC)** offers GIS,
     georeferencing and map/plan services on request, for a fee.

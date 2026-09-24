@@ -58,9 +58,12 @@ export interface ParcelProvider {
 const FT = 0.3048;
 
 /**
- * DEMO-001: a 50 × 100 ft rectangle (the common house-lot size) at arbitrary
- * test coordinates in Georgetown. It may overlap real property on the map —
- * it is only a stand-in for exercising the map → 3D pipeline.
+ * DEMO-001: a 50 × 100 ft rectangle (the common house-lot size) at made-up
+ * test coordinates in Georgetown. Its frontage is lined up with a real
+ * mapped street (Bent Street, per OpenStreetMap, bearing ≈ 104.5°) so the
+ * loaded surroundings make sense around it — but the lot itself is invented:
+ * it overlaps real mapped houses (those are hidden in 3D and counted). It is
+ * only a stand-in for exercising the map → 3D pipeline.
  */
 export const DEMO_001: ParcelRecord = {
   id: "DEMO-001",
@@ -69,15 +72,15 @@ export const DEMO_001: ParcelRecord = {
   source: { name: "Development test data (not a survey, not government data)" },
   frontage: 50 * FT,
   depth: 100 * FT,
-  notes: "Arbitrary coordinates for development. Not a real, surveyed or allocated parcel.",
+  notes: "Made-up lot for development, lined up with a real street. Not a real, surveyed or allocated parcel.",
   location: {
     crs: "EPSG:4326",
-    // Front-right corner of the lot (seen from the street), central Georgetown.
-    origin: { lat: 6.8045, lon: -58.1553 },
+    // Front-right corner of the lot (seen from the street), ~6.5 m from the street centreline.
+    origin: { lat: 6.804237, lon: -58.154885 },
     elevation: null,
   },
-  // The street frontage faces north-north-east (arbitrary, for testing orientation).
-  orientation: { frontBearing: 20, source: "demo" },
+  // The frontage faces NNE, square to the street (street bearing 104.5° − 90°).
+  orientation: { frontBearing: 14.5, source: "demo" },
   boundary: [
     [0, 0],
     [50 * FT, 0],

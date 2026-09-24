@@ -195,6 +195,40 @@ class ParcelInfo(BaseModel):
         return self
 
 
+class SurroundingBuilding(BaseModel):
+    id: str
+    footprint: list[Vec2] = Field(min_length=3)
+    height: float = Field(gt=0)
+    heightSource: Literal["height-tag", "levels-tag", "estimate"]
+
+
+class SurroundingRoad(BaseModel):
+    id: str
+    kind: str
+    name: Optional[str] = None
+    width: float = Field(gt=0)
+    points: list[Vec2] = Field(min_length=2)
+
+
+class SurroundingsBasis(BaseModel):
+    origin: LatLon
+    frontBearing: float
+
+
+class Surroundings(BaseModel):
+    """Neighbouring buildings/roads from OpenStreetMap (ODbL), in site-frame metres."""
+
+    source: Literal["openstreetmap"]
+    licence: Literal["ODbL-1.0"]
+    attribution: str
+    retrievedAt: str
+    radius: float = Field(gt=0)
+    basis: SurroundingsBasis
+    buildings: list[SurroundingBuilding]
+    roads: list[SurroundingRoad]
+    hiddenInLot: int = Field(ge=0)
+
+
 class SiteModel(BaseModel):
     """Mirror of frontend/src/lib/projectModel.ts (site frame; see docs/COORDINATES.md)."""
 
@@ -213,6 +247,33 @@ class SiteModel(BaseModel):
     housePlacement: Optional[HousePlacement] = None
     terrain: Optional[TerrainSpec] = None
     parcel: Optional[ParcelInfo] = None
+    surroundings: Optional[Surroundings] = None
+
+
+class MaterialSelection(BaseModel):
+    """Catalogue ids (frontend/src/lib/materials.ts), not texture data."""
+
+    walls: str
+    floor: str
+    roof: str
+
+
+class Finishes(BaseModel):
+    materials: MaterialSelection
+
+
+class YardOptions(BaseModel):
+    """Yard preset choices; fences, gates, drain etc. are derived from them."""
+
+    lot: str
+    frontFence: str
+    boundaryFence: str
+    wallColor: str
+    gate: str
+    steelColor: str
+    drain: str
+    driveway: str
+    paths: str
 
 
 class ProjectFile(BaseModel):
@@ -233,3 +294,14 @@ class ProjectModel(BaseModel):
     name: str
     site: SiteModel
     house: HouseModel
+    finishes: Optional[Finishes] = None
+    yard: Optional[YardOptions] = None
+
+
+class ProjectDocument(BaseModel):
+    """A saved/exported project file (frontend/src/lib/projectDocument.ts)."""
+
+    kind: Literal["guyana-house-3d/project"]
+    projectSchemaVersion: Literal[1]
+    savedAt: Optional[str] = None
+    project: ProjectModel

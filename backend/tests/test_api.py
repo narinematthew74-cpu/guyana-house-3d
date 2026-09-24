@@ -149,3 +149,48 @@ def test_site_model_rejects_bad_geography():
         SiteModel.model_validate(
             {**base, "parcel": {"id": "X", "status": "official", "label": "X", "source": {"name": "someone"}}}
         )
+
+
+def test_project_document_with_finishes_yard_and_surroundings():
+    from app.models import ProjectDocument
+
+    project = client.get("/api/projects/sample").json()
+    project["finishes"] = {"materials": {"walls": "acrylic-pastel-blue", "floor": "ceramic-grey-40", "roof": "painted-red"}}
+    project["yard"] = {
+        "lot": "sample",
+        "frontFence": "zinc-sheet",
+        "boundaryFence": "chain-link",
+        "wallColor": "#ece5d6",
+        "gate": "grill-double",
+        "steelColor": "#1f2326",
+        "drain": "concrete",
+        "driveway": "concrete",
+        "paths": "pavers-brick-charcoal",
+    }
+    project["site"]["surroundings"] = {
+        "source": "openstreetmap",
+        "licence": "ODbL-1.0",
+        "attribution": "Surroundings © OpenStreetMap contributors (ODbL)",
+        "retrievedAt": "2026-09-24T12:00:00.000Z",
+        "radius": 150,
+        "basis": {"origin": {"lat": 6.8045, "lon": -58.1553}, "frontBearing": 20},
+        "buildings": [{"id": "way/1", "footprint": [[20, 5], [30, 5], [30, 15]], "height": 6, "heightSource": "estimate"}],
+        "roads": [{"id": "way/6", "kind": "residential", "width": 6, "points": [[-50, -8], [60, -8]]}],
+        "hiddenInLot": 0,
+    }
+    doc = ProjectDocument.model_validate(
+        {"kind": "guyana-house-3d/project", "projectSchemaVersion": 1, "savedAt": "2026-09-24T12:00:00.000Z", "project": project}
+    )
+    assert doc.project.finishes.materials.walls == "acrylic-pastel-blue"
+    assert doc.project.site.surroundings.buildings[0].heightSource == "estimate"
+
+
+def test_project_document_rejects_other_versions():
+    import pytest
+    from pydantic import ValidationError
+
+    from app.models import ProjectDocument
+
+    project = client.get("/api/projects/sample").json()
+    with pytest.raises(ValidationError):
+        ProjectDocument.model_validate({"kind": "guyana-house-3d/project", "projectSchemaVersion": 2, "project": project})

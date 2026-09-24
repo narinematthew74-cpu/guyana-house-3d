@@ -32,6 +32,9 @@ import { type SiteLocation, type SiteOrientation, validateSiteLocation } from ".
 import { type HousePlacement, IDENTITY_PLACEMENT, houseToSite } from "./placement";
 import { type ParcelInfo, validateParcelInfo } from "./parcels";
 import type { TerrainSpec } from "./terrain";
+import type { MaterialSelection } from "./materials";
+import type { YardOptions } from "./yardPresets";
+import { type Surroundings, validateSurroundings } from "./surroundings";
 
 export interface ProjectModel {
   schemaVersion: 1;
@@ -39,6 +42,16 @@ export interface ProjectModel {
   name: string;
   site: SiteModel;
   house: HouseModel;
+  /**
+   * Surface finishes, as ids from the material catalogue (materials.ts) —
+   * never texture data. Absent = the catalogue defaults.
+   */
+  finishes?: { materials: MaterialSelection } | null;
+  /**
+   * The yard preset choices. The fences, gates, drain, driveway and paths
+   * are derived from these + the site (yardPresets.ts). Absent = defaults.
+   */
+  yard?: YardOptions | null;
 }
 
 export interface SiteModel {
@@ -73,6 +86,8 @@ export interface SiteModel {
   terrain?: TerrainSpec | null;
   /** The parcel this lot came from (demo or official), if any. */
   parcel?: ParcelInfo | null;
+  /** Neighbouring buildings and roads (context only), e.g. from OpenStreetMap. */
+  surroundings?: Surroundings | null;
 }
 
 /** The site's house placement, or identity. */
@@ -242,6 +257,7 @@ export function validateSiteModel(site: SiteModel, house?: HouseModel): string[]
   }
   if (site.terrain && site.terrain.provider !== "flat") errors.push(`Unknown terrain provider "${String(site.terrain.provider)}"`);
   if (site.parcel) errors.push(...validateParcelInfo(site.parcel).map((e) => `site.${e}`));
+  if (site.surroundings) errors.push(...validateSurroundings(site.surroundings).map((e) => `site.${e}`));
 
   if (house && lot.length >= 3) {
     const placement = sitePlacement(site);

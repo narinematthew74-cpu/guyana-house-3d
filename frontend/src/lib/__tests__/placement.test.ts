@@ -121,7 +121,7 @@ describe("house on the demo parcel", () => {
   it("gives a valid project with location, orientation, terrain and parcel info", () => {
     expect(validateProjectModel({ schemaVersion: 1, id: "p", name: "p", site, house: model })).toEqual([]);
     expect(site.location?.origin).toEqual(DEMO_001.location.origin);
-    expect(site.orientation?.frontBearing).toBe(20);
+    expect(site.orientation?.frontBearing).toBe(14.5);
     expect(site.parcel?.status).toBe("demo");
     expect(site.terrain?.provider).toBe("flat");
     // The source parcel isn't mutated through the site.

@@ -253,3 +253,15 @@
   color: #b42318;
   font-weight: 600;
 }
+
+.attribution {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #333;
+  font-size: 0.7rem;
+  pointer-events: none;
+}

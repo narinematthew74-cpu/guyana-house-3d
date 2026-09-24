@@ -1,37 +1,253 @@
 "use client";
 
-import { useState } from "react";
-import type { ProjectModel, SiteModel } from "@/lib/projectModel";
-import type { ParcelRecord } from "@/lib/parcels";
-import { parcelBadge } from "@/lib/parcels";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProjectModel } from "@/lib/projectModel";
+import { type ParcelRecord, parcelBadge } from "@/lib/parcels";
 import { siteFromParcel } from "@/lib/siteSetup";
+import { cleanProjectName, createNewProject } from "@/lib/projectFactory";
+import {
+  type CameraPose,
+  LocalProjectRepository,
+  type ProjectRepository,
+  type ProjectSummary,
+  ViewStateStore,
+  browserStore,
+  newProjectId,
+} from "@/lib/projectRepository";
+import {
+  ProjectLoadError,
+  createProjectDocument,
+  exportFileName,
+  parseProjectText,
+  serializeProjectDocument,
+} from "@/lib/projectDocument";
 import { HouseViewer } from "./HouseViewer";
 import { MapView } from "./MapView";
+import { ProjectMenu } from "./ProjectMenu";
 import styles from "./ProjectWorkspace.module.css";
 
 type View = "map" | "3d";
+export type SaveStatus = "saved" | "unsaved" | "saving" | "error";
+
+/** Wait this long after the last change before autosaving. */
+const AUTOSAVE_MS = 800;
+
+interface Issue {
+  message: string;
+  details: string[];
+}
 
 /**
- * Holds the project (the single source of truth for site + house) and
- * switches between the Guyana map and the 3D view. Both views stay mounted —
- * the hidden one is only made invisible (and the 3D render loop paused) —
- * so switching never loses camera, materials, yard choices or placement.
+ * Holds the open project (the single source of truth for site + house +
+ * finishes + yard), autosaves it through the ProjectRepository, and switches
+ * between the Guyana map and the 3D view. Both views stay mounted, so
+ * switching never loses state; opening another project remounts them.
  */
-export function ProjectWorkspace({ initialProject }: { initialProject: ProjectModel }) {
-  const [project, setProject] = useState<ProjectModel>(initialProject);
+export function ProjectWorkspace({ template }: { template: ProjectModel }) {
+  const services = useMemo(() => {
+    const { store, persistent } = browserStore();
+    return { repo: new LocalProjectRepository(store) as ProjectRepository, views: new ViewStateStore(store), persistent };
+  }, []);
+  const { repo, views } = services;
+
+  const [project, setProject] = useState<ProjectModel | null>(null);
+  const [camera, setCamera] = useState<CameraPose | null>(null);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [status, setStatus] = useState<SaveStatus>("saved");
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [issue, setIssue] = useState<Issue | null>(null);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [view, setView] = useState<View>("3d");
 
+  const dirty = useRef(false);
+  const latest = useRef<ProjectModel | null>(null);
+  useEffect(() => {
+    latest.current = project;
+  }, [project]);
+
+  const refreshList = useCallback(async () => setProjects(await repo.list()), [repo]);
+
+  const saveNow = useCallback(
+    async (p: ProjectModel) => {
+      setStatus("saving");
+      try {
+        await repo.save(p);
+        if (latest.current === p) dirty.current = false;
+        setStatus(dirty.current ? "unsaved" : "saved");
+        setStatusMessage(null);
+        await refreshList();
+      } catch (e) {
+        setStatus("error");
+        setStatusMessage(e instanceof Error ? e.message : "Saving failed.");
+      }
+    },
+    [repo, refreshList],
+  );
+
+  /** Show a project in the workspace (already loaded/created). */
+  const show = useCallback(
+    (p: ProjectModel, w: string[] = []) => {
+      dirty.current = false;
+      setProject(p);
+      setCamera(views.getCamera(p.id));
+      setWarnings(w);
+      setStatus("saved");
+      setStatusMessage(null);
+      views.setLastProjectId(p.id);
+    },
+    [views],
+  );
+
+  const startNew = useCallback(
+    async (name?: string) => {
+      const p = createNewProject(template, name);
+      await repo.save(p);
+      show(p);
+      await refreshList();
+      setView("3d");
+    },
+    [template, repo, show, refreshList],
+  );
+
+  const open = useCallback(
+    async (id: string) => {
+      if (latest.current && dirty.current) await saveNow(latest.current);
+      try {
+        const loaded = await repo.load(id);
+        show(loaded.project, loaded.warnings);
+        setIssue(null);
+      } catch (e) {
+        // Leave the stored data untouched and explain why it can't be opened.
+        setIssue(describe(e, `Couldn't open that project.`));
+      }
+    },
+    [repo, saveNow, show],
+  );
+
+  // First load: reopen the last project, or the newest, or start a new one.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const list = await repo.list();
+      if (cancelled) return;
+      setProjects(list);
+      const last = views.getLastProjectId();
+      const id = list.some((s) => s.id === last) ? last : list[0]?.id;
+      if (id) {
+        try {
+          const loaded = await repo.load(id);
+          if (!cancelled) show(loaded.project, loaded.warnings);
+          return;
+        } catch (e) {
+          if (!cancelled) setIssue(describe(e, "Your last project couldn't be opened, so a new one was started. The saved copy was not changed."));
+        }
+      }
+      if (!cancelled) {
+        const p = createNewProject(template, template.name);
+        await repo.save(p);
+        if (cancelled) return;
+        show(p);
+        setProjects(await repo.list());
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [repo, views, template, show]);
+
+  // Autosave: debounce edits, then save the whole ProjectModel.
+  useEffect(() => {
+    if (!project || !dirty.current) return;
+    const t = window.setTimeout(() => void saveNow(project), AUTOSAVE_MS);
+    return () => window.clearTimeout(t);
+  }, [project, saveNow]);
+
+  // Don't lose the last edit when the page is closed or reloaded.
+  useEffect(() => {
+    const flush = () => {
+      if (latest.current && dirty.current) void repo.save(latest.current); // localStorage writes synchronously
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, [repo]);
+
+  const change = useCallback((next: ProjectModel) => {
+    dirty.current = true;
+    setStatus("unsaved");
+    setProject(next);
+  }, []);
+
+  if (!project) {
+    return (
+      <div className={styles.loading} role="status">
+        {issue ? issue.message : "Opening your project…"}
+      </div>
+    );
+  }
+
   const selectParcel = (parcel: ParcelRecord) => {
-    setProject((p) => ({
-      ...p,
-      id: `${initialProject.id}-${parcel.id.toLowerCase()}`,
-      name: `${initialProject.name} on ${parcel.id}`,
-      site: siteFromParcel(parcel, p.house, initialProject.site),
-    }));
+    change({ ...project, site: siteFromParcel(parcel, project.house, template.site) });
     setView("3d");
   };
-  const selectLocalSite = () => setProject((p) => ({ ...p, id: initialProject.id, name: initialProject.name, site: initialProject.site }));
-  const setSite = (site: SiteModel) => setProject((p) => ({ ...p, site }));
+  const selectLocalSite = () => change({ ...project, site: structuredClone(template.site) });
+
+  const rename = (name: string) => {
+    const clean = cleanProjectName(name);
+    if (clean !== project.name) change({ ...project, name: clean });
+  };
+
+  const remove = async (id: string) => {
+    await repo.delete(id);
+    views.forget(id);
+    const list = await repo.list();
+    setProjects(list);
+    if (id === project.id) {
+      if (list[0]) await open(list[0].id);
+      else await startNew();
+    }
+  };
+
+  const exportProject = () => {
+    const text = serializeProjectDocument(createProjectDocument(project));
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = exportFileName(project.name);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  /** Validate an imported file; returns an error message, or null when imported. */
+  const importText = async (text: string, mode: "ask" | "replace" | "copy"): Promise<{ conflict?: ProjectSummary; error?: Issue }> => {
+    let loaded;
+    try {
+      loaded = parseProjectText(text);
+    } catch (e) {
+      return { error: describe(e, "That file can't be imported.") };
+    }
+    const existing = projects.find((s) => s.id === loaded.project.id);
+    if (existing && mode === "ask") return { conflict: existing };
+    const p =
+      existing && mode === "copy"
+        ? { ...loaded.project, id: newProjectId(), name: cleanProjectName(`${loaded.project.name} (imported)`) }
+        : loaded.project;
+    if (latest.current && dirty.current) await saveNow(latest.current);
+    try {
+      await repo.save(p);
+    } catch (e) {
+      return { error: describe(e, "The project was valid but couldn't be saved.") };
+    }
+    show(p, loaded.warnings);
+    setIssue(null);
+    await refreshList();
+    return {};
+  };
 
   const parcel = project.site.parcel;
   return (
@@ -53,6 +269,22 @@ export function ProjectWorkspace({ initialProject }: { initialProject: ProjectMo
             </button>
           ))}
         </div>
+        <input
+          key={`${project.id}:${project.name}`}
+          className={styles.name}
+          defaultValue={project.name}
+          aria-label="Project name"
+          data-testid="project-name"
+          maxLength={120}
+          onBlur={(e) => rename(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") {
+              e.currentTarget.value = project.name;
+              e.currentTarget.blur();
+            }
+          }}
+        />
         <p className={styles.site} data-testid="workspace-site">
           {parcel ? (
             <>
@@ -60,25 +292,95 @@ export function ProjectWorkspace({ initialProject }: { initialProject: ProjectMo
               {parcel.id}
             </>
           ) : (
-            "Local sample lot · no map location"
+            "Local lot · no map location"
           )}
         </p>
+        <p className={`${styles.status} ${status === "error" ? styles.statusError : ""}`} data-testid="save-status" aria-live="polite" title={statusMessage ?? undefined}>
+          {!services.persistent
+            ? "Not saved: this browser blocks storage"
+            : status === "saved"
+              ? "Saved"
+              : status === "saving"
+                ? "Saving…"
+                : status === "unsaved"
+                  ? "Unsaved changes"
+                  : "Save failed"}
+        </p>
+        <ProjectMenu
+          current={project}
+          projects={projects}
+          onNew={() => void startNew()}
+          onSave={() => void saveNow(project)}
+          onOpen={(id) => void open(id)}
+          onDelete={(id) => void remove(id)}
+          onExport={exportProject}
+          onImport={importText}
+        />
       </header>
+
+      {(issue || warnings.length > 0 || (status === "error" && statusMessage)) && (
+        <div className={styles.notices}>
+          {status === "error" && statusMessage && (
+            <p className={styles.noticeError} role="alert">
+              {statusMessage}
+            </p>
+          )}
+          {issue && (
+            <div className={styles.noticeError} role="alert" data-testid="load-issue">
+              <b>{issue.message}</b>
+              {issue.details.length > 0 && (
+                <ul>
+                  {issue.details.slice(0, 6).map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              )}
+              <button type="button" onClick={() => setIssue(null)}>
+                Dismiss
+              </button>
+            </div>
+          )}
+          {warnings.length > 0 && (
+            <div className={styles.noticeWarn} role="status" data-testid="load-warnings">
+              {warnings.map((w) => (
+                <p key={w}>{w}</p>
+              ))}
+              <button type="button" onClick={() => setWarnings([])}>
+                Dismiss
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className={styles.views}>
         <div id="view-map" role="tabpanel" className={view === "map" ? styles.view : styles.hidden} aria-hidden={view !== "map"}>
           <MapView
+            key={project.id}
             project={project}
             active={view === "map"}
             onUseParcel={selectParcel}
             onUseLocalSite={selectLocalSite}
-            canUseLocalSite={project.site !== initialProject.site}
+            canUseLocalSite={Boolean(project.site.parcel)}
             onOpen3D={() => setView("3d")}
           />
         </div>
         <div id="view-3d" role="tabpanel" className={view === "3d" ? styles.view : styles.hidden} aria-hidden={view !== "3d"}>
-          <HouseViewer project={project} onSiteChange={setSite} active={view === "3d"} />
+          <HouseViewer
+            key={project.id}
+            project={project}
+            onProjectChange={change}
+            active={view === "3d"}
+            initialCamera={camera}
+            onCameraChange={(pose) => views.setCamera(project.id, pose)}
+          />
         </div>
       </div>
     </div>
   );
+}
+
+function describe(e: unknown, fallback: string): Issue {
+  if (e instanceof ProjectLoadError) return { message: `${fallback} ${e.message}`, details: e.details };
+  return { message: `${fallback} ${e instanceof Error ? e.message : ""}`.trim(), details: [] };
 }

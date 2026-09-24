@@ -2,9 +2,12 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 5** — a realistic 3D viewer for a hard-coded project (a Guyanese yard plus a house),
-with yard presets, a large catalogue of materials based on what is sold and used in Guyana, and a Guyana map
-for placing the house on a (demo) lot. Floor-plan import (PDF / SVG / images) comes in later milestones.
+**Current status: Milestone 6**: a realistic 3D viewer for a Guyanese house and yard, with:
+
+- yard presets and a large catalogue of materials based on what is sold and used in Guyana;
+- a Guyana map for placing the house on a (demo) lot;
+- neighbouring buildings and roads from OpenStreetMap;
+- projects that are saved in the browser and can be exported and imported as files. Floor-plan import (PDF / SVG / images) comes in later milestones.
 
 ## Quick start (Windows)
 
@@ -131,6 +134,28 @@ parameters are swapped.
 - Conventions: [`docs/COORDINATES.md`](docs/COORDINATES.md). Providers, licences and limits:
   [`docs/MAP_DATA.md`](docs/MAP_DATA.md).
 
+## What's in Milestone 6 (saving projects + surroundings)
+
+- **Projects are saved automatically** in this browser, 0.8 s after each change and when the page closes.
+  Reloading reopens the last project exactly as it was. That covers:
+  - name
+  - map location, DEMO parcel and orientation
+  - house position and rotation
+  - wall, floor and roof materials
+  - every yard choice (fences, gates, drain, driveway, paths)
+  - loaded surroundings
+  - the camera, which is kept separately as view state
+- **Projects ▾** menu: new project, save now, export to a `.project.json` file, import a file, and open or
+  delete saved projects. Click the project name to rename it.
+- **Imports are validated** before loading. Damaged files, files from a newer app version and non-project
+  files are refused with the reasons. A stored project that fails to load is never overwritten.
+- **Surroundings:** on a located site, **Load surroundings** pulls nearby buildings and roads from
+  OpenStreetMap and shows them as simple blocks.
+  - Heights come from OSM tags where they exist; otherwise they are **estimated at 6 m** and counted as such.
+  - They are saved with the project.
+  - The panel shows the attribution and the counts.
+- Details: [`docs/PERSISTENCE.md`](docs/PERSISTENCE.md) and [`docs/MAP_DATA.md`](docs/MAP_DATA.md).
+
 ## Material sources
 
 These are the Guyanese suppliers and brands the catalogue is based on. Useful for adding more options:
@@ -167,7 +192,9 @@ guyana-house-3d/
 │   └── src/
 │       ├── app/                Next.js App Router (page + layout, /api/geocode proxy)
 │       ├── components/
-│       │   ├── ProjectWorkspace.tsx Holds the project; MAP / 3D VIEW tabs
+│       │   ├── ProjectWorkspace.tsx Open project, autosave, MAP / 3D VIEW tabs
+│       │   ├── ProjectMenu.tsx     New / save / export / import / open / delete
+│       │   ├── SurroundingsScene.tsx OpenStreetMap buildings + roads as blocks
 │       │   ├── MapView.tsx         Leaflet map, search, parcels, site footprint
 │       │   ├── HouseViewer.tsx     UI panel, Canvas, orbit/walk switching
 │       │   ├── SitePanel.tsx       Site info, house move/rotate, lot-line distances
@@ -192,6 +219,10 @@ guyana-house-3d/
 │           ├── siteSetup.ts    Parcel → SiteModel
 │           ├── geocode.ts      Place-search helpers
 │           ├── mapConfig.ts    Tile provider settings from env vars
+│           ├── projectDocument.ts Saved-file format, versions, migrations, validation
+│           ├── projectRepository.ts ProjectRepository interface + localStorage version
+│           ├── projectFactory.ts New projects
+│           ├── surroundings.ts OpenStreetMap → site-frame buildings/roads
 │           ├── houseModel.ts   HouseModel types + validation
 │           ├── details.ts      Window/door/roof trim detail from the model
 │           ├── yardPresets.ts  Yard choices → SiteModel data (fences, gates, drain…)
