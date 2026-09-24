@@ -1,0 +1,40 @@
+import json
+
+from fastapi.testclient import TestClient
+
+from app.main import DATA_DIR, app
+
+client = TestClient(app)
+
+
+def test_health():
+    res = client.get("/api/health")
+    assert res.status_code == 200
+    assert res.json() == {"status": "ok"}
+
+
+def test_list_houses():
+    res = client.get("/api/houses")
+    assert res.status_code == 200
+    assert res.json() == [{"id": "sample", "name": "Sample Georgetown Bungalow"}]
+
+
+def test_sample_house_matches_source_json():
+    res = client.get("/api/houses/sample")
+    assert res.status_code == 200
+    with open(DATA_DIR / "sample-house.json", encoding="utf-8") as f:
+        source = json.load(f)
+    assert res.json() == source
+
+
+def test_sample_house_references_are_consistent():
+    house = client.get("/api/houses/sample").json()
+    wall_ids = {w["id"] for w in house["walls"]}
+    assert all(o["wallId"] in wall_ids for o in house["openings"])
+    assert any(o["type"] == "door" for o in house["openings"])
+    assert len(house["rooms"]) >= 2
+
+
+def test_unknown_house_is_404():
+    res = client.get("/api/houses/does-not-exist")
+    assert res.status_code == 404

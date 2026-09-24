@@ -1,0 +1,66 @@
+"""Pydantic mirror of the frontend `HouseModel` type (frontend/src/lib/houseModel.ts).
+
+Keep the two in sync: the JSON is the contract between backend and frontend.
+"""
+
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
+Vec2 = tuple[float, float]
+
+
+class Defaults(BaseModel):
+    wallHeight: float = Field(gt=0)
+    wallThickness: float = Field(gt=0)
+
+
+class Wall(BaseModel):
+    id: str
+    start: Vec2
+    end: Vec2
+    exterior: bool
+    thickness: Optional[float] = Field(default=None, gt=0)
+    height: Optional[float] = Field(default=None, gt=0)
+
+
+class Opening(BaseModel):
+    id: str
+    wallId: str
+    type: Literal["door", "window"]
+    offset: float
+    width: float = Field(gt=0)
+    height: float = Field(gt=0)
+    sillHeight: Optional[float] = Field(default=None, ge=0)
+    swing: Optional[Literal[-1, 0, 1]] = None
+
+
+class Room(BaseModel):
+    id: str
+    name: str
+    polygon: list[Vec2] = Field(min_length=3)
+
+
+class Roof(BaseModel):
+    type: Literal["gable"]
+    pitchDeg: float = Field(gt=0, lt=80)
+    overhang: float = Field(ge=0)
+    ridgeAxis: Literal["x", "z", "auto"]
+
+
+class Spawn(BaseModel):
+    position: Vec2
+    yawDeg: float
+
+
+class HouseModel(BaseModel):
+    schemaVersion: Literal[1]
+    id: str
+    name: str
+    units: Literal["meters"]
+    defaults: Defaults
+    walls: list[Wall]
+    openings: list[Opening]
+    rooms: list[Room]
+    roof: Roof
+    spawn: Optional[Spawn] = None

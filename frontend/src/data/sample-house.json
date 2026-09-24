@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-bungalow",
+  "name": "Sample Georgetown Bungalow",
+  "units": "meters",
+  "defaults": {
+    "wallHeight": 2.8,
+    "wallThickness": 0.2
+  },
+  "walls": [
+    { "id": "w-front", "start": [0, 0], "end": [12, 0], "exterior": true },
+    { "id": "w-right", "start": [12, 0], "end": [12, 8], "exterior": true },
+    { "id": "w-back", "start": [12, 8], "end": [0, 8], "exterior": true },
+    { "id": "w-left", "start": [0, 8], "end": [0, 0], "exterior": true },
+    { "id": "w-hall", "start": [7, 0], "end": [7, 8], "exterior": false, "thickness": 0.12 },
+    { "id": "w-bedrooms", "start": [7, 4], "end": [12, 4], "exterior": false, "thickness": 0.12 },
+    { "id": "w-kitchen", "start": [0, 5], "end": [7, 5], "exterior": false, "thickness": 0.12 }
+  ],
+  "openings": [
+    { "id": "d-front", "wallId": "w-front", "type": "door", "offset": 3.5, "width": 1.0, "height": 2.1 },
+    { "id": "win-living-front", "wallId": "w-front", "type": "window", "offset": 5.6, "width": 1.6, "height": 1.2, "sillHeight": 0.9 },
+    { "id": "win-bed1-front", "wallId": "w-front", "type": "window", "offset": 9.5, "width": 1.4, "height": 1.2, "sillHeight": 0.9 },
+    { "id": "win-bed1-side", "wallId": "w-right", "type": "window", "offset": 2.0, "width": 1.2, "height": 1.2, "sillHeight": 0.9 },
+    { "id": "win-bed2-side", "wallId": "w-right", "type": "window", "offset": 6.0, "width": 1.2, "height": 1.2, "sillHeight": 0.9 },
+    { "id": "win-bed2-back", "wallId": "w-back", "type": "window", "offset": 2.5, "width": 1.4, "height": 1.2, "sillHeight": 0.9 },
+    { "id": "d-back", "wallId": "w-back", "type": "door", "offset": 7.0, "width": 0.9, "height": 2.1 },
+    { "id": "win-kitchen-back", "wallId": "w-back", "type": "window", "offset": 9.5, "width": 1.2, "height": 1.0, "sillHeight": 1.1 },
+    { "id": "win-living-left", "wallId": "w-left", "type": "window", "offset": 5.5, "width": 1.6, "height": 1.2, "sillHeight": 0.9 },
+    { "id": "d-bed1", "wallId": "w-hall", "type": "door", "offset": 2.8, "width": 0.9, "height": 2.1, "swing": -1 },
+    { "id": "d-bed2", "wallId": "w-hall", "type": "door", "offset": 5.8, "width": 0.9, "height": 2.1, "swing": -1 },
+    { "id": "d-kitchen", "wallId": "w-kitchen", "type": "door", "offset": 3.5, "width": 1.6, "height": 2.2, "swing": 0 }
+  ],
+  "rooms": [
+    { "id": "r-living", "name": "Living Room", "polygon": [[0, 0], [7, 0], [7, 5], [0, 5]] },
+    { "id": "r-kitchen", "name": "Kitchen", "polygon": [[0, 5], [7, 5], [7, 8], [0, 8]] },
+    { "id": "r-bed1", "name": "Bedroom 1", "polygon": [[7, 0], [12, 0], [12, 4], [7, 4]] },
+    { "id": "r-bed2", "name": "Bedroom 2", "polygon": [[7, 4], [12, 4], [12, 8], [7, 8]] }
+  ],
+  "roof": {
+    "type": "gable",
+    "pitchDeg": 25,
+    "overhang": 0.6,
+    "ridgeAxis": "auto"
+  },
+  "spawn": {
+    "position": [3.5, 1.2],
+    "yawDeg": 180
+  }
+}
