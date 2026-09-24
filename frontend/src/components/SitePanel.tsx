@@ -15,6 +15,10 @@ import {
 import { compassPoint } from "@/lib/geo";
 import { parcelBadge } from "@/lib/parcels";
 import type { TerrainData } from "@/lib/terrain";
+import { suppliedLabel } from "@/lib/gis/parcel";
+import { parcelFromSiteInfo } from "@/lib/gis/providers";
+import { findPlacement, siteFromGeoParcel } from "@/lib/siteSetup";
+import { loadDemTerrain } from "@/lib/gis/demLoader";
 import { type Surroundings, fetchSurroundings, heightSummary, surroundingsOutOfDate } from "@/lib/surroundings";
 import styles from "./HouseViewer.module.css";
 
@@ -39,6 +43,7 @@ export function SitePanel({
   showSurroundings,
   onShowSurroundings,
   onSurroundings,
+  onSiteChange,
 }: {
   site: SiteModel;
   house: HouseModel;
@@ -53,6 +58,8 @@ export function SitePanel({
   showSurroundings: boolean;
   onShowSurroundings: (v: boolean) => void;
   onSurroundings: (s: Surroundings | null) => void;
+  /** Replace the whole (base) site: frontage choice, terrain, floor height. */
+  onSiteChange: (site: SiteModel) => void;
 }) {
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -74,7 +81,9 @@ export function SitePanel({
   const placement = sitePlacement(site);
   const clearances = lotClearances(house, placement, lot);
   const official = site.parcel?.status === "official";
-  const home = site.parcel ? defaultPlacement(house, site.lot.polygon) : IDENTITY_PLACEMENT;
+  const home = site.parcel
+    ? (site.parcel.geometry ? (findPlacement(house, site.lot.polygon) ?? placement) : defaultPlacement(house, site.lot.polygon))
+    : IDENTITY_PLACEMENT;
   // "Toward street" is −z; from the street looking in, +x is on the left.
   const moves: { label: string; title: string; dx: number; dz: number; id: string }[] = [
     { id: "street", label: "↑ Street", title: "Move toward the street", dx: 0, dz: -STEP },
@@ -88,7 +97,10 @@ export function SitePanel({
       <h2 className={styles.heading}>Site</h2>
       {site.parcel ? (
         <p className={styles.siteLine}>
-          <span className={official ? styles.badgeOfficial : styles.badgeDemo} data-testid="parcel-badge">
+          <span
+            className={official ? styles.badgeOfficial : site.parcel.status === "demo" ? styles.badgeDemo : styles.badgeOther}
+            data-testid="parcel-badge"
+          >
             {parcelBadge(site.parcel.status)}
           </span>{" "}
           <b>{site.parcel.id}</b>
@@ -98,7 +110,14 @@ export function SitePanel({
           Local site — not placed on the map
         </p>
       )}
-      {site.parcel && !official && <p className={styles.hint}>Test data only: not a surveyed or government-allocated lot.</p>}
+      {site.parcel && !official && (
+        <p className={styles.hint}>
+          {site.parcel.status === "user"
+            ? "From a file you imported — not verified, not an official boundary."
+            : "Test data only: not a surveyed or government-allocated lot."}
+        </p>
+      )}
+      {site.parcel?.geometry && <ParcelDetails site={site} house={house} editable={editable} onSiteChange={onSiteChange} />}
       <dl className={styles.facts}>
         <dt>Location</dt>
         <dd data-testid="site-location">
@@ -115,6 +134,7 @@ export function SitePanel({
         <dt>Terrain</dt>
         <dd data-testid="site-terrain">{terrain.placeholder ? "Flat placeholder (no elevation data)" : terrain.source}</dd>
       </dl>
+      <TerrainControls site={site} house={house} terrain={terrain} editable={editable} onSiteChange={onSiteChange} />
 
       {editable && (
         <>
@@ -217,5 +237,200 @@ export function SitePanel({
         </p>
       )}
     </section>
+  );
+}
+
+/** Provenance, calculated vs supplied measurements, and the street-frontage choice for a GIS parcel. */
+function ParcelDetails({ site, house, editable, onSiteChange }: { site: SiteModel; house: HouseModel; editable: boolean; onSiteChange: (s: SiteModel) => void }) {
+  const [note, setNote] = useState<string | null>(null);
+  const info = site.parcel!;
+  const prov = info.provenance;
+  const calc = info.calculated;
+  const sup = info.supplied ?? {};
+  const edgeCount = site.lot.polygon.length;
+  const setFront = (step: number) => {
+    const parcel = parcelFromSiteInfo(info);
+    if (!parcel) return;
+    const next = ((info.frontEdge ?? 0) + step + edgeCount) % edgeCount;
+    const r = siteFromGeoParcel(parcel, house, site, { frontEdge: next, confirmed: true });
+    if (!r.houseFits) {
+      setNote("The house doesn't fit with that frontage — kept the current one.");
+      return;
+    }
+    setNote(null);
+    onSiteChange(r.site);
+  };
+  return (
+    <div className={styles.parcelBox} data-testid="parcel-details">
+      <dl className={styles.facts}>
+        <dt>Source</dt>
+        <dd data-testid="parcel-source">
+          {prov?.dataset ?? info.source.name}
+          {prov?.authoritative ? " (authoritative)" : " (not authoritative)"}
+        </dd>
+        {prov?.sourceId && (
+          <>
+            <dt>Source ID</dt>
+            <dd>{prov.sourceId}</dd>
+          </>
+        )}
+        {prov?.retrievedAt && (
+          <>
+            <dt>Loaded</dt>
+            <dd>{prov.retrievedAt.slice(0, 10)}</dd>
+          </>
+        )}
+        <dt>Licence</dt>
+        <dd>{prov?.licence ?? "Not stated"}</dd>
+        {calc && (
+          <>
+            <dt>Area</dt>
+            <dd data-testid="parcel-area">
+              {calc.areaM2.toFixed(1)} m² <i>(calculated)</i>
+            </dd>
+            <dt>Approx. size</dt>
+            <dd>
+              {calc.approxWidthM.toFixed(1)} × {calc.approxDepthM.toFixed(1)} m <i>(calculated — not legal dimensions)</i>
+            </dd>
+          </>
+        )}
+        {(sup.areaM2 || sup.frontageM || sup.depthM || sup.parcelNumber) && (
+          <>
+            <dt>{suppliedLabel(info.status)}</dt>
+            <dd data-testid="parcel-supplied">
+              {[
+                sup.parcelNumber && `No. ${sup.parcelNumber}`,
+                sup.areaM2 && `${sup.areaM2} m²`,
+                sup.frontageM && `frontage ${sup.frontageM} m`,
+                sup.depthM && `depth ${sup.depthM} m`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </dd>
+          </>
+        )}
+      </dl>
+      {editable && (
+        <>
+          <p className={styles.hint}>
+            Street frontage: edge {(info.frontEdge ?? 0) + 1} of {edgeCount}
+            {site.orientation?.source === "user" ? " (chosen by you)" : " (a guess — check it faces the street)"}
+          </p>
+          <div className={styles.moveGrid} style={{ gridTemplateColumns: "1fr 1fr" }}>
+            <button type="button" onClick={() => setFront(-1)} data-testid="frontage-prev">
+              ◀ Previous edge
+            </button>
+            <button type="button" onClick={() => setFront(1)} data-testid="frontage-next">
+              Next edge ▶
+            </button>
+            {site.orientation?.source !== "user" && site.orientation && (
+              <button
+                type="button"
+                style={{ gridColumn: "1 / -1" }}
+                onClick={() => onSiteChange({ ...site, orientation: { ...site.orientation!, source: "user" } })}
+                data-testid="frontage-confirm"
+              >
+                ✓ This edge faces the street
+              </button>
+            )}
+          </div>
+          {note && <p className={styles.warn}>{note}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Terrain mode (flat / DEM) and the house floor height above the ground. */
+function TerrainControls({
+  site,
+  house,
+  terrain,
+  editable,
+  onSiteChange,
+}: {
+  site: SiteModel;
+  house: HouseModel;
+  terrain: TerrainData;
+  editable: boolean;
+  onSiteChange: (s: SiteModel) => void;
+}) {
+  const [resolution, setResolution] = useState(4);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const located = Boolean(site.location && site.orientation);
+  const dem = site.terrain?.provider === "dem" ? site.terrain : null;
+  const stale =
+    dem && site.location && site.orientation
+      ? Math.abs(dem.basis.origin.lat - site.location.origin.lat) > 1e-9 ||
+        Math.abs(dem.basis.origin.lon - site.location.origin.lon) > 1e-9 ||
+        Math.abs(dem.basis.frontBearing - site.orientation.frontBearing) > 1e-9
+      : false;
+  const floor = -site.groundLevel;
+  const load = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      onSiteChange({ ...site, terrain: await loadDemTerrain(site, house, resolution) });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't load elevation data.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const setFloor = (h: number) => onSiteChange({ ...site, groundLevel: -Math.round(Math.min(1.5, Math.max(0, h)) * 100) / 100 });
+  return (
+    <div data-testid="terrain-controls">
+      <h3 className={styles.subheading}>Terrain</h3>
+      {dem ? (
+        <p className={styles.hint} data-testid="terrain-status">
+          <b>DEM elevation</b> ({dem.provenance.dataset}), {dem.resolution} m grid, loaded {dem.provenance.retrievedAt.slice(0, 10)}. Ground around
+          the site: {terrain.elevationRange?.min.toFixed(1)}–{terrain.elevationRange?.max.toFixed(1)} m above sea level (approx.). {dem.provenance.accuracy}{" "}
+          The lot is shown as a level graded pad.
+        </p>
+      ) : (
+        <p className={styles.hint} data-testid="terrain-status">
+          <b>Flat</b> — no elevation data loaded (a placeholder, not measured).
+          {!located && " Pick a location on the map to load elevation."}
+        </p>
+      )}
+      {stale && <p className={styles.warn}>This elevation was loaded for a different location or frontage — reload it.</p>}
+      {editable && located && (
+        <div className={styles.moveGrid} style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <select value={resolution} onChange={(e) => setResolution(Number(e.target.value))} aria-label="Elevation grid spacing" data-testid="terrain-resolution">
+            <option value={2}>2 m grid</option>
+            <option value={4}>4 m grid</option>
+            <option value={8}>8 m grid</option>
+          </select>
+          <button type="button" onClick={load} disabled={busy} data-testid="terrain-load">
+            {busy ? "Loading…" : dem ? "Reload DEM" : "Load elevation"}
+          </button>
+          {dem && (
+            <button type="button" onClick={() => onSiteChange({ ...site, terrain: { provider: "flat" } })} data-testid="terrain-flat">
+              Use flat ground
+            </button>
+          )}
+        </div>
+      )}
+      {error && (
+        <p className={styles.warn} role="status" data-testid="terrain-error">
+          {error}
+        </p>
+      )}
+      <p className={styles.hint} data-testid="floor-height">
+        House floor {floor.toFixed(2)} m above the ground
+        {dem && terrain.referenceElevation !== undefined ? ` (≈ ${(terrain.referenceElevation + floor).toFixed(1)} m above sea level, DEM-approx.)` : ""}.
+      </p>
+      {editable && (
+        <div className={styles.moveGrid} style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <button type="button" onClick={() => setFloor(floor - 0.05)} data-testid="floor-down">
+            Floor − 5 cm
+          </button>
+          <button type="button" onClick={() => setFloor(floor + 0.05)} data-testid="floor-up">
+            Floor + 5 cm
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

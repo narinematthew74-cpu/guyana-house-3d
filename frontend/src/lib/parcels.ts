@@ -13,8 +13,10 @@
  */
 import type { Vec2 } from "./houseModel";
 import { type LatLon, type SiteLocation, type SiteOrientation, siteToGeo } from "./geo";
+import type { AreaGeometry } from "./gis/geojson";
+import { type ParcelMeasures, type ParcelStatus, type Provenance, type SuppliedMeasures, statusBadge } from "./gis/parcel";
 
-export type ParcelStatus = "demo" | "official";
+export type { ParcelStatus } from "./gis/parcel";
 
 export interface ParcelSource {
   /** Who published the boundary, e.g. "Development test data". */
@@ -35,6 +37,19 @@ export interface ParcelInfo {
   frontage?: number;
   depth?: number;
   notes?: string;
+
+  // ── Milestone 7: geographic parcels (GeoJSON sources) ──────────────────
+  /** Where the data came from and whether that source is authoritative. */
+  provenance?: Provenance;
+  /** The boundary as supplied, WGS84 (kept for provenance; the lot polygon is derived from it). */
+  geometry?: AreaGeometry;
+  /** Values this app calculated from the geometry (never official). */
+  calculated?: ParcelMeasures;
+  /** Values the source stated (official only for an authoritative source). */
+  supplied?: SuppliedMeasures;
+  /** Which polygon part is the lot (MultiPolygon), and which edge of its outer ring faces the street. */
+  part?: number;
+  frontEdge?: number;
 }
 
 /** A parcel as delivered by a provider: info + where it is + its boundary. */
@@ -111,16 +126,18 @@ export function parcelBoundaryGeo(p: Pick<ParcelRecord, "boundary" | "location" 
 
 /** The display badge for a parcel status. Only "official" parcels may say so. */
 export function parcelBadge(status: ParcelStatus | undefined): string {
-  return status === "official" ? "OFFICIAL PARCEL" : "DEMO LOCATION";
+  return statusBadge(status ?? "demo");
 }
 
 export function validateParcelInfo(p: ParcelInfo): string[] {
   const errors: string[] = [];
   if (!p.id) errors.push("parcel.id is required");
-  if (p.status !== "demo" && p.status !== "official") errors.push(`parcel.status must be "demo" or "official"`);
+  if (!["official", "user", "test", "demo"].includes(p.status)) errors.push(`parcel.status must be "official", "user", "test" or "demo"`);
   if (!p.source?.name) errors.push("parcel.source.name is required");
-  if (p.status === "official" && (!p.source?.url || !p.source?.retrievedAt)) {
-    errors.push("an official parcel needs source.url and source.retrievedAt from the authoritative dataset");
+  if (p.status === "official" && (!p.source?.url || !p.source?.retrievedAt || p.provenance?.authoritative !== true)) {
+    errors.push("an official parcel needs source.url, source.retrievedAt and authoritative provenance from the official dataset");
   }
+  if (p.status !== "official" && p.provenance?.authoritative) errors.push("only an official parcel can have authoritative provenance");
+  if (p.frontEdge !== undefined && !(Number.isInteger(p.frontEdge) && p.frontEdge >= 0)) errors.push("parcel.frontEdge must be a non-negative integer");
   return errors;
 }

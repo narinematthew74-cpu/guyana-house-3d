@@ -31,7 +31,7 @@ import {
 import { type SiteLocation, type SiteOrientation, validateSiteLocation } from "./geo";
 import { type HousePlacement, IDENTITY_PLACEMENT, houseToSite } from "./placement";
 import { type ParcelInfo, validateParcelInfo } from "./parcels";
-import type { TerrainSpec } from "./terrain";
+import { type TerrainSpec, validateTerrainSpec } from "./terrain";
 import type { MaterialSelection } from "./materials";
 import type { YardOptions } from "./yardPresets";
 import { type Surroundings, validateSurroundings } from "./surroundings";
@@ -56,7 +56,13 @@ export interface ProjectModel {
 
 export interface SiteModel {
   /** Lot boundary (property line), counter-clockwise or clockwise. */
-  lot: { polygon: Vec2[] };
+  lot: {
+    polygon: Vec2[];
+    /** Other parts of a multi-part parcel (outlines only). */
+    otherParts?: Vec2[][];
+    /** Holes (excluded areas) in the lot (outlines only). */
+    holes?: Vec2[][];
+  };
   /** Finish of the open ground inside the lot. */
   ground: { finish: "grass" };
   /** Concrete apron (drip strip) poured around the house footprint. 0 = none. */
@@ -86,6 +92,11 @@ export interface SiteModel {
   terrain?: TerrainSpec | null;
   /** The parcel this lot came from (demo or official), if any. */
   parcel?: ParcelInfo | null;
+  /**
+   * Derived only (set by applyYardOptions, never saved as input): notes about
+   * yard items that could not be laid out, e.g. no room for a driveway.
+   */
+  yardNotes?: string[];
   /** Neighbouring buildings and roads (context only), e.g. from OpenStreetMap. */
   surroundings?: Surroundings | null;
 }
@@ -255,7 +266,7 @@ export function validateSiteModel(site: SiteModel, house?: HouseModel): string[]
       errors.push("site.housePlacement must have a finite position and rotation");
     }
   }
-  if (site.terrain && site.terrain.provider !== "flat") errors.push(`Unknown terrain provider "${String(site.terrain.provider)}"`);
+  if (site.terrain) errors.push(...validateTerrainSpec(site.terrain));
   if (site.parcel) errors.push(...validateParcelInfo(site.parcel).map((e) => `site.${e}`));
   if (site.surroundings) errors.push(...validateSurroundings(site.surroundings).map((e) => `site.${e}`));
 

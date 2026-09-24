@@ -18,6 +18,7 @@
  * IndexedDB-backed store can be swapped in if projects grow.
  */
 import type { ProjectModel } from "./projectModel";
+import type { ParcelStatus } from "./gis/parcel";
 import {
   type LoadedProject,
   ProjectLoadError,
@@ -33,7 +34,7 @@ export interface ProjectSummary {
   updatedAt: string;
   /** Parcel id when the project sits on a parcel (demo or official). */
   parcelId: string | null;
-  parcelStatus: "demo" | "official" | null;
+  parcelStatus: ParcelStatus | null;
 }
 
 export interface ProjectRepository {

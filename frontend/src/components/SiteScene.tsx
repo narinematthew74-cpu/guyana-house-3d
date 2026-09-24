@@ -9,7 +9,7 @@ import { exteriorBounds } from "@/lib/geometry";
 import { SLAB_PAD, buildOpeningDetails } from "@/lib/details";
 import { groundAO } from "@/lib/ao";
 import { type HousePlacement, houseToSite, placementRotationY } from "@/lib/placement";
-import { type TerrainData, heightAt } from "@/lib/terrain";
+import { type TerrainData, heightAt, terrainMeshData } from "@/lib/terrain";
 import { MATERIAL_PRESETS, type MaterialPreset, SITE_PRESETS, SITE_SURFACE_PRESETS } from "@/lib/materials";
 import { type YardBox, type YardMaterial, type YardPanel, buildYard } from "@/lib/yard";
 import { bbox, streetEdgeZ } from "@/lib/yardPresets";
@@ -26,6 +26,8 @@ import { DetailMeshes } from "./HouseScene";
 import { meterBoxGeometry, planPolygonGeometry, trianglesToGeometry } from "./meshUtils";
 
 const GROUND_EXTENT = 400; // m, fades into the haze
+/** With DEM terrain: the level graded pad extends this far around the lot (m). */
+export const SITE_PAD = 6;
 const MACRO_TILE = 60; // m, size of the large-scale grass colour variation
 const EDGING = { width: 0.12, height: 0.06 };
 
@@ -73,12 +75,23 @@ export function SiteScene({
       ),
       ...(site.pavements ?? []).map((p) => ({ finish: p.finish, geometry: planPolygonGeometry(p.polygon), lift: 0.035 })),
     ];
+    // With DEM terrain the lot and its surrounds are a level graded pad; the
+    // terrain mesh covers the rest (see terrainMeshData).
+    const dem = terrain.kind === "dem";
+    const pad = { minX: lotBox.minX - SITE_PAD, minZ: lotBox.minZ - SITE_PAD, maxX: lotBox.maxX + SITE_PAD, maxZ: lotBox.maxZ + SITE_PAD };
+    const streetX0 = dem ? pad.minX : center[0] - h;
+    const streetX1 = dem ? pad.maxX : center[0] + h;
     return {
-      ground: planPolygonGeometry(rect(center[0] - h, center[1] - h, center[0] + h, center[1] + h), holes),
+      dem,
+      pad,
+      ground: dem
+        ? planPolygonGeometry(rect(pad.minX, pad.minZ, pad.maxX, pad.maxZ), holes)
+        : planPolygonGeometry(rect(center[0] - h, center[1] - h, center[0] + h, center[1] + h), holes),
+      outerGround: dem ? planPolygonGeometry(rect(center[0] - h, center[1] - h, center[0] + h, center[1] + h)) : null,
       apron: aw > 0 ? planPolygonGeometry(apronOuter, [slab]) : null,
       street:
         streetWidth > 0
-          ? planPolygonGeometry(rect(center[0] - h, streetTop - streetWidth, center[0] + h, streetTop))
+          ? planPolygonGeometry(rect(streetX0, streetTop - streetWidth, streetX1, streetTop))
           : null,
       surfaces,
       // A low concrete edging marks the lot line when there's no fence.
@@ -86,15 +99,28 @@ export function SiteScene({
       trench: yard.drain?.trench ? trianglesToGeometry(yard.drain.trench.positions, yard.drain.trench.uvs) : null,
       aoArea: { minX: lotBox.minX - 3, minZ: lotBox.minZ - 3, maxX: lotBox.maxX + 3, maxZ: lotBox.maxZ + 3 },
     };
-  }, [house, site, yard, placement]);
+  }, [house, site, yard, placement, terrain.kind]);
 
   const steps = useMemo(() => buildOpeningDetails(house, y0).filter((d) => d.kind === "step"), [house, y0]);
   const ao = useMemo(() => worldAOTexture(groundAO(house, layout.aoArea, 10, placement)), [house, layout, placement]);
   // The flat placeholder terrain puts the ground at the site's ground level.
   const groundY = useMemo(() => {
+    if (terrain.kind === "dem") return y0; // the graded site pad
     const lotBox = bbox(site.lot.polygon);
     return heightAt(terrain, [(lotBox.minX + lotBox.maxX) / 2, (lotBox.minZ + lotBox.maxZ) / 2]);
-  }, [terrain, site]);
+  }, [terrain, site, y0]);
+  const terrainGeometry = useMemo(() => {
+    if (terrain.kind !== "dem") return null;
+    const m = terrainMeshData(terrain, layout.pad, y0);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
+    g.setAttribute("uv", new THREE.BufferAttribute(m.uvs, 2));
+    g.setIndex(new THREE.BufferAttribute(m.indices, 1));
+    g.computeVertexNormals();
+    return g;
+  }, [terrain, layout.pad, y0]);
+  const outerY = useMemo(() => (terrain.kind === "dem" ? Math.min(y0, ...Array.from(terrain.heights)) - 0.3 : y0), [terrain, y0]);
+  useEffect(() => () => terrainGeometry?.dispose(), [terrainGeometry]);
   const macro = useMemo(() => macroNoiseTexture(), []);
 
   // Textured materials: lawn, concrete, asphalt and one per paving finish.
@@ -162,6 +188,10 @@ export function SiteScene({
   return (
     <group name="site">
       <mesh name="site:ground" geometry={layout.ground} material={mats.grass} position={[0, groundY, 0]} receiveShadow />
+      {layout.outerGround && (
+        <mesh name="site:outer-ground" geometry={layout.outerGround} material={mats.grass} position={[0, outerY, 0]} receiveShadow />
+      )}
+      {terrainGeometry && <mesh name="site:terrain" geometry={terrainGeometry} material={mats.grass} receiveShadow castShadow={false} />}
       {layout.street && (
         <mesh name="site:street" geometry={layout.street} material={mats.asphalt} position={[0, y0 + 0.01, 0]} receiveShadow />
       )}

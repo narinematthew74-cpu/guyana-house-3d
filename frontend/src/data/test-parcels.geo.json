@@ -1,0 +1,109 @@
+{
+  "type": "FeatureCollection",
+  "name": "guyana-house-3d TEST parcels",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "TEST-GJ-001",
+      "properties": {
+        "parcel_id": "TEST-GJ-001",
+        "name": "TEST-GJ-001 · irregular test lot",
+        "notes": "Made-up boundary for testing irregular (non-rectangular) lots. Not a real, surveyed or allocated parcel."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -58.1546223,
+              6.8041691
+            ],
+            [
+              -58.1544734,
+              6.8041306
+            ],
+            [
+              -58.1544966,
+              6.8039685
+            ],
+            [
+              -58.1545699,
+              6.803866
+            ],
+            [
+              -58.1546792,
+              6.8039129
+            ],
+            [
+              -58.1546223,
+              6.8041691
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TEST-GJ-002",
+      "properties": {
+        "parcel_id": "TEST-GJ-002",
+        "name": "TEST-GJ-002 · two-part test lot",
+        "area_m2": 528,
+        "notes": "Made-up MultiPolygon for testing: a main lot plus a detached strip. area_m2 is a test value. Not a real parcel."
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -58.1543595,
+                6.8041012
+              ],
+              [
+                -58.1542194,
+                6.8040649
+              ],
+              [
+                -58.1542873,
+                6.8038023
+              ],
+              [
+                -58.1544275,
+                6.8038385
+              ],
+              [
+                -58.1543595,
+                6.8041012
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -58.1542296,
+                6.8038808
+              ],
+              [
+                -58.1541771,
+                6.8038672
+              ],
+              [
+                -58.1541952,
+                6.8037972
+              ],
+              [
+                -58.1542478,
+                6.8038108
+              ],
+              [
+                -58.1542296,
+                6.8038808
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

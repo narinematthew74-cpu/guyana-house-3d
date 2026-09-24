@@ -2,12 +2,14 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 6**: a realistic 3D viewer for a Guyanese house and yard, with:
+**Current status: Milestone 7**: a realistic 3D viewer for a Guyanese house and yard, with:
 
 - yard presets and a large catalogue of materials based on what is sold and used in Guyana;
 - a Guyana map for placing the house on a (demo) lot;
 - neighbouring buildings and roads from OpenStreetMap;
-- projects that are saved in the browser and can be exported and imported as files. Floor-plan import (PDF / SVG / images) comes in later milestones.
+- projects that are saved in the browser and can be exported and imported as files;
+- a parcel and terrain layer that is ready for official data. It currently uses clearly labelled test, demo and
+  user-imported GeoJSON parcels, plus an optional coarse DEM. Floor-plan import (PDF / SVG / images) comes in later milestones.
 
 ## Quick start (Windows)
 
@@ -156,6 +158,35 @@ parameters are swapped.
   - The panel shows the attribution and the counts.
 - Details: [`docs/PERSISTENCE.md`](docs/PERSISTENCE.md) and [`docs/MAP_DATA.md`](docs/MAP_DATA.md).
 
+## What's in Milestone 7 (GIS foundation: parcels, GeoJSON, terrain)
+
+- **Research: no public official parcel data exists.** GL&SC and CH&PA publish no parcel download, API or licence.
+  The app therefore connects none, and says so on the map ("Official (government): not connected"). Details are
+  in [`docs/GIS_DATA_SOURCES.md`](docs/GIS_DATA_SOURCES.md).
+- **Parcel providers:** Official (a server route, not connected), Your file (GeoJSON you import), Test (made-up
+  GeoJSON) and Demo (DEMO-001). They are shown and prioritised in that order.
+  - Every parcel is normalised into one format: WGS84 geometry, **calculated** area / centroid / approximate
+    size, **supplied** values, and **provenance** (source, id, date, version, licence, authoritative or not).
+- **GeoJSON:** Point, Polygon and MultiPolygon are accepted with strict validation. The app rejects:
+  - rings that aren't closed, cross themselves, have too few points or no area;
+  - holes outside their polygon;
+  - projected (UTM) coordinates and a non-WGS84 CRS;
+  - latitude/longitude written in the wrong order;
+  - files over 10 MB.
+- **Irregular and multi-part lots in 3D:**
+  - Fences follow the real boundary.
+  - Edge lengths are marked "calc.".
+  - You choose which edge faces the street (the data doesn't say).
+  - The house is placed where it fits, or the lot is refused if the house doesn't fit.
+  - A driveway or gates are left out, with a note, when they don't fit.
+- **Terrain:** flat by default. **Load elevation** samples a DEM grid (2, 4 or 8 m spacing) from Terrain Tiles
+  (SRTM-class, public domain) through a server proxy.
+  - It is labelled "coarse, not survey-grade".
+  - The lot stays a level graded pad.
+  - Buildings and roads in the surroundings follow the terrain.
+  - The house floor height above the ground is adjustable.
+- **Saved-file format version 2**, with a migration from Milestone 6 files.
+
 ## Material sources
 
 These are the Guyanese suppliers and brands the catalogue is based on. Useful for adding more options:
@@ -223,6 +254,11 @@ guyana-house-3d/
 │           ├── projectRepository.ts ProjectRepository interface + localStorage version
 │           ├── projectFactory.ts New projects
 │           ├── surroundings.ts OpenStreetMap → site-frame buildings/roads
+│           ├── gis/geojson.ts  GeoJSON parsing + strict validation
+│           ├── gis/parcel.ts   Normalised Parcel, calculated measures, provenance
+│           ├── gis/providers.ts Parcel providers (official / user / test / demo)
+│           ├── gis/dem.ts      DEM tile maths, Terrarium decoding, grid sampling
+│           ├── gis/demLoader.ts Browser DEM loading via /api/terrain-tile
 │           ├── houseModel.ts   HouseModel types + validation
 │           ├── details.ts      Window/door/roof trim detail from the model
 │           ├── yardPresets.ts  Yard choices → SiteModel data (fences, gates, drain…)

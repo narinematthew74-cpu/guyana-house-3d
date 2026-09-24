@@ -40,6 +40,8 @@ export function SiteOverlay({
   showLabels: boolean;
 }) {
   const y = site.groundLevel + LINE_LIFT;
+  // Edge lengths of a boundary from GIS data are computed by this app, not official dimensions.
+  const calculated = Boolean(site.parcel?.geometry);
   const lot = site.lot.polygon;
 
   const data = useMemo(() => {
@@ -93,11 +95,24 @@ export function SiteOverlay({
         gapSize={0.25}
         depthWrite={false}
       />
+      {[...(site.lot.otherParts ?? []), ...(site.lot.holes ?? [])].map((ring, i) => (
+        <Line
+          key={`part-${i}`}
+          name="overlay:parcel-part"
+          points={[...ring, ring[0]].map(([x, z]) => [x, y, z] as [number, number, number])}
+          color="#ffd23f"
+          lineWidth={2}
+          dashed
+          dashSize={0.6}
+          gapSize={0.4}
+          depthWrite={false}
+        />
+      ))}
       <NorthArrow position={[data.anchor[0], y, data.anchor[1]]} rotationY={arrowAngle} />
       {showLabels && (
         <>
           {data.edges.map((e, i) => (
-            <RoomLabel key={`edge-${i}`} text={formatLength(e.length)} position={[e.label[0], y + 0.3, e.label[1]]} height={0.45} background="rgba(120, 90, 0, 0.85)" />
+            <RoomLabel key={`edge-${i}`} text={calculated ? `${formatLength(e.length)} calc.` : formatLength(e.length)} position={[e.label[0], y + 0.3, e.label[1]]} height={0.45} background="rgba(120, 90, 0, 0.85)" />
           ))}
           {data.clearanceLabels.map((c) => (
             <RoomLabel

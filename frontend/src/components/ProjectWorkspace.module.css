@@ -290,3 +290,13 @@
     display: none;
   }
 }
+
+.badgeOther {
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: #7c3aed;
+}

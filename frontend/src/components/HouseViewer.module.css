@@ -169,6 +169,7 @@
 }
 
 .badgeDemo,
+.badgeOther,
 .badgeOfficial {
   display: inline-block;
   padding: 1px 7px;
@@ -186,6 +187,10 @@
 
 .badgeOfficial {
   background: #156534;
+}
+
+.badgeOther {
+  background: #7c3aed;
 }
 
 .facts {
@@ -264,4 +269,21 @@
   color: #333;
   font-size: 0.7rem;
   pointer-events: none;
+}
+
+.parcelBox {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.moveGrid select {
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
 }

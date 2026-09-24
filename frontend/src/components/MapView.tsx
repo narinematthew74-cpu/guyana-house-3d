@@ -4,8 +4,22 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import type { ProjectModel } from "@/lib/projectModel";
 import { sitePlacement } from "@/lib/projectModel";
-import { GUYANA_BOUNDS, type LatLon, compassPoint, siteToGeo } from "@/lib/geo";
-import { type ParcelRecord, DemoParcelProvider, parcelBadge, parcelBoundaryGeo } from "@/lib/parcels";
+import { GUYANA_BOUNDS, type LatLon, siteToGeo } from "@/lib/geo";
+import { parcelBadge } from "@/lib/parcels";
+import { type Parcel, type ParcelStatus, statusBadge, suppliedLabel } from "@/lib/gis/parcel";
+import {
+  type BBox,
+  OfficialParcelProvider,
+  type ParcelProvider,
+  type ProviderAvailability,
+  type StaticParcelProvider,
+  demoParcelProvider,
+  sortByPriority,
+  testParcelProvider,
+  userFileProvider,
+} from "@/lib/gis/providers";
+import { outerRings } from "@/lib/gis/parcel";
+import { MAX_GEOJSON_BYTES } from "@/lib/gis/geojson";
 import { footprintInSite } from "@/lib/placement";
 import { type GeocodeResponse, type PlaceResult, QUICK_PLACES, normalizeQuery } from "@/lib/geocode";
 import { mapConfig } from "@/lib/mapConfig";
@@ -19,8 +33,11 @@ interface LeafletHandle {
   search: Leaflet.LayerGroup;
 }
 
-const parcelProvider = new DemoParcelProvider();
-const DEMO_COLOR = "#c45c00";
+const officialProvider = new OfficialParcelProvider();
+const localProviders: StaticParcelProvider[] = [testParcelProvider(), demoParcelProvider()];
+const STATUS_COLOR: Record<ParcelStatus, string> = { official: "#156534", user: "#2563eb", test: "#7c3aed", demo: "#c45c00" };
+/** Official data is only requested for small areas (server-side filtering). */
+const OFFICIAL_MIN_ZOOM = 15;
 const SITE_COLOR = "#ffd23f";
 
 /**
@@ -41,7 +58,8 @@ export function MapView({
 }: {
   project: ProjectModel;
   active: boolean;
-  onUseParcel: (p: ParcelRecord) => void;
+  /** Returns an error message when the parcel can't be used (e.g. the house doesn't fit). */
+  onUseParcel: (p: Parcel) => string | null;
   onUseLocalSite: () => void;
   onOpen3D: () => void;
   canUseLocalSite: boolean;
@@ -50,7 +68,13 @@ export function MapView({
   const leaflet = useRef<LeafletHandle | null>(null);
   const [ready, setReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
-  const [parcels, setParcels] = useState<ParcelRecord[]>([]);
+  const [parcels, setParcels] = useState<Parcel[]>([]);
+  const [userProvider, setUserProvider] = useState<StaticParcelProvider | null>(null);
+  const [official, setOfficial] = useState<ProviderAvailability | null>(null);
+  const [viewBox, setViewBox] = useState<{ bbox: BBox; zoom: number } | null>(null);
+  const [useError, setUseError] = useState<string | null>(null);
+  const [fileMessage, setFileMessage] = useState<{ ok: boolean; text: string; details?: string[] } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(project.site.parcel?.id ?? null);
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -60,15 +84,30 @@ export function MapView({
   const currentParcelId = site.parcel?.id ?? null;
   const selected = parcels.find((p) => p.id === selectedId) ?? null;
 
+  // Is an official source connected? (Asked once; the answer is shown in the panel.)
   useEffect(() => {
     let cancelled = false;
-    void parcelProvider.list().then((list) => {
-      if (!cancelled) setParcels(list);
+    void officialProvider.availability().then((a) => {
+      if (!cancelled) setOfficial(a);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // Parcels in the current view, from every provider (official only when zoomed in and connected).
+  useEffect(() => {
+    if (!viewBox) return;
+    let cancelled = false;
+    const providers: ParcelProvider[] = [...(userProvider ? [userProvider] : []), ...localProviders];
+    if (official?.available && viewBox.zoom >= OFFICIAL_MIN_ZOOM) providers.unshift(officialProvider);
+    void Promise.all(sortByPriority(providers).map((p) => p.listInBounds(viewBox.bbox).catch(() => [] as Parcel[]))).then((lists) => {
+      if (!cancelled) setParcels(lists.flat());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewBox, userProvider, official]);
 
   // Create the Leaflet map once (Leaflet needs `window`, so it is loaded here).
   useEffect(() => {
@@ -89,6 +128,13 @@ export function MapView({
           [b.north, b.east],
         ]);
         leaflet.current = { L, map, layers: L.layerGroup().addTo(map), search: L.layerGroup().addTo(map) };
+        const m = map;
+        const track = () => {
+          const b = m.getBounds();
+          setViewBox({ bbox: { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }, zoom: m.getZoom() });
+        };
+        m.on("moveend", track);
+        track();
         setReady(true);
       })
       .catch((e: unknown) => {
@@ -126,24 +172,22 @@ export function MapView({
 
     for (const p of parcels) {
       if (p.id === currentParcelId) continue; // drawn below as the current site
-      const ring = parcelBoundaryGeo(p).map(toLL);
+      const color = STATUS_COLOR[p.status];
       const isSel = p.id === selectedId;
-      const poly = L.polygon(ring, {
-        color: DEMO_COLOR,
+      const rings = outerRings(p.geometry).map((r) => r.map(([lon, lat]) => [lat, lon] as [number, number]));
+      const poly = L.polygon(rings, {
+        color,
         weight: isSel ? 3 : 2,
-        dashArray: "6 4",
+        dashArray: p.status === "official" ? undefined : "6 4",
         fillOpacity: isSel ? 0.25 : 0.12,
       }).addTo(layers);
-      poly.bindTooltip(`${p.id} · ${parcelBadge(p.status)}`, { permanent: isSel, direction: "top", className: styles.tooltip });
+      poly.bindTooltip(`${p.id} · ${statusBadge(p.status)}`, { permanent: isSel, direction: "top", className: styles.tooltip });
       poly.on("click", () => setSelectedId(p.id));
       // A dot that stays visible when zoomed out too far to see the lot.
-      const c = centroid(ring);
-      L.circleMarker(c, { radius: 7, color: "#fff", weight: 2, fillColor: DEMO_COLOR, fillOpacity: 1 })
+      const c = p.calculated.centroid;
+      L.circleMarker([c.lat, c.lon], { radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
         .addTo(layers)
-        .on("click", () => {
-          setSelectedId(p.id);
-          h.map.flyToBounds(L.latLngBounds(ring), { maxZoom: 20, padding: [60, 60] });
-        });
+        .on("click", () => flyToParcel(p));
     }
 
     if (site.location && site.orientation) {
@@ -151,6 +195,9 @@ export function MapView({
       const orientation = site.orientation;
       const lot = site.lot.polygon.map((q) => toLL(siteToGeo(q, loc, orientation)));
       const lotLayer = L.polygon(lot, { color: SITE_COLOR, weight: 3, fillOpacity: 0.1 }).addTo(layers);
+      for (const part of site.lot.otherParts ?? []) {
+        L.polygon(part.map((q) => toLL(siteToGeo(q, loc, orientation))), { color: SITE_COLOR, weight: 2, dashArray: "4 4", fillOpacity: 0.05 }).addTo(layers);
+      }
       const label = site.parcel ? `${site.parcel.id} · ${parcelBadge(site.parcel.status)} · your site` : "Your site";
       lotLayer.bindTooltip(label, { permanent: true, direction: "top", className: styles.tooltip });
       const footprint = footprintInSite(project.house, sitePlacement(site)).map((q) => toLL(siteToGeo(q, loc, orientation)));
@@ -159,10 +206,35 @@ export function MapView({
     }
   }, [ready, parcels, selectedId, currentParcelId, site, project.house]);
 
-  const flyToParcel = (p: ParcelRecord) => {
+  function flyToParcel(p: Parcel) {
     setSelectedId(p.id);
     const h = leaflet.current;
-    if (h) h.map.flyToBounds(h.L.latLngBounds(parcelBoundaryGeo(p).map(toLL)), { maxZoom: 20, padding: [60, 60] });
+    if (!h) return;
+    const b = p.calculated.bbox;
+    h.map.flyToBounds([[b.south, b.west], [b.north, b.east]], { maxZoom: 20, padding: [60, 60] });
+  }
+
+  const chooseParcel = (p: Parcel) => setUseError(onUseParcel(p));
+
+  const importFile = async (file: File) => {
+    setFileMessage(null);
+    if (file.size > MAX_GEOJSON_BYTES) {
+      setFileMessage({ ok: false, text: "That file is too large for a parcel file." });
+      return;
+    }
+    try {
+      const { provider, rejected } = userFileProvider(await file.text(), file.name);
+      setUserProvider(provider);
+      const n = provider.all().length;
+      setFileMessage({
+        ok: true,
+        text: `Loaded ${n} parcel${n === 1 ? "" : "s"} from ${file.name} — shown as USER FILE (UNVERIFIED).${rejected.length ? ` ${rejected.length} feature(s) were rejected.` : ""}`,
+        details: rejected.flatMap((r) => r.issues).slice(0, 5),
+      });
+      flyToParcel(provider.all()[0]);
+    } catch (e) {
+      setFileMessage({ ok: false, text: e instanceof Error ? e.message : "That file couldn't be read.", details: (e as { issues?: string[] }).issues?.slice(0, 5) });
+    }
   };
 
   const flyTo = (at: LatLon, zoom = 13) => leaflet.current?.map.flyTo(toLL(at), zoom);
@@ -269,45 +341,85 @@ export function MapView({
         </section>
 
         <section>
-          <h2 className={styles.heading}>Parcels</h2>
-          <p className={styles.hint}>{parcelProvider.name}</p>
-          {parcels.map((p) => (
-            <div key={p.id} className={`${styles.card} ${p.id === selectedId ? styles.selected : ""}`} data-testid={`parcel-${p.id}`}>
-              <span className={p.status === "official" ? styles.badgeOfficial : styles.badgeDemo}>{parcelBadge(p.status)}</span>
-              <p>
-                <b>{p.label}</b>
-              </p>
-              <p className={styles.hint}>
-                {p.frontage?.toFixed(2)} × {p.depth?.toFixed(2)} m · front faces {compassPoint(p.orientation.frontBearing)} (
-                {p.orientation.frontBearing}°)
-              </p>
-              <p className={styles.hint}>{p.notes}</p>
-              <div className={styles.row}>
-                <button type="button" onClick={() => flyToParcel(p)} data-testid={`parcel-show-${p.id}`}>
-                  Show on map
-                </button>
-                {p.id === currentParcelId ? (
-                  <span className={styles.hint}>Current site ✓</span>
-                ) : (
-                  <button type="button" className={styles.primary} onClick={() => onUseParcel(p)} data-testid={`parcel-use-${p.id}`}>
-                    Use this lot → 3D
-                  </button>
-                )}
-              </div>
+          <h2 className={styles.heading}>Parcel data</h2>
+          <ul className={styles.sources} data-testid="parcel-sources">
+            <li data-testid="source-official">
+              <span className={styles.dot} style={{ background: STATUS_COLOR.official }} /> Official (government):{" "}
+              {official === null ? "checking…" : official.available ? (viewBox && viewBox.zoom < OFFICIAL_MIN_ZOOM ? "zoom in to load" : "connected") : "not connected"}
+            </li>
+            <li>
+              <span className={styles.dot} style={{ background: STATUS_COLOR.user }} /> Your file: {userProvider ? userProvider.info.name.replace("Your file: ", "") : "none imported"}
+            </li>
+            <li>
+              <span className={styles.dot} style={{ background: STATUS_COLOR.test }} /> Test parcels (made up)
+            </li>
+            <li>
+              <span className={styles.dot} style={{ background: STATUS_COLOR.demo }} /> Demo lot DEMO-001
+            </li>
+          </ul>
+          {official && !official.available && (
+            <p className={styles.hint} data-testid="official-data-note">
+              {official.reason ?? "No official Guyana parcel data is connected."}
+            </p>
+          )}
+          <div className={styles.row}>
+            <button type="button" onClick={() => fileInput.current?.click()} data-testid="parcel-import">
+              Import GeoJSON parcel…
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".geojson,.json,application/geo+json,application/json"
+              hidden
+              data-testid="parcel-import-input"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) void importFile(f);
+              }}
+            />
+          </div>
+          {fileMessage && (
+            <div className={fileMessage.ok ? styles.hint : styles.warn} role="status" data-testid="parcel-import-message">
+              {fileMessage.text}
+              {fileMessage.details && fileMessage.details.length > 0 && (
+                <ul className={styles.issues}>
+                  {fileMessage.details.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              )}
             </div>
+          )}
+          {useError && (
+            <p className={styles.warn} role="alert" data-testid="parcel-use-error">
+              {useError}
+            </p>
+          )}
+
+          <h2 className={styles.heading} style={{ marginTop: 14 }}>
+            Parcels in view ({parcels.length})
+          </h2>
+          {parcels.length === 0 && <p className={styles.hint}>No parcels in this part of the map. Zoom to Georgetown to see the test and demo lots.</p>}
+          {parcels.map((p) => (
+            <ParcelCard
+              key={p.id}
+              parcel={p}
+              selected={p.id === selectedId}
+              current={p.id === currentParcelId}
+              onShow={() => flyToParcel(p)}
+              onUse={() => chooseParcel(p)}
+            />
           ))}
-          <p className={styles.hint} data-testid="official-data-note">
-            No official Guyana parcel data is connected. Real lot boundaries (e.g. from GL&amp;SC or CH&amp;PA) need an
-            authorised data source.
-          </p>
         </section>
       </aside>
 
       <div className={styles.stage}>
         <div ref={containerRef} className={styles.map} data-testid="map" />
         {selected && selected.status !== "official" && (
-          <div className={styles.banner} role="note" data-testid="demo-banner">
-            <b>DEMO LOCATION</b> — {selected.id} is test data, not a surveyed or government-allocated parcel.
+          <div className={styles.banner} role="note" data-testid="demo-banner" style={{ background: STATUS_COLOR[selected.status] }}>
+            <b>{statusBadge(selected.status)}</b> — {selected.id}{" "}
+            {selected.status === "user" ? "comes from a file you imported and is not verified." : "is test data, not a surveyed or government-allocated parcel."}
           </div>
         )}
         {mapError && (
@@ -326,4 +438,49 @@ function toLL(p: LatLon): [number, number] {
 
 function centroid(ring: [number, number][]): [number, number] {
   return [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
+}
+
+/** One parcel in the list: badge, calculated vs supplied values, provenance, actions. */
+function ParcelCard({ parcel: p, selected, current, onShow, onUse }: { parcel: Parcel; selected: boolean; current: boolean; onShow: () => void; onUse: () => void }) {
+  const c = p.calculated;
+  const sup = p.supplied;
+  const supplied = [sup.parcelNumber && `No. ${sup.parcelNumber}`, sup.areaM2 && `${sup.areaM2} m²`, sup.frontageM && `frontage ${sup.frontageM.toFixed(2)} m`, sup.depthM && `depth ${sup.depthM.toFixed(2)} m`].filter(Boolean);
+  return (
+    <div className={`${styles.card} ${selected ? styles.selected : ""}`} data-testid={`parcel-${p.id}`}>
+      <span className={styles.badge} style={{ background: STATUS_COLOR[p.status] }}>
+        {statusBadge(p.status)}
+      </span>
+      <p>
+        <b>{p.label}</b>
+      </p>
+      <p className={styles.hint}>
+        Area {c.areaM2.toFixed(1)} m² · approx. {c.approxWidthM.toFixed(1)} × {c.approxDepthM.toFixed(1)} m <i>(calculated from the boundary)</i>
+        {c.parts > 1 && ` · ${c.parts} parts`}
+      </p>
+      {supplied.length > 0 && (
+        <p className={styles.hint}>
+          {suppliedLabel(p.status)}: {supplied.join(" · ")}
+        </p>
+      )}
+      <p className={styles.hint}>
+        Source: {p.provenance.dataset}
+        {p.provenance.sourceId ? ` · id ${p.provenance.sourceId}` : ""}
+        {p.provenance.version ? ` · v${p.provenance.version}` : ""}
+        {p.provenance.retrievedAt ? ` · ${p.provenance.retrievedAt.slice(0, 10)}` : ""} · {p.provenance.authoritative ? "authoritative" : "not authoritative"}
+      </p>
+      {p.notes && <p className={styles.hint}>{p.notes}</p>}
+      <div className={styles.row}>
+        <button type="button" onClick={onShow} data-testid={`parcel-show-${p.id}`}>
+          Show on map
+        </button>
+        {current ? (
+          <span className={styles.hint}>Current site ✓</span>
+        ) : (
+          <button type="button" className={styles.primary} onClick={onUse} data-testid={`parcel-use-${p.id}`}>
+            Use this lot → 3D
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }

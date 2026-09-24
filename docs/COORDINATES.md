@@ -59,6 +59,22 @@ needed.
 - `site.lot`, pavements, fences, gates, drain and terrain are in this frame.
   `site.apron` and `site.walkways` are attached to the house (see below).
 
+### Origin for parcels with real boundaries (Milestone 7)
+
+For a GIS parcel (GeoJSON test, user or official data), `siteFromGeoParcel` (lib/siteSetup.ts):
+
+1. Takes the outer ring of the largest polygon part.
+2. Converts it to ENU metres on a tangent plane at the parcel's centroid.
+3. Uses the chosen **street-frontage edge** (`parcel.frontEdge`; a guess until the user confirms it):
+   - **origin** = the midpoint of that edge (WGS84 is stored in `site.location`);
+   - **frontBearing** = the edge's outward normal.
+4. Converts every vertex into the site frame, which puts the frontage on `z = 0`, running `+x`, with the lot
+   behind it (`+z`).
+
+The original WGS84 geometry is kept in `site.parcel.geometry` for provenance. Vertices round-trip to under 1 cm
+(tested). Irregular and multi-part lots are supported. Only the largest part is used as the buildable lot; the
+other parts and any holes are drawn as outlines.
+
 ## 4. House plan frame
 
 `HouseModel` coordinates are unchanged: metres, `[x, z]`, front wall on the
@@ -90,6 +106,17 @@ site = R(rotation) · plan + position
 | `HouseModel`, house meshes (inside a placed `<group>`), room labels | House plan |
 | Walk-mode collision | Site (wall blockers are transformed by `blockersToSite`) |
 | Sun direction | ENU, rotated into the site frame by `enuDirectionToSite` |
+| DEM terrain grid | Sampled on a site-frame grid (lib/gis/dem.ts): each node → WGS84 → Web Mercator pixel of the elevation tile |
+
+## Elevation
+
+- DEM heights are absolute metres above sea level (approximate; from an SRTM-class global DEM, EGM96-type
+  geoid).
+- In the scene they are relative: `y = (H − referenceElevation) + groundLevel`, where `referenceElevation` is the
+  DEM height under the house footprint when loaded. The house floor stays at `y = 0`.
+- `site.groundLevel` is the ground relative to the floor. It can be adjusted, as "floor height above ground".
+- The lot and a 6 m margin are a level graded pad at `groundLevel`. The DEM surface blends back in over 10 m,
+  because at lot scale the DEM shows no real relief.
 
 ## Sun
 

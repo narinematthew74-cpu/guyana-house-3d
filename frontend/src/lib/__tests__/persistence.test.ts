@@ -213,7 +213,7 @@ describe("export and import", () => {
     const text = serializeProjectDocument(createProjectDocument(p, "2026-09-24T12:00:00.000Z"));
     const doc = JSON.parse(text);
     expect(doc.kind).toBe(PROJECT_FILE_KIND);
-    expect(doc.projectSchemaVersion).toBe(1);
+    expect(doc.projectSchemaVersion).toBe(PROJECT_SCHEMA_VERSION);
     expect(doc.project.id).toBe(p.id);
     // Structured data only: material ids, no image data.
     expect(text.includes("data:image")).toBe(false);
@@ -286,7 +286,7 @@ describe("schema versions", () => {
     const loaded = readProjectDocument(structuredClone(template));
     expect(loaded.fromVersion).toBe(0);
     expect(loaded.project.id).toBe("sample-project");
-    expect(Object.keys(MIGRATIONS).map(Number)).toEqual([0]);
+    expect(Object.keys(MIGRATIONS).map(Number)).toEqual([0, 1]);
   });
 
   it("13. refuses a project from a newer version instead of guessing", () => {
@@ -302,14 +302,26 @@ describe("schema versions", () => {
   });
 
   it("13. runs migrations in order up to the target version", () => {
-    // Simulate a future v2 with a temporary migration.
-    MIGRATIONS[1] = (doc) => ({ ...doc, projectSchemaVersion: 2, project: { ...(doc.project as object), migratedTo2: true } });
+    // Simulate a future v3 with a temporary migration.
+    MIGRATIONS[2] = (doc) => ({ ...doc, projectSchemaVersion: 3, project: { ...(doc.project as object), migratedTo3: true } });
     try {
-      const loaded = readProjectDocument(structuredClone(template), 2);
+      const loaded = readProjectDocument(structuredClone(template), 3);
       expect(loaded.fromVersion).toBe(0);
-      expect((loaded.project as unknown as { migratedTo2: boolean }).migratedTo2).toBe(true);
+      expect((loaded.project as unknown as { migratedTo3: boolean }).migratedTo3).toBe(true);
     } finally {
-      delete MIGRATIONS[1];
+      delete MIGRATIONS[2];
     }
   });
+
+  it("13. upgrades a Milestone 6 (v1) project: DEMO-001 gains non-authoritative provenance", () => {
+    const p = editedProject();
+    const v1 = { kind: PROJECT_FILE_KIND, projectSchemaVersion: 1, savedAt: "2026-09-24T12:00:00.000Z", project: structuredClone(p) };
+    delete (v1.project.site.parcel as { provenance?: unknown }).provenance;
+    const loaded = readProjectDocument(v1);
+    expect(loaded.fromVersion).toBe(1);
+    expect(loaded.project.site.parcel?.provenance?.provider).toBe("demo");
+    expect(loaded.project.site.parcel?.provenance?.authoritative).toBe(false);
+    expect(loaded.project.site.housePlacement).toEqual(p.site.housePlacement);
+  });
+
 });

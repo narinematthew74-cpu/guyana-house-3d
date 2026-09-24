@@ -48,8 +48,12 @@ export interface SiteLocation {
  */
 export interface SiteOrientation {
   frontBearing: number;
-  /** "survey" when it comes from real parcel data, "assumed" otherwise. */
-  source: "assumed" | "demo" | "survey";
+  /**
+   * "survey": stated by authoritative data; "user": chosen/confirmed by the
+   * user (e.g. which lot edge faces the street); "demo": demo data;
+   * "assumed": a default nobody has confirmed.
+   */
+  source: "assumed" | "demo" | "survey" | "user";
 }
 
 const DEG = Math.PI / 180;

@@ -26,7 +26,13 @@ import { DEFAULT_SELECTION, MATERIAL_PRESETS, type MaterialSelection, type Surfa
 import { DEFAULT_YARD_OPTIONS, YARD_CHOICES, type YardOptions } from "./yardPresets";
 
 export const PROJECT_FILE_KIND = "guyana-house-3d/project";
-export const PROJECT_SCHEMA_VERSION = 1;
+/**
+ * History:
+ *  1 — Milestone 6: first versioned format.
+ *  2 — Milestone 7: parcels carry provenance (and may carry WGS84 geometry,
+ *      calculated/supplied measures); terrain may be a stored DEM grid.
+ */
+export const PROJECT_SCHEMA_VERSION = 2;
 /** Imported files larger than this are refused before parsing. */
 export const MAX_PROJECT_BYTES = 5 * 1024 * 1024;
 
@@ -69,6 +75,32 @@ type Json = Record<string, unknown>;
 export const MIGRATIONS: Record<number, (doc: Json) => Json> = {
   // v0 → v1: a bare ProjectModel becomes the project inside an envelope.
   0: (bare) => ({ kind: PROJECT_FILE_KIND, projectSchemaVersion: 1, savedAt: null, project: bare }),
+  // v1 → v2: give existing parcels explicit provenance. Only DEMO-001 existed
+  // in v1 (non-authoritative); anything else is kept but marked unverified.
+  1: (doc) => {
+    const project = isObject(doc.project) ? { ...doc.project } : doc.project;
+    if (isObject(project) && isObject(project.site) && isObject(project.site.parcel) && !isObject(project.site.parcel.provenance)) {
+      const parcel = project.site.parcel;
+      const demo = parcel.status === "demo";
+      project.site = {
+        ...project.site,
+        parcel: {
+          ...parcel,
+          provenance: {
+            provider: demo ? "demo" : "unknown",
+            dataset: demo ? "DEMO-001 development lot" : String((isObject(parcel.source) && parcel.source.name) || "unknown"),
+            sourceId: typeof parcel.id === "string" ? parcel.id : null,
+            retrievedAt: null,
+            version: null,
+            licence: null,
+            attribution: null,
+            authoritative: false,
+          },
+        },
+      };
+    }
+    return { ...doc, projectSchemaVersion: 2, project };
+  },
 };
 
 export function createProjectDocument(project: ProjectModel, savedAt = new Date().toISOString()): ProjectDocument {

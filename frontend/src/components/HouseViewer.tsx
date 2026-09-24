@@ -29,7 +29,7 @@ import type { CameraPose } from "@/lib/projectRepository";
 import type { Surroundings } from "@/lib/surroundings";
 import { HouseScene } from "./HouseScene";
 import { Lighting } from "./Lighting";
-import { SiteScene } from "./SiteScene";
+import { SITE_PAD, SiteScene } from "./SiteScene";
 import { YARD_CHOICES, type YardOptions, applyYardOptions } from "@/lib/yardPresets";
 import { SurroundingsScene } from "./SurroundingsScene";
 import { WalkControls } from "./WalkControls";
@@ -72,7 +72,8 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const site = useMemo(() => {
     const resolved = applyYardOptions(project.site, project.house, yardOptions);
     // With real surroundings loaded, the real roads replace the stand-in street.
-    return resolved.surroundings ? { ...resolved, street: null } : resolved;
+    const withStreet = resolved.surroundings ? { ...resolved, street: null } : resolved;
+    return project.site.terrain?.provider === "dem" ? clipDrainToPad(withStreet) : withStreet;
   }, [project, yardOptions]);
   const terrain = useTerrain(project.site, site.lot.polygon);
   const [showSurvey, setShowSurvey] = useState(true);
@@ -165,6 +166,7 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
           showSurroundings={showSurroundings}
           onShowSurroundings={setShowSurroundings}
           onSurroundings={setSurroundings}
+          onSiteChange={(next) => update({ ...project, site: next })}
         />
 
         <section>
@@ -289,7 +291,7 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
           <StaticShadows version={geometryVersion} />
           <SiteScene site={site} house={model} placement={placement} terrain={terrain} />
           {showSurroundings && project.site.surroundings && (
-            <SurroundingsScene surroundings={project.site.surroundings} groundLevel={site.groundLevel} />
+            <SurroundingsScene surroundings={project.site.surroundings} groundLevel={site.groundLevel} terrain={terrain} />
           )}
           {showSurvey && (
             <SiteOverlay
@@ -465,4 +467,29 @@ function useTerrain(site: SiteModel, lot: Vec2[]): TerrainData {
     };
   }, [site, bounds]);
   return terrain;
+}
+
+/**
+ * With DEM terrain the yard sits on a level pad around the lot (SITE_PAD);
+ * shorten the street drain to that pad so it doesn't cut through terrain.
+ */
+function clipDrainToPad(site: SiteModel): SiteModel {
+  const d = site.drain;
+  if (!d) return site;
+  const xs = site.lot.polygon.map((p) => p[0]);
+  const x0 = Math.min(...xs) - SITE_PAD + 0.5;
+  const x1 = Math.max(...xs) + SITE_PAD - 0.5;
+  const shift = x0 - d.line[0][0];
+  const len = x1 - x0;
+  return {
+    ...site,
+    drain: {
+      ...d,
+      line: [
+        [x0, d.line[0][1]],
+        [x1, d.line[1][1]],
+      ],
+      bridges: d.bridges.map((b) => ({ ...b, offset: b.offset - shift })).filter((b) => b.offset - b.width / 2 >= 0 && b.offset + b.width / 2 <= len),
+    },
+  };
 }

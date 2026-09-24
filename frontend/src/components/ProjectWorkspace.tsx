@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ProjectModel } from "@/lib/projectModel";
-import { type ParcelRecord, parcelBadge } from "@/lib/parcels";
-import { siteFromParcel } from "@/lib/siteSetup";
+import { type ProjectModel, validateProjectModel } from "@/lib/projectModel";
+import { DEMO_001, parcelBadge } from "@/lib/parcels";
+import { siteFromGeoParcel, siteFromParcel } from "@/lib/siteSetup";
+import type { Parcel } from "@/lib/gis/parcel";
 import { cleanProjectName, createNewProject } from "@/lib/projectFactory";
 import {
   type CameraPose,
@@ -175,7 +176,13 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
     };
   }, [repo]);
 
+  /** Apply an edit — but never one that would make the project invalid (it would also be saved). */
   const change = useCallback((next: ProjectModel) => {
+    const errors = validateProjectModel(next);
+    if (errors.length) {
+      setIssue({ message: "That change was not applied because it would make the project invalid.", details: errors });
+      return;
+    }
     dirty.current = true;
     setStatus("unsaved");
     setProject(next);
@@ -189,9 +196,19 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
     );
   }
 
-  const selectParcel = (parcel: ParcelRecord) => {
-    change({ ...project, site: siteFromParcel(parcel, project.house, template.site) });
+  /** Put the house on a parcel; returns an error message if it can't be used. */
+  const selectParcel = (parcel: Parcel): string | null => {
+    if (parcel.status === "demo" && parcel.id === DEMO_001.id) {
+      // DEMO-001 keeps its original site-frame definition (Milestone 5).
+      change({ ...project, site: siteFromParcel(DEMO_001, project.house, template.site) });
+    } else {
+      const r = siteFromGeoParcel(parcel, project.house, template.site);
+      if (!r.houseFits) return `The house (${houseSize(project)}) doesn't fit inside ${parcel.id}'s boundary.`;
+      change({ ...project, site: r.site });
+      if (r.warnings.length) setWarnings(r.warnings);
+    }
     setView("3d");
+    return null;
   };
   const selectLocalSite = () => change({ ...project, site: structuredClone(template.site) });
 
@@ -288,7 +305,9 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
         <p className={styles.site} data-testid="workspace-site">
           {parcel ? (
             <>
-              <span className={parcel.status === "official" ? styles.badgeOfficial : styles.badgeDemo}>{parcelBadge(parcel.status)}</span>{" "}
+              <span className={parcel.status === "official" ? styles.badgeOfficial : parcel.status === "demo" ? styles.badgeDemo : styles.badgeOther}>
+                {parcelBadge(parcel.status)}
+              </span>{" "}
               {parcel.id}
             </>
           ) : (
@@ -383,4 +402,10 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
 function describe(e: unknown, fallback: string): Issue {
   if (e instanceof ProjectLoadError) return { message: `${fallback} ${e.message}`, details: e.details };
   return { message: `${fallback} ${e instanceof Error ? e.message : ""}`.trim(), details: [] };
+}
+
+function houseSize(p: ProjectModel): string {
+  const xs = p.house.walls.flatMap((w) => [w.start[0], w.end[0]]);
+  const zs = p.house.walls.flatMap((w) => [w.start[1], w.end[1]]);
+  return `${(Math.max(...xs) - Math.min(...xs)).toFixed(1)} × ${(Math.max(...zs) - Math.min(...zs)).toFixed(1)} m`;
 }

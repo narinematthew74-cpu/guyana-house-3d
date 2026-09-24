@@ -11,7 +11,7 @@
  * with a concrete "bridge" into the yard, Bestcrete-style pavers).
  */
 import type { HouseModel, Vec2 } from "./houseModel";
-import { exteriorBounds } from "./geometry";
+import { exteriorBounds, pointInPolygon } from "./geometry";
 import { houseToSite, placedBounds } from "./placement";
 import { SLAB_PAD } from "./details";
 import { type FenceRun, type FenceStyle, type Gate, type GateStyle, type SiteModel, type SiteSurface, type Walkway, sitePlacement } from "./projectModel";
@@ -152,10 +152,12 @@ export function lotForPreset(base: SiteModel, house: HouseModel, preset: LotPres
 export function applyYardOptions(base: SiteModel, house: HouseModel, o: YardOptions): SiteModel {
   const lot = lotForPreset(base, house, o.lot);
   const box = bbox(lot);
+  const fr = frontLine(lot);
   const placement = sitePlacement(base);
   const hb = placedBounds(house, placement);
   const planFront = exteriorBounds(house).minZ;
   const apronEdge = SLAB_PAD + base.apron.width;
+  const notes: string[] = [];
 
   // Paths: walkways are attached to the house (plan frame). Move them onto
   // the site, run the front ones (ending in front of the house) out to the
@@ -166,95 +168,99 @@ export function applyYardOptions(base: SiteModel, house: HouseModel, o: YardOpti
     points: w.points.map((p, i) => {
       const [x, z] = houseToSite(p, placement);
       const isFrontEnd = i === w.points.length - 1 && p[1] < planFront;
-      return [clamp(x, box.minX + 0.3, box.maxX - 0.3), isFrontEnd ? box.minZ : clamp(z, box.minZ, box.maxZ)] as Vec2;
+      return isFrontEnd
+        ? ([clamp(x, fr.minX + 0.3, fr.maxX - 0.3), fr.z] as Vec2)
+        : ([clamp(x, box.minX + 0.3, box.maxX - 0.3), clamp(z, box.minZ, box.maxZ)] as Vec2);
     }),
   }));
   const frontWalkXs = walkways
-    .filter((w) => Math.abs(w.points[w.points.length - 1][1] - box.minZ) < 1e-6)
+    .filter((w) => Math.abs(w.points[w.points.length - 1][1] - fr.z) < 1e-6)
     .map((w) => w.points[w.points.length - 1][0]);
 
-  // Driveway: beside the house if there's room, otherwise up to the front of it.
-  const sideRoom = box.maxX - (hb.maxX + apronEdge);
-  const besideHouse = sideRoom >= DRIVEWAY_WIDTH + 0.4;
-  const driveX = besideHouse
-    ? Math.min(box.maxX - 0.3 - DRIVEWAY_WIDTH / 2, hb.maxX + apronEdge + 0.2 + DRIVEWAY_WIDTH / 2)
-    : hb.maxX - 0.4 - DRIVEWAY_WIDTH / 2;
-  const driveEndZ = besideHouse ? Math.min(box.maxZ - 1, hb.minZ + (hb.maxZ - hb.minZ) * 0.6) : hb.minZ - apronEdge;
-  const pavements =
-    o.driveway === "none"
-      ? []
-      : [
-          {
-            id: "driveway",
-            finish: o.driveway,
-            polygon: [
-              [driveX - DRIVEWAY_WIDTH / 2, box.minZ],
-              [driveX + DRIVEWAY_WIDTH / 2, box.minZ],
-              [driveX + DRIVEWAY_WIDTH / 2, driveEndZ],
-              [driveX - DRIVEWAY_WIDTH / 2, driveEndZ],
-            ] as Vec2[],
-          },
-        ];
+  // Driveway: beside the house if there's room, otherwise up to the front of
+  // it — and only where it stays inside the lot (irregular lots may not fit one).
+  const driveRect = (x: number, endZ: number): Vec2[] => [
+    [x - DRIVEWAY_WIDTH / 2, fr.z],
+    [x + DRIVEWAY_WIDTH / 2, fr.z],
+    [x + DRIVEWAY_WIDTH / 2, endZ],
+    [x - DRIVEWAY_WIDTH / 2, endZ],
+  ];
+  const insideLot = (poly: Vec2[]) => poly.every(([x, z]) => pointInPolygon([clamp(x, fr.minX + 0.01, fr.maxX - 0.01), Math.max(z, fr.z + 0.01)], lot));
+  const sideRoom = fr.maxX - (hb.maxX + apronEdge);
+  const options: { x: number; endZ: number }[] = [];
+  if (sideRoom >= DRIVEWAY_WIDTH + 0.4) {
+    options.push({
+      x: Math.min(fr.maxX - 0.3 - DRIVEWAY_WIDTH / 2, hb.maxX + apronEdge + 0.2 + DRIVEWAY_WIDTH / 2),
+      endZ: Math.min(box.maxZ - 1, hb.minZ + (hb.maxZ - hb.minZ) * 0.6),
+    });
+  }
+  options.push({ x: hb.maxX - 0.4 - DRIVEWAY_WIDTH / 2, endZ: hb.minZ - apronEdge });
+  const drive = o.driveway === "none" ? null : (options.find((c) => c.endZ > fr.z + 1 && insideLot(driveRect(c.x, c.endZ))) ?? null);
+  if (o.driveway !== "none" && !drive) notes.push("No driveway: there isn't room for a 3 m driveway inside this lot's boundary.");
+  const driveX = drive?.x ?? 0;
+  const pavements = drive ? [{ id: "driveway", finish: o.driveway as SiteSurface, polygon: driveRect(drive.x, drive.endZ) }] : [];
 
-  // Fences: front along the lot line; boundary round the sides and back.
+  // Fences: front along the frontage; boundary round the rest of the lot line.
   const fences: FenceRun[] = [];
   const gates: Gate[] = [];
+  const along = (x: number) => x - fr.minX;
   if (o.frontFence !== "none") {
     fences.push({
       id: "fence-front",
       style: o.frontFence,
-      points: [
-        [box.minX, box.minZ],
-        [box.maxX, box.minZ],
-      ],
+      points: fr.front,
       height: FENCE_HEIGHT[o.frontFence],
       color: isMasonry(o.frontFence) ? o.wallColor : o.steelColor,
       accentColor: o.steelColor,
     });
-    if (o.gate !== "none" && o.driveway !== "none") {
+    if (o.gate !== "none" && drive) {
       gates.push({
         id: "gate-drive",
         style: o.gate,
         fenceId: "fence-front",
-        offset: driveX - box.minX,
+        offset: along(driveX),
         width: DRIVE_GATE_WIDTH,
         color: o.steelColor,
       });
     }
     frontWalkXs.forEach((x, i) => {
       // Skip a pedestrian gate that would overlap the driveway gate.
-      if (gates.some((g) => Math.abs(g.offset - (x - box.minX)) < (g.width + PEDESTRIAN_GATE_WIDTH) / 2 + 0.4)) return;
+      if (gates.some((g) => Math.abs(g.offset - along(x)) < (g.width + PEDESTRIAN_GATE_WIDTH) / 2 + 0.4)) return;
       gates.push({
         id: `gate-walk-${i}`,
         style: "grill-single",
         fenceId: "fence-front",
-        offset: x - box.minX,
+        offset: along(x),
         width: PEDESTRIAN_GATE_WIDTH,
         color: o.steelColor,
       });
     });
     // Without a gate, leave the driveway open through the fence.
-    if (o.gate === "none" && o.driveway !== "none") {
+    if (o.gate === "none" && drive) {
       gates.push({
         id: "opening-drive",
         style: "opening",
         fenceId: "fence-front",
-        offset: driveX - box.minX,
+        offset: along(driveX),
         width: DRIVE_GATE_WIDTH,
         color: o.steelColor,
       });
+    }
+    // Keep gates on the fence (a narrow frontage may not fit them all).
+    const len = fr.maxX - fr.minX;
+    for (let i = gates.length - 1; i >= 0; i--) {
+      const g = gates[i];
+      if (g.offset - g.width / 2 < 0.2 || g.offset + g.width / 2 > len - 0.2) {
+        gates.splice(i, 1);
+        notes.push(`The ${g.id.startsWith("gate-walk") ? "pedestrian gate" : "driveway gate"} doesn't fit on this frontage and was left out.`);
+      }
     }
   }
   if (o.boundaryFence !== "none") {
     fences.push({
       id: "fence-boundary",
       style: o.boundaryFence,
-      points: [
-        [box.maxX, box.minZ],
-        [box.maxX, box.maxZ],
-        [box.minX, box.maxZ],
-        [box.minX, box.minZ],
-      ],
+      points: fr.boundary,
       height: FENCE_HEIGHT[o.boundaryFence],
       color: isMasonry(o.boundaryFence) ? o.wallColor : o.steelColor,
       accentColor: o.steelColor,
@@ -266,32 +272,68 @@ export function applyYardOptions(base: SiteModel, house: HouseModel, o: YardOpti
   if (o.drain !== "none") {
     const width = o.drain === "concrete" ? 0.6 : 1.4; // 2 ft square drain / earth trench
     const depth = o.drain === "concrete" ? 0.9 : 0.5;
-    const z = box.minZ - VERGE - width / 2;
-    const x0 = box.minX - STREET_RUN;
+    const z = fr.z - VERGE - width / 2;
+    const x0 = fr.minX - STREET_RUN;
     const bridges = [];
-    if (o.driveway !== "none") bridges.push({ id: "bridge-drive", offset: driveX - x0, width: DRIVE_GATE_WIDTH + 0.4 });
+    if (drive) bridges.push({ id: "bridge-drive", offset: driveX - x0, width: DRIVE_GATE_WIDTH + 0.4 });
     frontWalkXs.forEach((x, i) => {
-      if (Math.abs(x - driveX) > (DRIVE_GATE_WIDTH + 1.6) / 2) bridges.push({ id: `bridge-walk-${i}`, offset: x - x0, width: 1.2 });
+      if (!drive || Math.abs(x - driveX) > (DRIVE_GATE_WIDTH + 1.6) / 2) bridges.push({ id: `bridge-walk-${i}`, offset: x - x0, width: 1.2 });
     });
-    drain = { kind: o.drain, line: [[x0, z], [box.maxX + STREET_RUN, z]], width, depth, bridges };
+    drain = { kind: o.drain, line: [[x0, z], [fr.maxX + STREET_RUN, z]], width, depth, bridges };
   }
 
   return {
     ...base,
-    lot: { polygon: lot },
+    lot: { ...base.lot, polygon: lot },
     walkways,
     pavements,
     fences,
     gates,
     drain,
     street: { width: 6 },
+    ...(notes.length ? { yardNotes: notes } : {}),
   };
+}
+
+/**
+ * The lot's street frontage: the edge along the front (−z side) of the lot,
+ * returned running +x, plus the rest of the boundary as one polyline from
+ * the front's right end back round to its left end. Works for rectangles
+ * (same result as before) and irregular polygons.
+ */
+export function frontLine(lot: Vec2[]): { z: number; minX: number; maxX: number; front: Vec2[]; boundary: Vec2[] } {
+  const n = lot.length;
+  const minZ = Math.min(...lot.map((p) => p[1]));
+  let best = -1;
+  let bestScore = Infinity;
+  for (let i = 0; i < n; i++) {
+    const a = lot[i];
+    const b = lot[(i + 1) % n];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 0.5 || Math.abs(b[1] - a[1]) > 0.05 * len) continue; // must run across the front
+    const score = (a[1] + b[1]) / 2 - minZ;
+    if (score < bestScore - 1e-9) {
+      bestScore = score;
+      best = i;
+    }
+  }
+  if (best < 0) best = 0;
+  const a = lot[best];
+  const b = lot[(best + 1) % n];
+  const forward = a[0] <= b[0];
+  const walk: Vec2[] = [];
+  for (let k = 0; k < n; k++) {
+    const idx = forward ? (best + 1 + k) % n : (best - k + n) % n;
+    walk.push(lot[idx]);
+  }
+  const front: Vec2[] = forward ? [a, b] : [b, a];
+  const z = (a[1] + b[1]) / 2;
+  return { z, minX: front[0][0], maxX: front[1][0], front, boundary: walk };
 }
 
 /** Where the street's near edge is (for rendering the road beyond the drain). */
 export function streetEdgeZ(site: SiteModel): number {
-  const box = bbox(site.lot.polygon);
-  if (!site.drain) return box.minZ - VERGE - 0.6;
+  if (!site.drain) return frontLine(site.lot.polygon).z - VERGE - 0.6;
   const z = site.drain.line[0][1];
   return z - site.drain.width / 2 - (site.drain.kind === "concrete" ? 0.1 : 0) - 0.5;
 }

@@ -3,7 +3,7 @@
 Keep the two in sync: the JSON is the contract between backend and frontend.
 """
 
-from typing import Literal, Optional
+from typing import Literal, Optional, Union
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -68,6 +68,8 @@ class HouseModel(BaseModel):
 
 class Lot(BaseModel):
     polygon: list[Vec2] = Field(min_length=3)
+    otherParts: Optional[list[list[Vec2]]] = None
+    holes: Optional[list[list[Vec2]]] = None
 
 
 class Ground(BaseModel):
@@ -156,7 +158,7 @@ class SiteOrientation(BaseModel):
     """Compass direction the lot's street frontage faces, degrees clockwise from true north."""
 
     frontBearing: float = Field(ge=0, lt=360)
-    source: Literal["assumed", "demo", "survey"]
+    source: Literal["assumed", "demo", "survey", "user"]
 
 
 class HousePlacement(BaseModel):
@@ -166,8 +168,57 @@ class HousePlacement(BaseModel):
     rotation: float
 
 
-class TerrainSpec(BaseModel):
+class FlatTerrain(BaseModel):
     provider: Literal["flat"]
+
+
+class DemGrid(BaseModel):
+    minX: float
+    minZ: float
+    maxX: float
+    maxZ: float
+    cols: int = Field(ge=2)
+    rows: int = Field(ge=2)
+    heights: list[float]
+
+    @model_validator(mode="after")
+    def sizes_match(self) -> "DemGrid":
+        if len(self.heights) != self.cols * self.rows:
+            raise ValueError("heights must have cols x rows values")
+        if not (self.maxX > self.minX and self.maxZ > self.minZ):
+            raise ValueError("grid bounds are empty")
+        return self
+
+
+class DemProvenance(BaseModel):
+    provider: str
+    dataset: str
+    retrievedAt: str
+    licence: str
+    attribution: str
+    authoritative: Literal[False]
+    accuracy: str
+
+
+class DemBasis(BaseModel):
+    origin: LatLon
+    frontBearing: float
+
+
+class DemTerrain(BaseModel):
+    """A DEM grid sampled around the site (site-frame metres; absolute elevations)."""
+
+    provider: Literal["dem"]
+    source: Literal["terrain-tiles"]
+    zoom: int
+    resolution: float = Field(gt=0)
+    grid: DemGrid
+    referenceElevation: float
+    basis: "DemBasis"
+    provenance: DemProvenance
+
+
+TerrainSpec = Union[FlatTerrain, DemTerrain]
 
 
 class ParcelSource(BaseModel):
@@ -177,21 +228,104 @@ class ParcelSource(BaseModel):
     retrievedAt: Optional[str] = None
 
 
+class Provenance(BaseModel):
+    provider: str
+    dataset: str
+    sourceId: Optional[str] = None
+    retrievedAt: Optional[str] = None
+    version: Optional[str] = None
+    licence: Optional[str] = None
+    attribution: Optional[str] = None
+    authoritative: bool
+    url: Optional[str] = None
+
+
+LonLat = tuple[float, float]
+
+
+class GeoPolygon(BaseModel):
+    """GeoJSON Polygon in WGS84 [longitude, latitude]; rings closed."""
+
+    type: Literal["Polygon"]
+    coordinates: list[list[LonLat]] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def rings_closed(self) -> "GeoPolygon":
+        for ring in self.coordinates:
+            if len(ring) < 4 or ring[0] != ring[-1]:
+                raise ValueError("each ring needs >= 4 positions and must be closed")
+            if any(abs(lon) > 180 or abs(lat) > 90 for lon, lat in ring):
+                raise ValueError("coordinates must be WGS84 longitude/latitude")
+        return self
+
+
+class GeoMultiPolygon(BaseModel):
+    type: Literal["MultiPolygon"]
+    coordinates: list[list[list[LonLat]]] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def polygons_valid(self) -> "GeoMultiPolygon":
+        for poly in self.coordinates:
+            GeoPolygon(type="Polygon", coordinates=poly)
+        return self
+
+
+AreaGeometry = Union[GeoPolygon, GeoMultiPolygon]
+
+
+class Bbox(BaseModel):
+    south: float
+    west: float
+    north: float
+    east: float
+
+
+class ParcelMeasures(BaseModel):
+    """Calculated by the app from the geometry — never official."""
+
+    areaM2: float = Field(gt=0)
+    perimeterM: float = Field(gt=0)
+    centroid: LatLon
+    bbox: Bbox
+    approxWidthM: float
+    approxDepthM: float
+    parts: int = Field(ge=1)
+    holes: int = Field(ge=0)
+
+
+class SuppliedMeasures(BaseModel):
+    parcelNumber: Optional[str] = None
+    areaM2: Optional[float] = Field(default=None, gt=0)
+    frontageM: Optional[float] = Field(default=None, gt=0)
+    depthM: Optional[float] = Field(default=None, gt=0)
+
+
 class ParcelInfo(BaseModel):
     """Where a lot boundary came from. Only authoritative data may be "official"."""
 
     id: str = Field(min_length=1)
-    status: Literal["demo", "official"]
+    status: Literal["official", "user", "test", "demo"]
     label: str
     source: ParcelSource
     frontage: Optional[float] = Field(default=None, gt=0)
     depth: Optional[float] = Field(default=None, gt=0)
     notes: Optional[str] = None
+    # Milestone 7: geographic parcels
+    provenance: Optional[Provenance] = None
+    geometry: Optional[AreaGeometry] = None
+    calculated: Optional[ParcelMeasures] = None
+    supplied: Optional[SuppliedMeasures] = None
+    part: Optional[int] = Field(default=None, ge=0)
+    frontEdge: Optional[int] = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def official_needs_source(self) -> "ParcelInfo":
-        if self.status == "official" and not (self.source.url and self.source.retrievedAt):
-            raise ValueError("an official parcel needs source.url and source.retrievedAt")
+        if self.status == "official" and not (
+            self.source.url and self.source.retrievedAt and self.provenance and self.provenance.authoritative
+        ):
+            raise ValueError("an official parcel needs source.url, source.retrievedAt and authoritative provenance")
+        if self.status != "official" and self.provenance and self.provenance.authoritative:
+            raise ValueError("only an official parcel can have authoritative provenance")
         return self
 
 
@@ -302,6 +436,6 @@ class ProjectDocument(BaseModel):
     """A saved/exported project file (frontend/src/lib/projectDocument.ts)."""
 
     kind: Literal["guyana-house-3d/project"]
-    projectSchemaVersion: Literal[1]
+    projectSchemaVersion: Literal[1, 2]
     savedAt: Optional[str] = None
     project: ProjectModel

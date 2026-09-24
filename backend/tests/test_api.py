@@ -193,4 +193,92 @@ def test_project_document_rejects_other_versions():
 
     project = client.get("/api/projects/sample").json()
     with pytest.raises(ValidationError):
-        ProjectDocument.model_validate({"kind": "guyana-house-3d/project", "projectSchemaVersion": 2, "project": project})
+        ProjectDocument.model_validate({"kind": "guyana-house-3d/project", "projectSchemaVersion": 3, "project": project})
+
+
+def _test_parcel_site():
+    return {
+        "lot": {"polygon": [[-8.5, 0], [8.5, 0], [10.5, 18], [5.5, 31], [-7.5, 29]]},
+        "ground": {"finish": "grass"},
+        "apron": {"width": 0.6},
+        "walkways": [],
+        "groundLevel": -0.15,
+        "location": {"crs": "EPSG:4326", "origin": {"lat": 6.80415, "lon": -58.154548}},
+        "orientation": {"frontBearing": 14.5, "source": "user"},
+        "parcel": {
+            "id": "TEST-GJ-001",
+            "status": "test",
+            "label": "TEST-GJ-001",
+            "source": {"name": "guyana-house-3d TEST parcels (made up)"},
+            "provenance": {"provider": "test-geojson", "dataset": "TEST", "sourceId": "TEST-GJ-001", "authoritative": False},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [[[-58.15462, 6.80417], [-58.15447, 6.80413], [-58.15449, 6.80397], [-58.15457, 6.80387], [-58.15462, 6.80417]]],
+            },
+            "calculated": {
+                "areaM2": 509.1,
+                "perimeterM": 90.2,
+                "centroid": {"lat": 6.80403, "lon": -58.15454},
+                "bbox": {"south": 6.80387, "west": -58.15462, "north": 6.80417, "east": -58.15447},
+                "approxWidthM": 18.4,
+                "approxDepthM": 31.5,
+                "parts": 1,
+                "holes": 0,
+            },
+            "supplied": {},
+            "part": 0,
+            "frontEdge": 0,
+        },
+        "terrain": {
+            "provider": "dem",
+            "source": "terrain-tiles",
+            "zoom": 15,
+            "resolution": 4,
+            "grid": {"minX": -90, "minZ": -80, "maxX": 90, "maxZ": 110, "cols": 2, "rows": 2, "heights": [1.2, 1.4, 1.1, 1.3]},
+            "referenceElevation": 1.25,
+            "basis": {"origin": {"lat": 6.80415, "lon": -58.154548}, "frontBearing": 14.5},
+            "provenance": {
+                "provider": "terrain-tiles",
+                "dataset": "Terrain Tiles",
+                "retrievedAt": "2026-09-24T12:00:00Z",
+                "licence": "Public domain",
+                "attribution": "USGS",
+                "authoritative": False,
+                "accuracy": "coarse",
+            },
+        },
+    }
+
+
+def test_site_model_accepts_geo_parcel_and_dem_terrain():
+    from app.models import SiteModel
+
+    site = SiteModel.model_validate(_test_parcel_site())
+    assert site.parcel.status == "test"
+    assert site.parcel.geometry.type == "Polygon"
+    assert site.terrain.provider == "dem"
+    assert site.orientation.source == "user"
+
+
+def test_parcel_and_terrain_provenance_rules():
+    import pytest
+    from pydantic import ValidationError
+
+    from app.models import SiteModel
+
+    claim = _test_parcel_site()
+    claim["parcel"]["provenance"]["authoritative"] = True  # a test parcel can't claim authority
+    with pytest.raises(ValidationError):
+        SiteModel.model_validate(claim)
+    open_ring = _test_parcel_site()
+    open_ring["parcel"]["geometry"]["coordinates"][0].pop()
+    with pytest.raises(ValidationError):
+        SiteModel.model_validate(open_ring)
+    bad_grid = _test_parcel_site()
+    bad_grid["terrain"]["grid"]["heights"] = [1, 2]
+    with pytest.raises(ValidationError):
+        SiteModel.model_validate(bad_grid)
+    dem_claim = _test_parcel_site()
+    dem_claim["terrain"]["provenance"]["authoritative"] = True
+    with pytest.raises(ValidationError):
+        SiteModel.model_validate(dem_claim)
