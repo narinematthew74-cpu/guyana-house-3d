@@ -7,6 +7,8 @@ import {
   buildRoof,
   buildWallPieces,
   exteriorBounds,
+  labelPoint,
+  pointInPolygon,
   resolveCollisions,
   spawnPoint,
   splitWall,
@@ -97,5 +99,40 @@ describe("walk collisions", () => {
   it("spawns inside the house, clear of walls", () => {
     const { position } = spawnPoint(model);
     expect(resolveCollisions(position, r, blockers)).toEqual(position);
+  });
+});
+
+describe("roof texture coordinates", () => {
+  it("gives one UV per vertex, in meters along the ridge and down the slope", () => {
+    const roof = buildRoof(model);
+    expect(roof.slopeUVs.length / 2).toBe(roof.slopes.length / 3);
+    expect(roof.gableUVs.length / 2).toBe(roof.gables.length / 3);
+    const vs = roof.slopeUVs.filter((_, i) => i % 2 === 1);
+    // Ridge vertices sit at v = 0; eave vertices at the full rafter length.
+    const b = exteriorBounds(model);
+    const run = (b.maxZ - b.minZ) / 2 + model.roof.overhang;
+    const rafter = run / Math.cos((model.roof.pitchDeg * Math.PI) / 180);
+    expect(Math.min(...vs)).toBeCloseTo(0);
+    expect(Math.max(...vs)).toBeCloseTo(rafter);
+    const us = roof.slopeUVs.filter((_, i) => i % 2 === 0);
+    expect(Math.max(...us) - Math.min(...us)).toBeCloseTo(b.maxX - b.minX + 2 * model.roof.overhang);
+  });
+});
+
+describe("labelPoint", () => {
+  it("uses the centre of a rectangular room", () => {
+    const [x, z] = labelPoint([[0, 0], [4, 0], [4, 2], [0, 2]]);
+    expect(x).toBeCloseTo(2);
+    expect(z).toBeCloseTo(1);
+  });
+
+  it("stays inside an L-shaped room whose centroid falls outside", () => {
+    const L: [number, number][] = [[0, 0], [6, 0], [6, 1], [1, 1], [1, 6], [0, 6]];
+    const p = labelPoint(L);
+    expect(pointInPolygon(p, L)).toBe(true);
+  });
+
+  it("puts every sample room label inside its room", () => {
+    for (const room of model.rooms) expect(pointInPolygon(labelPoint(room.polygon), room.polygon)).toBe(true);
   });
 });

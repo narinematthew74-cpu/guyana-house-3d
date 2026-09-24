@@ -2,8 +2,8 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 1** — a working 3D viewer driven by a hard-coded `HouseModel` JSON.
-Floor-plan import (PDF / SVG / images) comes in later milestones.
+**Current status: Milestone 2** — a 3D viewer driven by a hard-coded `HouseModel` JSON, with realistic
+materials based on what is sold and used in Guyana. Floor-plan import (PDF / SVG / images) comes in later milestones.
 
 ## What's in Milestone 1
 
@@ -15,6 +15,29 @@ Floor-plan import (PDF / SVG / images) comes in later milestones.
 - **FastAPI backend** that serves the same HouseModel (`GET /api/houses/sample`), ready for later milestones.
 - Unit tests for the geometry/model logic (Vitest) and the API (pytest).
 
+## What's in Milestone 2
+
+- **Realistic, locally relevant materials.** All textures are generated procedurally in code
+  (`frontend/src/lib/textures.ts`) with colour, normal and roughness/metalness maps, tiled at real-world scale.
+  Nothing is downloaded, and there are no image files to license.
+  - **Roof:** corrugated (76 mm pitch, ~18 mm deep) and trapezoidal 5-rib sheets. Galvanized sheets have the typical
+    zinc spangle; Aluzinc has a finer, brighter spangle. There is a weathered option with run-off streaks and white rust.
+    Pre-painted (colour-coated) sheets come in blue, red, green and charcoal.
+  - **Walls:** exterior acrylic in matte / low sheen (white, off-white, cream, pastels, peach) and a coarse
+    Troweltex-style textured coating.
+  - **Floor:** polished concrete (grey / warm), porcelain 60×60 (beige, marble look), ceramic 40×40 and purpleheart boards.
+- **Lighting:** a high tropical sun with soft filtered shadows fitted to the house. The sky dome is used as the
+  environment map, so metal and polished surfaces reflect the sky. There is also a soft contact shadow where the slab
+  meets the ground.
+- **Walk mode:** 1.62 m eye height, eased acceleration and look smoothing, a slight head bob, wall collision with
+  sliding, and a 70° field of view.
+- **Roof toggle:** hides the roof, gable ends and ceilings together for an open plan view.
+- **Room labels:** placed at each room's area centroid (kept inside L-shaped rooms), shown in the plan view only,
+  so they no longer float over the roof.
+
+Switching materials still never rebuilds geometry. Each surface has one material instance whose maps and
+parameters are swapped.
+
 ## Project structure
 
 ```
@@ -25,12 +48,15 @@ guyana-house-3d/
 │       ├── components/
 │       │   ├── HouseViewer.tsx     UI panel, Canvas, orbit/walk switching
 │       │   ├── HouseScene.tsx      Renders a HouseModel as meshes
+│       │   ├── Lighting.tsx        Sun, sky, environment reflections, shadows
+│       │   ├── surfaceMaterials.ts Presets → three.js textures/materials
 │       │   └── WalkControls.tsx    First-person movement + collision
 │       ├── data/sample-house.json  The hard-coded HouseModel
 │       └── lib/
 │           ├── houseModel.ts   HouseModel types + validation
 │           ├── geometry.ts     Pure HouseModel → geometry functions (no three.js)
-│           ├── materials.ts    Material presets per surface
+│           ├── materials.ts    Guyana material catalogue per surface
+│           ├── textures.ts     Procedural PBR texture generators (pure TS)
 │           └── __tests__/      Vitest unit tests
 └── backend/                    FastAPI app
     ├── app/main.py             API routes
@@ -48,7 +74,7 @@ sample-house.json ──► validateHouseModel() ──► geometry.ts (pure fun
                                                   ▼
                         HouseScene.tsx (meshes) + WalkControls.tsx (collision)
                                                   ▲
-                        materials.ts presets ─────┘  (appearance only)
+                        materials.ts presets ─► textures.ts ─┘  (appearance only)
 ```
 
 The geometry layer has no three.js dependency, so it's easy to test and can later move to the backend.
@@ -68,6 +94,10 @@ npm run dev
 
 Open http://localhost:3000.
 
+> **Windows PowerShell:** if you see *"running scripts is disabled on this system"*, run
+> `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once, or use `npm.cmd` instead of `npm`.
+> Windows PowerShell 5.1 also doesn't support `&&`, so run commands on separate lines.
+
 | Command             | What it does                  |
 | ------------------- | ----------------------------- |
 | `npm run dev`       | Start the dev server          |
@@ -83,9 +113,15 @@ Open http://localhost:3000.
 | Orbit | Left-drag rotate · right-drag pan · scroll zoom |
 | Walk  | W/A/S/D or arrow keys move · ←/→ turn · drag to look · Shift run · Esc back to orbit |
 
-"Show roof" in the side panel hides the roof so you can see the room layout from above.
+"Show roof" in the side panel hides the roof, gable ends and ceilings so you can see the room layout from above, with room labels.
 
-## Run the backend (optional in Milestone 1)
+### Adding a material
+
+Add a preset to `MATERIAL_PRESETS` in `frontend/src/lib/materials.ts`. Give it a base colour, roughness and
+metalness, plus a `finish` (`roof-sheet`, `paint`, `concrete`, `tile` or `wood`) that tells `textures.ts` which
+generator to use. It appears in the dropdown automatically, grouped by its `group`.
+
+## Run the backend (optional for now)
 
 The frontend bundles the sample house, so it runs without the backend.
 
@@ -133,6 +169,6 @@ All units are meters. Plan coordinates are `[x, z]`; in 3D, `y` is up and the fl
 
 The TypeScript definition is in `frontend/src/lib/houseModel.ts`, and the Pydantic mirror is in `backend/app/models.py`. Keep them in sync.
 
-## Not in Milestone 1
+## Not yet included
 
-AI floor-plan recognition, PDF/SVG/image import, multiple floors, authentication, payments and marketplace features are intentionally out of scope for now.
+AI floor-plan recognition, PDF/SVG/image import, maps / site and yard features, multiple floors, authentication, payments and marketplace features are intentionally out of scope for now.

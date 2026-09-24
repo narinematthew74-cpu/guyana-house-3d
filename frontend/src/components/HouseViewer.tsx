@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls, Sky } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import type { HouseModel } from "@/lib/houseModel";
 import { validateHouseModel } from "@/lib/houseModel";
 import {
@@ -15,11 +15,12 @@ import {
 } from "@/lib/geometry";
 import {
   DEFAULT_SELECTION,
-  MATERIAL_PRESETS,
   type MaterialSelection,
   type Surface,
+  groupedPresets,
 } from "@/lib/materials";
 import { HouseScene } from "./HouseScene";
+import { Lighting } from "./Lighting";
 import { WalkControls } from "./WalkControls";
 import styles from "./HouseViewer.module.css";
 
@@ -35,6 +36,7 @@ export function HouseViewer({ model }: { model: HouseModel }) {
   const [mode, setMode] = useState<ViewMode>("orbit");
   const [materials, setMaterials] = useState<MaterialSelection>(DEFAULT_SELECTION);
   const [showRoof, setShowRoof] = useState(true);
+  const [pendingTextures, setPendingTextures] = useState<Surface[]>([]);
 
   const errors = useMemo(() => validateHouseModel(model), [model]);
   const blockers = useMemo(() => buildBlockers(buildWallPieces(model)), [model]);
@@ -101,6 +103,11 @@ export function HouseViewer({ model }: { model: HouseModel }) {
             />
             Show roof
           </label>
+          <p className={styles.hint}>
+            {showRoof
+              ? "Hide the roof for an open plan view with room labels."
+              : "Plan view: roof, gable ends and ceilings are hidden."}
+          </p>
         </section>
 
         <section>
@@ -113,14 +120,21 @@ export function HouseViewer({ model }: { model: HouseModel }) {
                 data-testid={`material-${id}`}
                 onChange={(e) => setMaterials((m) => ({ ...m, [id]: e.target.value }))}
               >
-                {MATERIAL_PRESETS[id].map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
+                {groupedPresets(id).map(({ group, presets }) => (
+                  <optgroup key={group} label={group}>
+                    {presets.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>
           ))}
+          <p className={styles.hint} data-testid="texture-status" aria-live="polite">
+            {pendingTextures.length > 0 ? `Generating ${pendingTextures.join(", ")} texture…` : "\u00a0"}
+          </p>
         </section>
 
         <section>
@@ -150,33 +164,17 @@ export function HouseViewer({ model }: { model: HouseModel }) {
         <Canvas
           shadows="percentage"
           dpr={[1, 2]}
-          camera={{ fov: 55, near: 0.05, far: 500, position: orbitPose.position }}
-          gl={{ preserveDrawingBuffer: true }}
+          camera={{ fov: 50, near: 0.05, far: 500, position: orbitPose.position }}
+          gl={{ preserveDrawingBuffer: true, antialias: true }}
         >
-          <color attach="background" args={["#cfe6f5"]} />
-          <Sky sunPosition={[40, 30, -20]} turbidity={6} rayleigh={1.2} />
-          <hemisphereLight args={["#ffffff", "#6b8f5a", 0.8]} />
-          <ambientLight intensity={0.45} />
-          <directionalLight
-            position={[orbitPose.target[0] + 15, 20, orbitPose.target[2] - 10]}
-            intensity={2.2}
-            castShadow
-            shadow-mapSize={[2048, 2048]}
-            shadow-camera-left={-20}
-            shadow-camera-right={20}
-            shadow-camera-top={20}
-            shadow-camera-bottom={-20}
-          />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[orbitPose.target[0], -0.15, orbitPose.target[2]]} receiveShadow>
-            <planeGeometry args={[200, 200]} />
-            <meshStandardMaterial color="#7fa66a" roughness={1} />
-          </mesh>
+          <Lighting model={model} />
 
           <HouseScene
             model={model}
             materials={materials}
             showRoof={showRoof}
-            showLabels={mode === "orbit"}
+            showLabels={mode === "orbit" && !showRoof}
+            onPendingChange={setPendingTextures}
           />
 
           {mode === "orbit" ? (

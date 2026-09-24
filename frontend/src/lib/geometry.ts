@@ -201,8 +201,15 @@ export function boundsCenter(b: Bounds): Vec2 {
 export interface RoofGeometry {
   /** Flat list of triangle vertices (x, y, z, x, y, z, ...) for the roof slopes. */
   slopes: number[];
+  /**
+   * Texture coordinates for `slopes` in meters: u runs along the ridge
+   * (across the sheet ribs), v runs down the slope from the ridge.
+   */
+  slopeUVs: number[];
   /** Triangle vertices for the two gable-end infill triangles (wall material). */
   gables: number[];
+  /** Texture coordinates for `gables` in meters (horizontal, vertical). */
+  gableUVs: number[];
   ridgeHeight: number;
   eaveHeight: number;
   ridgeAxis: "x" | "z";
@@ -252,7 +259,20 @@ export function buildRoof(model: HouseModel): RoofGeometry {
     [toWorld(a, top, b0), toWorld(a, top, b1), toWorld(a, ridgeHeight, bm)].flat(),
   );
 
-  return { slopes, gables, ridgeHeight, eaveHeight, ridgeAxis };
+  // UVs in meters so textures tile at real-world scale.
+  const slopeUVs: number[] = [];
+  for (let i = 0; i < slopes.length; i += 3) {
+    const [a, y, b] =
+      ridgeAxis === "x" ? [slopes[i], slopes[i + 1], slopes[i + 2]] : [slopes[i + 2], slopes[i + 1], slopes[i]];
+    slopeUVs.push(a, Math.hypot(b - bm, ridgeHeight - y));
+  }
+  const gableUVs: number[] = [];
+  for (let i = 0; i < gables.length; i += 3) {
+    const b = ridgeAxis === "x" ? gables[i + 2] : gables[i];
+    gableUVs.push(b, gables[i + 1]);
+  }
+
+  return { slopes, slopeUVs, gables, gableUVs, ridgeHeight, eaveHeight, ridgeAxis };
 }
 
 /** A wall piece's footprint used for walk-mode collision. */
@@ -347,4 +367,58 @@ export function polygonCentroid(poly: Vec2[]): Vec2 {
   const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
   const cz = poly.reduce((s, p) => s + p[1], 0) / poly.length;
   return [cx, cz];
+}
+
+/** Signed-area centroid of a simple polygon (falls back to the vertex mean). */
+export function polygonAreaCentroid(poly: Vec2[]): Vec2 {
+  let area = 0;
+  let cx = 0;
+  let cz = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [x0, z0] = poly[i];
+    const [x1, z1] = poly[(i + 1) % poly.length];
+    const cross = x0 * z1 - x1 * z0;
+    area += cross;
+    cx += (x0 + x1) * cross;
+    cz += (z0 + z1) * cross;
+  }
+  if (Math.abs(area) < EPS) return polygonCentroid(poly);
+  return [cx / (3 * area), cz / (3 * area)];
+}
+
+export function pointInPolygon([x, z]: Vec2, poly: Vec2[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i];
+    const [xj, zj] = poly[j];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Where to put a room's name label: the area centroid when it lies inside the
+ * room (true for convex and most L-shaped rooms), otherwise the midpoint of
+ * the widest horizontal span through the room's middle.
+ */
+export function labelPoint(poly: Vec2[]): Vec2 {
+  const c = polygonAreaCentroid(poly);
+  if (pointInPolygon(c, poly)) return c;
+  const z = c[1];
+  const xs: number[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const [x0, z0] = poly[i];
+    const [x1, z1] = poly[(i + 1) % poly.length];
+    if (z0 > z !== z1 > z) xs.push(x0 + ((z - z0) * (x1 - x0)) / (z1 - z0));
+  }
+  xs.sort((a, b) => a - b);
+  let best: Vec2 = c;
+  let bestLen = -1;
+  for (let i = 0; i + 1 < xs.length; i += 2) {
+    if (xs[i + 1] - xs[i] > bestLen) {
+      bestLen = xs[i + 1] - xs[i];
+      best = [(xs[i] + xs[i + 1]) / 2, z];
+    }
+  }
+  return best;
 }

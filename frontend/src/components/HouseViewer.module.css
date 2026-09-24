@@ -143,3 +143,15 @@
     border-top: 1px solid var(--border);
   }
 }
+
+.hint {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.field optgroup {
+  font-style: normal;
+  font-weight: 600;
+}
