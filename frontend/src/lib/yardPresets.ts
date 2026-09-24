@@ -12,8 +12,9 @@
  */
 import type { HouseModel, Vec2 } from "./houseModel";
 import { exteriorBounds } from "./geometry";
+import { houseToSite, placedBounds } from "./placement";
 import { SLAB_PAD } from "./details";
-import type { FenceRun, FenceStyle, Gate, GateStyle, SiteModel, SiteSurface, Walkway } from "./projectModel";
+import { type FenceRun, type FenceStyle, type Gate, type GateStyle, type SiteModel, type SiteSurface, type Walkway, sitePlacement } from "./projectModel";
 
 export type LotPreset = "sample" | "50x100ft";
 
@@ -124,10 +125,13 @@ interface Box {
   maxZ: number;
 }
 
-/** The lot rectangle for a preset. The street is on the house's front (−z) side. */
+/**
+ * The lot rectangle for a preset. The street is on the site's front (−z)
+ * side. A lot that came from a parcel is fixed: presets never move it.
+ */
 export function lotForPreset(base: SiteModel, house: HouseModel, preset: LotPreset): Vec2[] {
-  if (preset === "sample") return base.lot.polygon;
-  const b = exteriorBounds(house);
+  if (preset === "sample" || base.parcel) return base.lot.polygon;
+  const b = placedBounds(house, sitePlacement(base));
   const width = 50 * 0.3048;
   const depth = 100 * 0.3048;
   const cx = (b.minX + b.maxX) / 2;
@@ -140,17 +144,30 @@ export function lotForPreset(base: SiteModel, house: HouseModel, preset: LotPres
   ];
 }
 
+/**
+ * Lay out the yard for the chosen options. The result is a resolved layout
+ * for rendering: every coordinate in it — walkways included — is in the
+ * site frame.
+ */
 export function applyYardOptions(base: SiteModel, house: HouseModel, o: YardOptions): SiteModel {
   const lot = lotForPreset(base, house, o.lot);
   const box = bbox(lot);
-  const hb = exteriorBounds(house);
+  const placement = sitePlacement(base);
+  const hb = placedBounds(house, placement);
+  const planFront = exteriorBounds(house).minZ;
   const apronEdge = SLAB_PAD + base.apron.width;
 
-  // Paths: re-finish the walkways and stop the front ones at the lot line.
+  // Paths: walkways are attached to the house (plan frame). Move them onto
+  // the site, run the front ones (ending in front of the house) out to the
+  // lot's front line, and re-finish them.
   const walkways: Walkway[] = base.walkways.map((w) => ({
     ...w,
     finish: o.paths,
-    points: w.points.map(([x, z]) => [clamp(x, box.minX + 0.3, box.maxX - 0.3), clamp(z, box.minZ, box.maxZ)] as Vec2),
+    points: w.points.map((p, i) => {
+      const [x, z] = houseToSite(p, placement);
+      const isFrontEnd = i === w.points.length - 1 && p[1] < planFront;
+      return [clamp(x, box.minX + 0.3, box.maxX - 0.3), isFrontEnd ? box.minZ : clamp(z, box.minZ, box.maxZ)] as Vec2;
+    }),
   }));
   const frontWalkXs = walkways
     .filter((w) => Math.abs(w.points[w.points.length - 1][1] - box.minZ) < 1e-6)

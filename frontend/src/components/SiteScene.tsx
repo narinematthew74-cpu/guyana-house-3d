@@ -8,6 +8,8 @@ import { type SiteModel, type SiteSurface, walkwayQuads } from "@/lib/projectMod
 import { exteriorBounds } from "@/lib/geometry";
 import { SLAB_PAD, buildOpeningDetails } from "@/lib/details";
 import { groundAO } from "@/lib/ao";
+import { type HousePlacement, houseToSite, placementRotationY } from "@/lib/placement";
+import { type TerrainData, heightAt } from "@/lib/terrain";
 import { MATERIAL_PRESETS, type MaterialPreset, SITE_PRESETS, SITE_SURFACE_PRESETS } from "@/lib/materials";
 import { type YardBox, type YardMaterial, type YardPanel, buildYard } from "@/lib/yard";
 import { bbox, streetEdgeZ } from "@/lib/yardPresets";
@@ -30,10 +32,21 @@ const EDGING = { width: 0.12, height: 0.06 };
 /**
  * The yard, drawn from the SiteModel: lawn out to the horizon, the street
  * and its drain with culvert bridges, fences and gates, the concrete apron,
- * driveway and paths, and door steps. Everything is in the house's plan
- * coordinate frame (see projectModel.ts).
+ * driveway and paths, and door steps. `site` is a resolved yard layout in the
+ * site frame (= world); house-attached parts (apron, steps) are placed with
+ * `placement`. The ground's height comes from the terrain provider.
  */
-export function SiteScene({ site, house }: { site: SiteModel; house: HouseModel }) {
+export function SiteScene({
+  site,
+  house,
+  placement,
+  terrain,
+}: {
+  site: SiteModel;
+  house: HouseModel;
+  placement: HousePlacement;
+  terrain: TerrainData;
+}) {
   const gl = useThree((s) => s.gl);
   const y0 = site.groundLevel;
   const yard = useMemo(() => buildYard(site), [site]);
@@ -41,13 +54,11 @@ export function SiteScene({ site, house }: { site: SiteModel; house: HouseModel 
 
   const layout = useMemo(() => {
     const b = exteriorBounds(house);
-    const slab: Vec2[] = rect(b.minX - SLAB_PAD, b.minZ - SLAB_PAD, b.maxX + SLAB_PAD, b.maxZ + SLAB_PAD);
+    const toSite = (poly: Vec2[]) => poly.map((p) => houseToSite(p, placement));
+    const slab: Vec2[] = toSite(rect(b.minX - SLAB_PAD, b.minZ - SLAB_PAD, b.maxX + SLAB_PAD, b.maxZ + SLAB_PAD));
     const aw = site.apron.width;
-    const apronOuter: Vec2[] = rect(
-      b.minX - SLAB_PAD - aw,
-      b.minZ - SLAB_PAD - aw,
-      b.maxX + SLAB_PAD + aw,
-      b.maxZ + SLAB_PAD + aw,
+    const apronOuter: Vec2[] = toSite(
+      rect(b.minX - SLAB_PAD - aw, b.minZ - SLAB_PAD - aw, b.maxX + SLAB_PAD + aw, b.maxZ + SLAB_PAD + aw),
     );
     const lot = site.lot.polygon;
     const lotBox = bbox(lot);
@@ -75,10 +86,15 @@ export function SiteScene({ site, house }: { site: SiteModel; house: HouseModel 
       trench: yard.drain?.trench ? trianglesToGeometry(yard.drain.trench.positions, yard.drain.trench.uvs) : null,
       aoArea: { minX: lotBox.minX - 3, minZ: lotBox.minZ - 3, maxX: lotBox.maxX + 3, maxZ: lotBox.maxZ + 3 },
     };
-  }, [house, site, yard]);
+  }, [house, site, yard, placement]);
 
   const steps = useMemo(() => buildOpeningDetails(house, y0).filter((d) => d.kind === "step"), [house, y0]);
-  const ao = useMemo(() => worldAOTexture(groundAO(house, layout.aoArea)), [house, layout]);
+  const ao = useMemo(() => worldAOTexture(groundAO(house, layout.aoArea, 10, placement)), [house, layout, placement]);
+  // The flat placeholder terrain puts the ground at the site's ground level.
+  const groundY = useMemo(() => {
+    const lotBox = bbox(site.lot.polygon);
+    return heightAt(terrain, [(lotBox.minX + lotBox.maxX) / 2, (lotBox.minZ + lotBox.maxZ) / 2]);
+  }, [terrain, site]);
   const macro = useMemo(() => macroNoiseTexture(), []);
 
   // Textured materials: lawn, concrete, asphalt and one per paving finish.
@@ -145,7 +161,7 @@ export function SiteScene({ site, house }: { site: SiteModel; house: HouseModel 
 
   return (
     <group name="site">
-      <mesh name="site:ground" geometry={layout.ground} material={mats.grass} position={[0, y0, 0]} receiveShadow />
+      <mesh name="site:ground" geometry={layout.ground} material={mats.grass} position={[0, groundY, 0]} receiveShadow />
       {layout.street && (
         <mesh name="site:street" geometry={layout.street} material={mats.asphalt} position={[0, y0 + 0.01, 0]} receiveShadow />
       )}
@@ -187,7 +203,13 @@ export function SiteScene({ site, house }: { site: SiteModel; house: HouseModel 
       )}
       <YardBoxes boxes={yardBoxes} concrete={mats.concreteBox} />
       <YardPanels panels={yard.panels} zinc={mats.zinc} />
-      <DetailMeshes items={steps} materialFor={() => mats.concreteBox} />
+      <group
+        name="site:house-steps"
+        position={[placement.position[0], 0, placement.position[1]]}
+        rotation={[0, placementRotationY(placement), 0]}
+      >
+        <DetailMeshes items={steps} materialFor={() => mats.concreteBox} />
+      </group>
     </group>
   );
 }

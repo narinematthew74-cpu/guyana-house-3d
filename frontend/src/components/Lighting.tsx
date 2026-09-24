@@ -5,13 +5,17 @@ import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import type { HouseModel, Vec2 } from "@/lib/houseModel";
-import { type Bounds, boundsCenter, buildRoof, exteriorBounds } from "@/lib/geometry";
+import { type Bounds, boundsCenter, buildRoof } from "@/lib/geometry";
+import { enuDirectionToSite } from "@/lib/geo";
+import { type HousePlacement, IDENTITY_PLACEMENT, placedBounds } from "@/lib/placement";
 import { SKY_COLORS, SkyDome } from "./SkyDome";
 
 /**
  * Tropical daylight.
  *
- * - Sun: a warm directional light ~46° up over the front-right of the house, so from the default view the front is sunlit and the left end is in shade
+ * - Sun: a warm directional light ~46° up in the north-east (for a lot facing
+ *   north that is over the front-right of the house, so from the default view
+ *   the front is sunlit and the left end is in shade)
  *   (Guyana is ~6–7° N, so the sun is high most of the day), with soft
  *   filtered shadows fitted tightly around the house for crisp but soft edges.
  * - Sky: a procedural HDR sky dome (SkyDome) used both as the visible sky and,
@@ -20,13 +24,35 @@ import { SKY_COLORS, SkyDome } from "./SkyDome";
  * - AgX tone mapping (filmic highlight roll-off, natural saturation) and a
  *   light atmospheric haze so distant ground fades into the horizon.
  */
-export const SUN_DIRECTION = new THREE.Vector3(0.52, 0.72, -0.46).normalize();
+/**
+ * The sun, defined geographically (East, North, Up): azimuth ≈ 48.5° (NE),
+ * elevation ≈ 46°. A fixed, illustrative daylight direction — not a solar
+ * simulation. It is turned into the site frame by the site's bearing.
+ */
+export const SUN_ENU = { east: 0.52, north: 0.46, up: 0.72 };
+/** The sun in a site whose front faces north (bearing 0) — the pre-Milestone-5 default. */
+export const SUN_DIRECTION = sunDirectionFor(0);
+
+export function sunDirectionFor(frontBearing: number): THREE.Vector3 {
+  return new THREE.Vector3(...enuDirectionToSite(SUN_ENU, frontBearing)).normalize();
+}
 /** Outdoor exposure; walk mode raises it indoors like eye adaptation. */
 export const BASE_EXPOSURE = 1.25;
 
-export function Lighting({ model, lot }: { model: HouseModel; lot?: Vec2[] }) {
+export function Lighting({
+  model,
+  lot,
+  placement = IDENTITY_PLACEMENT,
+  frontBearing = 0,
+}: {
+  model: HouseModel;
+  lot?: Vec2[];
+  placement?: HousePlacement;
+  frontBearing?: number;
+}) {
+  const sunDirection = useMemo(() => sunDirectionFor(frontBearing), [frontBearing]);
   const rig = useMemo(() => {
-    const hb = exteriorBounds(model);
+    const hb = placedBounds(model, placement);
     // Shadow frustum: the whole lot (fences cast shadows too), or the house
     // plus room for its shadow when there's no lot.
     const b = lot && lot.length >= 3 ? lotBounds(lot, hb) : hb;
@@ -37,11 +63,11 @@ export function Lighting({ model, lot }: { model: HouseModel; lot?: Vec2[] }) {
     const distance = 45;
     return {
       target,
-      sunPosition: target.clone().addScaledVector(SUN_DIRECTION, distance),
+      sunPosition: target.clone().addScaledVector(sunDirection, distance),
       half,
       far: distance * 2,
     };
-  }, [model, lot]);
+  }, [model, lot, placement, sunDirection]);
 
   const sun = useRef<THREE.DirectionalLight>(null);
   // The light's target isn't part of the scene graph, so place it by hand.
@@ -56,12 +82,12 @@ export function Lighting({ model, lot }: { model: HouseModel; lot?: Vec2[] }) {
     <>
       <ToneMapping />
       <fogExp2 attach="fog" args={[SKY_COLORS.horizon.getHex(), 0.0065]} />
-      <SkyDome sunDirection={SUN_DIRECTION} />
+      <SkyDome sunDirection={sunDirection} />
 
       {/* Image-based light from the same sky (without the sun disc: the
           directional light below is the sun). Rendered once. */}
-      <Environment resolution={256} frames={1} environmentIntensity={0.55}>
-        <SkyDome sunDirection={SUN_DIRECTION} forEnvironment />
+      <Environment key={frontBearing} resolution={256} frames={1} environmentIntensity={0.55}>
+        <SkyDome sunDirection={sunDirection} forEnvironment />
       </Environment>
 
       <directionalLight

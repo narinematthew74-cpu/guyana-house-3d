@@ -161,3 +161,95 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+
+/* ---- Site section (Milestone 5) ---- */
+.siteLine {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.badgeDemo,
+.badgeOfficial {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  vertical-align: 1px;
+}
+
+.badgeDemo {
+  background: #c45c00;
+}
+
+.badgeOfficial {
+  background: #156534;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.subheading {
+  margin: 14px 0 6px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.moveGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.moveGrid button {
+  padding: 5px 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.moveGrid button:hover {
+  border-color: var(--accent);
+}
+
+.warn {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #b42318;
+}
+
+.clearances {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+}
+
+.clearances li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.clearances li span:first-child {
+  text-transform: capitalize;
+}
+
+.clearances .over {
+  color: #b42318;
+  font-weight: 600;
+}

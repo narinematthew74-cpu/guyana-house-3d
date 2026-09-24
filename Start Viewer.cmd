@@ -11,9 +11,11 @@ if %errorlevel%==0 (
   exit /b 0
 )
 
-if not exist node_modules (
-  echo Installing dependencies - first run only, this can take a few minutes...
-  call npm.cmd install
+rem Install dependencies on the first run, and again whenever package.json changes.
+powershell -NoProfile -Command "$m = 'node_modules\.package-lock.json'; if (-not (Test-Path $m)) { exit 1 }; if ((Get-Item package.json).LastWriteTime -gt (Get-Item $m).LastWriteTime) { exit 1 }; exit 0" >nul 2>&1
+if errorlevel 1 (
+  echo Installing dependencies - this can take a few minutes...
+  call npm.cmd install --no-audit --no-fund
   if errorlevel 1 goto :error
 )
 

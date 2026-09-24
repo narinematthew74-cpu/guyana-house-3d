@@ -3,16 +3,25 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import type { HouseModel } from "@/lib/houseModel";
-import { type ProjectModel, validateProjectModel } from "@/lib/projectModel";
+import type { HouseModel, Vec2 } from "@/lib/houseModel";
 import {
-  boundsCenter,
-  buildBlockers,
-  buildRoof,
-  buildWallPieces,
-  exteriorBounds,
-  spawnPoint,
-} from "@/lib/geometry";
+  type ProjectModel,
+  type SiteModel,
+  siteFrontBearing,
+  sitePlacement,
+  validateProjectModel,
+} from "@/lib/projectModel";
+import {
+  type HousePlacement,
+  blockersToSite,
+  houseFitsLot,
+  houseToSite,
+  houseYawToSite,
+  placedBounds,
+  placementRotationY,
+} from "@/lib/placement";
+import { type TerrainData, flatTerrain, terrainProviderFor } from "@/lib/terrain";
+import { boundsCenter, buildBlockers, buildRoof, buildWallPieces, spawnPoint } from "@/lib/geometry";
 import {
   DEFAULT_SELECTION,
   type MaterialSelection,
@@ -24,6 +33,8 @@ import { Lighting } from "./Lighting";
 import { SiteScene } from "./SiteScene";
 import { DEFAULT_YARD_OPTIONS, YARD_CHOICES, type YardOptions, applyYardOptions } from "@/lib/yardPresets";
 import { WalkControls } from "./WalkControls";
+import { SiteOverlay } from "./SiteOverlay";
+import { SitePanel } from "./SitePanel";
 import styles from "./HouseViewer.module.css";
 
 export type ViewMode = "orbit" | "walk";
@@ -34,8 +45,18 @@ const SURFACES: { id: Surface; label: string }[] = [
   { id: "roof", label: "Roof" },
 ];
 
-export function HouseViewer({ project }: { project: ProjectModel }) {
+interface HouseViewerProps {
+  project: ProjectModel;
+  /** Called when the viewer edits the site (e.g. moves the house). */
+  onSiteChange?: (site: SiteModel) => void;
+  /** False while another view (the map) is shown: rendering pauses, state stays. */
+  active?: boolean;
+}
+
+export function HouseViewer({ project, onSiteChange, active = true }: HouseViewerProps) {
   const model = project.house;
+  const placement = sitePlacement(project.site);
+  const frontBearing = siteFrontBearing(project.site);
   const [mode, setMode] = useState<ViewMode>("orbit");
   const [materials, setMaterials] = useState<MaterialSelection>(DEFAULT_SELECTION);
   const [showRoof, setShowRoof] = useState(true);
@@ -43,15 +64,36 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
   const [yardOptions, setYardOptions] = useState<YardOptions>(DEFAULT_YARD_OPTIONS);
   // The yard presets write concrete SiteModel data (fences, gates, drain…).
   const site = useMemo(() => applyYardOptions(project.site, project.house, yardOptions), [project, yardOptions]);
+  const terrain = useTerrain(project.site, site.lot.polygon);
+  const [showSurvey, setShowSurvey] = useState(true);
+  const [placementNote, setPlacementNote] = useState<string | null>(null);
+  /** Apply a new house placement if the house still fits the lot. */
+  const placeHouse = (next: HousePlacement) => {
+    if (!onSiteChange) return;
+    if (!houseFitsLot(model, next, site.lot.polygon)) {
+      setPlacementNote("Not moved: the house would cross the lot boundary.");
+      return;
+    }
+    setPlacementNote(null);
+    onSiteChange({ ...project.site, housePlacement: next });
+  };
   const setYard = <K extends keyof YardOptions>(key: K, value: YardOptions[K]) =>
     setYardOptions((o) => ({ ...o, [key]: value }));
   // Bumped whenever geometry changes, so the static shadow map refreshes.
-  const geometryVersion = useMemo(() => JSON.stringify([showRoof, yardOptions]), [showRoof, yardOptions]);
+  const geometryVersion = useMemo(
+    () => JSON.stringify([showRoof, yardOptions, placement, frontBearing, showSurvey]),
+    [showRoof, yardOptions, placement, frontBearing, showSurvey],
+  );
 
   const errors = useMemo(() => validateProjectModel(project), [project]);
-  const blockers = useMemo(() => buildBlockers(buildWallPieces(model)), [model]);
-  const spawn = useMemo(() => spawnPoint(model), [model]);
-  const orbitPose = useMemo(() => defaultOrbitPose(model), [model]);
+  const blockers = useMemo(() => blockersToSite(buildBlockers(buildWallPieces(model)), placement), [model, placement]);
+  const spawn = useMemo(() => {
+    const s = spawnPoint(model);
+    return { position: houseToSite(s.position, placement), yaw: houseYawToSite(s.yaw, placement) };
+  }, [model, placement]);
+  const orbitPose = useMemo(() => defaultOrbitPose(model, placement), [model, placement]);
+  // Re-frame the orbit camera only when the site itself changes, not on every house nudge.
+  const orbitKey = project.site.parcel?.id ?? "local";
 
   // Esc leaves walk mode.
   useEffect(() => {
@@ -86,6 +128,18 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
             {model.openings.filter((o) => o.type === "window").length} windows
           </p>
         </header>
+
+        <SitePanel
+          site={project.site}
+          house={model}
+          lot={site.lot.polygon}
+          terrain={terrain}
+          editable={Boolean(onSiteChange)}
+          onPlace={placeHouse}
+          note={placementNote}
+          showSurvey={showSurvey}
+          onShowSurvey={setShowSurvey}
+        />
 
         <section>
           <h2 className={styles.heading}>View</h2>
@@ -149,7 +203,13 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
 
         <section aria-label="Yard">
           <h2 className={styles.heading}>Yard</h2>
-          <YardSelect label="Lot" id="yard-lot" value={yardOptions.lot} choices={YARD_CHOICES.lot} onChange={(v) => setYard("lot", v)} />
+          {project.site.parcel ? (
+            <p className={styles.hint} data-testid="yard-lot-fixed">
+              Lot: fixed by parcel {project.site.parcel.id}.
+            </p>
+          ) : (
+            <YardSelect label="Lot" id="yard-lot" value={yardOptions.lot} choices={YARD_CHOICES.lot} onChange={(v) => setYard("lot", v)} />
+          )}
           <YardSelect label="Front fence" id="yard-front-fence" value={yardOptions.frontFence} choices={YARD_CHOICES.fence} onChange={(v) => setYard("frontFence", v)} />
           <YardSelect label="Side & back fence" id="yard-boundary-fence" value={yardOptions.boundaryFence} choices={YARD_CHOICES.fence} onChange={(v) => setYard("boundaryFence", v)} />
           <YardSelect label="Driveway gate" id="yard-gate" value={yardOptions.gate} choices={YARD_CHOICES.gate} onChange={(v) => setYard("gate", v)} />
@@ -193,25 +253,41 @@ export function HouseViewer({ project }: { project: ProjectModel }) {
 
       <div className={styles.stage} data-testid="stage" data-mode={mode}>
         <Canvas
+          frameloop={active ? "always" : "never"}
           shadows="percentage"
           dpr={[1, 1.5]}
           camera={{ fov: 50, near: 0.05, far: 1000, position: orbitPose.position }}
           gl={{ preserveDrawingBuffer: true, antialias: true }}
         >
-          <Lighting model={model} lot={site.lot.polygon} />
+          <Lighting model={model} lot={site.lot.polygon} placement={placement} frontBearing={frontBearing} />
           <StaticShadows version={geometryVersion} />
-          <SiteScene site={site} house={model} />
+          <SiteScene site={site} house={model} placement={placement} terrain={terrain} />
+          {showSurvey && (
+            <SiteOverlay
+              site={site}
+              house={model}
+              placement={placement}
+              frontBearing={frontBearing}
+              showLabels={mode === "orbit"}
+            />
+          )}
 
-          <HouseScene
-            model={model}
-            materials={materials}
-            showRoof={showRoof}
-            showLabels={mode === "orbit" && !showRoof}
-            onPendingChange={setPendingTextures}
-          />
+          <group
+            name="house-placement"
+            position={[placement.position[0], 0, placement.position[1]]}
+            rotation={[0, placementRotationY(placement), 0]}
+          >
+            <HouseScene
+              model={model}
+              materials={materials}
+              showRoof={showRoof}
+              showLabels={mode === "orbit" && !showRoof}
+              onPendingChange={setPendingTextures}
+            />
+          </group>
 
           {mode === "orbit" ? (
-            <OrbitRig pose={orbitPose} />
+            <OrbitRig key={orbitKey} pose={orbitPose} />
           ) : (
             <WalkControls start={spawn} blockers={blockers} />
           )}
@@ -228,8 +304,8 @@ interface OrbitPose {
   target: [number, number, number];
 }
 
-function defaultOrbitPose(model: HouseModel): OrbitPose {
-  const b = exteriorBounds(model);
+function defaultOrbitPose(model: HouseModel, placement: HousePlacement): OrbitPose {
+  const b = placedBounds(model, placement);
   const [cx, cz] = boundsCenter(b);
   const size = Math.max(b.maxX - b.minX, b.maxZ - b.minZ);
   const roof = buildRoof(model);
@@ -239,8 +315,13 @@ function defaultOrbitPose(model: HouseModel): OrbitPose {
   };
 }
 
-/** Restores the exterior camera pose every time orbit mode is entered. */
-function OrbitRig({ pose }: { pose: OrbitPose }) {
+/**
+ * Restores the exterior camera pose every time orbit mode is entered (or the
+ * rig is re-keyed for a new site). Later pose changes — e.g. nudging the
+ * house — don't move the camera.
+ */
+function OrbitRig({ pose: latestPose }: { pose: OrbitPose }) {
+  const [pose] = useState(latestPose);
   const camera = useThree((s) => s.camera);
   useLayoutEffect(() => {
     camera.position.set(...pose.position);
@@ -315,4 +396,29 @@ function YardSelect<T extends string>({
       </select>
     </label>
   );
+}
+
+/**
+ * Ground heights for the site from its terrain provider. Starts with the flat
+ * placeholder synchronously so the first frame has ground.
+ */
+function useTerrain(site: SiteModel, lot: Vec2[]): TerrainData {
+  const bounds = useMemo(() => {
+    const xs = lot.map((p) => p[0]);
+    const zs = lot.map((p) => p[1]);
+    return { minX: Math.min(...xs) - 50, minZ: Math.min(...zs) - 50, maxX: Math.max(...xs) + 50, maxZ: Math.max(...zs) + 50 };
+  }, [lot]);
+  const [terrain, setTerrain] = useState<TerrainData>(() => flatTerrain({ site, bounds }));
+  useEffect(() => {
+    let cancelled = false;
+    void terrainProviderFor(site.terrain)
+      .getTerrain({ site, bounds })
+      .then((t) => {
+        if (!cancelled) setTerrain(t);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [site, bounds]);
+  return terrain;
 }

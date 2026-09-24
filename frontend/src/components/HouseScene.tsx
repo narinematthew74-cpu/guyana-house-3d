@@ -352,7 +352,18 @@ export function DetailMeshes({
  * label point on the floor. Labels are only shown in the open plan view
  * (roof hidden), where they are drawn on top so walls never hide them.
  */
-function RoomLabel({ text, position }: { text: string; position: [number, number, number] }) {
+export function RoomLabel({
+  text,
+  position,
+  height = 0.5,
+  background = "rgba(20, 24, 28, 0.8)",
+}: {
+  text: string;
+  position: [number, number, number];
+  /** Label height in metres. */
+  height?: number;
+  background?: string;
+}) {
   const { texture, aspect } = useMemo(() => {
     const font = "600 44px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
     const canvas = document.createElement("canvas");
@@ -364,7 +375,7 @@ function RoomLabel({ text, position }: { text: string; position: [number, number
     canvas.width = w;
     canvas.height = h;
     ctx.font = font;
-    ctx.fillStyle = "rgba(20, 24, 28, 0.8)";
+    ctx.fillStyle = background;
     ctx.beginPath();
     ctx.roundRect(0, 0, w, h, h / 2);
     ctx.fill();
@@ -376,11 +387,10 @@ function RoomLabel({ text, position }: { text: string; position: [number, number
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     return { texture: tex, aspect: w / h };
-  }, [text]);
+  }, [text, background]);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
-  const height = 0.5;
   return (
     <sprite position={position} scale={[height * aspect, height, 1]} renderOrder={10}>
       <spriteMaterial map={texture} transparent depthTest={false} toneMapped={false} />

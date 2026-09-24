@@ -97,3 +97,55 @@ def test_site_model_accepts_yard_features():
     )
     assert site.fences[0].style == "block-grill"
     assert site.drain.bridges[0].width == 4.0
+
+
+def test_site_model_accepts_location_placement_and_demo_parcel():
+    from app.models import SiteModel
+
+    site = SiteModel.model_validate(
+        {
+            "lot": {"polygon": [[0, 0], [15.24, 0], [15.24, 30.48], [0, 30.48]]},
+            "ground": {"finish": "grass"},
+            "apron": {"width": 0.6},
+            "walkways": [],
+            "groundLevel": -0.15,
+            "location": {"crs": "EPSG:4326", "origin": {"lat": 6.8045, "lon": -58.1553}, "elevation": None},
+            "orientation": {"frontBearing": 20, "source": "demo"},
+            "housePlacement": {"position": [1.52, 6.1], "rotation": 90},
+            "terrain": {"provider": "flat"},
+            "parcel": {
+                "id": "DEMO-001",
+                "status": "demo",
+                "label": "DEMO-001",
+                "source": {"name": "Development test data"},
+                "frontage": 15.24,
+                "depth": 30.48,
+            },
+        }
+    )
+    assert site.location.origin.lat == 6.8045
+    assert site.parcel.status == "demo"
+
+
+def test_site_model_rejects_bad_geography():
+    import pytest
+    from pydantic import ValidationError
+
+    from app.models import SiteModel
+
+    base = {
+        "lot": {"polygon": [[0, 0], [10, 0], [10, 10]]},
+        "ground": {"finish": "grass"},
+        "apron": {"width": 0},
+        "walkways": [],
+        "groundLevel": 0,
+    }
+    with pytest.raises(ValidationError):
+        SiteModel.model_validate({**base, "location": {"crs": "EPSG:4326", "origin": {"lat": 95, "lon": 0}}})
+    with pytest.raises(ValidationError):
+        SiteModel.model_validate({**base, "orientation": {"frontBearing": 360, "source": "survey"}})
+    # A parcel can't claim to be official without authoritative source metadata.
+    with pytest.raises(ValidationError):
+        SiteModel.model_validate(
+            {**base, "parcel": {"id": "X", "status": "official", "label": "X", "source": {"name": "someone"}}}
+        )

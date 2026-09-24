@@ -519,7 +519,7 @@ function tiles(t: TileLayout, a: Appearance, size: number, seed: number): Textur
       let shade = tone[id] + (cloud[i] - 0.5) * 0.04;
       let r = base[0];
       let g = base[1];
-      let b = base[2];
+      const b = base[2];
       let rough = a.roughness + (cloud[i] - 0.5) * 0.04;
       switch (t.pattern) {
         case "marble": {

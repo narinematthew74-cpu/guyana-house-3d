@@ -5,11 +5,20 @@
  *    ├── SiteModel   (the lot / yard around the house)
  *    └── HouseModel  (the building itself — unchanged, see houseModel.ts)
  *
- * The site uses the same plan coordinate frame as the house: meters, points
- * are `[x, z]`, +y is up, the house's finished floor is at y = 0. That keeps
- * walk mode, collision and the house geometry exactly as they were. (A
- * placement transform for positioning the house on a surveyed lot can be
- * added later without touching HouseModel.)
+ * Coordinates (see docs/COORDINATES.md):
+ *  - The site frame: metres, points are `[x, z]`, +y up, the lot's street
+ *    frontage faces −z. The Three.js world IS the site frame.
+ *  - The house keeps its own plan frame; `housePlacement` maps it into the
+ *    site frame (identity when absent, i.e. the plan and site frames match,
+ *    which is how every project before Milestone 5 works).
+ *  - `apron` and `walkways` are attached to the house: walkway points are in
+ *    the house plan frame (they lead from its doors); front paths are
+ *    extended to the lot's front line by the yard layout.
+ *  - Everything else (lot, pavements, fences, gates, drain) is in the site
+ *    frame.
+ *  - Geography is optional and separate: `location` + `orientation` tie the
+ *    site frame to WGS84 (geo.ts). Raw latitude/longitude never reach the
+ *    3D scene.
  */
 import {
   type HouseModel,
@@ -19,6 +28,10 @@ import {
   wallLength,
   wallThickness,
 } from "./houseModel";
+import { type SiteLocation, type SiteOrientation, validateSiteLocation } from "./geo";
+import { type HousePlacement, IDENTITY_PLACEMENT, houseToSite } from "./placement";
+import { type ParcelInfo, validateParcelInfo } from "./parcels";
+import type { TerrainSpec } from "./terrain";
 
 export interface ProjectModel {
   schemaVersion: 1;
@@ -48,6 +61,28 @@ export interface SiteModel {
   drain?: FrontDrain | null;
   /** The road beyond the drain (context only). */
   street?: { width: number } | null;
+
+  // ── Geography & placement (Milestone 5, all optional) ──────────────────
+  /** Where the site frame's origin is on Earth. Absent = not located. */
+  location?: SiteLocation | null;
+  /** How the site frame is turned relative to true north. */
+  orientation?: SiteOrientation | null;
+  /** House plan frame → site frame. Absent = identity. */
+  housePlacement?: HousePlacement | null;
+  /** Which terrain provider supplies the ground. Absent = flat placeholder. */
+  terrain?: TerrainSpec | null;
+  /** The parcel this lot came from (demo or official), if any. */
+  parcel?: ParcelInfo | null;
+}
+
+/** The site's house placement, or identity. */
+export function sitePlacement(site: SiteModel): HousePlacement {
+  return site.housePlacement ?? IDENTITY_PLACEMENT;
+}
+
+/** Front bearing (deg from north) of the site; 0 (front faces north) when unknown. */
+export function siteFrontBearing(site: SiteModel): number {
+  return site.orientation?.frontBearing ?? 0;
 }
 
 /**
@@ -194,9 +229,24 @@ export function validateSiteModel(site: SiteModel, house?: HouseModel): string[]
     }
   }
 
+  if (site.location) errors.push(...validateSiteLocation(site.location).map((e) => `site.${e}`));
+  if (site.orientation) {
+    const b = site.orientation.frontBearing;
+    if (!(Number.isFinite(b) && b >= 0 && b < 360)) errors.push("site.orientation.frontBearing must be in [0, 360)");
+  }
+  if (site.housePlacement) {
+    const p = site.housePlacement;
+    if (!p.position.every(Number.isFinite) || !Number.isFinite(p.rotation)) {
+      errors.push("site.housePlacement must have a finite position and rotation");
+    }
+  }
+  if (site.terrain && site.terrain.provider !== "flat") errors.push(`Unknown terrain provider "${String(site.terrain.provider)}"`);
+  if (site.parcel) errors.push(...validateParcelInfo(site.parcel).map((e) => `site.${e}`));
+
   if (house && lot.length >= 3) {
-    for (const [x, z] of footprintCorners(house)) {
-      if (!pointInPolygon([x, z], lot)) {
+    const placement = sitePlacement(site);
+    for (const corner of footprintCorners(house)) {
+      if (!pointInPolygon(houseToSite(corner, placement), lot)) {
         errors.push("House footprint extends outside the lot");
         break;
       }

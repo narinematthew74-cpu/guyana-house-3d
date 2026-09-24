@@ -12,6 +12,7 @@
  * RGBA byte buffers (three.js reads AO from the red channel).
  */
 import type { HouseModel } from "./houseModel";
+import { type HousePlacement, IDENTITY_PLACEMENT, isIdentityPlacement, siteToHouse } from "./placement";
 import { type Blocker, buildBlockers, buildRoof, buildWallPieces, exteriorBounds } from "./geometry";
 import { SLAB_PAD } from "./details";
 
@@ -88,6 +89,8 @@ export function groundAO(
   model: HouseModel,
   area: { minX: number; minZ: number; maxX: number; maxZ: number },
   pxPerMeter = 10,
+  /** Where the house sits on the site; `area` and the map are in the site frame. */
+  placement: HousePlacement = IDENTITY_PLACEMENT,
 ): AOMap {
   const b = exteriorBounds(model);
   const slab = { minX: b.minX - SLAB_PAD, maxX: b.maxX + SLAB_PAD, minZ: b.minZ - SLAB_PAD, maxZ: b.maxZ + SLAB_PAD };
@@ -102,11 +105,13 @@ export function groundAO(
   const wallDist = (x: number, z: number, r: typeof slab) =>
     Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
   // Height of the eave above the ground sets how far its occlusion reaches.
+  const identity = isIdentityPlacement(placement);
   const eaveReach = Math.max(0.5, (roof.eaveHeight + 0.15) * 0.6);
   for (let j = 0; j < height; j++) {
-    const z = area.minZ + ((j + 0.5) / height) * sizeZ;
+    const sz = area.minZ + ((j + 0.5) / height) * sizeZ;
     for (let i = 0; i < width; i++) {
-      const x = area.minX + ((i + 0.5) / width) * sizeX;
+      const sx = area.minX + ((i + 0.5) / width) * sizeX;
+      const [x, z] = identity ? [sx, sz] : siteToHouse([sx, sz], placement);
       const dSlab = wallDist(x, z, slab);
       const dEave = wallDist(x, z, eave);
       const contact = 1 - 0.6 * Math.exp(-dSlab / 0.18);

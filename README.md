@@ -2,13 +2,17 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 4** — a realistic 3D viewer for a hard-coded project (a Guyanese yard plus a house),
-with yard presets and a large catalogue of materials based on what is sold and used in Guyana. Floor-plan import (PDF / SVG / images) comes in later milestones.
+**Current status: Milestone 5** — a realistic 3D viewer for a hard-coded project (a Guyanese yard plus a house),
+with yard presets, a large catalogue of materials based on what is sold and used in Guyana, and a Guyana map
+for placing the house on a (demo) lot. Floor-plan import (PDF / SVG / images) comes in later milestones.
 
 ## Quick start (Windows)
 
 Double-click **`Start Viewer.cmd`** in this folder. It installs dependencies the first time, starts the viewer and
 opens it in your browser. Keep that window open while you use the viewer; close it to stop.
+
+Double-click **`Run Checks.cmd`** to run the project's real checks (npm install, Vitest, typecheck, ESLint,
+`next build`, backend pytest). Results are written to `checks-report.txt`.
 
 There is also a published web version of the viewer (private to the owner's Claude account, no install):
 https://claude.ai/artifact/AYCeaBap1XFDakXMYoeD3E. It is a static build of this frontend and is republished each milestone.
@@ -100,6 +104,33 @@ parameters are swapped.
   exposed block, white stucco, terrazzo) use it automatically; without the download everything falls back to the
   procedural textures.
 
+## What's in Milestone 5 (geographic / map foundation)
+
+- **[ MAP ] [ 3D VIEW ] tabs.** Both views stay mounted, so switching keeps your camera, materials, yard choices
+  and house position. The 3D render loop pauses while the map is showing.
+- **Guyana map** (Leaflet + OpenStreetMap tiles): zoom, pan, place search inside Guyana, town quick-jump buttons.
+- **DEMO-001**, a 50 × 100 ft *test* lot at arbitrary Georgetown coordinates. It is labelled **DEMO LOCATION**
+  everywhere it appears: it is not a surveyed or government parcel. No official parcel data exists in the app.
+- **Use this lot → 3D** puts the house on the parcel, 6 m back from the front line and centred across the lot.
+  The map shows the house footprint (in green) on the lot.
+- **House position** controls (3D view → *Site*):
+  - move 0.5 m toward the street, toward the back, left or right
+  - turn 15° or 90° about the footprint centre
+  - reset
+  - A move that would cross the lot line is refused. Live distances to each lot line are listed.
+- **Survey overlay** in 3D:
+  - lot boundary with edge lengths in m and ft
+  - dashed house footprint
+  - distance labels to each lot line
+  - north arrow
+  - parcel badge
+- **Orientation:** a located site knows which way its frontage faces. The sun turns with it (a fixed daylight
+  direction, not a solar simulation).
+- **Terrain:** a `TerrainProvider` interface with only a flat placeholder, labelled as such.
+- The sample project and its 50 × 100 ft yard preset work exactly as before.
+- Conventions: [`docs/COORDINATES.md`](docs/COORDINATES.md). Providers, licences and limits:
+  [`docs/MAP_DATA.md`](docs/MAP_DATA.md).
+
 ## Material sources
 
 These are the Guyanese suppliers and brands the catalogue is based on. Useful for adding more options:
@@ -134,9 +165,13 @@ id to `tools/get-photo-textures.ps1`.
 guyana-house-3d/
 ├── frontend/                   Next.js 16 + TypeScript app
 │   └── src/
-│       ├── app/                Next.js App Router (page + layout)
+│       ├── app/                Next.js App Router (page + layout, /api/geocode proxy)
 │       ├── components/
+│       │   ├── ProjectWorkspace.tsx Holds the project; MAP / 3D VIEW tabs
+│       │   ├── MapView.tsx         Leaflet map, search, parcels, site footprint
 │       │   ├── HouseViewer.tsx     UI panel, Canvas, orbit/walk switching
+│       │   ├── SitePanel.tsx       Site info, house move/rotate, lot-line distances
+│       │   ├── SiteOverlay.tsx     Lot lines, dimensions, north arrow in 3D
 │       │   ├── HouseScene.tsx      Renders a HouseModel (walls, roof, details, AO)
 │       │   ├── SiteScene.tsx       Renders the SiteModel (lawn, apron, paths, steps)
 │       │   ├── Lighting.tsx        Sun, shadows, environment, tone mapping, haze
@@ -150,6 +185,13 @@ guyana-house-3d/
 │       │   └── sampleProject.ts    Combines them into a ProjectModel
 │       └── lib/
 │           ├── projectModel.ts ProjectModel / SiteModel types + validation
+│           ├── geo.ts          WGS84 ↔ local ENU ↔ site-frame conversion
+│           ├── placement.ts    House plan frame → site frame (move/rotate)
+│           ├── parcels.ts      ParcelProvider interface + DEMO-001
+│           ├── terrain.ts      TerrainProvider interface + flat placeholder
+│           ├── siteSetup.ts    Parcel → SiteModel
+│           ├── geocode.ts      Place-search helpers
+│           ├── mapConfig.ts    Tile provider settings from env vars
 │           ├── houseModel.ts   HouseModel types + validation
 │           ├── details.ts      Window/door/roof trim detail from the model
 │           ├── yardPresets.ts  Yard choices → SiteModel data (fences, gates, drain…)
@@ -278,8 +320,9 @@ The TypeScript definition is in `frontend/src/lib/houseModel.ts`, and the Pydant
 
 ## The ProjectModel / SiteModel format
 
-A project wraps the (unchanged) HouseModel with its site. The site uses the same plan coordinates as the house
-(meters, `[x, z]`, floor at y = 0).
+A project wraps the (unchanged) HouseModel with its site. The site frame is metres, `[x, z]`, floor at y = 0, with
+the street frontage facing −z. The house is placed in it by `housePlacement` (identity when absent). See
+[`docs/COORDINATES.md`](docs/COORDINATES.md).
 
 | Field                  | Meaning |
 | ---------------------- | ------- |
@@ -293,6 +336,13 @@ A project wraps the (unchanged) HouseModel with its site. The site uses the same
 | `site.gates[]`         | Gates in a fence: `style`, `fenceId`, `offset` along the fence, `width`, `color` |
 | `site.drain`           | Street drain: `kind` (`concrete`/`earth`), `line`, `width`, `depth`, `bridges[]` |
 | `site.street`          | Road beyond the drain: `width` |
+| `site.location`        | Optional. WGS84 origin of the site frame: `{ crs: "EPSG:4326", origin: { lat, lon }, elevation }` |
+| `site.orientation`     | Optional. `frontBearing` (degrees clockwise from true north the frontage faces), `source` |
+| `site.housePlacement`  | Optional. `{ position: [x, z], rotation }`: house plan → site (rotation in degrees clockwise) |
+| `site.terrain`         | Optional. `{ provider: "flat" }` (only the flat placeholder exists) |
+| `site.parcel`          | Optional. Where the lot came from: `id`, `status` (`demo`/`official`), `label`, `source` |
+
+`walkways` and `apron` are attached to the house: walkway points are in the house plan frame and move with it.
 
 On disk, `sample-project.json` stores the site and a `houseId`. The frontend (`data/sampleProject.ts`) and the
 backend (`/api/projects/{id}`) both combine it with the house file. Types: `frontend/src/lib/projectModel.ts`,
@@ -300,5 +350,6 @@ backend (`/api/projects/{id}`) both combine it with the house file. Types: `fron
 
 ## Not yet included
 
-AI floor-plan recognition, PDF/SVG/image import, maps / real parcels, trees and planting, multiple floors,
-authentication, payments and marketplace features are intentionally out of scope for now.
+AI floor-plan recognition, PDF/SVG/image import, real (government) parcel data, real terrain/elevation, solar
+simulation, trees and planting, multiple floors, authentication, payments and marketplace features are
+intentionally out of scope for now.

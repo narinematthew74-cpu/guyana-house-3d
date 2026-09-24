@@ -5,7 +5,7 @@ Keep the two in sync: the JSON is the contract between backend and frontend.
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Vec2 = tuple[float, float]
 
@@ -139,8 +139,64 @@ class Street(BaseModel):
     width: float = Field(gt=0)
 
 
+class LatLon(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+
+class SiteLocation(BaseModel):
+    """WGS84 position of the site frame's origin (see docs/COORDINATES.md)."""
+
+    crs: Literal["EPSG:4326"]
+    origin: LatLon
+    elevation: Optional[float] = None
+
+
+class SiteOrientation(BaseModel):
+    """Compass direction the lot's street frontage faces, degrees clockwise from true north."""
+
+    frontBearing: float = Field(ge=0, lt=360)
+    source: Literal["assumed", "demo", "survey"]
+
+
+class HousePlacement(BaseModel):
+    """House plan frame -> site frame. Rotation is degrees clockwise seen from above."""
+
+    position: Vec2
+    rotation: float
+
+
+class TerrainSpec(BaseModel):
+    provider: Literal["flat"]
+
+
+class ParcelSource(BaseModel):
+    name: str = Field(min_length=1)
+    url: Optional[str] = None
+    licence: Optional[str] = None
+    retrievedAt: Optional[str] = None
+
+
+class ParcelInfo(BaseModel):
+    """Where a lot boundary came from. Only authoritative data may be "official"."""
+
+    id: str = Field(min_length=1)
+    status: Literal["demo", "official"]
+    label: str
+    source: ParcelSource
+    frontage: Optional[float] = Field(default=None, gt=0)
+    depth: Optional[float] = Field(default=None, gt=0)
+    notes: Optional[str] = None
+
+    @model_validator(mode="after")
+    def official_needs_source(self) -> "ParcelInfo":
+        if self.status == "official" and not (self.source.url and self.source.retrievedAt):
+            raise ValueError("an official parcel needs source.url and source.retrievedAt")
+        return self
+
+
 class SiteModel(BaseModel):
-    """Mirror of frontend/src/lib/projectModel.ts (same plan frame as the house)."""
+    """Mirror of frontend/src/lib/projectModel.ts (site frame; see docs/COORDINATES.md)."""
 
     lot: Lot
     ground: Ground
@@ -152,6 +208,11 @@ class SiteModel(BaseModel):
     gates: Optional[list[Gate]] = None
     drain: Optional[FrontDrain] = None
     street: Optional[Street] = None
+    location: Optional[SiteLocation] = None
+    orientation: Optional[SiteOrientation] = None
+    housePlacement: Optional[HousePlacement] = None
+    terrain: Optional[TerrainSpec] = None
+    parcel: Optional[ParcelInfo] = None
 
 
 class ProjectFile(BaseModel):
