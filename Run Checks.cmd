@@ -34,6 +34,7 @@ if not defined PY (
 )
 if not exist .venv\Scripts\python.exe call :step "create backend venv" %PY% -m venv .venv
 call :step "pip install" .venv\Scripts\python.exe -m pip install --disable-pip-version-check -q -r requirements.txt
+call :step "contract schema check" .venv\Scripts\python.exe -m app.schema
 call :step "backend pytest" .venv\Scripts\python.exe -m pytest -q
 
 :done

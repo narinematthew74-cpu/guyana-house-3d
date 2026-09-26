@@ -51,7 +51,7 @@ def list_houses() -> list[dict[str, str]]:
     return [{"id": hid, "name": load_house(hid).name} for hid in HOUSES]
 
 
-@app.get("/api/houses/{house_id}", response_model=HouseModel, response_model_exclude_none=True)
+@app.get("/api/houses/{house_id}", response_model=HouseModel, response_model_exclude_unset=True)
 def get_house(house_id: str) -> HouseModel:
     try:
         return load_house(house_id)
@@ -80,7 +80,7 @@ def list_projects() -> list[dict[str, str]]:
     return [{"id": pid, "name": load_project(pid).name} for pid in PROJECTS]
 
 
-@app.get("/api/projects/{project_id}", response_model=ProjectModel, response_model_exclude_none=True)
+@app.get("/api/projects/{project_id}", response_model=ProjectModel, response_model_exclude_unset=True)
 def get_project(project_id: str) -> ProjectModel:
     try:
         return load_project(project_id)

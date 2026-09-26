@@ -2,14 +2,33 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 7**: a realistic 3D viewer for a Guyanese house and yard, with:
+**Current status: Milestone 7.5** (hardening pass on top of Milestone 7; no new features).
 
-- yard presets and a large catalogue of materials based on what is sold and used in Guyana;
-- a Guyana map for placing the house on a (demo) lot;
-- neighbouring buildings and roads from OpenStreetMap;
-- projects that are saved in the browser and can be exported and imported as files;
-- a parcel and terrain layer that is ready for official data. It currently uses clearly labelled test, demo and
-  user-imported GeoJSON parcels, plus an optional coarse DEM. Floor-plan import (PDF / SVG / images) comes in later milestones.
+### What works today
+
+- A 3D viewer (orbit + walk mode) for **one built-in sample house** (`frontend/src/data/sample-house.json`), with
+  a large catalogue of materials based on what is sold in Guyana, and yard presets (fences, gates, drain,
+  driveway, paths).
+- A Guyana map (OpenStreetMap tiles, place search) for putting the house on a lot. The lots available are:
+  **test** parcels (made up), **demo** DEMO-001, and **your own GeoJSON file** (shown as unverified).
+  The house can be moved and rotated; every position is checked so the outer walls stay fully inside the
+  lot (at least 1 cm from the lot line) and off any excluded area (hole) in the parcel.
+- Optional coarse elevation (a public SRTM-class DEM) and neighbouring buildings/roads from OpenStreetMap.
+- Projects are saved in this browser automatically and can be exported/imported as `.project.json` files.
+- Geometric checks only: the app does **not** check setbacks, zoning, permits or ownership.
+
+### Not implemented (future work — nothing below exists yet)
+
+- **Official parcel data.** No public government parcel source exists; the "Official" provider is a
+  server-side connection point that reports "not connected" unless an operator configures a licensed source.
+- Floor-plan import of any kind (AI recognition, PDF, SVG, images, OCR); editing the house layout.
+- Survey-grade terrain; solar simulation; trees/planting; furniture; multiple floors.
+- Accounts, cloud storage, sharing, authentication, payments, marketplace, cost estimates, permits or any
+  regulatory checks.
+- The FastAPI backend only serves the sample house/project (legacy/demo endpoints); see
+  [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+Milestone-by-milestone history follows below.
 
 ## Quick start (Windows)
 
@@ -29,7 +48,7 @@ https://claude.ai/artifact/AYCeaBap1XFDakXMYoeD3E. It is a static build of this 
 - **Orbit mode** — drag to rotate, right-drag to pan, scroll to zoom.
 - **Walk mode** — first-person at eye height (1.6 m), with wall collision. You can walk through doorways but not through walls.
 - **Material selector** for walls, floor and roof. Changing a material only updates colour/roughness/metalness on shared materials; geometry is never rebuilt.
-- **FastAPI backend** that serves the same HouseModel (`GET /api/houses/sample`), ready for later milestones.
+- **FastAPI backend** that serves the same sample HouseModel (`GET /api/houses/sample`). These endpoints are demo/legacy; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - Unit tests for the geometry/model logic (Vitest) and the API (pytest).
 
 ## What's in Milestone 2
@@ -187,6 +206,24 @@ parameters are swapped.
   - The house floor height above the ground is adjustable.
 - **Saved-file format version 2**, with a migration from Milestone 6 files.
 
+## What's in Milestone 7.5 (hardening: geometry, validation, contract)
+
+No new features. Fixes and safeguards:
+
+- **One canonical "is the house on the lot?" check** (`lib/polygon.ts`, used through `placement.placementIssue`)
+  for moving/rotating, automatic placement and project validation. The old check only tested the four
+  footprint corners, so it accepted a house cut through by a concave lot notch or sitting over a parcel hole.
+  Now every vertex and edge is checked, holes are excluded, only the largest part of a multi-part parcel is
+  buildable, and touching the lot line (within 1 cm) counts as outside.
+- Broken lot geometry (self-crossing rings, holes outside the lot, non-numbers) is rejected with clear errors.
+- The automatic placement search is bounded (at most 10 000 grid positions per rotation) and no longer runs on
+  every render.
+- Server caches for place search, OpenStreetMap and elevation tiles are bounded (size + 24 h expiry), and
+  upstream request queues are capped.
+- The TypeScript ↔ Pydantic data contract is documented and drift-tested, with a generated JSON Schema:
+  [`docs/CONTRACT.md`](docs/CONTRACT.md). Responsibilities of Next.js vs FastAPI:
+  [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Material sources
 
 These are the Guyanese suppliers and brands the catalogue is based on. Useful for adding more options:
@@ -221,7 +258,8 @@ id to `tools/get-photo-textures.ps1`.
 guyana-house-3d/
 ├── frontend/                   Next.js 16 + TypeScript app
 │   └── src/
-│       ├── app/                Next.js App Router (page + layout, /api/geocode proxy)
+│       ├── app/                Next.js App Router: page + layout, and server routes
+│       │                       /api/geocode, /api/osm-context, /api/terrain-tile, /api/parcels/official
 │       ├── components/
 │       │   ├── ProjectWorkspace.tsx Open project, autosave, MAP / 3D VIEW tabs
 │       │   ├── ProjectMenu.tsx     New / save / export / import / open / delete
@@ -244,7 +282,10 @@ guyana-house-3d/
 │       └── lib/
 │           ├── projectModel.ts ProjectModel / SiteModel types + validation
 │           ├── geo.ts          WGS84 ↔ local ENU ↔ site-frame conversion
-│           ├── placement.ts    House plan frame → site frame (move/rotate)
+│           ├── placement.ts    House plan frame → site frame (move/rotate), lot-fit check
+│           ├── polygon.ts      Canonical polygon containment (footprint vs lot, holes)
+│           ├── projectEdits.ts Pure UI edits: put house on a parcel, move/rotate
+│           ├── ttlCache.ts     Bounded caches / request queues for server routes
 │           ├── parcels.ts      ParcelProvider interface + DEMO-001
 │           ├── terrain.ts      TerrainProvider interface + flat placeholder
 │           ├── siteSetup.ts    Parcel → SiteModel
@@ -271,7 +312,10 @@ guyana-house-3d/
 └── backend/                    FastAPI app
     ├── app/main.py             API routes
     ├── app/models.py           Pydantic mirror of HouseModel / ProjectModel
-    └── tests/                  pytest tests
+    ├── app/schema.py           Writes/checks contract/project.schema.json
+    └── tests/                  pytest tests (API + contract drift)
+contract/                       Shared contract fixtures + generated JSON Schema (docs/CONTRACT.md)
+docs/                           Architecture, contract, coordinates, map data, persistence, GIS sources
 ```
 
 ### How it fits together
@@ -335,9 +379,10 @@ Add a preset to `MATERIAL_PRESETS` in `frontend/src/lib/materials.ts`. Give it a
 metalness, plus a `finish` (`roof-sheet`, `paint`, `concrete`, `tile` or `wood`) that tells `textures.ts` which
 generator to use. It appears in the dropdown automatically, grouped by its `group`.
 
-## Run the backend (optional for now)
+## Run the backend (optional; demo endpoints only)
 
-The frontend bundles the sample house, so it runs without the backend.
+The frontend bundles the sample house and does not call the backend. The current endpoints are legacy/demo
+(see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)).
 
 Windows (PowerShell):
 
@@ -383,7 +428,8 @@ All units are meters. Plan coordinates are `[x, z]`; in 3D, `y` is up and the fl
 | `roof`     | Gable roof: `pitchDeg`, `overhang`, `ridgeAxis` (`x`, `z` or `auto`) |
 | `spawn`    | Walk-mode start `position` and `yawDeg` |
 
-The TypeScript definition is in `frontend/src/lib/houseModel.ts`, and the Pydantic mirror is in `backend/app/models.py`. Keep them in sync.
+The TypeScript definition in `frontend/src/lib/houseModel.ts` is canonical; the Pydantic mirror is in
+`backend/app/models.py`. How they are kept in sync: [`docs/CONTRACT.md`](docs/CONTRACT.md).
 
 ## The ProjectModel / SiteModel format
 
@@ -393,7 +439,9 @@ the street frontage facing −z. The house is placed in it by `housePlacement` (
 
 | Field                  | Meaning |
 | ---------------------- | ------- |
-| `site.lot.polygon`     | Lot boundary (property line) |
+| `site.lot.polygon`     | Lot boundary (property line); the buildable area |
+| `site.lot.holes`       | Optional. Excluded areas inside the lot (the house may not overlap or touch them) |
+| `site.lot.otherParts`  | Optional. Other parts of a multi-part parcel (shown, never buildable) |
 | `site.ground.finish`   | Open-ground finish (`grass` for now) |
 | `site.apron.width`     | Concrete apron around the house, in meters (0 = none) |
 | `site.walkways[]`      | Concrete paths: centreline `points`, `width` |
@@ -406,8 +454,9 @@ the street frontage facing −z. The house is placed in it by `housePlacement` (
 | `site.location`        | Optional. WGS84 origin of the site frame: `{ crs: "EPSG:4326", origin: { lat, lon }, elevation }` |
 | `site.orientation`     | Optional. `frontBearing` (degrees clockwise from true north the frontage faces), `source` |
 | `site.housePlacement`  | Optional. `{ position: [x, z], rotation }`: house plan → site (rotation in degrees clockwise) |
-| `site.terrain`         | Optional. `{ provider: "flat" }` (only the flat placeholder exists) |
-| `site.parcel`          | Optional. Where the lot came from: `id`, `status` (`demo`/`official`), `label`, `source` |
+| `site.terrain`         | Optional. `{ provider: "flat" }` or `{ provider: "dem", grid, provenance, … }` (coarse DEM) |
+| `site.parcel`          | Optional. Where the lot came from: `id`, `status` (`official`/`user`/`test`/`demo`), `label`, `source`, `provenance`, WGS84 `geometry`, `calculated` / `supplied` measures, `part`, `frontEdge` |
+| `site.surroundings`    | Optional. OpenStreetMap buildings/roads converted to the site frame, with attribution |
 
 `walkways` and `apron` are attached to the house: walkway points are in the house plan frame and move with it.
 
@@ -417,6 +466,6 @@ backend (`/api/projects/{id}`) both combine it with the house file. Types: `fron
 
 ## Not yet included
 
-AI floor-plan recognition, PDF/SVG/image import, real (government) parcel data, real terrain/elevation, solar
-simulation, trees and planting, multiple floors, authentication, payments and marketplace features are
-intentionally out of scope for now.
+See "Not implemented" at the top: AI floor-plan recognition, PDF/SVG/image import, official (government) parcel
+data, survey-grade terrain, solar simulation, trees and planting, multiple floors, accounts, authentication,
+payments and marketplace features are intentionally out of scope for now.

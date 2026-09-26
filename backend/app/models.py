@@ -1,11 +1,25 @@
-"""Pydantic mirror of the frontend `HouseModel` type (frontend/src/lib/houseModel.ts).
+"""Pydantic mirror of the frontend project model (frontend/src/lib/*.ts).
 
-Keep the two in sync: the JSON is the contract between backend and frontend.
+The TypeScript types are the canonical contract; these models mirror them.
+See docs/CONTRACT.md. The drift test (tests/test_contract.py) loads the
+shared fixtures in /contract and fails if any field is dropped, renamed or
+rejected here; contract/project.schema.json is generated from these models
+(`python -m app.schema`).
+
+Unknown fields are kept (extra="allow"), matching the frontend loader,
+which keeps fields it doesn't know so newer files survive a round trip.
 """
 
 from typing import Literal, Optional, Union
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel as _PydanticBaseModel
+from pydantic import ConfigDict, Field, model_validator
+
+
+class BaseModel(_PydanticBaseModel):
+    """Every contract model: unknown fields are preserved, not silently dropped."""
+
+    model_config = ConfigDict(extra="allow")
 
 Vec2 = tuple[float, float]
 
@@ -381,6 +395,8 @@ class SiteModel(BaseModel):
     housePlacement: Optional[HousePlacement] = None
     terrain: Optional[TerrainSpec] = None
     parcel: Optional[ParcelInfo] = None
+    # Derived by the yard layout (notes such as "gate moved to fit"); optional.
+    yardNotes: Optional[list[str]] = None
     surroundings: Optional[Surroundings] = None
 
 

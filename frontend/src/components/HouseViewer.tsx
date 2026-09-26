@@ -15,12 +15,12 @@ import {
 import {
   type HousePlacement,
   blockersToSite,
-  houseFitsLot,
   houseToSite,
   houseYawToSite,
   placedBounds,
   placementRotationY,
 } from "@/lib/placement";
+import { projectWithPlacement } from "@/lib/projectEdits";
 import { type TerrainData, flatTerrain, terrainProviderFor } from "@/lib/terrain";
 import { boundsCenter, buildBlockers, buildRoof, buildWallPieces, spawnPoint } from "@/lib/geometry";
 import { type Surface, groupedPresets } from "@/lib/materials";
@@ -83,12 +83,13 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   /** Apply a new house placement if the house still fits the lot. */
   const placeHouse = (next: HousePlacement) => {
     if (!onProjectChange) return;
-    if (!houseFitsLot(model, next, site.lot.polygon)) {
-      setPlacementNote("Not moved: the house would cross the lot boundary.");
+    const r = projectWithPlacement(project, next);
+    if (!r.ok) {
+      setPlacementNote(r.error);
       return;
     }
     setPlacementNote(null);
-    update({ ...project, site: { ...project.site, housePlacement: next } });
+    update(r.project);
   };
   const setYard = <K extends keyof YardOptions>(key: K, value: YardOptions[K]) =>
     update({ ...project, yard: { ...(project.yard ?? yardOptions), [key]: value } });

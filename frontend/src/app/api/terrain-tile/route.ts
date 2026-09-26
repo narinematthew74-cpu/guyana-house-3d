@@ -1,14 +1,14 @@
 /**
  * GET /api/terrain-tile?z=&x=&y= — a Terrarium elevation tile (PNG) for an
  * area in Guyana, proxied from Terrain Tiles on AWS Open Data (public, no key)
- * with an in-memory cache. Set TERRAIN_TILES_URL to use another host with the
+ * with a bounded in-memory cache (200 tiles, 24 h). Set TERRAIN_TILES_URL to use another host with the
  * same {z}/{x}/{y} layout. See docs/GIS_DATA_SOURCES.md for licence/accuracy.
  */
 import { GUYANA_BOUNDS } from "@/lib/geo";
 import { DEM_ZOOM, lonLatToTile } from "@/lib/gis/dem";
+import { TtlCache } from "@/lib/ttlCache";
 
-const MAX_CACHED = 200;
-const cache = new Map<string, ArrayBuffer>();
+const cache = new TtlCache<ArrayBuffer>(200, 24 * 60 * 60 * 1000);
 
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
@@ -37,7 +37,6 @@ export async function GET(request: Request) {
     } catch (e) {
       return Response.json({ error: `Couldn't load elevation data: ${e instanceof Error ? e.message : "request failed"}.` }, { status: 502 });
     }
-    if (cache.size >= MAX_CACHED) cache.delete(cache.keys().next().value!);
     cache.set(key, png);
   }
   return new Response(png, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });

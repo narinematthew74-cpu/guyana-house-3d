@@ -12,7 +12,8 @@
  * pre-placement scene exactly.
  */
 import type { HouseModel, Vec2 } from "./houseModel";
-import { type Blocker, type Bounds, exteriorBounds, pointInPolygon } from "./geometry";
+import { type Blocker, type Bounds, exteriorBounds } from "./geometry";
+import { type FootprintIssue, PLACEMENT_EPSILON, footprintParcelIssue } from "./polygon";
 
 export interface HousePlacement {
   position: Vec2;
@@ -63,7 +64,19 @@ export function houseYawToSite(yaw: number, p: HousePlacement): number {
   return yaw + placementRotationY(p);
 }
 
-/** The house's exterior wall rectangle as a site-frame polygon (4 corners, in order). */
+/**
+ * The house footprint used for every lot check, as a site-frame polygon
+ * (4 corners, in order).
+ *
+ * It is the plan-frame axis-aligned bounding box of the exterior walls
+ * *including their full thickness* (`exteriorBounds`: every exterior wall
+ * end ± half its thickness), then rotated and translated by the placement,
+ * so rotation is exact. For a rectangular house this is the true outer wall
+ * outline. For an L- or U-shaped plan it is a conservative envelope: it can
+ * report "doesn't fit" for a placement whose real walls would just fit, but
+ * never the reverse. `pad` grows it on every side (e.g. by the eaves); lot
+ * checks use pad 0 — the walls, not the roof overhang, must be on the lot.
+ */
 export function footprintInSite(house: HouseModel, p: HousePlacement, pad = 0): Vec2[] {
   const b = exteriorBounds(house);
   return rectCorners(b, pad).map((c) => houseToSite(c, p));
@@ -120,9 +133,38 @@ export function rotatePlacementAboutCenter(house: HouseModel, p: HousePlacement,
   return { position: [round(before[0] - after[0]), round(before[1] - after[1])], rotation };
 }
 
-/** Plan-frame points that must stay inside the lot: the exterior wall corners. */
-export function houseFitsLot(house: HouseModel, p: HousePlacement, lot: Vec2[]): boolean {
-  return footprintInSite(house, p).every((q) => pointInPolygon(q, lot));
+/** A lot: either a bare outer ring or the SiteModel lot shape (with holes / other parts). */
+export type LotShape = Vec2[] | { polygon: Vec2[]; holes?: Vec2[][]; otherParts?: Vec2[][] };
+
+/**
+ * Why the placed house footprint is not safely on the lot, or null when it
+ * is. The one canonical check (lib/polygon.ts `footprintParcelIssue`): every
+ * footprint vertex and edge against every lot and hole edge, concave lots
+ * and holes handled, only the main lot polygon buildable, and touching the
+ * lot line (within `PLACEMENT_EPSILON`, 1 cm) counts as not inside.
+ */
+export function placementIssue(house: HouseModel, p: HousePlacement, lot: LotShape, eps = PLACEMENT_EPSILON): FootprintIssue | null {
+  const fp = footprintInSite(house, p);
+  if (!fp.every((q) => Number.isFinite(q[0]) && Number.isFinite(q[1]))) return "outside";
+  const shape = Array.isArray(lot) ? { polygon: lot } : lot;
+  return footprintParcelIssue(fp, { outer: shape.polygon, holes: shape.holes, otherParts: shape.otherParts }, eps);
+}
+
+/** True when the house's exterior walls are safely inside the buildable lot. See `placementIssue`. */
+export function houseFitsLot(house: HouseModel, p: HousePlacement, lot: LotShape): boolean {
+  return placementIssue(house, p, lot) === null;
+}
+
+/** A readable sentence for a placement problem. */
+export function placementIssueMessage(issue: FootprintIssue): string {
+  switch (issue) {
+    case "outside":
+      return "House footprint extends outside the lot";
+    case "on-boundary":
+      return `House footprint touches the lot boundary (walls must be at least ${PLACEMENT_EPSILON * 100} cm inside)`;
+    case "overlaps-hole":
+      return "House footprint overlaps an excluded area (hole) in the lot";
+  }
 }
 
 export interface EdgeClearance {

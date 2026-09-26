@@ -7,6 +7,7 @@ import type { HouseModel } from "./houseModel";
 import type { ParcelRecord } from "./parcels";
 import {
   type HousePlacement,
+  type LotShape,
   defaultPlacement,
   footprintCenter,
   houseFitsLot,
@@ -71,8 +72,9 @@ export interface GeoSiteResult {
 /**
  * Build a site for a parcel with a real (possibly irregular) boundary.
  *
- * - The lot is the outer ring of the largest polygon part (other parts and
- *   holes are kept for display).
+ * - The lot is the outer ring of the largest polygon part. Its holes are
+ *   kept and are excluded from the buildable area; the other parts are kept
+ *   for display only (never buildable). The source parcel is not mutated.
  * - `frontEdge` (an edge of that ring, in the data's vertex order) faces the
  *   street. The data doesn't say which edge that is, so the default is a
  *   guess the user can change; orientation.source records whether it was
@@ -159,10 +161,12 @@ export function siteFromGeoParcel(
       frontEdge,
     },
   };
-  const placement = findPlacement(house, ring);
+  const placement = findPlacement(house, site.lot);
   const warnings: string[] = [];
-  if (otherParts.length) warnings.push(`This parcel has ${otherParts.length + 1} separate parts; the largest is used as the lot and the others are shown as outlines.`);
-  if (holes.length) warnings.push("This parcel has holes (excluded areas); they are shown as outlines only.");
+  if (otherParts.length) {
+    warnings.push(`This parcel has ${otherParts.length + 1} separate parts. Only the largest is used as the buildable lot; the others are shown as outlines and the house cannot be placed on them.`);
+  }
+  if (holes.length) warnings.push("This parcel has holes (excluded areas). The house cannot be placed over or touching them; they are shown as outlines.");
   if (!placement) warnings.push("The house does not fit on this lot.");
   else site.housePlacement = placement;
   return { site, edges: lengths.map((l, index) => ({ index, lengthM: round(l, 2) })), houseFits: Boolean(placement), warnings };
@@ -197,30 +201,55 @@ function guessFrontEdge(ring: Vec2[], lengths: number[]): number {
   return best;
 }
 
+/** Upper bound on grid positions tried per rotation by `findPlacement`. */
+export const PLACEMENT_SEARCH_MAX_CELLS = 10_000;
+
 /**
- * A house placement that fits the lot: the default (centred, 6 m back),
- * else the first fitting spot on a 0.5 m grid near the front centre, trying
- * 0° and 90°. Null when the house fits nowhere.
+ * A house placement that fits the lot (canonical check: `houseFitsLot`,
+ * holes included): the default (centred, 6 m back), else the best spot on a
+ * grid over the lot's bounding box, trying 0° and 90°. "Best" = closest to
+ * the front centre (Manhattan distance to a point 10 m behind the front
+ * line), 0° preferred on ties. Null when the house fits nowhere.
+ *
+ * Bounded work: the grid step is 0.5 m, coarsened when needed so each
+ * rotation tries at most `PLACEMENT_SEARCH_MAX_CELLS` positions (a 50 × 50 m
+ * lot is 10 000 cells at 0.5 m; a 1 km parcel is searched at ~10 m). Only
+ * the current best candidate is kept, not a list. So on a very large parcel
+ * a fit narrower than the step can be missed — the user can still move the
+ * house by hand.
  */
-export function findPlacement(house: HouseModel, lot: Vec2[]): HousePlacement | null {
-  const first = defaultPlacement(house, lot);
+export function findPlacement(house: HouseModel, lot: LotShape): HousePlacement | null {
+  const ring = Array.isArray(lot) ? lot : lot.polygon;
+  const first = defaultPlacement(house, ring);
   if (houseFitsLot(house, first, lot)) return first;
-  const xs = lot.map((p) => p[0]);
-  const zs = lot.map((p) => p[1]);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const candidates: { p: HousePlacement; d: number }[] = [];
+  const xs = ring.map((p) => p[0]);
+  const zs = ring.map((p) => p[1]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minZ = Math.min(...zs);
+  const maxZ = Math.max(...zs);
+  if (![minX, maxX, minZ, maxZ].every(Number.isFinite)) return null;
+  const step = Math.max(0.5, Math.sqrt(((maxX - minX) * (maxZ - minZ)) / PLACEMENT_SEARCH_MAX_CELLS));
+  const nx = Math.min(Math.floor((maxX - minX) / step), PLACEMENT_SEARCH_MAX_CELLS);
+  const nz = Math.min(Math.floor((maxZ - minZ) / step), PLACEMENT_SEARCH_MAX_CELLS);
+  const cx = (minX + maxX) / 2;
+  const target = minZ + 10;
+  let best: { p: HousePlacement; d: number } | null = null;
   for (const rot of [0, 90]) {
     const p0 = rot ? rotatePlacementAboutCenter(house, first, rot) : first;
     const c0 = houseToSite(footprintCenter(house), p0);
-    for (let z = Math.min(...zs); z <= Math.max(...zs); z += 0.5) {
-      for (let x = Math.min(...xs); x <= Math.max(...xs); x += 0.5) {
+    for (let iz = 0; iz <= nz; iz++) {
+      const z = minZ + iz * step;
+      for (let ix = 0; ix <= nx; ix++) {
+        const x = minX + ix * step;
+        const d = Math.abs(x - cx) + Math.abs(z - target) + rot / 90;
+        if (best && d >= best.d) continue; // can't beat the current best: skip the (costlier) fit test
         const p = translatePlacement(p0, x - c0[0], z - c0[1]);
-        if (houseFitsLot(house, p, lot)) candidates.push({ p, d: Math.abs(x - cx) + Math.abs(z - (Math.min(...zs) + 10)) + rot / 90 });
+        if (houseFitsLot(house, p, lot)) best = { p, d };
       }
     }
   }
-  candidates.sort((a, b) => a.d - b.d);
-  return candidates[0]?.p ?? null;
+  return best?.p ?? null;
 }
 
 function round(v: number, d: number) {

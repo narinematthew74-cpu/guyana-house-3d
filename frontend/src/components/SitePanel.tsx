@@ -81,9 +81,14 @@ export function SitePanel({
   const placement = sitePlacement(site);
   const clearances = lotClearances(house, placement, lot);
   const official = site.parcel?.status === "official";
-  const home = site.parcel
-    ? (site.parcel.geometry ? (findPlacement(house, site.lot.polygon) ?? placement) : defaultPlacement(house, site.lot.polygon))
-    : IDENTITY_PLACEMENT;
+  // Where "Reset" puts the house. Computed only on click: the placement
+  // search is not free and must not run on every render.
+  const home = () =>
+    site.parcel
+      ? site.parcel.geometry
+        ? (findPlacement(house, site.lot) ?? placement)
+        : defaultPlacement(house, site.lot.polygon)
+      : IDENTITY_PLACEMENT;
   // "Toward street" is −z; from the street looking in, +x is on the left.
   const moves: { label: string; title: string; dx: number; dz: number; id: string }[] = [
     { id: "street", label: "↑ Street", title: "Move toward the street", dx: 0, dz: -STEP },
@@ -160,7 +165,7 @@ export function SitePanel({
             <button type="button" title="Turn 90° clockwise" data-testid="house-turn-90" onClick={() => onPlace(rotatePlacementAboutCenter(house, placement, 90))}>
               ⟳ 90°
             </button>
-            <button type="button" title="Put the house back where it started" data-testid="house-reset" onClick={() => onPlace(home)}>
+            <button type="button" title="Put the house back where it started" data-testid="house-reset" onClick={() => onPlace(home())}>
               Reset
             </button>
           </div>

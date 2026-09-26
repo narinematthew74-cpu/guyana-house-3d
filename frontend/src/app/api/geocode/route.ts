@@ -6,28 +6,17 @@
  * (https://operations.osmfoundation.org/policies/nominatim/):
  *  - an identifying User-Agent (GEOCODER_USER_AGENT),
  *  - at most one upstream request per second (requests queue),
- *  - results cached in memory for a day,
+ *  - results cached in memory for a day (at most 500 queries, least
+ *    recently used dropped first), and at most 20 searches waiting upstream,
  *  - only explicit searches: the map never calls this while typing.
  * Set NOMINATIM_URL to use another instance (e.g. self-hosted or commercial).
  */
 import { GEOCODE_ATTRIBUTION, type GeocodeResponse, normalizeQuery, parseNominatim } from "@/lib/geocode";
+import { RequestQueue, TtlCache } from "@/lib/ttlCache";
 
-const CACHE_MS = 24 * 60 * 60 * 1000;
-const MIN_INTERVAL_MS = 1100;
-const cache = new Map<string, { at: number; body: GeocodeResponse }>();
-let queue: Promise<unknown> = Promise.resolve();
-let lastRequest = 0;
-
-function throttled<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(async () => {
-    const wait = lastRequest + MIN_INTERVAL_MS - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    lastRequest = Date.now();
-    return fn();
-  });
-  queue = run.catch(() => undefined);
-  return run;
-}
+const cache = new TtlCache<GeocodeResponse>(500, 24 * 60 * 60 * 1000);
+/** One upstream request per 1.1 s; at most 20 waiting. */
+const upstream = new RequestQueue(20, 1100);
 
 export async function GET(request: Request) {
   const q = normalizeQuery(new URL(request.url).searchParams.get("q"));
@@ -36,18 +25,18 @@ export async function GET(request: Request) {
   }
   const key = q.toLowerCase();
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return Response.json(hit.body);
+  if (hit) return Response.json(hit);
 
   const base = (process.env.NOMINATIM_URL || "https://nominatim.openstreetmap.org").replace(/\/+$/, "");
   const userAgent = process.env.GEOCODER_USER_AGENT || "guyana-house-3d/0.1 (development; local install)";
   const url = `${base}/search?format=jsonv2&countrycodes=gy&limit=8&q=${encodeURIComponent(q)}`;
   try {
-    const res = await throttled(() =>
+    const res = await upstream.run(() =>
       fetch(url, { headers: { "User-Agent": userAgent, "Accept-Language": "en" }, signal: AbortSignal.timeout(10000) }),
     );
     if (!res.ok) throw new Error(`search service answered ${res.status}`);
     const body: GeocodeResponse = { results: parseNominatim(await res.json()), attribution: GEOCODE_ATTRIBUTION };
-    cache.set(key, { at: Date.now(), body });
+    cache.set(key, body);
     return Response.json(body);
   } catch (e) {
     const message = e instanceof Error ? e.message : "search failed";

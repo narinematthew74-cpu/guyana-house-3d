@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ProjectModel, validateProjectModel } from "@/lib/projectModel";
-import { DEMO_001, parcelBadge } from "@/lib/parcels";
-import { siteFromGeoParcel, siteFromParcel } from "@/lib/siteSetup";
+import { parcelBadge } from "@/lib/parcels";
+import { projectOnParcel } from "@/lib/projectEdits";
 import type { Parcel } from "@/lib/gis/parcel";
 import { cleanProjectName, createNewProject } from "@/lib/projectFactory";
 import {
@@ -198,15 +198,10 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
 
   /** Put the house on a parcel; returns an error message if it can't be used. */
   const selectParcel = (parcel: Parcel): string | null => {
-    if (parcel.status === "demo" && parcel.id === DEMO_001.id) {
-      // DEMO-001 keeps its original site-frame definition (Milestone 5).
-      change({ ...project, site: siteFromParcel(DEMO_001, project.house, template.site) });
-    } else {
-      const r = siteFromGeoParcel(parcel, project.house, template.site);
-      if (!r.houseFits) return `The house (${houseSize(project)}) doesn't fit inside ${parcel.id}'s boundary.`;
-      change({ ...project, site: r.site });
-      if (r.warnings.length) setWarnings(r.warnings);
-    }
+    const r = projectOnParcel(project, parcel, template.site);
+    if (!r.ok) return r.error;
+    change(r.project);
+    if (r.warnings.length) setWarnings(r.warnings);
     setView("3d");
     return null;
   };
@@ -404,8 +399,3 @@ function describe(e: unknown, fallback: string): Issue {
   return { message: `${fallback} ${e instanceof Error ? e.message : ""}`.trim(), details: [] };
 }
 
-function houseSize(p: ProjectModel): string {
-  const xs = p.house.walls.flatMap((w) => [w.start[0], w.end[0]]);
-  const zs = p.house.walls.flatMap((w) => [w.start[1], w.end[1]]);
-  return `${(Math.max(...xs) - Math.min(...xs)).toFixed(1)} × ${(Math.max(...zs) - Math.min(...zs)).toFixed(1)} m`;
-}

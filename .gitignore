@@ -13,3 +13,21 @@ Thumbs.db
 
 # Output of "Run Checks.cmd"
 checks-report.txt
+
+# Dependencies / builds anywhere in the repo
+node_modules/
+.next/
+
+# Secrets: never commit real environment files (templates end in .example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private / licensed datasets (keep them outside git; see docs/GIS_DATA_SOURCES.md)
+private-data/
+*.private.geojson
+
+# Logs
+*.log

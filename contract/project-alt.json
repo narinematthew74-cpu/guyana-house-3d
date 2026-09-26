@@ -1,0 +1,270 @@
+{
+  "kind": "guyana-house-3d/project",
+  "projectSchemaVersion": 2,
+  "savedAt": "2026-09-02T08:30:00.000Z",
+  "project": {
+    "schemaVersion": 1,
+    "id": "contract-alt",
+    "name": "Contract (alternatives)",
+    "house": {
+      "schemaVersion": 1,
+      "id": "contract-house",
+      "name": "Contract test house",
+      "units": "meters",
+      "defaults": {
+        "wallHeight": 2.7,
+        "wallThickness": 0.2
+      },
+      "walls": [
+        {
+          "id": "w-front",
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            8,
+            0
+          ],
+          "exterior": true
+        },
+        {
+          "id": "w-right",
+          "start": [
+            8,
+            0
+          ],
+          "end": [
+            8,
+            6
+          ],
+          "exterior": true,
+          "thickness": 0.25,
+          "height": 2.8
+        },
+        {
+          "id": "w-back",
+          "start": [
+            8,
+            6
+          ],
+          "end": [
+            0,
+            6
+          ],
+          "exterior": true
+        },
+        {
+          "id": "w-left",
+          "start": [
+            0,
+            6
+          ],
+          "end": [
+            0,
+            0
+          ],
+          "exterior": true
+        }
+      ],
+      "openings": [
+        {
+          "id": "d-front",
+          "wallId": "w-front",
+          "type": "door",
+          "offset": 4,
+          "width": 0.9,
+          "height": 2.1,
+          "swing": -1
+        },
+        {
+          "id": "win-right",
+          "wallId": "w-right",
+          "type": "window",
+          "offset": 3,
+          "width": 1.2,
+          "height": 1.2,
+          "sillHeight": 0.9
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-main",
+          "name": "Main",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              6
+            ],
+            [
+              0,
+              6
+            ]
+          ]
+        }
+      ],
+      "roof": {
+        "type": "gable",
+        "pitchDeg": 25,
+        "overhang": 0.6,
+        "ridgeAxis": "auto"
+      },
+      "spawn": {
+        "position": [
+          4,
+          3
+        ],
+        "yawDeg": 0
+      }
+    },
+    "finishes": null,
+    "yard": null,
+    "site": {
+      "lot": {
+        "polygon": [
+          [
+            -6,
+            -8
+          ],
+          [
+            14,
+            -8
+          ],
+          [
+            14,
+            20
+          ],
+          [
+            -6,
+            20
+          ]
+        ]
+      },
+      "ground": {
+        "finish": "grass"
+      },
+      "apron": {
+        "width": 0
+      },
+      "walkways": [],
+      "groundLevel": 0,
+      "drain": null,
+      "street": null,
+      "location": {
+        "crs": "EPSG:4326",
+        "origin": {
+          "lat": 6.8,
+          "lon": -58.15
+        },
+        "elevation": null
+      },
+      "orientation": null,
+      "housePlacement": null,
+      "terrain": {
+        "provider": "flat"
+      },
+      "parcel": {
+        "id": "U-1",
+        "status": "user",
+        "label": "User file parcel",
+        "source": {
+          "name": "My survey file"
+        },
+        "provenance": {
+          "provider": "user-file",
+          "dataset": "my-lot.geojson",
+          "sourceId": null,
+          "retrievedAt": null,
+          "version": null,
+          "licence": null,
+          "attribution": null,
+          "authoritative": false,
+          "url": null
+        },
+        "geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  -58.1504,
+                  6.8
+                ],
+                [
+                  -58.1502,
+                  6.8
+                ],
+                [
+                  -58.1502,
+                  6.8002
+                ],
+                [
+                  -58.1504,
+                  6.8002
+                ],
+                [
+                  -58.1504,
+                  6.8
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  -58.15,
+                  6.8
+                ],
+                [
+                  -58.1499,
+                  6.8
+                ],
+                [
+                  -58.1499,
+                  6.8001
+                ],
+                [
+                  -58.15,
+                  6.8001
+                ],
+                [
+                  -58.15,
+                  6.8
+                ]
+              ]
+            ]
+          ]
+        },
+        "calculated": {
+          "areaM2": 610,
+          "perimeterM": 100,
+          "centroid": {
+            "lat": 6.8001,
+            "lon": -58.1503
+          },
+          "bbox": {
+            "south": 6.8,
+            "west": -58.1504,
+            "north": 6.8002,
+            "east": -58.1499
+          },
+          "approxWidthM": 22,
+          "approxDepthM": 22,
+          "parts": 2,
+          "holes": 0
+        },
+        "supplied": {},
+        "part": 0,
+        "frontEdge": 2
+      },
+      "surroundings": null
+    }
+  }
+}

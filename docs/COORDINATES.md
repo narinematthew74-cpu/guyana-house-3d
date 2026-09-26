@@ -72,8 +72,26 @@ For a GIS parcel (GeoJSON test, user or official data), `siteFromGeoParcel` (lib
    behind it (`+z`).
 
 The original WGS84 geometry is kept in `site.parcel.geometry` for provenance. Vertices round-trip to under 1 cm
-(tested). Irregular and multi-part lots are supported. Only the largest part is used as the buildable lot; the
-other parts and any holes are drawn as outlines.
+(tested). Irregular and multi-part lots are supported. Only the largest part is used as the buildable lot
+(`site.lot.polygon`); the other parts (`site.lot.otherParts`) are drawn as outlines and are never buildable, and
+the largest part's holes (`site.lot.holes`) are excluded areas the house may not overlap or touch. The frontage
+guess is deterministic (same data → same edge) and the source parcel object is never modified.
+
+### Is the house on the lot? (the canonical check)
+
+`placement.placementIssue(house, placement, site.lot)` → `lib/polygon.ts footprintParcelIssue`. It is used by the
+move/rotate controls, the automatic placement search and `validateSiteModel`, so they can never disagree.
+
+- **Footprint:** the plan-frame bounding rectangle of the exterior walls *including their full thickness*
+  (`exteriorBounds`), rotated and moved by `housePlacement`. Rotation is exact. For a rectangular house this is
+  the outer wall outline; for an L/U-shaped plan it is a conservative envelope (it may refuse a spot the real
+  walls would just fit, never the reverse). The roof overhang (eaves) is *not* part of it — the walls, not the
+  eaves, must be on the lot; `footprintInSite(…, pad)` can add padding for other uses.
+- **Inside** means: every footprint vertex inside the lot polygon, no lot vertex inside the footprint (catches
+  concave notches between corners), and every footprint edge more than `PLACEMENT_EPSILON` = **1 cm** from every
+  lot edge. Touching the lot line counts as *outside*.
+- **Holes:** the footprint may not overlap, contain, lie inside, or come within 1 cm of a hole.
+- This is geometric validity only — no setbacks, zoning or other regulations are applied.
 
 ## 4. House plan frame
 

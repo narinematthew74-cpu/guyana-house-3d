@@ -54,6 +54,12 @@ const WGS84_CRS_NAMES = new Set([
 
 /** Largest file the app will read as GeoJSON (parcel files are small). */
 export const MAX_GEOJSON_BYTES = 10 * 1024 * 1024;
+/**
+ * Most positions allowed in one ring. A house lot has tens of vertices; the
+ * self-intersection check is O(n²), so an unbounded ring (a 10 MB file can
+ * hold one of ~300 000 positions) would freeze the page.
+ */
+export const MAX_RING_POSITIONS = 1000;
 
 export interface ParseResult {
   features: GeoFeature[];
@@ -161,6 +167,10 @@ function checkPolygon(rings: unknown, at: string): string[] {
     const where = `${at} ring ${r}${r === 0 ? " (outer)" : " (hole)"}`;
     if (!Array.isArray(ring) || ring.length < 4) {
       issues.push(`${where}: needs at least 4 positions (a closed triangle)`);
+      return;
+    }
+    if (ring.length > MAX_RING_POSITIONS) {
+      issues.push(`${where}: has ${ring.length} positions; at most ${MAX_RING_POSITIONS} are supported for a lot boundary`);
       return;
     }
     const posIssues = ring.flatMap((p, i) => checkPosition(p, `${where} position ${i}`));

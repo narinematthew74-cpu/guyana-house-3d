@@ -4,23 +4,18 @@
  *
  * Follows the public Overpass instance's usage guidance
  * (https://wiki.openstreetmap.org/wiki/Overpass_API): an identifying
- * User-Agent, one request at a time, results cached for a day, and only on
+ * User-Agent, one request at a time (at most 5 waiting), results cached for
+ * a day (at most 100 areas, least recently used dropped first), and only on
  * an explicit user action ("Load surroundings"). Set OVERPASS_URL to use
  * another instance (commercial use should run its own or a paid one).
  * Data © OpenStreetMap contributors, ODbL 1.0.
  */
 import { isInGuyanaBounds } from "@/lib/geo";
 import { MAX_RADIUS, type OverpassWay } from "@/lib/surroundings";
+import { RequestQueue, TtlCache } from "@/lib/ttlCache";
 
-const CACHE_MS = 24 * 60 * 60 * 1000;
-const cache = new Map<string, { at: number; body: unknown }>();
-let queue: Promise<unknown> = Promise.resolve();
-
-function oneAtATime<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(fn);
-  queue = run.catch(() => undefined);
-  return run;
-}
+const cache = new TtlCache<unknown>(100, 24 * 60 * 60 * 1000);
+const upstream = new RequestQueue(5);
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -35,13 +30,13 @@ export async function GET(request: Request) {
   }
   const key = `${lat.toFixed(6)},${lon.toFixed(6)},${radius}`;
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return Response.json(hit.body);
+  if (hit) return Response.json(hit);
 
   const query = `[out:json][timeout:25];(way["building"](around:${radius},${lat},${lon});way["highway"](around:${radius},${lat},${lon}););out tags geom;`;
   const url = (process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter").trim();
   const userAgent = process.env.GEOCODER_USER_AGENT || "guyana-house-3d/0.1 (development; local install)";
   try {
-    const res = await oneAtATime(() =>
+    const res = await upstream.run(() =>
       fetch(url, {
         method: "POST",
         headers: { "User-Agent": userAgent, "Content-Type": "application/x-www-form-urlencoded" },
@@ -62,7 +57,7 @@ export async function GET(request: Request) {
         geometry: e.geometry!.map((g) => ({ lat: g.lat, lon: g.lon })),
       }));
     const body = { elements, retrievedAt: new Date().toISOString(), radius, attribution: "© OpenStreetMap contributors (ODbL)" };
-    cache.set(key, { at: Date.now(), body });
+    cache.set(key, body);
     return Response.json(body);
   } catch (e) {
     const message = e instanceof Error ? e.message : "request failed";

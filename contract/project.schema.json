@@ -1,0 +1,2169 @@
+{
+  "$comment": "Generated from backend/app/models.py by `python -m app.schema --write`. Do not edit by hand.",
+  "$defs": {
+    "Apron": {
+      "additionalProperties": true,
+      "properties": {
+        "width": {
+          "minimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "width"
+      ],
+      "title": "Apron",
+      "type": "object"
+    },
+    "Bbox": {
+      "additionalProperties": true,
+      "properties": {
+        "east": {
+          "title": "East",
+          "type": "number"
+        },
+        "north": {
+          "title": "North",
+          "type": "number"
+        },
+        "south": {
+          "title": "South",
+          "type": "number"
+        },
+        "west": {
+          "title": "West",
+          "type": "number"
+        }
+      },
+      "required": [
+        "south",
+        "west",
+        "north",
+        "east"
+      ],
+      "title": "Bbox",
+      "type": "object"
+    },
+    "Bridge": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "offset": {
+          "minimum": 0,
+          "title": "Offset",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "offset",
+        "width"
+      ],
+      "title": "Bridge",
+      "type": "object"
+    },
+    "Defaults": {
+      "additionalProperties": true,
+      "properties": {
+        "wallHeight": {
+          "exclusiveMinimum": 0,
+          "title": "Wallheight",
+          "type": "number"
+        },
+        "wallThickness": {
+          "exclusiveMinimum": 0,
+          "title": "Wallthickness",
+          "type": "number"
+        }
+      },
+      "required": [
+        "wallHeight",
+        "wallThickness"
+      ],
+      "title": "Defaults",
+      "type": "object"
+    },
+    "DemBasis": {
+      "additionalProperties": true,
+      "properties": {
+        "frontBearing": {
+          "title": "Frontbearing",
+          "type": "number"
+        },
+        "origin": {
+          "$ref": "#/$defs/LatLon"
+        }
+      },
+      "required": [
+        "origin",
+        "frontBearing"
+      ],
+      "title": "DemBasis",
+      "type": "object"
+    },
+    "DemGrid": {
+      "additionalProperties": true,
+      "properties": {
+        "cols": {
+          "minimum": 2,
+          "title": "Cols",
+          "type": "integer"
+        },
+        "heights": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Heights",
+          "type": "array"
+        },
+        "maxX": {
+          "title": "Maxx",
+          "type": "number"
+        },
+        "maxZ": {
+          "title": "Maxz",
+          "type": "number"
+        },
+        "minX": {
+          "title": "Minx",
+          "type": "number"
+        },
+        "minZ": {
+          "title": "Minz",
+          "type": "number"
+        },
+        "rows": {
+          "minimum": 2,
+          "title": "Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "minX",
+        "minZ",
+        "maxX",
+        "maxZ",
+        "cols",
+        "rows",
+        "heights"
+      ],
+      "title": "DemGrid",
+      "type": "object"
+    },
+    "DemProvenance": {
+      "additionalProperties": true,
+      "properties": {
+        "accuracy": {
+          "title": "Accuracy",
+          "type": "string"
+        },
+        "attribution": {
+          "title": "Attribution",
+          "type": "string"
+        },
+        "authoritative": {
+          "const": false,
+          "title": "Authoritative",
+          "type": "boolean"
+        },
+        "dataset": {
+          "title": "Dataset",
+          "type": "string"
+        },
+        "licence": {
+          "title": "Licence",
+          "type": "string"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "retrievedAt": {
+          "title": "Retrievedat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "dataset",
+        "retrievedAt",
+        "licence",
+        "attribution",
+        "authoritative",
+        "accuracy"
+      ],
+      "title": "DemProvenance",
+      "type": "object"
+    },
+    "DemTerrain": {
+      "additionalProperties": true,
+      "description": "A DEM grid sampled around the site (site-frame metres; absolute elevations).",
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/DemBasis"
+        },
+        "grid": {
+          "$ref": "#/$defs/DemGrid"
+        },
+        "provenance": {
+          "$ref": "#/$defs/DemProvenance"
+        },
+        "provider": {
+          "const": "dem",
+          "title": "Provider",
+          "type": "string"
+        },
+        "referenceElevation": {
+          "title": "Referenceelevation",
+          "type": "number"
+        },
+        "resolution": {
+          "exclusiveMinimum": 0,
+          "title": "Resolution",
+          "type": "number"
+        },
+        "source": {
+          "const": "terrain-tiles",
+          "title": "Source",
+          "type": "string"
+        },
+        "zoom": {
+          "title": "Zoom",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "source",
+        "zoom",
+        "resolution",
+        "grid",
+        "referenceElevation",
+        "basis",
+        "provenance"
+      ],
+      "title": "DemTerrain",
+      "type": "object"
+    },
+    "FenceRun": {
+      "additionalProperties": true,
+      "properties": {
+        "accentColor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accentcolor"
+        },
+        "color": {
+          "title": "Color",
+          "type": "string"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 4,
+          "title": "Height",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        },
+        "style": {
+          "enum": [
+            "chain-link",
+            "block-wall",
+            "block-grill",
+            "steel-grill",
+            "zinc-sheet",
+            "wood-paling"
+          ],
+          "title": "Style",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "style",
+        "points",
+        "height",
+        "color"
+      ],
+      "title": "FenceRun",
+      "type": "object"
+    },
+    "Finishes": {
+      "additionalProperties": true,
+      "properties": {
+        "materials": {
+          "$ref": "#/$defs/MaterialSelection"
+        }
+      },
+      "required": [
+        "materials"
+      ],
+      "title": "Finishes",
+      "type": "object"
+    },
+    "FlatTerrain": {
+      "additionalProperties": true,
+      "properties": {
+        "provider": {
+          "const": "flat",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "title": "FlatTerrain",
+      "type": "object"
+    },
+    "FrontDrain": {
+      "additionalProperties": true,
+      "properties": {
+        "bridges": {
+          "items": {
+            "$ref": "#/$defs/Bridge"
+          },
+          "title": "Bridges",
+          "type": "array"
+        },
+        "depth": {
+          "exclusiveMinimum": 0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "kind": {
+          "enum": [
+            "concrete",
+            "earth"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "line": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Line",
+          "type": "array"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "line",
+        "width",
+        "depth",
+        "bridges"
+      ],
+      "title": "FrontDrain",
+      "type": "object"
+    },
+    "Gate": {
+      "additionalProperties": true,
+      "properties": {
+        "color": {
+          "title": "Color",
+          "type": "string"
+        },
+        "fenceId": {
+          "title": "Fenceid",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "offset": {
+          "minimum": 0,
+          "title": "Offset",
+          "type": "number"
+        },
+        "style": {
+          "enum": [
+            "grill-double",
+            "grill-sliding",
+            "grill-single",
+            "solid-double",
+            "opening"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "style",
+        "fenceId",
+        "offset",
+        "width",
+        "color"
+      ],
+      "title": "Gate",
+      "type": "object"
+    },
+    "GeoMultiPolygon": {
+      "additionalProperties": true,
+      "properties": {
+        "coordinates": {
+          "items": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "const": "MultiPolygon",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "GeoMultiPolygon",
+      "type": "object"
+    },
+    "GeoPolygon": {
+      "additionalProperties": true,
+      "description": "GeoJSON Polygon in WGS84 [longitude, latitude]; rings closed.",
+      "properties": {
+        "coordinates": {
+          "items": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "const": "Polygon",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "GeoPolygon",
+      "type": "object"
+    },
+    "Ground": {
+      "additionalProperties": true,
+      "properties": {
+        "finish": {
+          "const": "grass",
+          "title": "Finish",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finish"
+      ],
+      "title": "Ground",
+      "type": "object"
+    },
+    "HouseModel": {
+      "additionalProperties": true,
+      "properties": {
+        "defaults": {
+          "$ref": "#/$defs/Defaults"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "openings": {
+          "items": {
+            "$ref": "#/$defs/Opening"
+          },
+          "title": "Openings",
+          "type": "array"
+        },
+        "roof": {
+          "$ref": "#/$defs/Roof"
+        },
+        "rooms": {
+          "items": {
+            "$ref": "#/$defs/Room"
+          },
+          "title": "Rooms",
+          "type": "array"
+        },
+        "schemaVersion": {
+          "const": 1,
+          "title": "Schemaversion",
+          "type": "integer"
+        },
+        "spawn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spawn"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "units": {
+          "const": "meters",
+          "title": "Units",
+          "type": "string"
+        },
+        "walls": {
+          "items": {
+            "$ref": "#/$defs/Wall"
+          },
+          "title": "Walls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "name",
+        "units",
+        "defaults",
+        "walls",
+        "openings",
+        "rooms",
+        "roof"
+      ],
+      "title": "HouseModel",
+      "type": "object"
+    },
+    "HousePlacement": {
+      "additionalProperties": true,
+      "description": "House plan frame -> site frame. Rotation is degrees clockwise seen from above.",
+      "properties": {
+        "position": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "rotation": {
+          "title": "Rotation",
+          "type": "number"
+        }
+      },
+      "required": [
+        "position",
+        "rotation"
+      ],
+      "title": "HousePlacement",
+      "type": "object"
+    },
+    "LatLon": {
+      "additionalProperties": true,
+      "properties": {
+        "lat": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "title": "LatLon",
+      "type": "object"
+    },
+    "Lot": {
+      "additionalProperties": true,
+      "properties": {
+        "holes": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Holes"
+        },
+        "otherParts": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Otherparts"
+        },
+        "polygon": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Polygon",
+          "type": "array"
+        }
+      },
+      "required": [
+        "polygon"
+      ],
+      "title": "Lot",
+      "type": "object"
+    },
+    "MaterialSelection": {
+      "additionalProperties": true,
+      "description": "Catalogue ids (frontend/src/lib/materials.ts), not texture data.",
+      "properties": {
+        "floor": {
+          "title": "Floor",
+          "type": "string"
+        },
+        "roof": {
+          "title": "Roof",
+          "type": "string"
+        },
+        "walls": {
+          "title": "Walls",
+          "type": "string"
+        }
+      },
+      "required": [
+        "walls",
+        "floor",
+        "roof"
+      ],
+      "title": "MaterialSelection",
+      "type": "object"
+    },
+    "Opening": {
+      "additionalProperties": true,
+      "properties": {
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "offset": {
+          "title": "Offset",
+          "type": "number"
+        },
+        "sillHeight": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sillheight"
+        },
+        "swing": {
+          "anyOf": [
+            {
+              "enum": [
+                -1,
+                0,
+                1
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Swing"
+        },
+        "type": {
+          "enum": [
+            "door",
+            "window"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "wallId": {
+          "title": "Wallid",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "wallId",
+        "type",
+        "offset",
+        "width",
+        "height"
+      ],
+      "title": "Opening",
+      "type": "object"
+    },
+    "ParcelInfo": {
+      "additionalProperties": true,
+      "description": "Where a lot boundary came from. Only authoritative data may be \"official\".",
+      "properties": {
+        "calculated": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParcelMeasures"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        },
+        "frontEdge": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frontedge"
+        },
+        "frontage": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frontage"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeoPolygon"
+            },
+            {
+              "$ref": "#/$defs/GeoMultiPolygon"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Part"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "$ref": "#/$defs/ParcelSource"
+        },
+        "status": {
+          "enum": [
+            "official",
+            "user",
+            "test",
+            "demo"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "supplied": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SuppliedMeasures"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "label",
+        "source"
+      ],
+      "title": "ParcelInfo",
+      "type": "object"
+    },
+    "ParcelMeasures": {
+      "additionalProperties": true,
+      "description": "Calculated by the app from the geometry \u2014 never official.",
+      "properties": {
+        "approxDepthM": {
+          "title": "Approxdepthm",
+          "type": "number"
+        },
+        "approxWidthM": {
+          "title": "Approxwidthm",
+          "type": "number"
+        },
+        "areaM2": {
+          "exclusiveMinimum": 0,
+          "title": "Aream2",
+          "type": "number"
+        },
+        "bbox": {
+          "$ref": "#/$defs/Bbox"
+        },
+        "centroid": {
+          "$ref": "#/$defs/LatLon"
+        },
+        "holes": {
+          "minimum": 0,
+          "title": "Holes",
+          "type": "integer"
+        },
+        "parts": {
+          "minimum": 1,
+          "title": "Parts",
+          "type": "integer"
+        },
+        "perimeterM": {
+          "exclusiveMinimum": 0,
+          "title": "Perimeterm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "areaM2",
+        "perimeterM",
+        "centroid",
+        "bbox",
+        "approxWidthM",
+        "approxDepthM",
+        "parts",
+        "holes"
+      ],
+      "title": "ParcelMeasures",
+      "type": "object"
+    },
+    "ParcelSource": {
+      "additionalProperties": true,
+      "properties": {
+        "licence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licence"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "retrievedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrievedat"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ParcelSource",
+      "type": "object"
+    },
+    "Pavement": {
+      "additionalProperties": true,
+      "properties": {
+        "finish": {
+          "enum": [
+            "concrete",
+            "pavers-brick-charcoal",
+            "pavers-brick-terracotta",
+            "pavers-brick-sandstone",
+            "pavers-brick-grey",
+            "pavers-brick-mauve",
+            "pavers-slab-grey",
+            "pavers-slab-sandstone"
+          ],
+          "title": "Finish",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "polygon": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Polygon",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "polygon",
+        "finish"
+      ],
+      "title": "Pavement",
+      "type": "object"
+    },
+    "ProjectModel": {
+      "additionalProperties": true,
+      "description": "A project as served to the frontend: ProjectModel { site, house }.",
+      "properties": {
+        "finishes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Finishes"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "house": {
+          "$ref": "#/$defs/HouseModel"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": 1,
+          "title": "Schemaversion",
+          "type": "integer"
+        },
+        "site": {
+          "$ref": "#/$defs/SiteModel"
+        },
+        "yard": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YardOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "name",
+        "site",
+        "house"
+      ],
+      "title": "ProjectModel",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": true,
+      "properties": {
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribution"
+        },
+        "authoritative": {
+          "title": "Authoritative",
+          "type": "boolean"
+        },
+        "dataset": {
+          "title": "Dataset",
+          "type": "string"
+        },
+        "licence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licence"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "retrievedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrievedat"
+        },
+        "sourceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourceid"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "provider",
+        "dataset",
+        "authoritative"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Roof": {
+      "additionalProperties": true,
+      "properties": {
+        "overhang": {
+          "minimum": 0,
+          "title": "Overhang",
+          "type": "number"
+        },
+        "pitchDeg": {
+          "exclusiveMaximum": 80,
+          "exclusiveMinimum": 0,
+          "title": "Pitchdeg",
+          "type": "number"
+        },
+        "ridgeAxis": {
+          "enum": [
+            "x",
+            "z",
+            "auto"
+          ],
+          "title": "Ridgeaxis",
+          "type": "string"
+        },
+        "type": {
+          "const": "gable",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "pitchDeg",
+        "overhang",
+        "ridgeAxis"
+      ],
+      "title": "Roof",
+      "type": "object"
+    },
+    "Room": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "polygon": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Polygon",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "polygon"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "SiteLocation": {
+      "additionalProperties": true,
+      "description": "WGS84 position of the site frame's origin (see docs/COORDINATES.md).",
+      "properties": {
+        "crs": {
+          "const": "EPSG:4326",
+          "title": "Crs",
+          "type": "string"
+        },
+        "elevation": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevation"
+        },
+        "origin": {
+          "$ref": "#/$defs/LatLon"
+        }
+      },
+      "required": [
+        "crs",
+        "origin"
+      ],
+      "title": "SiteLocation",
+      "type": "object"
+    },
+    "SiteModel": {
+      "additionalProperties": true,
+      "description": "Mirror of frontend/src/lib/projectModel.ts (site frame; see docs/COORDINATES.md).",
+      "properties": {
+        "apron": {
+          "$ref": "#/$defs/Apron"
+        },
+        "drain": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrontDrain"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fences": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FenceRun"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fences"
+        },
+        "gates": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Gate"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gates"
+        },
+        "ground": {
+          "$ref": "#/$defs/Ground"
+        },
+        "groundLevel": {
+          "maximum": 0,
+          "title": "Groundlevel",
+          "type": "number"
+        },
+        "housePlacement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HousePlacement"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SiteLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lot": {
+          "$ref": "#/$defs/Lot"
+        },
+        "orientation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SiteOrientation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "parcel": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParcelInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pavements": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Pavement"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pavements"
+        },
+        "street": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Street"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "surroundings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Surroundings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "terrain": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FlatTerrain"
+            },
+            {
+              "$ref": "#/$defs/DemTerrain"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terrain"
+        },
+        "walkways": {
+          "items": {
+            "$ref": "#/$defs/Walkway"
+          },
+          "title": "Walkways",
+          "type": "array"
+        },
+        "yardNotes": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Yardnotes"
+        }
+      },
+      "required": [
+        "lot",
+        "ground",
+        "apron",
+        "walkways",
+        "groundLevel"
+      ],
+      "title": "SiteModel",
+      "type": "object"
+    },
+    "SiteOrientation": {
+      "additionalProperties": true,
+      "description": "Compass direction the lot's street frontage faces, degrees clockwise from true north.",
+      "properties": {
+        "frontBearing": {
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "Frontbearing",
+          "type": "number"
+        },
+        "source": {
+          "enum": [
+            "assumed",
+            "demo",
+            "survey",
+            "user"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frontBearing",
+        "source"
+      ],
+      "title": "SiteOrientation",
+      "type": "object"
+    },
+    "Spawn": {
+      "additionalProperties": true,
+      "properties": {
+        "position": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "yawDeg": {
+          "title": "Yawdeg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "position",
+        "yawDeg"
+      ],
+      "title": "Spawn",
+      "type": "object"
+    },
+    "Street": {
+      "additionalProperties": true,
+      "properties": {
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "width"
+      ],
+      "title": "Street",
+      "type": "object"
+    },
+    "SuppliedMeasures": {
+      "additionalProperties": true,
+      "properties": {
+        "areaM2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Aream2"
+        },
+        "depthM": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depthm"
+        },
+        "frontageM": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frontagem"
+        },
+        "parcelNumber": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parcelnumber"
+        }
+      },
+      "title": "SuppliedMeasures",
+      "type": "object"
+    },
+    "SurroundingBuilding": {
+      "additionalProperties": true,
+      "properties": {
+        "footprint": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Footprint",
+          "type": "array"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "number"
+        },
+        "heightSource": {
+          "enum": [
+            "height-tag",
+            "levels-tag",
+            "estimate"
+          ],
+          "title": "Heightsource",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "footprint",
+        "height",
+        "heightSource"
+      ],
+      "title": "SurroundingBuilding",
+      "type": "object"
+    },
+    "SurroundingRoad": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "width",
+        "points"
+      ],
+      "title": "SurroundingRoad",
+      "type": "object"
+    },
+    "Surroundings": {
+      "additionalProperties": true,
+      "description": "Neighbouring buildings/roads from OpenStreetMap (ODbL), in site-frame metres.",
+      "properties": {
+        "attribution": {
+          "title": "Attribution",
+          "type": "string"
+        },
+        "basis": {
+          "$ref": "#/$defs/SurroundingsBasis"
+        },
+        "buildings": {
+          "items": {
+            "$ref": "#/$defs/SurroundingBuilding"
+          },
+          "title": "Buildings",
+          "type": "array"
+        },
+        "hiddenInLot": {
+          "minimum": 0,
+          "title": "Hiddeninlot",
+          "type": "integer"
+        },
+        "licence": {
+          "const": "ODbL-1.0",
+          "title": "Licence",
+          "type": "string"
+        },
+        "radius": {
+          "exclusiveMinimum": 0,
+          "title": "Radius",
+          "type": "number"
+        },
+        "retrievedAt": {
+          "title": "Retrievedat",
+          "type": "string"
+        },
+        "roads": {
+          "items": {
+            "$ref": "#/$defs/SurroundingRoad"
+          },
+          "title": "Roads",
+          "type": "array"
+        },
+        "source": {
+          "const": "openstreetmap",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "licence",
+        "attribution",
+        "retrievedAt",
+        "radius",
+        "basis",
+        "buildings",
+        "roads",
+        "hiddenInLot"
+      ],
+      "title": "Surroundings",
+      "type": "object"
+    },
+    "SurroundingsBasis": {
+      "additionalProperties": true,
+      "properties": {
+        "frontBearing": {
+          "title": "Frontbearing",
+          "type": "number"
+        },
+        "origin": {
+          "$ref": "#/$defs/LatLon"
+        }
+      },
+      "required": [
+        "origin",
+        "frontBearing"
+      ],
+      "title": "SurroundingsBasis",
+      "type": "object"
+    },
+    "Walkway": {
+      "additionalProperties": true,
+      "properties": {
+        "finish": {
+          "enum": [
+            "concrete",
+            "pavers-brick-charcoal",
+            "pavers-brick-terracotta",
+            "pavers-brick-sandstone",
+            "pavers-brick-grey",
+            "pavers-brick-mauve",
+            "pavers-slab-grey",
+            "pavers-slab-sandstone"
+          ],
+          "title": "Finish",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "points",
+        "width",
+        "finish"
+      ],
+      "title": "Walkway",
+      "type": "object"
+    },
+    "Wall": {
+      "additionalProperties": true,
+      "properties": {
+        "end": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "End",
+          "type": "array"
+        },
+        "exterior": {
+          "title": "Exterior",
+          "type": "boolean"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "start": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Start",
+          "type": "array"
+        },
+        "thickness": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thickness"
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "end",
+        "exterior"
+      ],
+      "title": "Wall",
+      "type": "object"
+    },
+    "YardOptions": {
+      "additionalProperties": true,
+      "description": "Yard preset choices; fences, gates, drain etc. are derived from them.",
+      "properties": {
+        "boundaryFence": {
+          "title": "Boundaryfence",
+          "type": "string"
+        },
+        "drain": {
+          "title": "Drain",
+          "type": "string"
+        },
+        "driveway": {
+          "title": "Driveway",
+          "type": "string"
+        },
+        "frontFence": {
+          "title": "Frontfence",
+          "type": "string"
+        },
+        "gate": {
+          "title": "Gate",
+          "type": "string"
+        },
+        "lot": {
+          "title": "Lot",
+          "type": "string"
+        },
+        "paths": {
+          "title": "Paths",
+          "type": "string"
+        },
+        "steelColor": {
+          "title": "Steelcolor",
+          "type": "string"
+        },
+        "wallColor": {
+          "title": "Wallcolor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lot",
+        "frontFence",
+        "boundaryFence",
+        "wallColor",
+        "gate",
+        "steelColor",
+        "drain",
+        "driveway",
+        "paths"
+      ],
+      "title": "YardOptions",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "A saved/exported project file (frontend/src/lib/projectDocument.ts).",
+  "properties": {
+    "kind": {
+      "const": "guyana-house-3d/project",
+      "title": "Kind",
+      "type": "string"
+    },
+    "project": {
+      "$ref": "#/$defs/ProjectModel"
+    },
+    "projectSchemaVersion": {
+      "enum": [
+        1,
+        2
+      ],
+      "title": "Projectschemaversion",
+      "type": "integer"
+    },
+    "savedAt": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Savedat"
+    }
+  },
+  "required": [
+    "kind",
+    "projectSchemaVersion",
+    "project"
+  ],
+  "title": "ProjectDocument",
+  "type": "object"
+}

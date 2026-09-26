@@ -29,7 +29,8 @@ import {
   wallThickness,
 } from "./houseModel";
 import { type SiteLocation, type SiteOrientation, validateSiteLocation } from "./geo";
-import { type HousePlacement, IDENTITY_PLACEMENT, houseToSite } from "./placement";
+import { type HousePlacement, IDENTITY_PLACEMENT, placementIssue, placementIssueMessage } from "./placement";
+import { pointInRing, ringBoundaryDistance, ringIssues } from "./polygon";
 import { type ParcelInfo, validateParcelInfo } from "./parcels";
 import { type TerrainSpec, validateTerrainSpec } from "./terrain";
 import type { MaterialSelection } from "./materials";
@@ -207,8 +208,8 @@ export const DEFAULT_GROUND_LEVEL = -0.15;
 export function validateSiteModel(site: SiteModel, house?: HouseModel): string[] {
   const errors: string[] = [];
   const lot = site.lot.polygon;
-  if (lot.length < 3) errors.push("site.lot.polygon needs at least 3 points");
-  if (Math.abs(polygonArea(lot)) < 1) errors.push("site.lot.polygon has no area");
+  const lotErrors = lotGeometryIssues(site.lot);
+  errors.push(...lotErrors);
   if (!(site.apron.width >= 0)) errors.push("site.apron.width must be >= 0");
   if (!(site.groundLevel <= 0)) errors.push("site.groundLevel must be at or below the floor (<= 0)");
 
@@ -270,15 +271,40 @@ export function validateSiteModel(site: SiteModel, house?: HouseModel): string[]
   if (site.parcel) errors.push(...validateParcelInfo(site.parcel).map((e) => `site.${e}`));
   if (site.surroundings) errors.push(...validateSurroundings(site.surroundings).map((e) => `site.${e}`));
 
-  if (house && lot.length >= 3) {
-    const placement = sitePlacement(site);
-    for (const corner of footprintCorners(house)) {
-      if (!pointInPolygon(houseToSite(corner, placement), lot)) {
-        errors.push("House footprint extends outside the lot");
-        break;
-      }
+  // Placement: the same canonical check the editor uses (placement.placementIssue).
+  // Geometric validity only — no setbacks or building regulations.
+  if (house && !lotErrors.length && house.walls.some((w) => w.exterior)) {
+    const p = sitePlacement(site);
+    if (p.position.every(Number.isFinite) && Number.isFinite(p.rotation)) {
+      const issue = placementIssue(house, p, site.lot);
+      if (issue) errors.push(placementIssueMessage(issue));
     }
   }
+  return errors;
+}
+
+/**
+ * Is the lot a usable polygon? Malformed geometry (too few points,
+ * non-numbers, zero area, self-crossing rings, holes outside the lot or
+ * crossing its boundary) is rejected here, before any placement check.
+ */
+export function lotGeometryIssues(lot: SiteModel["lot"]): string[] {
+  const errors: string[] = [];
+  if (!lot || typeof lot !== "object") return ["site.lot is missing"];
+  const outer = ringIssues(lot.polygon, "site.lot.polygon");
+  if (outer.length) return outer;
+  if (Math.abs(polygonArea(lot.polygon)) < 1) return ["site.lot.polygon has no area"];
+  if (lot.holes !== undefined && !Array.isArray(lot.holes)) errors.push("site.lot.holes must be a list of rings");
+  if (lot.otherParts !== undefined && !Array.isArray(lot.otherParts)) errors.push("site.lot.otherParts must be a list of rings");
+  if (errors.length) return errors;
+  (lot.holes ?? []).forEach((h, i) => {
+    const e = ringIssues(h, `site.lot.holes[${i}]`);
+    if (e.length) return errors.push(...e);
+    if (!h.every((q) => pointInRing(q, lot.polygon)) || ringBoundaryDistance(h, lot.polygon) === 0) {
+      errors.push(`site.lot.holes[${i}] must lie inside the lot polygon`);
+    }
+  });
+  (lot.otherParts ?? []).forEach((r, i) => errors.push(...ringIssues(r, `site.lot.otherParts[${i}]`)));
   return errors;
 }
 
@@ -290,7 +316,12 @@ export function validateProjectModel(project: ProjectModel): string[] {
   return errors;
 }
 
-/** Outer corners of the exterior walls (footprint including wall thickness). */
+/**
+ * Outer corners of every exterior wall end (± half the wall thickness): a
+ * point cloud whose bounding box is `exteriorBounds`. Used only to size a
+ * default lot around a house. Lot/placement checks do NOT use it — they use
+ * `placement.placementIssue`.
+ */
 export function footprintCorners(house: HouseModel): Vec2[] {
   const pts: Vec2[] = [];
   for (const wall of house.walls) {
@@ -347,16 +378,6 @@ export function polygonArea(poly: Vec2[]): number {
     a += x0 * z1 - x1 * z0;
   }
   return a / 2;
-}
-
-function pointInPolygon([x, z]: Vec2, poly: Vec2[]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, zi] = poly[i];
-    const [xj, zj] = poly[j];
-    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
-  }
-  return inside;
 }
 
 /** One quad per centreline segment, `width` wide. */
