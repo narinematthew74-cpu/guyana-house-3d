@@ -123,6 +123,17 @@
           3
         ],
         "yawDeg": 0
+      },
+      "source": {
+        "kind": "svg-import",
+        "fileName": "plan.svg",
+        "contentHash": "0123abcd",
+        "importedAt": "2026-09-25T12:00:00.000Z",
+        "metresPerUnit": 0.001,
+        "scaleBasis": "declared",
+        "assumptions": [
+          "Wall height 2.7 m (not in a floor plan)"
+        ]
       }
     },
     "finishes": {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture 2: two rooms. Walls drawn as face lines (rule A); scale from dimensions only (1 unit = 1 cm). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 1200 1000">
+  <g id="A-WALL" fill="none" stroke="#000" stroke-width="1">
+    <rect x="0" y="0" width="1000" height="800"/>
+    <rect x="20" y="20" width="960" height="760"/>
+    <line x1="495" y1="20" x2="495" y2="780"/>
+    <line x1="505" y1="20" x2="505" y2="780"/>
+  </g>
+  <g id="dimensions" stroke="#555" stroke-width="1" font-size="20">
+    <g><line x1="0" y1="-50" x2="1000" y2="-50"/><line x1="0" y1="-60" x2="0" y2="-10"/><line x1="1000" y1="-60" x2="1000" y2="-10"/><text x="480" y="-55">10 m</text></g>
+    <g><line x1="-50" y1="0" x2="-50" y2="800"/><text x="-90" y="400">8000 mm</text></g>
+  </g>
+  <g id="text" font-size="30">
+    <text x="200" y="400">BEDROOM</text>
+    <text x="700" y="400">KITCHEN</text>
+  </g>
+</svg>

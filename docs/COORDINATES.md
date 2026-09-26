@@ -108,6 +108,9 @@ site = R(rotation) · plan + position
   `group.rotation.y = −rotation·π/180`.
 - The UI rotates about the footprint centre (`rotatePlacementAboutCenter`),
   so the house turns in place.
+- An imported floor plan (Milestone 8) arrives in this frame without mirroring: the drawing's right is +x and its
+  down is +z (so its top faces −z, the street side, before any rotation). The origin is the walls' outer corner.
+  The only conversion from drawing units is `planToMetres` ([FLOOR_PLAN_IMPORT.md](FLOOR_PLAN_IMPORT.md)).
 - Missing placement = identity, so the plan and site frames coincide. That is
   every project made before Milestone 5, including the sample project.
 - Walkway points are in the plan frame because they lead from the house's

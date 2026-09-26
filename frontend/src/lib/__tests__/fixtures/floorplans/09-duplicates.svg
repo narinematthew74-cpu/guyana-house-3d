@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture 9: the same four walls drawn several times, reversed and in pieces. Units: metres. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 8 6" data-plan-units="m">
+  <g id="walls" fill="none" stroke="#000" stroke-width="0.2">
+    <rect x="0" y="0" width="6" height="4"/>
+    <rect x="0" y="0" width="6" height="4"/>
+    <line x1="6" y1="0" x2="0" y2="0"/>
+    <line x1="0" y1="4" x2="3" y2="4"/>
+    <line x1="3" y1="4" x2="6" y2="4"/>
+    <line x1="0" y1="0" x2="0" y2="2.5"/>
+  </g>
+</svg>

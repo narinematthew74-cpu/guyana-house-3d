@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ProjectModel, validateProjectModel } from "@/lib/projectModel";
 import { parcelBadge } from "@/lib/parcels";
-import { projectOnParcel } from "@/lib/projectEdits";
+import { localSiteFor, projectOnParcel, projectWithImportedHouse } from "@/lib/projectEdits";
+import type { HouseModel } from "@/lib/houseModel";
 import type { Parcel } from "@/lib/gis/parcel";
 import { cleanProjectName, createNewProject } from "@/lib/projectFactory";
 import {
@@ -23,6 +24,7 @@ import {
   serializeProjectDocument,
 } from "@/lib/projectDocument";
 import { HouseViewer } from "./HouseViewer";
+import { FloorPlanImport } from "./FloorPlanImport";
 import { MapView } from "./MapView";
 import { ProjectMenu } from "./ProjectMenu";
 import styles from "./ProjectWorkspace.module.css";
@@ -59,6 +61,7 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
   const [issue, setIssue] = useState<Issue | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [view, setView] = useState<View>("3d");
+  const [importingPlan, setImportingPlan] = useState(false);
 
   const dirty = useRef(false);
   const latest = useRef<ProjectModel | null>(null);
@@ -198,14 +201,22 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
 
   /** Put the house on a parcel; returns an error message if it can't be used. */
   const selectParcel = (parcel: Parcel): string | null => {
-    const r = projectOnParcel(project, parcel, template.site);
+    const r = projectOnParcel(project, parcel, localSiteFor(project, template.site, template.house.id));
     if (!r.ok) return r.error;
     change(r.project);
     if (r.warnings.length) setWarnings(r.warnings);
     setView("3d");
     return null;
   };
-  const selectLocalSite = () => change({ ...project, site: structuredClone(template.site) });
+  /** Replace the house with a reviewed import; returns an error message, or null when applied. */
+  const applyImportedHouse = (house: HouseModel): string | null => {
+    const r = projectWithImportedHouse(project, house);
+    if (!r.ok) return r.error;
+    change(r.project);
+    setView("3d");
+    return null;
+  };
+  const selectLocalSite = () => change({ ...project, site: localSiteFor(project, template.site, template.house.id) });
 
   const rename = (name: string) => {
     const clean = cleanProjectName(name);
@@ -320,6 +331,9 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
                   ? "Unsaved changes"
                   : "Save failed"}
         </p>
+        <button type="button" className={styles.menuButton} onClick={() => setImportingPlan(true)} data-testid="floorplan-open">
+          Import floor plan
+        </button>
         <ProjectMenu
           current={project}
           projects={projects}
@@ -366,6 +380,8 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
           )}
         </div>
       )}
+
+      {importingPlan && <FloorPlanImport currentHouse={project.house} onApply={applyImportedHouse} onClose={() => setImportingPlan(false)} />}
 
       <div className={styles.views}>
         <div id="view-map" role="tabpanel" className={view === "map" ? styles.view : styles.hidden} aria-hidden={view !== "map"}>

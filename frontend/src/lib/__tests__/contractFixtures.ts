@@ -39,6 +39,20 @@ const house = {
   spawn: { position: [4, 3], yawDeg: 0 },
 } satisfies HouseModel;
 
+/** The same house as imported from an SVG (HouseModel.source, Milestone 8). */
+const importedHouse = {
+  ...house,
+  source: {
+    kind: "svg-import",
+    fileName: "plan.svg",
+    contentHash: "0123abcd",
+    importedAt: "2026-09-25T12:00:00.000Z",
+    metresPerUnit: 0.001,
+    scaleBasis: "declared",
+    assumptions: ["Wall height 2.7 m (not in a floor plan)"],
+  },
+} satisfies HouseModel;
+
 const provenance = {
   provider: "test-geojson",
   dataset: "Contract test parcel",
@@ -60,7 +74,7 @@ export const fullProjectDocument = {
     schemaVersion: 1,
     id: "contract-full",
     name: "Contract (full)",
-    house,
+    house: importedHouse,
     finishes: { materials: { walls: "acrylic-white", floor: "porcelain-beige-60", roof: "galv-corrugated" } },
     yard: {
       lot: "sample",

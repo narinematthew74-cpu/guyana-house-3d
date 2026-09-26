@@ -67,6 +67,18 @@ class Spawn(BaseModel):
     yawDeg: float
 
 
+class HouseSource(BaseModel):
+    """Provenance of an imported house (Milestone 8 SVG import); absent for hand-written houses."""
+
+    kind: Literal["svg-import"]
+    fileName: Optional[str] = None
+    contentHash: str
+    importedAt: str
+    metresPerUnit: float = Field(gt=0)
+    scaleBasis: Literal["declared", "dimensions", "manual"]
+    assumptions: list[str]
+
+
 class HouseModel(BaseModel):
     schemaVersion: Literal[1]
     id: str
@@ -78,6 +90,7 @@ class HouseModel(BaseModel):
     rooms: list[Room]
     roof: Roof
     spawn: Optional[Spawn] = None
+    source: Optional[HouseSource] = None
 
 
 class Lot(BaseModel):

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture 6: an L-shaped house (one non-rectangular room). Units: metres. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 10 9" data-plan-units="m">
+  <g id="walls" fill="none" stroke="#000" stroke-width="0.2">
+    <polygon points="0,0 8,0 8,4 4,4 4,7 0,7"/>
+  </g>
+  <text x="2" y="2" font-size="0.4">Open Plan  Living</text>
+</svg>

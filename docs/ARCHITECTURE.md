@@ -20,6 +20,10 @@ Everything the user uses runs here.
   - yard layout;
   - the DEM maths;
   - validation, migrations and persistence.
+- **Floor-plan import** (`src/lib/floorplan/`, [FLOOR_PLAN_IMPORT.md](FLOOR_PLAN_IMPORT.md)): a pure, deterministic
+  pipeline that runs in the browser (SVG → NormalizedPlan → HouseModel). It is designed so that heavier sources
+  can feed the same `NormalizedPlan` later: vector PDF or DXF here, raster/CV/AI recognition on the backend. The
+  imported house replaces the project's house only through the validated `projectWithImportedHouse` edit.
 - **Persistence:** browser `localStorage` via `ProjectRepository` ([PERSISTENCE.md](PERSISTENCE.md)). There is no
   server-side storage and there are no accounts.
 - **Backend-for-frontend / GIS proxy:** thin server routes under `src/app/api/`. They exist so API keys and upstream
@@ -43,8 +47,9 @@ Everything the user uses runs here.
 - The backend's lasting value today is `app/models.py`, the Pydantic mirror of the contract. It is drift-tested
   against the TypeScript types, and `contract/project.schema.json` is generated from it.
 - **Intended future role** (none of this is implemented):
-  - server-side processing that does not belong in the browser, such as floor-plan import and recognition
-    (PDF, images, AI);
+  - server-side processing that does not belong in the browser, such as raster/scanned floor-plan recognition
+    (images, scanned PDF, AI/CV). It would return a `NormalizedPlan` (or the same JSON), so that the existing
+    detectors and the HouseModel conversion are reused;
   - heavier GIS work (reprojection, large datasets, licensed official parcel services under a data agreement);
   - batch or long-running compute.
 
@@ -64,6 +69,7 @@ Everything the user uses runs here.
 | --- | --- | --- |
 | Domain logic (geometry, GIS, validation, persistence) | Vitest unit tests | `frontend/src/lib/__tests__/` |
 | Editing workflow: new project → parcel → move → rotate → save → reload → invalid edits refused | Vitest **integration** test through the same pure functions the UI calls (`lib/projectEdits.ts`, the repository, the loader) | `workflow.test.ts` |
+| Floor-plan import: parser, transforms, units, walls, openings, rooms, dimensions, scale, ten SVG fixtures, SVG → HouseModel → project → renderer geometry → save/reload, failed imports leave the project unchanged | Vitest unit + integration | `floorplan*.test.ts`, `fixtures/floorplans/` |
 | TS ↔ Pydantic contract | Shared fixtures in both test suites, plus a schema check | `contract.test.ts`, `backend/tests/test_contract.py` |
 | API | pytest + FastAPI `TestClient` | `backend/tests/` |
 | Type safety, lint, production build | `tsc`, ESLint, `next build` | `Run Checks.cmd` |

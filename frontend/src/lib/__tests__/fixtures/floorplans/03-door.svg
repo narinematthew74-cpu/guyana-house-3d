@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture 3: a door in a gap of the front wall. Units: metres (declared). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2 8 7" data-plan-units="m">
+  <g id="walls" fill="none" stroke="#000" stroke-width="0.2">
+    <polyline points="2.0,0.1 0.1,0.1 0.1,3.9 5.9,3.9 5.9,0.1 2.9,0.1"/>
+  </g>
+  <g id="doors" fill="none" stroke="#000" stroke-width="0.02">
+    <g id="door-front">
+      <path d="M 2.0 0.1 L 2.0 -0.8 A 0.9 0.9 0 0 1 2.9 0.1"/>
+    </g>
+  </g>
+</svg>

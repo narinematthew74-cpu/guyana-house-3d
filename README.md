@@ -2,13 +2,17 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 7.5** (hardening pass on top of Milestone 7; no new features).
+**Current status: Milestone 8**: deterministic SVG floor-plan import, on top of the Milestone 7/7.5 GIS foundation.
 
 ### What works today
 
-- A 3D viewer (orbit + walk mode) for **one built-in sample house** (`frontend/src/data/sample-house.json`), with
-  a large catalogue of materials based on what is sold in Guyana, and yard presets (fences, gates, drain,
-  driveway, paths).
+- A 3D viewer (orbit + walk mode) for the project's house, with a large catalogue of materials based on what is
+  sold in Guyana, and yard presets (fences, gates, drain, driveway, paths). New projects start from a built-in
+  sample house.
+- **Import floor plan (SVG)**: walls, doors, windows, rooms and dimensions are read from an SVG whose layers or
+  groups name them. The importer uses fixed rules; it never guesses. The scale comes from the file or its
+  dimensions, or you calibrate it. You review the result before it replaces the house. Details:
+  [`docs/FLOOR_PLAN_IMPORT.md`](docs/FLOOR_PLAN_IMPORT.md).
 - A Guyana map (OpenStreetMap tiles, place search) for putting the house on a lot. The lots available are:
   **test** parcels (made up), **demo** DEMO-001, and **your own GeoJSON file** (shown as unverified).
   The house can be moved and rotated; every position is checked so the outer walls stay fully inside the
@@ -21,7 +25,10 @@ Turn floor plans into an interactive 3D house you can orbit and walk through in 
 
 - **Official parcel data.** No public government parcel source exists; the "Official" provider is a
   server-side connection point that reports "not connected" unless an operator configures a licensed source.
-- Floor-plan import of any kind (AI recognition, PDF, SVG, images, OCR); editing the house layout.
+- Floor-plan import other than SVG (PDF, DXF, images, scans), and any AI/computer-vision/OCR recognition;
+  unmarked SVGs (no wall/door/window layer names) are not interpreted.
+- Editing the house layout by hand (walls, openings, rooms), multiple floors, and entering heights or the roof
+  for an imported house (these are listed assumptions).
 - Survey-grade terrain; solar simulation; trees/planting; furniture; multiple floors.
 - Accounts, cloud storage, sharing, authentication, payments, marketplace, cost estimates, permits or any
   regulatory checks.
@@ -206,6 +213,28 @@ parameters are swapped.
   - The house floor height above the ground is adjustable.
 - **Saved-file format version 2**, with a migration from Milestone 6 files.
 
+## What's in Milestone 8 (deterministic SVG floor-plan import)
+
+- **Import floor plan** button → choose an SVG → review → calibrate (if needed) → **Apply to house**.
+- A source-independent intermediate format, `NormalizedPlan`, sits between the file and the house. The SVG is
+  parsed by our own safe XML parser. Transforms, curves and styles are resolved there. Future PDF, DXF or CV
+  importers are meant to produce the same format.
+- **Scale is never guessed.** It comes from a declaration in the file (`data-plan-units`, or `data-plan-scale` with
+  the paper size), from agreeing dimensions (`10'-0"`, `12'-6"`, `3000 mm`, `3.5 m` …), or from your calibration.
+  Paper size alone is never used.
+- **Walls** come from thick strokes, filled thin rectangles or pairs of parallel face lines. Cleanup is
+  conservative: duplicates are removed and collinear pieces merged, and every step is counted. Corners and
+  T-junctions are joined at centre-lines.
+- **Doors** come from 90° swing arcs hinged on a wall. **Windows** come from symbols lying in a wall. A symbol in a
+  wall gap joins the wall and becomes the opening.
+- **Rooms** are the enclosed areas of the wall graph, or shapes marked as rooms. Their names come from the labels
+  inside.
+- The result is the canonical `HouseModel`, with a new optional `source` field: provenance plus the listed
+  assumptions (heights, roof). A failed import, or one the user refuses, never changes the project. Scripts,
+  external resources and embedded HTML in the SVG are never read.
+- Ten SVG test fixtures and 95 new tests. [`docs/FLOOR_PLAN_IMPORT.md`](docs/FLOOR_PLAN_IMPORT.md) documents
+  the rules, units, limits, security and what is not recognised.
+
 ## What's in Milestone 7.5 (hardening: geometry, validation, contract)
 
 No new features. Fixes and safeguards:
@@ -262,6 +291,7 @@ guyana-house-3d/
 │       │                       /api/geocode, /api/osm-context, /api/terrain-tile, /api/parcels/official
 │       ├── components/
 │       │   ├── ProjectWorkspace.tsx Open project, autosave, MAP / 3D VIEW tabs
+│       │   ├── FloorPlanImport.tsx  SVG floor-plan import: review, calibrate, apply
 │       │   ├── ProjectMenu.tsx     New / save / export / import / open / delete
 │       │   ├── SurroundingsScene.tsx OpenStreetMap buildings + roads as blocks
 │       │   ├── MapView.tsx         Leaflet map, search, parcels, site footprint
@@ -286,6 +316,7 @@ guyana-house-3d/
 │           ├── polygon.ts      Canonical polygon containment (footprint vs lot, holes)
 │           ├── projectEdits.ts Pure UI edits: put house on a parcel, move/rotate
 │           ├── ttlCache.ts     Bounded caches / request queues for server routes
+│           ├── floorplan/      SVG → NormalizedPlan → HouseModel importer (docs/FLOOR_PLAN_IMPORT.md)
 │           ├── parcels.ts      ParcelProvider interface + DEMO-001
 │           ├── terrain.ts      TerrainProvider interface + flat placeholder
 │           ├── siteSetup.ts    Parcel → SiteModel
@@ -315,7 +346,7 @@ guyana-house-3d/
     ├── app/schema.py           Writes/checks contract/project.schema.json
     └── tests/                  pytest tests (API + contract drift)
 contract/                       Shared contract fixtures + generated JSON Schema (docs/CONTRACT.md)
-docs/                           Architecture, contract, coordinates, map data, persistence, GIS sources
+docs/                           Architecture, contract, coordinates, floor-plan import, map data, persistence, GIS sources
 ```
 
 ### How it fits together
@@ -427,6 +458,7 @@ All units are meters. Plan coordinates are `[x, z]`; in 3D, `y` is up and the fl
 | `rooms[]`  | `name` and floor `polygon` |
 | `roof`     | Gable roof: `pitchDeg`, `overhang`, `ridgeAxis` (`x`, `z` or `auto`) |
 | `spawn`    | Walk-mode start `position` and `yawDeg` |
+| `source`   | Optional. Set on imported houses: file name, content hash, scale and how it was set, and the assumptions made |
 
 The TypeScript definition in `frontend/src/lib/houseModel.ts` is canonical; the Pydantic mirror is in
 `backend/app/models.py`. How they are kept in sync: [`docs/CONTRACT.md`](docs/CONTRACT.md).
@@ -466,6 +498,6 @@ backend (`/api/projects/{id}`) both combine it with the house file. Types: `fron
 
 ## Not yet included
 
-See "Not implemented" at the top: AI floor-plan recognition, PDF/SVG/image import, official (government) parcel
+See "Not implemented" at the top: AI floor-plan recognition, PDF/DXF/image import, official (government) parcel
 data, survey-grade terrain, solar simulation, trees and planting, multiple floors, accounts, authentication,
 payments and marketplace features are intentionally out of scope for now.

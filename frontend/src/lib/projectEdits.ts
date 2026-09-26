@@ -7,9 +7,10 @@
 import { exteriorBounds } from "./geometry";
 import type { Parcel } from "./gis/parcel";
 import { DEMO_001 } from "./parcels";
+import { type HouseModel, validateHouseModel } from "./houseModel";
 import { type HousePlacement, placementIssue } from "./placement";
-import type { ProjectModel, SiteModel } from "./projectModel";
-import { siteFromGeoParcel, siteFromParcel } from "./siteSetup";
+import { type ProjectModel, type SiteModel, defaultSite, validateProjectModel } from "./projectModel";
+import { findPlacement, siteFromGeoParcel, siteFromParcel } from "./siteSetup";
 
 export type EditResult = { ok: true; project: ProjectModel; warnings: string[] } | { ok: false; error: string };
 
@@ -17,6 +18,15 @@ export type EditResult = { ok: true; project: ProjectModel; warnings: string[] }
 export function houseSize(house: ProjectModel["house"]): string {
   const b = exteriorBounds(house);
   return `${(b.maxX - b.minX).toFixed(1)} × ${(b.maxZ - b.minZ).toFixed(1)} m`;
+}
+
+/**
+ * The site a project gets "without a map location": the template's site for
+ * the template house, otherwise a default lot sized around the project's own
+ * house (e.g. an imported one) — so walkways and lot always match the house.
+ */
+export function localSiteFor(project: ProjectModel, templateSite: SiteModel, templateHouseId: string): SiteModel {
+  return project.house.id === templateHouseId ? structuredClone(templateSite) : defaultSite(project.house);
 }
 
 /** Put the project's house on a parcel (DEMO-001 keeps its Milestone 5 site-frame definition). */
@@ -36,4 +46,35 @@ export function projectWithPlacement(project: ProjectModel, next: HousePlacement
   if (issue === "on-boundary") return { ok: false, error: "Not moved: the house would touch the lot boundary." };
   if (issue) return { ok: false, error: "Not moved: the house would cross the lot boundary." };
   return { ok: true, project: { ...project, site: { ...project.site, housePlacement: next } }, warnings: [] };
+}
+
+/**
+ * Replace the project's house with an imported (reviewed) one. Nothing else
+ * about the project changes except what depends on the house:
+ *  - on a parcel: the house is placed where it fits (refused if it fits nowhere);
+ *  - on the local site: the lot is re-sized around the new house (as for a new project);
+ *  - front walkways are re-derived from the new house's front doors.
+ * The result is fully validated; on any problem the project is returned
+ * unchanged (ok: false), so a bad import can never reach the saved project.
+ */
+export function projectWithImportedHouse(project: ProjectModel, house: HouseModel): EditResult {
+  const houseErrors = validateHouseModel(house);
+  if (houseErrors.length) return { ok: false, error: `The imported house is not valid: ${houseErrors[0]}` };
+  const fresh = defaultSite(house);
+  const site = project.site;
+  let next: SiteModel;
+  if (site.parcel) {
+    const placement = findPlacement(house, site.lot);
+    if (!placement) {
+      return { ok: false, error: `The imported house (${houseSize(house)}) doesn't fit inside ${site.parcel.id}'s boundary. Check the scale, or use the local site.` };
+    }
+    next = { ...site, walkways: fresh.walkways, housePlacement: placement };
+  } else {
+    next = { ...site, lot: fresh.lot, walkways: fresh.walkways };
+    delete next.housePlacement;
+  }
+  const candidate: ProjectModel = { ...project, house, site: next };
+  const errors = validateProjectModel(candidate);
+  if (errors.length) return { ok: false, error: `The imported house can't be used in this project: ${errors[0]}` };
+  return { ok: true, project: candidate, warnings: [] };
 }

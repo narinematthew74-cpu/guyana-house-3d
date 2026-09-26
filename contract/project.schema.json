@@ -602,6 +602,17 @@
           "title": "Schemaversion",
           "type": "integer"
         },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HouseSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "spawn": {
           "anyOf": [
             {
@@ -668,6 +679,68 @@
         "rotation"
       ],
       "title": "HousePlacement",
+      "type": "object"
+    },
+    "HouseSource": {
+      "additionalProperties": true,
+      "description": "Provenance of an imported house (Milestone 8 SVG import); absent for hand-written houses.",
+      "properties": {
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "contentHash": {
+          "title": "Contenthash",
+          "type": "string"
+        },
+        "fileName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filename"
+        },
+        "importedAt": {
+          "title": "Importedat",
+          "type": "string"
+        },
+        "kind": {
+          "const": "svg-import",
+          "title": "Kind",
+          "type": "string"
+        },
+        "metresPerUnit": {
+          "exclusiveMinimum": 0,
+          "title": "Metresperunit",
+          "type": "number"
+        },
+        "scaleBasis": {
+          "enum": [
+            "declared",
+            "dimensions",
+            "manual"
+          ],
+          "title": "Scalebasis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "contentHash",
+        "importedAt",
+        "metresPerUnit",
+        "scaleBasis",
+        "assumptions"
+      ],
+      "title": "HouseSource",
       "type": "object"
     },
     "LatLon": {

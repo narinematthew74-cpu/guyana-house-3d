@@ -61,7 +61,7 @@ export interface SiteModel {
     polygon: Vec2[];
     /** Other parts of a multi-part parcel (outlines only). */
     otherParts?: Vec2[][];
-    /** Holes (excluded areas) in the lot (outlines only). */
+    /** Holes (excluded areas) in the lot; the house may not overlap or touch them. */
     holes?: Vec2[][];
   };
   /** Finish of the open ground inside the lot. */
@@ -207,7 +207,6 @@ export const DEFAULT_GROUND_LEVEL = -0.15;
 
 export function validateSiteModel(site: SiteModel, house?: HouseModel): string[] {
   const errors: string[] = [];
-  const lot = site.lot.polygon;
   const lotErrors = lotGeometryIssues(site.lot);
   errors.push(...lotErrors);
   if (!(site.apron.width >= 0)) errors.push("site.apron.width must be >= 0");

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture 1: a 10 m x 8 m house, walls as one thick stroke (rule B). 1 unit = 1 mm (declared). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 8000" data-plan-units="mm">
+  <g id="walls" fill="none" stroke="#000" stroke-width="200">
+    <rect x="100" y="100" width="9800" height="7800"/>
+  </g>
+  <g id="labels" font-size="300">
+    <text x="4500" y="4000">LIVING</text>
+  </g>
+</svg>

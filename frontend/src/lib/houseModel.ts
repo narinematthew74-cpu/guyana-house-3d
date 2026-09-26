@@ -27,6 +27,22 @@ export interface HouseModel {
     /** 0 looks toward -z, 90 toward -x, 180 toward +z, -90 toward +x. */
     yawDeg: number;
   };
+  /** Provenance of an imported house (absent for houses written by hand). Milestone 8. */
+  source?: HouseSource;
+}
+
+/** Where an imported house came from and what the importer assumed. */
+export interface HouseSource {
+  kind: "svg-import";
+  fileName: string | null;
+  /** FNV-1a hash of the imported file's text, to recognise the same file again. */
+  contentHash: string;
+  importedAt: string;
+  /** Real-world metres per drawing unit, and how that scale was established. */
+  metresPerUnit: number;
+  scaleBasis: "declared" | "dimensions" | "manual";
+  /** Values not in the drawing that the importer had to assume (e.g. wall height). */
+  assumptions: string[];
 }
 
 export interface Wall {
@@ -156,6 +172,13 @@ export function validateHouseModel(model: HouseModel): string[] {
   for (const room of model.rooms) {
     checkId(room.id);
     if (room.polygon.length < 3) errors.push(`Room "${room.id}" needs at least 3 points`);
+  }
+
+  if (model.source) {
+    const s = model.source;
+    if (s.kind !== "svg-import") errors.push(`Unknown house source kind "${String(s.kind)}"`);
+    if (!(s.metresPerUnit > 0)) errors.push("source.metresPerUnit must be > 0");
+    if (!["declared", "dimensions", "manual"].includes(s.scaleBasis)) errors.push("source.scaleBasis must be declared, dimensions or manual");
   }
 
   if (!(model.roof.pitchDeg > 0 && model.roof.pitchDeg < 80)) {
