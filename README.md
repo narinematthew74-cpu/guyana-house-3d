@@ -213,6 +213,27 @@ parameters are swapped.
   - The house floor height above the ground is adjustable.
 - **Saved-file format version 2**, with a migration from Milestone 6 files.
 
+## Visual upgrade: Day / Night (after Milestone 8)
+
+- **Day / Night toggle** (3D view → *View*). It's a view setting and is not saved into the project.
+  - **Day:** a low, warm late-day sun (about 28° up) with long soft shadows, a deeper blue sky with a warm horizon
+    haze, and lower exposure so whites no longer blow out. The fill light is kept low, so shaded sides have depth.
+  - **Night:** a deep navy sky with stars, soft cool moonlight with soft shadows, and warm light inside the house:
+    a lamp in each room, glowing windows, and a wall lamp at the entrance. The house becomes the warm focal point.
+- **Materials:**
+  - Wall paints are toned to real-world reflectance (white paint reflects about 80 %, not 100 %).
+  - New projects use a matte warm **off-white**, and there is a new **Warm light grey**.
+  - Painted walls get a subtle large-scale colour and roughness variation.
+  - Pre-painted roof sheets are a proper satin paint finish, so blue, red and green stay rich and pick up soft
+    highlights along the ribs.
+  - The lawn is darker and more varied.
+- All lighting values are in one table, `frontend/src/lib/lighting.ts`, so the look can be tuned in one place.
+- **Performance:**
+  - Day adds no lights.
+  - Night adds up to 6 room lamps and 2 door lamps, all without shadows. Measured with software rendering, day runs
+    at the same frame rate as before and night about 28 % slower. A graphics card should show much less
+    difference; this hasn't been measured.
+
 ## What's in Milestone 8 (deterministic SVG floor-plan import)
 
 - **Import floor plan** button → choose an SVG → review → calibrate (if needed) → **Apply to house**.

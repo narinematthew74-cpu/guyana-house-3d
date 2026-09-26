@@ -139,10 +139,17 @@ site = R(rotation) · plan + position
 - The lot and a 6 m margin are a level graded pad at `groundLevel`. The DEM surface blends back in over 10 m,
   because at lot scale the DEM shows no real relief.
 
-## Sun
+## Sun and moon (Day / Night)
 
-The sun is a fixed, illustrative daylight direction, not a solar simulation.
-It is defined geographically: azimuth ≈ 48.5° (north-east), elevation ≈ 46°.
-It is rotated into the site frame by the site's bearing, so shadows fall the
-right way for the site's orientation. A real date/time sun position can
-replace this later without changing the frames.
+The key light is a fixed, illustrative direction, not a solar or lunar
+simulation. Both are defined geographically in `lib/lighting.ts` and rotated
+into the site frame by the site's bearing, so shadows fall the right way for
+the site's orientation:
+
+- **Day:** the sun at azimuth ≈ 48.5° (north-east), elevation ≈ 28°: a low,
+  warm, "golden hour" angle chosen for long soft shadows and depth (it was
+  46° up before the visual upgrade).
+- **Night:** the moon at azimuth ≈ 315° (north-west), elevation ≈ 40°.
+
+A real date/time sun position can replace these later without changing the
+frames.

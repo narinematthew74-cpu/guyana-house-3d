@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { LIGHTING, type LightingPreset } from "@/lib/lighting";
 
 /**
  * Procedural high-dynamic-range sky: zenith-to-horizon gradient, forward
@@ -15,18 +16,12 @@ import { useFrame } from "@react-three/fiber";
  * a disc in the environment map would light everything twice.
  */
 export interface SkyOptions {
+  /** Direction of the key light (sun or moon), site frame. */
   sunDirection: THREE.Vector3;
   forEnvironment?: boolean;
-  /** 0 = clear, 1 = overcast. */
-  cloudCover?: number;
+  /** Colours and strengths for the time of day (lib/lighting.ts). Defaults to day. */
+  style?: LightingPreset["sky"];
 }
-
-export const SKY_COLORS = {
-  zenith: new THREE.Color("#3f78c4"),
-  horizon: new THREE.Color("#d9e5ee"),
-  ground: new THREE.Color("#5f5a4c"),
-  sun: new THREE.Color("#fff1d8"),
-};
 
 const vertexShader = /* glsl */ `
 varying vec3 vDir;
@@ -47,6 +42,9 @@ uniform float uSunDisc;
 uniform float uGlow;
 uniform float uCover;
 uniform float uBrightness;
+uniform float uDiscSize;
+uniform vec3 uCloudColor;
+uniform float uStars;
 varying vec3 vDir;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -81,34 +79,49 @@ void main() {
     float fadeHorizon = smoothstep(0.02, 0.22, h);
     float lit = 0.8 + 0.5 * pow(cosSun, 3.0);
     vec3 base = uHorizon * 0.78;
-    vec3 top = vec3(1.08, 1.06, 1.02) * lit;
+    vec3 top = uCloudColor * lit;
     vec3 cloud = mix(base, top, smoothstep(0.35, 0.9, n));
     sky = mix(sky, cloud, cover * fadeHorizon * 0.92);
+    // Stars: sparse points on a direction grid, hidden by cloud and near the horizon.
+    if (uStars > 0.0) {
+      vec3 g = d * 160.0;
+      vec3 cell = floor(g);
+      float r = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+      vec3 f = fract(g) - 0.5;
+      float star = step(0.994, r) * smoothstep(0.3, 0.0, length(f));
+      float brightness = 0.35 + 0.65 * fract(r * 91.7);
+      sky += vec3(0.85, 0.9, 1.0) * star * brightness * uStars * smoothstep(0.05, 0.35, h) * (1.0 - cover) * 3.0;
+    }
   } else {
     // Below the horizon: a hazy band fading into the ground colour.
     sky = mix(uHorizon * 0.92, uGround, smoothstep(0.0, 0.1, -h));
   }
 
-  sky += uSunColor * uSunDisc * smoothstep(0.99955, 0.9998, cosSun);
+  sky += uSunColor * uSunDisc * smoothstep(uDiscSize, uDiscSize + (1.0 - uDiscSize) * 0.55, cosSun);
   gl_FragColor = vec4(sky * uBrightness, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `;
 
-export function createSkyMaterial({ sunDirection, forEnvironment = false, cloudCover = 0.38 }: SkyOptions) {
+export function createSkyMaterial({ sunDirection, forEnvironment = false, style = LIGHTING.day.sky }: SkyOptions) {
+  const c = (hex: string) => new THREE.Color(hex);
   return new THREE.ShaderMaterial({
     name: forEnvironment ? "sky-env" : "sky",
     uniforms: {
       uSunDir: { value: sunDirection.clone().normalize() },
-      uZenith: { value: SKY_COLORS.zenith.clone() },
-      uHorizon: { value: SKY_COLORS.horizon.clone() },
-      uGround: { value: SKY_COLORS.ground.clone() },
-      uSunColor: { value: SKY_COLORS.sun.clone() },
-      uSunDisc: { value: forEnvironment ? 0 : 40 },
-      uGlow: { value: forEnvironment ? 1.2 : 1 },
-      uCover: { value: cloudCover },
-      uBrightness: { value: forEnvironment ? 1.0 : 1.0 },
+      uZenith: { value: c(style.zenith) },
+      uHorizon: { value: c(style.horizon) },
+      uGround: { value: c(style.ground) },
+      uSunColor: { value: c(style.glowColor) },
+      // The environment copy has no disc or stars: the directional light is the sun/moon.
+      uSunDisc: { value: forEnvironment ? 0 : style.disc },
+      uDiscSize: { value: style.discSize },
+      uGlow: { value: forEnvironment ? style.glow * 1.2 : style.glow },
+      uCover: { value: style.cloudCover },
+      uCloudColor: { value: c(style.cloudColor) },
+      uStars: { value: forEnvironment ? 0 : style.stars },
+      uBrightness: { value: 1.0 },
     },
     vertexShader,
     fragmentShader,
@@ -119,11 +132,8 @@ export function createSkyMaterial({ sunDirection, forEnvironment = false, cloudC
 }
 
 /** Sky sphere. For the visible sky it follows the camera so it never clips. */
-export function SkyDome({ sunDirection, forEnvironment = false, cloudCover }: SkyOptions) {
-  const material = useMemo(
-    () => createSkyMaterial({ sunDirection, forEnvironment, cloudCover }),
-    [sunDirection, forEnvironment, cloudCover],
-  );
+export function SkyDome({ sunDirection, forEnvironment = false, style }: SkyOptions) {
+  const material = useMemo(() => createSkyMaterial({ sunDirection, forEnvironment, style }), [sunDirection, forEnvironment, style]);
   const geometry = useMemo(() => new THREE.SphereGeometry(1, 64, 32), []);
   const ref = useRef<THREE.Mesh>(null);
   useFrame(({ camera }) => {

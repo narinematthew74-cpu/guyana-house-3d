@@ -65,7 +65,13 @@ const trapezoidal = (coating: "galvanized" | "aluzinc" | "painted", weathering =
   weathering,
 });
 
-const PAINTED_SHEET = { roughness: 0.42, metalness: 0.25, clearcoat: 0.3, clearcoatRoughness: 0.35 };
+/**
+ * Colour-coated steel: the metal is fully covered by the paint system, so the
+ * surface is a dielectric (metalness ≈ 0 — a metallic value greys the colour
+ * out) with a satin finish and a thin, fairly rough clear topcoat, so the
+ * sun draws soft highlights along the ribs without mirroring the sky.
+ */
+const PAINTED_SHEET = { roughness: 0.4, metalness: 0.05, clearcoat: 0.25, clearcoatRoughness: 0.32 };
 const acrylic = (
   id: string,
   label: string,
@@ -202,8 +208,11 @@ export const MATERIAL_PRESETS: Record<Surface, MaterialPreset[]> = {
     },
   ],
   walls: [
-    acrylic("acrylic-white", "Brilliant white", "#f3f2ee", "matte"),
-    acrylic("acrylic-off-white", "Off-white / linen", "#ece5d6", "matte"),
+    // Paint colours are kept at realistic reflectance: even "brilliant white"
+    // exterior paint reflects ~80 %, not 100 %, so it doesn't blow out in sun.
+    acrylic("acrylic-off-white", "Off-white / linen", "#dfd8ca", "matte"),
+    acrylic("acrylic-warm-grey", "Warm light grey", "#cfc9bd", "matte"),
+    acrylic("acrylic-white", "Brilliant white", "#e7e6e1", "matte"),
     acrylic("acrylic-cream", "Cream", "#efe0bb", "low-sheen"),
     acrylic("acrylic-pastel-blue", "Pastel blue", "#b9d3e4", "low-sheen"),
     acrylic("acrylic-pastel-green", "Pastel mint green", "#c4e0c9", "low-sheen"),
@@ -221,10 +230,10 @@ export const MATERIAL_PRESETS: Record<Surface, MaterialPreset[]> = {
     acrylic("sissons-sunflower", "Sunflower", "#f0c63e", "matte", "Sissons Super Matt; colour approximate", "Named paint colours"),
     acrylic("sissons-litchfield-yellow", "Litchfield Yellow", "#ecd67a", "matte", "Sissons Super Matt; colour approximate", "Named paint colours"),
     acrylic("sissons-caribbean-green", "Caribbean Green", "#4fa487", "matte", "Sissons Super Matt; colour approximate", "Named paint colours"),
-    troweltex("troweltex-white", "Troweltex coarse – white", "#f1efe9", "coarse", "Harris Troweltex Textured Finish, coarse grade"),
+    troweltex("troweltex-white", "Troweltex coarse – white", "#e5e3dc", "coarse", "Harris Troweltex Textured Finish, coarse grade"),
     troweltex("troweltex-sand", "Troweltex coarse – sand", "#e2d3b4", "coarse", "Harris Troweltex Textured Finish, coarse grade"),
     troweltex("troweltex-medium-natural", "Troweltex medium – natural", "#e9e4d8", "medium", "Harris Troweltex Textured Finish, medium grade (natural base)"),
-    troweltex("troweltex-fine-white", "Troweltex fine – white", "#f2f1ec", "fine", "Harris Troweltex Textured Finish, fine grade"),
+    troweltex("troweltex-fine-white", "Troweltex fine – white", "#e6e4de", "fine", "Harris Troweltex Textured Finish, fine grade"),
     troweltex("berger-trowelon-cream", "Trowel-On coarse – cream", "#eee0bf", "coarse", "Berger Trowel-On (Berger Caribbean)"),
     {
       id: "exposed-block",
@@ -241,7 +250,7 @@ export const MATERIAL_PRESETS: Record<Surface, MaterialPreset[]> = {
       id: "wood-siding-white",
       label: "Painted wood boards – white",
       group: "Other wall finishes",
-      color: "#eeeee8",
+      color: "#e4e3dd",
       roughness: 0.6,
       metalness: 0,
       finish: { kind: "wood", boardWidth: 0.15 },
@@ -251,7 +260,7 @@ export const MATERIAL_PRESETS: Record<Surface, MaterialPreset[]> = {
       id: "white-stucco-photo",
       label: "White stucco – photo scan",
       group: "Photo textures",
-      color: "#efede7",
+      color: "#e5e3dd",
       roughness: 0.9,
       metalness: 0,
       finish: { kind: "paint", texture: "troweltex", grade: "fine" },
@@ -387,7 +396,7 @@ export const MATERIAL_PRESETS: Record<Surface, MaterialPreset[]> = {
 export type MaterialSelection = Record<Surface, string>;
 
 export const DEFAULT_SELECTION: MaterialSelection = {
-  walls: "acrylic-white",
+  walls: "acrylic-off-white",
   floor: "porcelain-beige-60",
   roof: "galv-corrugated",
 };
@@ -417,8 +426,8 @@ export const SITE_PRESETS = {
     id: "site-grass",
     label: "Lawn",
     group: "Site",
-    color: "#6f8f3e",
-    roughness: 0.95,
+    color: "#5f7c38",
+    roughness: 0.97,
     metalness: 0,
     finish: { kind: "grass" },
     photo: { source: "polyhaven", id: "leafy_grass", tileMeters: 2 },

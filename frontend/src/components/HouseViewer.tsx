@@ -29,6 +29,8 @@ import type { CameraPose } from "@/lib/projectRepository";
 import type { Surroundings } from "@/lib/surroundings";
 import { HouseScene } from "./HouseScene";
 import { Lighting } from "./Lighting";
+import { InteriorLights } from "./InteriorLights";
+import { LIGHTING, TIMES_OF_DAY, type TimeOfDay } from "@/lib/lighting";
 import { SITE_PAD, SiteScene } from "./SiteScene";
 import { YARD_CHOICES, type YardOptions, applyYardOptions } from "@/lib/yardPresets";
 import { SurroundingsScene } from "./SurroundingsScene";
@@ -63,6 +65,9 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const frontBearing = siteFrontBearing(project.site);
   const [mode, setMode] = useState<ViewMode>("orbit");
   const [showRoof, setShowRoof] = useState(true);
+  // A view setting (like orbit/walk), not part of the saved project.
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("day");
+  const lighting = LIGHTING[timeOfDay];
   const [pendingTextures, setPendingTextures] = useState<Surface[]>([]);
   // Finishes and yard choices live in the ProjectModel (so they are saved);
   // unknown saved ids render as the defaults (see projectDocument.ts).
@@ -98,8 +103,8 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const setSurroundings = (surroundings: Surroundings | null) => update({ ...project, site: { ...project.site, surroundings } });
   // Bumped whenever geometry changes, so the static shadow map refreshes.
   const geometryVersion = useMemo(
-    () => JSON.stringify([showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings?.retrievedAt ?? null]),
-    [showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings],
+    () => JSON.stringify([showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings?.retrievedAt ?? null, timeOfDay]),
+    [showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings, timeOfDay],
   );
 
   const errors = useMemo(() => validateProjectModel(project), [project]);
@@ -184,6 +189,21 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
                 onClick={() => setMode(m)}
               >
                 {m === "orbit" ? "Orbit" : "Walk"}
+              </button>
+            ))}
+          </div>
+          <div className={styles.segmented} role="radiogroup" aria-label="Time of day">
+            {TIMES_OF_DAY.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={timeOfDay === t}
+                data-testid={`tod-${t}`}
+                className={timeOfDay === t ? styles.active : undefined}
+                onClick={() => setTimeOfDay(t)}
+              >
+                {t === "day" ? "Day" : "Night"}
               </button>
             ))}
           </div>
@@ -288,7 +308,7 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
           camera={{ fov: 50, near: 0.05, far: 1000, position: orbitPose.position }}
           gl={{ preserveDrawingBuffer: true, antialias: true }}
         >
-          <Lighting model={model} lot={site.lot.polygon} placement={placement} frontBearing={frontBearing} />
+          <Lighting model={model} lot={site.lot.polygon} placement={placement} frontBearing={frontBearing} timeOfDay={timeOfDay} />
           <StaticShadows version={geometryVersion} />
           <SiteScene site={site} house={model} placement={placement} terrain={terrain} />
           {showSurroundings && project.site.surroundings && (
@@ -315,13 +335,15 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
               showRoof={showRoof}
               showLabels={mode === "orbit" && !showRoof}
               onPendingChange={setPendingTextures}
+              timeOfDay={timeOfDay}
             />
+            <InteriorLights model={model} interior={lighting.interior} />
           </group>
 
           {mode === "orbit" ? (
             <OrbitRig key={orbitKey} pose={lastPose?.key === orbitKey ? lastPose.pose : orbitPose} onEnd={onOrbitEnd} />
           ) : (
-            <WalkControls start={spawn} blockers={blockers} />
+            <WalkControls start={spawn} blockers={blockers} indoorExposure={lighting.indoorExposure} outdoorExposure={lighting.exposure} />
           )}
           {process.env.NODE_ENV !== "production" && <DebugHandle mode={mode} />}
         </Canvas>

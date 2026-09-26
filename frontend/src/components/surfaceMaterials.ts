@@ -167,7 +167,13 @@ export function wallAOTexture(profile: { data: Uint8Array; height: number }): TH
  * tile doesn't visibly repeat across a 20 m yard. `macroTile` is the size
  * of one macro-variation tile in meters.
  */
-export function installMacroVariation(material: THREE.MeshStandardMaterial, macro: THREE.Texture, macroTile: number) {
+export function installMacroVariation(
+  material: THREE.MeshStandardMaterial,
+  macro: THREE.Texture,
+  macroTile: number,
+  /** Brightness swing (0.17 ≈ ±17 %) and how much sun-bleached tint (grass only). */
+  { amount = 0.17, bleach = 0.55, roughness = 0 }: { amount?: number; bleach?: number; roughness?: number } = {},
+) {
   // The scale depends on the map's tile size (procedural vs photo), so keep
   // the uniform object and update it whenever maps are applied.
   const scaleUniform = { value: 1 / macroTile };
@@ -175,7 +181,12 @@ export function installMacroVariation(material: THREE.MeshStandardMaterial, macr
     const rep = material.map?.repeat.x ?? 1;
     scaleUniform.value = 1 / (rep * macroTile);
   };
-  material.onBeforeCompile = (shader) => {
+  // Chain with any hook already installed (e.g. normal anti-aliasing on walls).
+  const previous = material.onBeforeCompile;
+  const previousKey = material.customProgramCacheKey.bind(material);
+  const f = (v: number) => v.toFixed(3);
+  material.onBeforeCompile = (shader, renderer) => {
+    previous.call(material, shader, renderer);
     shader.uniforms.uMacro = { value: macro };
     shader.uniforms.uMacroScale = scaleUniform;
     shader.fragmentShader = shader.fragmentShader
@@ -184,16 +195,23 @@ export function installMacroVariation(material: THREE.MeshStandardMaterial, macr
         "#include <map_fragment>",
         /* glsl */ `#include <map_fragment>
 #ifdef USE_MAP
+vec4 macroSample = texture2D( uMacro, vMapUv * uMacroScale );
 {
-  vec4 m = texture2D( uMacro, vMapUv * uMacroScale );
-  diffuseColor.rgb *= mix( 0.8, 1.14, m.r );
+  diffuseColor.rgb *= mix( 1.0 - ${f(amount)}, 1.0 + ${f(amount * 0.8)}, macroSample.r );
   // Sun-bleached, drier patches.
-  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.16, 1.04, 0.72 ), smoothstep( 0.55, 0.9, m.g ) * 0.55 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.16, 1.04, 0.72 ), smoothstep( 0.55, 0.9, macroSample.g ) * ${f(bleach)} );
 }
+#endif`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        /* glsl */ `#include <roughnessmap_fragment>
+#ifdef USE_MAP
+roughnessFactor = clamp( roughnessFactor + ( macroSample.g - 0.5 ) * ${f(roughness)}, 0.04, 1.0 );
 #endif`,
       );
   };
-  material.customProgramCacheKey = () => "macro-variation";
+  material.customProgramCacheKey = () => `${previousKey()}|macro-${f(amount)}-${f(bleach)}-${f(roughness)}`;
 }
 
 /** Two-channel periodic noise used by installMacroVariation. */

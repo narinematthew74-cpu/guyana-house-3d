@@ -62,7 +62,7 @@ describe("creating projects", () => {
     expect(a.name).toBe("Untitled project");
     expect(a.site.parcel ?? null).toBeNull();
     expect(a.site.location ?? null).toBeNull();
-    expect(a.finishes?.materials.walls).toBe("acrylic-white");
+    expect(a.finishes?.materials.walls).toBe("acrylic-off-white");
     expect(a.yard?.frontFence).toBe("block-grill");
     // The template is not shared by reference.
     a.house.walls[0].start[0] = 99;
@@ -275,7 +275,7 @@ describe("export and import", () => {
     const p = { ...editedProject(), finishes: { materials: { walls: "gold-leaf", floor: "ceramic-grey-40", roof: "painted-red" } }, yard: { ...DEFAULT_YARD_OPTIONS, frontFence: "laser-fence" } } as unknown as ProjectModel;
     const loaded = parseProjectText(JSON.stringify(createProjectDocument(p)));
     expect(loaded.warnings.length).toBe(2);
-    expect(effectiveMaterials(loaded.project).walls).toBe("acrylic-white");
+    expect(effectiveMaterials(loaded.project).walls).toBe("acrylic-off-white");
     expect(effectiveYard(loaded.project).frontFence).toBe("block-grill");
     expect(loaded.project.finishes?.materials.walls).toBe("gold-leaf");
   });

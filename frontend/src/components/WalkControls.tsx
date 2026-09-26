@@ -26,12 +26,15 @@ const STRIDE = 0.75; // m per step
  * tone-mapping exposure up (like a camera's auto-exposure) and orbit mode
  * returns it to the outdoor value.
  */
-const INDOOR_EXPOSURE = 2.0;
 const ADAPTATION_RATE = 2.5; // 1/s
 
 interface WalkControlsProps {
   start: { position: Vec2; yaw: number };
   blockers: Blocker[];
+  /** Exposure the eye adapts to while walking (from the time-of-day preset, lib/lighting.ts). */
+  indoorExposure?: number;
+  /** Exposure restored when walk mode ends. */
+  outdoorExposure?: number;
 }
 
 /**
@@ -45,7 +48,14 @@ interface WalkControlsProps {
  * blockers: walls stop you and you slide along them, while doorways (which
  * only have a lintel overhead) let you through.
  */
-export function WalkControls({ start, blockers }: WalkControlsProps) {
+export function WalkControls({ start, blockers, indoorExposure = 1.55, outdoorExposure }: WalkControlsProps) {
+  // Refs, so switching day/night while walking adapts smoothly instead of resetting the walk.
+  const indoor = useRef(indoorExposure);
+  const outdoor = useRef(outdoorExposure);
+  useEffect(() => {
+    indoor.current = indoorExposure;
+    outdoor.current = outdoorExposure;
+  }, [indoorExposure, outdoorExposure]);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const gl = useThree((s) => s.gl);
   const keys = useRef(new Set<string>());
@@ -71,7 +81,7 @@ export function WalkControls({ start, blockers }: WalkControlsProps) {
     return () => {
       camera.fov = prevFov;
       camera.updateProjectionMatrix();
-      gl.toneMappingExposure = prevExposure;
+      gl.toneMappingExposure = outdoor.current ?? prevExposure;
     };
   }, [camera, gl, start, blockers]);
 
@@ -189,7 +199,7 @@ export function WalkControls({ start, blockers }: WalkControlsProps) {
       walked.current += Math.hypot(moved[0], moved[1]);
     }
 
-    gl.toneMappingExposure += (INDOOR_EXPOSURE - gl.toneMappingExposure) * (1 - Math.exp(-ADAPTATION_RATE * dt));
+    gl.toneMappingExposure += (indoor.current - gl.toneMappingExposure) * (1 - Math.exp(-ADAPTATION_RATE * dt));
 
     const speedNow = Math.hypot(vel.current[0], vel.current[1]);
     const bob = Math.sin((walked.current / STRIDE) * Math.PI) * BOB_AMPLITUDE * Math.min(1, speedNow / WALK_SPEED);

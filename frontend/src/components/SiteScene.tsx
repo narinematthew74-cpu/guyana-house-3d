@@ -127,7 +127,7 @@ export function SiteScene({
   const mats = useMemo(() => {
     // Double-sided so the sloped banks of an earth drain render from any side.
     const grass = new THREE.MeshStandardMaterial({ name: "grass", aoMap: ao, side: THREE.DoubleSide });
-    installMacroVariation(grass, macro, MACRO_TILE);
+    installMacroVariation(grass, macro, MACRO_TILE, { amount: 0.22, bleach: 0.45, roughness: 0.1 });
     const surface = new Map<SiteSurface, THREE.MeshStandardMaterial>();
     for (const id of Object.keys(SITE_SURFACE_PRESETS) as SiteSurface[]) {
       surface.set(id, new THREE.MeshStandardMaterial({ name: `site-${id}`, aoMap: ao }));

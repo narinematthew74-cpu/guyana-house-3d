@@ -8,49 +8,47 @@ import type { HouseModel, Vec2 } from "@/lib/houseModel";
 import { type Bounds, boundsCenter, buildRoof } from "@/lib/geometry";
 import { enuDirectionToSite } from "@/lib/geo";
 import { type HousePlacement, IDENTITY_PLACEMENT, placedBounds } from "@/lib/placement";
-import { SKY_COLORS, SkyDome } from "./SkyDome";
+import { SkyDome } from "./SkyDome";
+import { type EnuDirection, LIGHTING, type TimeOfDay } from "@/lib/lighting";
 
 /**
- * Tropical daylight.
+ * Scene lighting for a time of day (presets in lib/lighting.ts).
  *
- * - Sun: a warm directional light ~46° up in the north-east (for a lot facing
- *   north that is over the front-right of the house, so from the default view
- *   the front is sunlit and the left end is in shade)
- *   (Guyana is ~6–7° N, so the sun is high most of the day), with soft
- *   filtered shadows fitted tightly around the house for crisp but soft edges.
- * - Sky: a procedural HDR sky dome (SkyDome) used both as the visible sky and,
- *   rendered once into a half-float cube map, as the environment for
- *   image-based ambient light and reflections. Nothing is downloaded.
- * - AgX tone mapping (filmic highlight roll-off, natural saturation) and a
- *   light atmospheric haze so distant ground fades into the horizon.
+ * - Key light: one shadow-casting directional light — a low warm sun by day,
+ *   a cool soft moon by night — with soft PCF shadows fitted to the lot.
+ * - Fill: a hemisphere light (sky above, ground bounce below) plus
+ *   image-based light from the same procedural sky (SkyDome, rendered once
+ *   into a cube map; nothing is downloaded).
+ * - ACES filmic tone mapping at a sub-1 exposure for contrast without
+ *   blown-out whites, and exponential fog in the horizon colour so the
+ *   house stands out against a calmer background.
+ * - Interior room lights (and door lamps at night) come from <InteriorLights> (placed in
+ *   the house frame by HouseViewer).
  */
-/**
- * The sun, defined geographically (East, North, Up): azimuth ≈ 48.5° (NE),
- * elevation ≈ 46°. A fixed, illustrative daylight direction — not a solar
- * simulation. It is turned into the site frame by the site's bearing.
- */
-export const SUN_ENU = { east: 0.52, north: 0.46, up: 0.72 };
-/** The sun in a site whose front faces north (bearing 0) — the pre-Milestone-5 default. */
+/** The day key light in East/North/Up: azimuth 48.5° (NE), elevation 28°. Illustrative, not a solar simulation. */
+export const SUN_ENU = LIGHTING.day.key.direction;
+/** The sun in a site whose front faces north (bearing 0). */
 export const SUN_DIRECTION = sunDirectionFor(0);
 
-export function sunDirectionFor(frontBearing: number): THREE.Vector3 {
-  return new THREE.Vector3(...enuDirectionToSite(SUN_ENU, frontBearing)).normalize();
+export function sunDirectionFor(frontBearing: number, enu: EnuDirection = SUN_ENU): THREE.Vector3 {
+  return new THREE.Vector3(...enuDirectionToSite(enu, frontBearing)).normalize();
 }
-/** Outdoor exposure; walk mode raises it indoors like eye adaptation. */
-export const BASE_EXPOSURE = 1.25;
 
 export function Lighting({
   model,
   lot,
   placement = IDENTITY_PLACEMENT,
   frontBearing = 0,
+  timeOfDay = "day",
 }: {
   model: HouseModel;
   lot?: Vec2[];
   placement?: HousePlacement;
   frontBearing?: number;
+  timeOfDay?: TimeOfDay;
 }) {
-  const sunDirection = useMemo(() => sunDirectionFor(frontBearing), [frontBearing]);
+  const preset = LIGHTING[timeOfDay];
+  const sunDirection = useMemo(() => sunDirectionFor(frontBearing, preset.key.direction), [frontBearing, preset]);
   const rig = useMemo(() => {
     const hb = placedBounds(model, placement);
     // Shadow frustum: the whole lot (fences cast shadows too), or the house
@@ -80,24 +78,26 @@ export function Lighting({
 
   return (
     <>
-      <ToneMapping />
-      <fogExp2 attach="fog" args={[SKY_COLORS.horizon.getHex(), 0.0065]} />
-      <SkyDome sunDirection={sunDirection} />
+      <ToneMapping exposure={preset.exposure} />
+      <fogExp2 key={`fog-${timeOfDay}`} attach="fog" args={[new THREE.Color(preset.fog.color).getHex(), preset.fog.density]} />
+      <SkyDome sunDirection={sunDirection} style={preset.sky} />
 
-      {/* Image-based light from the same sky (without the sun disc: the
-          directional light below is the sun). Rendered once. */}
-      <Environment key={frontBearing} resolution={256} frames={1} environmentIntensity={0.55}>
-        <SkyDome sunDirection={sunDirection} forEnvironment />
+      {/* Image-based light from the same sky (without the disc: the directional
+          light below is the sun or moon). Rendered once per time of day. */}
+      <Environment key={`${frontBearing}-${timeOfDay}`} resolution={256} frames={1} environmentIntensity={preset.environmentIntensity}>
+        <SkyDome sunDirection={sunDirection} style={preset.sky} forEnvironment />
       </Environment>
 
+      <hemisphereLight args={[preset.fill.sky, preset.fill.ground, preset.fill.intensity]} />
       <directionalLight
         ref={sun}
         position={rig.sunPosition}
-        color={SKY_COLORS.sun}
-        intensity={5.5}
+        color={preset.key.color}
+        intensity={preset.key.intensity}
         castShadow
         shadow-mapSize={[4096, 4096]}
-        shadow-radius={4}
+        shadow-radius={preset.key.shadowRadius}
+        shadow-blurSamples={16}
         shadow-bias={-0.0003}
         shadow-normalBias={0.025}
         shadow-camera-left={-rig.half}
@@ -111,13 +111,13 @@ export function Lighting({
   );
 }
 
-/** AgX tone mapping with the outdoor base exposure. */
-function ToneMapping() {
+/** ACES filmic tone mapping at the time-of-day exposure. */
+function ToneMapping({ exposure }: { exposure: number }) {
   const gl = useThree((s) => s.gl);
   useEffect(() => {
-    gl.toneMapping = THREE.AgXToneMapping;
-    gl.toneMappingExposure = BASE_EXPOSURE;
-  }, [gl]);
+    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = exposure;
+  }, [gl, exposure]);
   return null;
 }
 

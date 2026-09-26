@@ -14,10 +14,13 @@ import {
 import { type DetailBox, SLAB_PAD, buildOpeningDetails, buildRoofTrim } from "@/lib/details";
 import { floorAO, wallAOProfile } from "@/lib/ao";
 import { type MaterialSelection, SITE_PRESETS, type Surface, getPreset } from "@/lib/materials";
+import { LIGHTING, type TimeOfDay } from "@/lib/lighting";
 import {
   applyBase,
   applyMaps,
+  installMacroVariation,
   installNormalAntiAliasing,
+  macroNoiseTexture,
   resolveSurfaceMaps,
   wallAOTexture,
   worldAOTexture,
@@ -31,6 +34,8 @@ interface HouseSceneProps {
   showLabels: boolean;
   /** Called with the surfaces whose textures are still being generated. */
   onPendingChange?: (pending: Surface[]) => void;
+  /** Interior look for the time of day: at night the glass glows warm and ceilings read as lit. */
+  timeOfDay?: TimeOfDay;
 }
 
 /**
@@ -45,7 +50,7 @@ interface HouseSceneProps {
  *  - baked ambient occlusion for floors, ceilings and walls — lib/ao.ts
  *  - procedural PBR textures at real-world scale — lib/textures.ts
  */
-export function HouseScene({ model, materials, showRoof, showLabels, onPendingChange }: HouseSceneProps) {
+export function HouseScene({ model, materials, showRoof, showLabels, onPendingChange, timeOfDay = "day" }: HouseSceneProps) {
   const gl = useThree((s) => s.gl);
   const pieces = useMemo(() => buildWallPieces(model), [model]);
   const doorLeaves = useMemo(() => buildOpeningFills(model).filter((f) => f.kind === "door-leaf"), [model]);
@@ -89,6 +94,8 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
     }),
     [model],
   );
+  const macro = useMemo(() => macroNoiseTexture(), []);
+  useEffect(() => () => macro.dispose(), [macro]);
 
   // One material instance per surface, created once and mutated on change.
   const mats = useMemo(() => {
@@ -109,23 +116,31 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
       // tone down the (outdoor) environment reflection on it.
       floor: new THREE.MeshPhysicalMaterial({ name: "floor", envMapIntensity: 0.45, aoMap: ao.floor }),
       roof: new THREE.MeshPhysicalMaterial({ name: "roof", side: THREE.DoubleSide }),
-      ceiling: new THREE.MeshStandardMaterial({
-        name: "ceiling",
-        color: "#f4f2ec",
-        roughness: 0.95,
-        // Ceilings reuse the up-facing floor geometry, so render the underside.
-        side: THREE.BackSide,
-        // Lit mostly by bounce light in reality; keep it from going murky.
-        envMapIntensity: 0.4,
-        emissive: "#c9c4ba",
-        emissiveIntensity: 0.35,
-        aoMap: ao.floor,
-      }),
       slab: new THREE.MeshStandardMaterial({ name: "slab" }),
       // Powder-coated aluminium window frames.
       frame: new THREE.MeshStandardMaterial({ name: "frame", color: "#e4e4e0", roughness: 0.32, metalness: 0.55 }),
-      // Clear float glass: mostly reflection, a little tint.
-      glass: new THREE.MeshPhysicalMaterial({
+      // Semi-gloss white paint on boards, linings and architraves.
+      trim: new THREE.MeshStandardMaterial({ name: "trim", color: "#f1efe8", roughness: 0.45 }),
+      // Ridge cap uses the roof sheet's colour and finish.
+      ridge: new THREE.MeshStandardMaterial({ name: "ridge", side: THREE.DoubleSide }),
+      doorLeaf: new THREE.MeshStandardMaterial({ name: "door", color: "#5b3a22", roughness: 0.55 }),
+    };
+    for (const pm of [m.walls, m.wallEnds, m.gables, m.floor, m.roof]) installNormalAntiAliasing(pm);
+    // Paint is never a perfectly even sheet: a gentle, large-scale (≈4 m)
+    // brightness and roughness mottling, like real rendered and painted walls.
+    for (const pm of [m.walls, m.wallEnds, m.gables]) installMacroVariation(pm, macro, 4, { amount: 0.045, bleach: 0, roughness: 0.12 });
+    return m;
+  }, [ao, macro]);
+
+  // Glass and ceilings depend on the time of day (warm glow at night). They are
+  // derived materials, created for each look rather than mutated after
+  // creation, so React state stays the single source of truth. Switching
+  // day/night only recompiles these two small materials.
+  const interior = LIGHTING[timeOfDay].interior;
+  const glass = useMemo(
+    () =>
+      // Clear float glass: mostly reflection, a little tint; lit from inside at night.
+      new THREE.MeshPhysicalMaterial({
         name: "glass",
         color: "#9fb6bf",
         roughness: 0.03,
@@ -136,16 +151,29 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
         specularIntensity: 1,
         side: THREE.DoubleSide,
         depthWrite: false,
+        emissive: interior.color,
+        emissiveIntensity: interior.windowGlow,
       }),
-      // Semi-gloss white paint on boards, linings and architraves.
-      trim: new THREE.MeshStandardMaterial({ name: "trim", color: "#f1efe8", roughness: 0.45 }),
-      // Ridge cap uses the roof sheet's colour and finish.
-      ridge: new THREE.MeshStandardMaterial({ name: "ridge", side: THREE.DoubleSide }),
-      doorLeaf: new THREE.MeshStandardMaterial({ name: "door", color: "#5b3a22", roughness: 0.55 }),
-    };
-    for (const pm of [m.walls, m.wallEnds, m.gables, m.floor, m.roof]) installNormalAntiAliasing(pm);
-    return m;
-  }, [ao]);
+    [interior],
+  );
+  const ceiling = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        name: "ceiling",
+        color: "#f4f2ec",
+        roughness: 0.95,
+        // Ceilings reuse the up-facing floor geometry, so render the underside.
+        side: THREE.BackSide,
+        // Lit mostly by bounce light in reality; keep it from going murky.
+        envMapIntensity: 0.4,
+        emissive: new THREE.Color(interior.color).multiplyScalar(0.8),
+        emissiveIntensity: interior.ceilingGlow,
+        aoMap: ao.floor,
+      }),
+    [interior, ao],
+  );
+  useEffect(() => () => glass.dispose(), [glass]);
+  useEffect(() => () => ceiling.dispose(), [ceiling]);
 
   useEffect(() => {
     const anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
@@ -221,7 +249,7 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
       case "window-frame":
         return mats.frame;
       case "window-glass":
-        return mats.glass;
+        return glass;
       case "window-sill":
         return mats.walls;
       case "ridge-cap":
@@ -301,7 +329,7 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
               key={room.id}
               name={`ceiling:${room.id}`}
               geometry={geometry}
-              material={mats.ceiling}
+              material={ceiling}
               position={[0, model.defaults.wallHeight - 0.01, 0]}
               receiveShadow
             />
