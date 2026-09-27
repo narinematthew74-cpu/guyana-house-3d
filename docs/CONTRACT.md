@@ -34,6 +34,8 @@ It is the machine-readable form of the contract, for tools and other languages.
      to `null` in Pydantic.
    - Catalogue ids, such as material and yard choices, are plain strings in Pydantic. The frontend also tolerates
      unknown ids in saved files: it keeps them and uses a default for display.
+   - Yard options added later (`fenceHeight`, `yardSlab`, `pathWidth`, `sidePath`) are optional in Pydantic, so
+     older files without them still validate. The frontend fills in defaults that match the old look.
    - `ProjectDocument.savedAt` is optional when reading.
 5. **Rules are split between the two sides:**
    - Cross-field and geometric rules live in the TypeScript validators (`validateProjectModel`). These include:

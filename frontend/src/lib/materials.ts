@@ -418,8 +418,9 @@ export function groupedPresets(surface: Surface): { group: string; presets: Mate
 }
 
 /**
- * Site finishes (not user-selectable yet): lawn and outdoor broom-finished
- * concrete for the apron, walkways and door steps.
+ * Site finishes: lawn (kept, worn or rough verge — the renderer varies it),
+ * white sand fill, outdoor broom-finished concrete for the apron, slabs,
+ * walkways, fence posts and door steps, and the asphalt road.
  */
 export const SITE_PRESETS = {
   grass: {
@@ -431,6 +432,15 @@ export const SITE_PRESETS = {
     metalness: 0,
     finish: { kind: "grass" },
     photo: { source: "polyhaven", id: "leafy_grass", tileMeters: 2 },
+  },
+  sand: {
+    id: "site-white-sand",
+    label: "White sand",
+    group: "Site",
+    color: "#eeeadf",
+    roughness: 0.96,
+    metalness: 0,
+    finish: { kind: "sand" },
   },
   concrete: {
     id: "site-concrete",

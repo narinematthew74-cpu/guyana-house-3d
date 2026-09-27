@@ -304,6 +304,7 @@
         "style": {
           "enum": [
             "chain-link",
+            "chain-link-concrete",
             "block-wall",
             "block-grill",
             "steel-grill",
@@ -555,7 +556,11 @@
       "additionalProperties": true,
       "properties": {
         "finish": {
-          "const": "grass",
+          "enum": [
+            "grass",
+            "worn-grass",
+            "white-sand"
+          ],
           "title": "Finish",
           "type": "string"
         }
@@ -2159,6 +2164,18 @@
           "title": "Driveway",
           "type": "string"
         },
+        "fenceHeight": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fenceheight"
+        },
         "frontFence": {
           "title": "Frontfence",
           "type": "string"
@@ -2171,9 +2188,33 @@
           "title": "Lot",
           "type": "string"
         },
+        "pathWidth": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pathwidth"
+        },
         "paths": {
           "title": "Paths",
           "type": "string"
+        },
+        "sidePath": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sidepath"
         },
         "steelColor": {
           "title": "Steelcolor",
@@ -2182,6 +2223,18 @@
         "wallColor": {
           "title": "Wallcolor",
           "type": "string"
+        },
+        "yardSlab": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Yardslab"
         }
       },
       "required": [

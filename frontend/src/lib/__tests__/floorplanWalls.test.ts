@@ -153,9 +153,11 @@ describe("bounded work", () => {
     for (let i = 0; i < 1200; i++) body += `<line x1="${5 + i * 0.037}" y1="0" x2="${5 + i * 0.037}" y2="4" stroke="#000" stroke-width="0.2"/>`;
     const t0 = Date.now();
     const d = walls(body);
-    expect(Date.now() - t0).toBeLessThan(5000);
+    // About 0.2 s on its own; the budget leaves room for a slow PC running the
+    // whole suite in parallel, while still catching a quadratic blow-up.
+    expect(Date.now() - t0).toBeLessThan(15000);
     expect(d.walls.filter((w) => w.rule === "face-pair")).toHaveLength(1200);
-  });
+  }, 30000);
 
   it("refuses a wall layer over the edge limit with a clear error", () => {
     const body = `<polyline stroke="#000" stroke-width="0.2" points="${Array.from({ length: 5002 }, (_, i) => `${i},${i % 2}`).join(" ")}"/>`;

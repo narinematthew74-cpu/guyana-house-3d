@@ -27,11 +27,18 @@ const geo = { location: DEMO_001.location, orientation: DEMO_001.orientation };
 
 /** Synthetic tiles: elevation = a linear ramp in global pixel x (so bilinear sampling is exact). */
 function rampTiles(z: number, slopePerPixel = 0.01, offset = 1) {
+  // Each tile is built once and reused, like the real loader's tile cache
+  // (building a 256 × 256 tile for every sample made this test slow).
+  const cache = new Map<string, Float32Array>();
   return (t: { z: number; x: number; y: number }) => {
     if (t.z !== z) return null;
+    const key = `${t.x}/${t.y}`;
+    const hit = cache.get(key);
+    if (hit) return hit;
     const a = new Float32Array(TERRARIUM_TILE_SIZE * TERRARIUM_TILE_SIZE);
     for (let py = 0; py < TERRARIUM_TILE_SIZE; py++)
       for (let px = 0; px < TERRARIUM_TILE_SIZE; px++) a[py * TERRARIUM_TILE_SIZE + px] = offset + slopePerPixel * ((t.x * TERRARIUM_TILE_SIZE + px) % 1000);
+    cache.set(key, a);
     return a;
   };
 }
@@ -80,7 +87,7 @@ describe("DEM tile maths and decoding", () => {
     expect(() => sampleDemGrid(b, 4, geo, () => null)).toThrow();
     expect(() => sampleDemGrid({ minX: 0, minZ: 0, maxX: 5000, maxZ: 5000 }, 1, geo, rampTiles(DEM_ZOOM))).toThrow();
     expect(MAX_GRID_NODES).toBe(25600);
-  });
+  }, 20000);
 
   it("rejects implausible grids", () => {
     expect(validateDemGrid({ minX: 0, minZ: 0, maxX: 1, maxZ: 1, cols: 2, rows: 2, heights: [1, 2, 3] }).length).toBe(1);

@@ -171,9 +171,28 @@ export function installMacroVariation(
   material: THREE.MeshStandardMaterial,
   macro: THREE.Texture,
   macroTile: number,
-  /** Brightness swing (0.17 ≈ ±17 %) and how much sun-bleached tint (grass only). */
-  { amount = 0.17, bleach = 0.55, roughness = 0 }: { amount?: number; bleach?: number; roughness?: number } = {},
+  /**
+   * Brightness swing (0.17 ≈ ±17 %), how much sun-bleached tint (grass
+   * only), roughness swing, an overall colour multiplier (sRGB hex) and
+   * `wear`: 0–1 coverage of bare, trodden earth patches in `wearColor`.
+   * `antiTile` (0–0.5) blends in a second, rotated and rescaled lookup of
+   * the colour map so a small tile's pattern doesn't repeat visibly.
+   */
+  {
+    amount = 0.17,
+    bleach = 0.55,
+    roughness = 0,
+    tint = "#ffffff",
+    wear = 0,
+    wearColor = "#84735c",
+    antiTile = 0,
+  }: { amount?: number; bleach?: number; roughness?: number; tint?: string; wear?: number; wearColor?: string; antiTile?: number } = {},
 ) {
+  const f = (v: number) => v.toFixed(3);
+  const lin = (hex: string) => new THREE.Color(hex); // THREE.Color stores linear values
+  const t = lin(tint);
+  const wc = lin(wearColor);
+  const v3 = (c: THREE.Color) => `vec3( ${f(c.r)}, ${f(c.g)}, ${f(c.b)} )`;
   // The scale depends on the map's tile size (procedural vs photo), so keep
   // the uniform object and update it whenever maps are applied.
   const scaleUniform = { value: 1 / macroTile };
@@ -184,7 +203,6 @@ export function installMacroVariation(
   // Chain with any hook already installed (e.g. normal anti-aliasing on walls).
   const previous = material.onBeforeCompile;
   const previousKey = material.customProgramCacheKey.bind(material);
-  const f = (v: number) => v.toFixed(3);
   material.onBeforeCompile = (shader, renderer) => {
     previous.call(material, shader, renderer);
     shader.uniforms.uMacro = { value: macro };
@@ -196,10 +214,40 @@ export function installMacroVariation(
         /* glsl */ `#include <map_fragment>
 #ifdef USE_MAP
 vec4 macroSample = texture2D( uMacro, vMapUv * uMacroScale );
+${
+  antiTile > 0
+    ? `{
+  // Second lookup, turned ~37° and scaled by 0.61, blended by a slow noise:
+  // the two repeats don't line up, so the tile pattern breaks up.
+  vec2 uv2 = mat2( 0.799, -0.602, 0.602, 0.799 ) * vMapUv * 0.61 + vec2( 0.31, 0.77 );
+  vec3 second = texture2D( map, uv2 ).rgb;
+  float k = ${f(antiTile)} * ( 0.6 + 0.8 * macroSample.r );
+  diffuseColor.rgb = diffuseColor.rgb / max( sampledDiffuseColor.rgb, vec3( 0.02 ) ) * mix( sampledDiffuseColor.rgb, second, k );
+}`
+    : ""
+}
 {
   diffuseColor.rgb *= mix( 1.0 - ${f(amount)}, 1.0 + ${f(amount * 0.8)}, macroSample.r );
   // Sun-bleached, drier patches.
   diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.16, 1.04, 0.72 ), smoothstep( 0.55, 0.9, macroSample.g ) * ${f(bleach)} );
+  diffuseColor.rgb *= ${v3(t)};
+}
+float macroWear = 0.0;
+${
+  wear > 0
+    ? `{
+  // Bare earth where a second, smaller-scale lookup of the noise peaks; the
+  // detail map's brightness keeps some texture in it.
+  vec4 w2 = texture2D( uMacro, vMapUv * uMacroScale * 9.0 + vec2( 0.37, 0.61 ) );
+  float n = w2.r * 0.7 + macroSample.g * 0.3;
+  float t = ${f(0.66 - wear * 0.08)};
+  macroWear = smoothstep( t, t + 0.1, n );
+  float detail = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) );
+  vec3 earth = ${v3(wc)} * ( 0.72 + 2.2 * detail ) * ( 0.9 + 0.2 * w2.g );
+  // Thin grass at the edges of the patches.
+  diffuseColor.rgb = mix( diffuseColor.rgb, earth, macroWear * 0.92 );
+}`
+    : ""
 }
 #endif`,
       )
@@ -207,11 +255,11 @@ vec4 macroSample = texture2D( uMacro, vMapUv * uMacroScale );
         "#include <roughnessmap_fragment>",
         /* glsl */ `#include <roughnessmap_fragment>
 #ifdef USE_MAP
-roughnessFactor = clamp( roughnessFactor + ( macroSample.g - 0.5 ) * ${f(roughness)}, 0.04, 1.0 );
+roughnessFactor = clamp( roughnessFactor + ( macroSample.g - 0.5 ) * ${f(roughness)} + macroWear * 0.04, 0.04, 1.0 );
 #endif`,
       );
   };
-  material.customProgramCacheKey = () => `${previousKey()}|macro-${f(amount)}-${f(bleach)}-${f(roughness)}`;
+  material.customProgramCacheKey = () => `${previousKey()}|macro-${f(amount)}-${f(bleach)}-${f(roughness)}-${tint}-${f(wear)}-${wearColor}-${f(antiTile)}`;
 }
 
 /** Two-channel periodic noise used by installMacroVariation. */

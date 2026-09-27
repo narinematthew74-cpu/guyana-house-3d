@@ -11,6 +11,8 @@ import {
   siteFrontBearing,
   sitePlacement,
   validateProjectModel,
+  GROUND_FINISHES,
+  type GroundFinish,
 } from "@/lib/projectModel";
 import {
   type HousePlacement,
@@ -65,6 +67,7 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const frontBearing = siteFrontBearing(project.site);
   const [mode, setMode] = useState<ViewMode>("orbit");
   const [showRoof, setShowRoof] = useState(true);
+  const [showFences, setShowFences] = useState(true);
   // A view setting (like orbit/walk), not part of the saved project.
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("day");
   const lighting = LIGHTING[timeOfDay];
@@ -100,11 +103,20 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
     update({ ...project, yard: { ...(project.yard ?? yardOptions), [key]: value } });
   const setMaterial = (surface: Surface, id: string) =>
     update({ ...project, finishes: { materials: { ...materials, ...(project.finishes?.materials ?? {}), [surface]: id } } });
+  /** Ground treatment and apron are stored on the SiteModel itself. */
+  const setGround = (finish: GroundFinish) => update({ ...project, site: { ...project.site, ground: { ...project.site.ground, finish } } });
+  const setApron = (width: number) => update({ ...project, site: { ...project.site, apron: { ...project.site.apron, width } } });
+  const apronValue = String(project.site.apron.width);
+  const apronChoices = YARD_CHOICES.apron.some((c) => c.id === apronValue)
+    ? YARD_CHOICES.apron
+    : [...YARD_CHOICES.apron, { id: apronValue, label: `${project.site.apron.width} m (from file)` }];
+  const savedGround = project.site.ground?.finish;
+  const groundValue: GroundFinish = savedGround && GROUND_FINISHES.includes(savedGround) ? savedGround : "grass";
   const setSurroundings = (surroundings: Surroundings | null) => update({ ...project, site: { ...project.site, surroundings } });
   // Bumped whenever geometry changes, so the static shadow map refreshes.
   const geometryVersion = useMemo(
-    () => JSON.stringify([showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings?.retrievedAt ?? null, timeOfDay]),
-    [showRoof, yardOptions, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings, timeOfDay],
+    () => JSON.stringify([showRoof, showFences, yardOptions, project.site.apron.width, groundValue, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings?.retrievedAt ?? null, timeOfDay]),
+    [showRoof, showFences, yardOptions, project.site.apron.width, groundValue, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings, timeOfDay],
   );
 
   const errors = useMemo(() => validateProjectModel(project), [project]);
@@ -216,6 +228,15 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
             />
             Show roof
           </label>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={showFences}
+              onChange={(e) => setShowFences(e.target.checked)}
+              data-testid="toggle-fences"
+            />
+            Show fences
+          </label>
           <p className={styles.hint}>
             {showRoof
               ? "Hide the roof for an open plan view with room labels."
@@ -259,14 +280,22 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
           ) : (
             <YardSelect label="Lot" id="yard-lot" value={yardOptions.lot} choices={YARD_CHOICES.lot} onChange={(v) => setYard("lot", v)} />
           )}
+          <YardSelect label="Ground" id="yard-ground" value={groundValue} choices={YARD_CHOICES.ground} onChange={setGround} />
+
+          <h3 className={styles.subheading}>Fencing</h3>
           <YardSelect label="Front fence" id="yard-front-fence" value={yardOptions.frontFence} choices={YARD_CHOICES.fence} onChange={(v) => setYard("frontFence", v)} />
           <YardSelect label="Side & back fence" id="yard-boundary-fence" value={yardOptions.boundaryFence} choices={YARD_CHOICES.fence} onChange={(v) => setYard("boundaryFence", v)} />
+          <YardSelect label="Chain-link height" id="yard-fence-height" value={yardOptions.fenceHeight} choices={YARD_CHOICES.fenceHeight} onChange={(v) => setYard("fenceHeight", v)} />
           <YardSelect label="Driveway gate" id="yard-gate" value={yardOptions.gate} choices={YARD_CHOICES.gate} onChange={(v) => setYard("gate", v)} />
           <div className={styles.pair}>
             <YardSelect label="Wall paint" id="yard-wall-color" value={yardOptions.wallColor} choices={YARD_CHOICES.wallColor} onChange={(v) => setYard("wallColor", v)} />
             <YardSelect label="Steel paint" id="yard-steel-color" value={yardOptions.steelColor} choices={YARD_CHOICES.steelColor} onChange={(v) => setYard("steelColor", v)} />
           </div>
           <YardSelect label="Street drain" id="yard-drain" value={yardOptions.drain} choices={YARD_CHOICES.drain} onChange={(v) => setYard("drain", v)} />
+
+          <h3 className={styles.subheading}>Concrete &amp; paths</h3>
+          <YardSelect label="Apron round the house" id="yard-apron" value={apronValue} choices={apronChoices} onChange={(v) => setApron(Number(v))} />
+          <YardSelect label="Yard slab" id="yard-slab" value={yardOptions.yardSlab} choices={YARD_CHOICES.yardSlab} onChange={(v) => setYard("yardSlab", v)} />
           <YardSelect
             label="Driveway"
             id="yard-driveway"
@@ -275,6 +304,15 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
             onChange={(v) => setYard("driveway", v)}
           />
           <YardSelect label="Paths" id="yard-paths" value={yardOptions.paths} choices={YARD_CHOICES.surface} onChange={(v) => setYard("paths", v)} />
+          <YardSelect label="Path width" id="yard-path-width" value={yardOptions.pathWidth} choices={YARD_CHOICES.pathWidth} onChange={(v) => setYard("pathWidth", v)} />
+          <YardSelect label="Side path" id="yard-side-path" value={yardOptions.sidePath} choices={YARD_CHOICES.sidePath} onChange={(v) => setYard("sidePath", v)} />
+          {site.yardNotes?.length ? (
+            <ul className={`${styles.hint} ${styles.notes}`} data-testid="yard-notes">
+              {site.yardNotes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          ) : null}
         </section>
 
         <section>
@@ -310,7 +348,7 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
         >
           <Lighting model={model} lot={site.lot.polygon} placement={placement} frontBearing={frontBearing} timeOfDay={timeOfDay} />
           <StaticShadows version={geometryVersion} />
-          <SiteScene site={site} house={model} placement={placement} terrain={terrain} />
+          <SiteScene site={site} house={model} placement={placement} terrain={terrain} showFences={showFences} />
           {showSurroundings && project.site.surroundings && (
             <SurroundingsScene surroundings={project.site.surroundings} groundLevel={site.groundLevel} terrain={terrain} />
           )}

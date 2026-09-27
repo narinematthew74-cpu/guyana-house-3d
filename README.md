@@ -7,8 +7,8 @@ Turn floor plans into an interactive 3D house you can orbit and walk through in 
 ### What works today
 
 - A 3D viewer (orbit + walk mode) for the project's house, with a large catalogue of materials based on what is
-  sold in Guyana, and yard presets (fences, gates, drain, driveway, paths). New projects start from a built-in
-  sample house.
+  sold in Guyana, and yard & site tools: ground treatment, fences (including chain-link on concrete posts),
+  gates, drain, driveway, concrete apron and yard slabs, and paths. New projects start from a built-in sample house.
 - **Import floor plan (SVG)**: walls, doors, windows, rooms and dimensions are read from an SVG whose layers or
   groups name them. The importer uses fixed rules; it never guesses. The scale comes from the file or its
   dimensions, or you calibrate it. You review the result before it replaces the house. Details:
@@ -233,6 +233,47 @@ parameters are swapped.
   - Night adds up to 6 room lamps and 2 door lamps, all without shadows. Measured with software rendering, day runs
     at the same frame rate as before and night about 28 % slower. A graphics card should show much less
     difference; this hasn't been measured.
+
+## Yard & site tools (after the Day / Night upgrade)
+
+Everything is in the 3D view's side panel → *Yard*, and every choice is saved with the project.
+
+- **Ground inside the lot:**
+  - Three choices: **kept lawn**, **worn grass** (bare, trodden earth patches) or **white sand**.
+  - Outside the lot, the ground is always a darker, rougher verge, so the lot line reads clearly.
+  - Concrete and ground textures get a second, turned lookup plus a large-scale variation, so their small texture
+    tiles no longer repeat visibly.
+  - Stored as `site.ground.finish`.
+- **Fencing:**
+  - **Chain-link on concrete posts**, the most common boundary fence locally, is the new default for the sides and
+    back. It has:
+    - precast concrete posts about 2.7 m apart;
+    - heavier straining posts with raking struts at the corners and beside gates;
+    - a low concrete kerb along the bottom;
+    - galvanised chain-link tied to three line wires.
+  - **Chain-link height**: 4, 5 or 6 ft. 5 ft is the same height as before.
+  - **Show fences** (*View*) hides fences and gates without changing the project. With fences hidden, the lot
+    corners show concrete boundary marks and the lot line gets a low edging.
+- **Concrete & paths:**
+  - **Apron round the house**: none, 0.6, 0.9 or 1.2 m. Stored as `site.apron.width`.
+  - **Yard slab**: the front yard concreted up to the house apron, a 3 m slab behind the house, or both. Slabs are
+    clipped to the lot, stop 0.2 m short of the lot line, and never overlap the house.
+  - **Path width**: as drawn, or 0.9, 1.2 or 1.5 m.
+  - **Side path**: a path from the front path round the house to the back, on the left or right as seen from the
+    street.
+  - Paved surfaces are drawn as slabs with a visible concrete edge, not as flat decals.
+  - Anything that doesn't fit the lot is left out, and the panel says so.
+- **How it's stored:**
+  - Ground and apron are plain SiteModel fields.
+  - The other choices are yard options (`fenceHeight`, `yardSlab`, `pathWidth`, `sidePath`) that
+    `applyYardOptions` turns into SiteModel `fences`, `pavements` (`slab-front`, `slab-back`) and `walkways`. That
+    way they always refit when the house or lot moves.
+- **Older project files** load unchanged:
+  - The new options are simply missing and take defaults that match the old look.
+  - A saved fence choice is kept.
+  - Only projects with no saved yard choices at all pick up the new concrete-post default.
+- **Performance:** measured with software rendering, the frame rate is the same as before (the lot is cut out of
+  the verge rather than drawn on top of it).
 
 ## What's in Milestone 8 (deterministic SVG floor-plan import)
 
@@ -495,12 +536,12 @@ the street frontage facing −z. The house is placed in it by `housePlacement` (
 | `site.lot.polygon`     | Lot boundary (property line); the buildable area |
 | `site.lot.holes`       | Optional. Excluded areas inside the lot (the house may not overlap or touch them) |
 | `site.lot.otherParts`  | Optional. Other parts of a multi-part parcel (shown, never buildable) |
-| `site.ground.finish`   | Open-ground finish (`grass` for now) |
+| `site.ground.finish`   | Ground inside the lot: `grass`, `worn-grass` or `white-sand` |
 | `site.apron.width`     | Concrete apron around the house, in meters (0 = none) |
 | `site.walkways[]`      | Concrete paths: centreline `points`, `width` |
 | `site.groundLevel`     | Ground height relative to the house floor (e.g. −0.15) |
-| `site.pavements[]`     | Paved areas (driveway): `polygon`, `finish` (`concrete` or a paver id) |
-| `site.fences[]`        | Fence runs: `style`, `points`, `height`, `color`, optional `accentColor` (grill on block-grill) |
+| `site.pavements[]`     | Paved areas (driveway, yard slabs `slab-front` / `slab-back`): `polygon`, `finish` (`concrete` or a paver id) |
+| `site.fences[]`        | Fence runs: `style` (`chain-link`, `chain-link-concrete`, `block-wall`, `block-grill`, `steel-grill`, `zinc-sheet`, `wood-paling`), `points`, `height`, `color`, optional `accentColor` (grill on block-grill) |
 | `site.gates[]`         | Gates in a fence: `style`, `fenceId`, `offset` along the fence, `width`, `color` |
 | `site.drain`           | Street drain: `kind` (`concrete`/`earth`), `line`, `width`, `depth`, `bridges[]` |
 | `site.street`          | Road beyond the drain: `width` |

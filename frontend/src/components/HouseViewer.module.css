@@ -158,8 +158,18 @@
 
 .pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
+}
+
+.pair select {
+  min-width: 0;
+  width: 100%;
+}
+
+.notes {
+  margin: 0 0 10px;
+  padding-left: 16px;
 }
 
 /* ---- Site section (Milestone 5) ---- */

@@ -4,6 +4,9 @@
  *
  * Fences follow what is built in Guyana:
  *  - chain-link: 48 mm galvanized pipe posts ~2.5 m apart, top rail, mesh
+ *  - chain-link-concrete: precast concrete posts (~125 mm, heavier straining
+ *    posts with raking struts at ends and corners) ~2.7 m apart on a low
+ *    concrete kerb, mesh tied to three galvanized line wires
  *  - block-wall: 6" block wall, plastered (~170 mm), pillars every ~3 m, caps
  *  - block-grill: ~0.75 m block wall with steel bar "grill" panels above
  *  - steel-grill: square posts with vertical bars and rails
@@ -31,6 +34,8 @@ export interface YardBox {
   /** [along, height, across] */
   size: Vec3;
   rotationY: number;
+  /** Tilt about the box's own across axis (raking struts); 0 when absent. */
+  tilt?: number;
   /** Small repeated parts (bars, posts, palings) are drawn instanced. */
   instanced: boolean;
 }
@@ -53,6 +58,24 @@ export interface YardGeometry {
 
 // Dimensions (m).
 const CHAIN = { post: 0.048, spacing: 2.5, rail: 0.032 };
+/** Chain-link on precast concrete posts (m). */
+export const CONCRETE_CHAIN = {
+  post: 0.125,
+  /** Straining posts at ends, corners and gates. */
+  endPost: 0.15,
+  spacing: 2.7,
+  /** Post tops stand this far above the mesh. */
+  postAbove: 0.12,
+  kerbWidth: 0.15,
+  kerbHeight: 0.15,
+  wire: 0.005,
+  strut: 0.1,
+  /** Struts meet the post at this fraction of the height and land this far along the fence. */
+  strutAt: 0.62,
+  strutReach: 1.1,
+};
+/** Concrete boundary marks ("paals") at the lot corners (m). */
+export const LOT_MARKER = { size: 0.1, above: 0.12 };
 const BLOCK = { thickness: 0.17, pillar: 0.3, spacing: 3.0, capOver: 0.03, capH: 0.05, lowWall: 0.75 };
 const GRILL = { bar: 0.016, barSpacing: 0.12, rail: 0.04, post: 0.06, spacing: 2.4 };
 const TIMBER = { post: 0.1, spacing: 2.4, railH: 0.1, railT: 0.05, pale: 0.1, paleT: 0.02, paleGap: 0.03 };
@@ -147,6 +170,50 @@ export function buildFence(run: FenceRun, gates: Gate[], groundY: number): YardG
           panels.push({ material: "chain-mesh", start: at(s, u0), end: at(s, u1), bottom: g0 + 0.05, top: g0 + h - 0.02, offset: 0.03 });
           break;
         }
+        case "chain-link-concrete": {
+          const C = CONCRETE_CHAIN;
+          // Gate edges get their straining post just beside the opening;
+          // corners and the ends of the run have it centred on the point.
+          const atGate0 = u0 > 1e-6;
+          const atGate1 = u1 < s.length - 1e-6;
+          // Kerb, slightly sunk into the ground; closes the corner at joints.
+          const k0 = u0 - (atGate0 ? 0 : C.kerbWidth / 2);
+          const k1 = u1 + (atGate1 ? 0 : C.kerbWidth / 2);
+          box(s, "concrete", (k0 + k1) / 2, (C.kerbHeight - 0.03) / 2, [k1 - k0, C.kerbHeight + 0.03, C.kerbWidth], false);
+          const posts = spacedPositions(u0, u1, C.spacing);
+          const postH = h + C.postAbove;
+          posts.forEach((u, i) => {
+            const end = i === 0 || i === posts.length - 1;
+            const w = end ? C.endPost : C.post;
+            const uu = i === 0 && atGate0 ? u + w / 2 : i === posts.length - 1 && atGate1 ? u - w / 2 : u;
+            box(s, "concrete", uu, postH / 2, [w, postH, w], true);
+            if (end && len > C.strutReach + 0.5) {
+              // Raking strut from the straining post down to the kerb.
+              const dir = i === 0 ? 1 : -1;
+              const rise = h * C.strutAt - C.kerbHeight;
+              const run = C.strutReach;
+              const L = Math.hypot(rise, run);
+              const tilt = Math.atan2(rise, run) * -dir;
+              const cu = uu + dir * (w / 2 + run / 2);
+              const [x, z] = at(s, cu);
+              boxes.push({
+                material: "concrete",
+                center: [x, g0 + C.kerbHeight + rise / 2, z],
+                size: [L, C.strut, C.strut * 0.8],
+                rotationY: s.rotationY,
+                tilt,
+                instanced: true,
+              });
+            }
+          });
+          const meshBottom = C.kerbHeight + 0.02;
+          // Line wires: bottom, middle and top.
+          for (const y of [meshBottom + 0.03, (meshBottom + h) / 2, h - 0.02]) {
+            box(s, "galv", mid, y, [len, C.wire, C.wire], true, undefined, C.post / 2 + 0.012);
+          }
+          panels.push({ material: "chain-mesh", start: at(s, u0), end: at(s, u1), bottom: g0 + meshBottom, top: g0 + h, offset: C.post / 2 + 0.01 });
+          break;
+        }
         case "block-wall":
         case "block-grill": {
           const wallH = run.style === "block-wall" ? h : BLOCK.lowWall;
@@ -238,8 +305,8 @@ export function buildGate(gate: Gate, run: FenceRun, groundY: number): YardBox[]
     out.push({ material, color, center: [x, groundY + y, z], size, rotationY: s.rotationY, instanced });
   };
 
-  // Gate pillars / posts.
-  for (const [uu, side] of [
+  // Gate pillars / posts (a concrete-post fence already has straining posts there).
+  for (const [uu, side] of run.style === "chain-link-concrete" ? [] : [
     [a, -1],
     [b, 1],
   ] as const) {
@@ -371,14 +438,42 @@ export function buildDrain(drain: FrontDrain, groundY: number): DrainGeometry {
   };
 }
 
-/** Everything yard-related for a site, ready to render. */
-export function buildYard(site: SiteModel): YardGeometry & { drain: DrainGeometry | null } {
+/**
+ * Concrete boundary marks at the lot corners, standing a little proud of the
+ * ground (drawn when no fence marks the lot line).
+ */
+export function lotMarkers(lot: Vec2[], groundY: number): YardBox[] {
+  const { size, above } = LOT_MARKER;
+  const buried = 0.1;
+  return lot.map(([x, z], i) => {
+    const prev = lot[(i + lot.length - 1) % lot.length];
+    const next = lot[(i + 1) % lot.length];
+    // Square to the lot edge leaving this corner.
+    const dir = Math.hypot(next[0] - x, next[1] - z) > 1e-6 ? next : prev;
+    return {
+      material: "concrete" as const,
+      center: [x, groundY + (above - buried) / 2, z] as Vec3,
+      size: [size, above + buried, size] as Vec3,
+      rotationY: yaw(dir[0] - x, dir[1] - z),
+      instanced: true,
+    };
+  });
+}
+
+/**
+ * Everything yard-related for a site, ready to render. With `showFences`
+ * off, fences and gates are left out (a view setting; the SiteModel keeps
+ * them) and the lot corners get boundary marks instead.
+ */
+export function buildYard(site: SiteModel, { showFences = true }: { showFences?: boolean } = {}): YardGeometry & { drain: DrainGeometry | null } {
   const boxes: YardBox[] = [];
   const panels: YardPanel[] = [];
-  for (const run of site.fences ?? []) {
+  const fences = showFences ? (site.fences ?? []) : [];
+  for (const run of fences) {
     const g = buildFence(run, site.gates ?? [], site.groundLevel);
     boxes.push(...g.boxes);
     panels.push(...g.panels);
   }
+  if (!fences.length) boxes.push(...lotMarkers(site.lot.polygon, site.groundLevel));
   return { boxes, panels, drain: site.drain ? buildDrain(site.drain, site.groundLevel) : null };
 }

@@ -64,8 +64,8 @@ export interface SiteModel {
     /** Holes (excluded areas) in the lot; the house may not overlap or touch them. */
     holes?: Vec2[][];
   };
-  /** Finish of the open ground inside the lot. */
-  ground: { finish: "grass" };
+  /** Finish of the open ground inside the lot (outside it is always rough verge grass). */
+  ground: { finish: GroundFinish };
   /** Concrete apron (drip strip) poured around the house footprint. 0 = none. */
   apron: { width: number };
   walkways: Walkway[];
@@ -101,6 +101,16 @@ export interface SiteModel {
   /** Neighbouring buildings and roads (context only), e.g. from OpenStreetMap. */
   surroundings?: Surroundings | null;
 }
+
+/**
+ * Ground treatment inside the lot:
+ *  - grass: a kept lawn
+ *  - worn-grass: lawn with bare, trodden earth patches
+ *  - white-sand: white sand fill (common in yards on the white-sand belt)
+ */
+export type GroundFinish = "grass" | "worn-grass" | "white-sand";
+
+export const GROUND_FINISHES: readonly GroundFinish[] = ["grass", "worn-grass", "white-sand"];
 
 /** The site's house placement, or identity. */
 export function sitePlacement(site: SiteModel): HousePlacement {
@@ -144,13 +154,15 @@ export interface Pavement {
 /**
  * Fence styles common in Guyana:
  *  - chain-link: galvanized chain-link mesh (5 ft, 12.5 gauge) on pipe posts
+ *  - chain-link-concrete: the same mesh on precast concrete posts with a low
+ *    concrete kerb (the most common boundary fence locally)
  *  - block-wall: plastered and painted concrete block wall with pillars
  *  - block-grill: low block wall with steel "grill" panels above
  *  - steel-grill: steel bar fence on square posts
  *  - zinc-sheet: corrugated zinc sheets on wooden posts and rails
  *  - wood-paling: vertical wooden palings on posts and rails
  */
-export type FenceStyle = "chain-link" | "block-wall" | "block-grill" | "steel-grill" | "zinc-sheet" | "wood-paling";
+export type FenceStyle = "chain-link" | "chain-link-concrete" | "block-wall" | "block-grill" | "steel-grill" | "zinc-sheet" | "wood-paling";
 
 export interface FenceRun {
   id: string;
@@ -209,7 +221,7 @@ export function validateSiteModel(site: SiteModel, house?: HouseModel): string[]
   const errors: string[] = [];
   const lotErrors = lotGeometryIssues(site.lot);
   errors.push(...lotErrors);
-  if (!(site.apron.width >= 0)) errors.push("site.apron.width must be >= 0");
+  if (!(site.apron.width >= 0 && site.apron.width <= 3)) errors.push("site.apron.width must be between 0 and 3 m");
   if (!(site.groundLevel <= 0)) errors.push("site.groundLevel must be at or below the floor (<= 0)");
 
   const ids = new Set<string>();

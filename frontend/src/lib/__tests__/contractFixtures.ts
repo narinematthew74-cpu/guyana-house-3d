@@ -86,6 +86,10 @@ export const fullProjectDocument = {
       drain: "concrete",
       driveway: "pavers-brick-grey",
       paths: "concrete",
+      fenceHeight: "6ft",
+      yardSlab: "front-back",
+      pathWidth: "0.9",
+      sidePath: "left",
     },
     site: {
       lot: {
@@ -100,6 +104,7 @@ export const fullProjectDocument = {
       pavements: [{ id: "pave-1", polygon: [[9, -8], [12, -8], [12, -2], [9, -2]], finish: "pavers-slab-grey" }],
       fences: [
         { id: "fence-front", style: "block-grill", points: [[-6, -8], [14, -8]], height: 1.5, color: "#e8e2d6", accentColor: "#2b2b2b" },
+        { id: "fence-boundary", style: "chain-link-concrete", points: [[14, -8], [14, 20], [-6, 20], [-6, -8]], height: 1.9, color: "#2b2b2b" },
       ],
       gates: [{ id: "gate-1", style: "grill-sliding", fenceId: "fence-front", offset: 16, width: 3, color: "#2b2b2b" }],
       drain: { kind: "concrete", line: [[-6, -8.6], [14, -8.6]], width: 0.6, depth: 0.5, bridges: [{ id: "b-1", offset: 16, width: 3.2 }] },
@@ -185,7 +190,7 @@ export const altProjectDocument = {
     yard: null,
     site: {
       lot: { polygon: [[-6, -8], [14, -8], [14, 20], [-6, 20]] },
-      ground: { finish: "grass" },
+      ground: { finish: "white-sand" },
       apron: { width: 0 },
       walkways: [],
       groundLevel: 0,

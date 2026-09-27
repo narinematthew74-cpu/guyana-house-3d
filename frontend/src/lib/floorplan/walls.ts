@@ -260,9 +260,26 @@ function pairFaces(faces: Edge[]): { paired: DetectedWall[]; unpaired: number } 
       .sort((a, b) => a.lo - b.lo);
     return { ...g, spans };
   });
-  // Lines of each angle cluster, sorted by offset (they already are, per cluster).
+  // Lines of each angle cluster, in ascending offset (collinearGroups emits
+  // them in that order), so the lines within reach of one can be found by
+  // binary search instead of scanning the whole cluster.
   const byCluster = new Map<number, typeof lines>();
-  for (const L of lines) byCluster.set(L.cluster, [...(byCluster.get(L.cluster) ?? []), L]);
+  for (const L of lines) {
+    const list = byCluster.get(L.cluster);
+    if (list) list.push(L);
+    else byCluster.set(L.cluster, [L]);
+  }
+  const reach = R.maxThickness + R.tol;
+  const firstAtOrAbove = (list: typeof lines, v: number) => {
+    let lo = 0;
+    let hi = list.length;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (list[m].offset < v) lo = m + 1;
+      else hi = m;
+    }
+    return lo;
+  };
   const used = new Set<number>();
   const paired: DetectedWall[] = [];
   const order = faces.map((e, i) => ({ i, l: dist(e.a, e.b) })).sort((a, b) => b.l - a.l || a.i - b.i);
@@ -279,8 +296,11 @@ function pairFaces(faces: Edge[]): { paired: DetectedWall[]; unpaired: number } 
     if (used.has(i)) continue;
     const L = lineOf.get(i)!;
     const me = spanOf.get(i)!;
-    const opposite = (byCluster.get(L.cluster) ?? [])
-      .filter((O) => O !== L && Math.abs(O.offset - L.offset) <= R.maxThickness + R.tol)
+    const cluster = byCluster.get(L.cluster) ?? [];
+    // A small margin on the search window; the exact test is the filter below.
+    const near = cluster.slice(firstAtOrAbove(cluster, L.offset - reach - 1e-9), firstAtOrAbove(cluster, L.offset + reach + 1e-9) + 1);
+    const opposite = near
+      .filter((O) => O !== L && Math.abs(O.offset - L.offset) <= reach)
       .map((O) => ({ O, sep: Math.abs(O.offset - L.offset) }))
       .filter(({ sep }) => sep >= R.minThickness - R.tol && sep <= R.maxThickness + R.tol)
       .sort((a, b) => a.sep - b.sep || a.O.offset - b.O.offset);
@@ -328,12 +348,15 @@ export function snapJunctions(walls: DetectedWall[]): DetectedWall[] {
     const r = w.thickness / 2 + R.tol;
     return { x0: Math.min(w.start[0], w.end[0]) - r, x1: Math.max(w.start[0], w.end[0]) + r, z0: Math.min(w.start[1], w.end[1]) - r, z1: Math.max(w.start[1], w.end[1]) + r };
   });
+  // Uniform grid over the boxes so each end only tests walls near it. The
+  // candidates are visited in index order, exactly as a full scan would.
+  const grid = boxGrid(boxes);
   for (let i = 0; i < out.length; i++) {
     for (const endKey of ["start", "end"] as const) {
       const w = out[i];
       const e = w[endKey];
       let best: { x: Vec2; d: number } | null = null;
-      for (let j = 0; j < out.length; j++) {
+      for (const j of grid.near(e)) {
         if (j === i) continue;
         const bx = boxes[j];
         if (e[0] < bx.x0 || e[0] > bx.x1 || e[1] < bx.z0 || e[1] > bx.z1) continue;
@@ -357,6 +380,33 @@ export function snapJunctions(walls: DetectedWall[]): DetectedWall[] {
     }
   }
   return out;
+}
+
+/**
+ * Buckets boxes into a uniform grid; `near(p)` returns, in ascending order,
+ * the indices of every box whose cell range covers p's cell (a superset of
+ * the boxes containing p). Falls back to all boxes for tiny inputs.
+ */
+function boxGrid(boxes: { x0: number; x1: number; z0: number; z1: number }[]): { near: (p: Vec2) => number[] } {
+  const all = boxes.map((_, i) => i);
+  if (boxes.length < 64) return { near: () => all };
+  const x0 = Math.min(...boxes.map((b) => b.x0));
+  const z0 = Math.min(...boxes.map((b) => b.z0));
+  const x1 = Math.max(...boxes.map((b) => b.x1));
+  const z1 = Math.max(...boxes.map((b) => b.z1));
+  const n = Math.max(1, Math.min(256, Math.round(Math.sqrt(boxes.length))));
+  const cw = Math.max((x1 - x0) / n, 1e-9);
+  const ch = Math.max((z1 - z0) / n, 1e-9);
+  const cx = (x: number) => Math.min(n - 1, Math.max(0, Math.floor((x - x0) / cw)));
+  const cz = (z: number) => Math.min(n - 1, Math.max(0, Math.floor((z - z0) / ch)));
+  const cells: number[][] = Array.from({ length: n * n }, () => []);
+  boxes.forEach((b, i) => {
+    for (let gz = cz(b.z0); gz <= cz(b.z1); gz++) for (let gx = cx(b.x0); gx <= cx(b.x1); gx++) cells[gz * n + gx].push(i);
+  });
+  // Points outside the grid can't be inside any box.
+  return {
+    near: ([x, z]) => (x < x0 || x > x1 || z < z0 || z > z1 ? [] : cells[cz(z) * n + cx(x)]),
+  };
 }
 
 /** Deterministic order: by start (x, then z), then end. */

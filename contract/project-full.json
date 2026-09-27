@@ -152,7 +152,11 @@
       "steelColor": "#2b2b2b",
       "drain": "concrete",
       "driveway": "pavers-brick-grey",
-      "paths": "concrete"
+      "paths": "concrete",
+      "fenceHeight": "6ft",
+      "yardSlab": "front-back",
+      "pathWidth": "0.9",
+      "sidePath": "left"
     },
     "site": {
       "lot": {
@@ -280,6 +284,30 @@
           "height": 1.5,
           "color": "#e8e2d6",
           "accentColor": "#2b2b2b"
+        },
+        {
+          "id": "fence-boundary",
+          "style": "chain-link-concrete",
+          "points": [
+            [
+              14,
+              -8
+            ],
+            [
+              14,
+              20
+            ],
+            [
+              -6,
+              20
+            ],
+            [
+              -6,
+              -8
+            ]
+          ],
+          "height": 1.9,
+          "color": "#2b2b2b"
         }
       ],
       "gates": [

@@ -100,7 +100,7 @@ class Lot(BaseModel):
 
 
 class Ground(BaseModel):
-    finish: Literal["grass"]
+    finish: Literal["grass", "worn-grass", "white-sand"]
 
 
 class Apron(BaseModel):
@@ -134,7 +134,7 @@ class Pavement(BaseModel):
 
 class FenceRun(BaseModel):
     id: str
-    style: Literal["chain-link", "block-wall", "block-grill", "steel-grill", "zinc-sheet", "wood-paling"]
+    style: Literal["chain-link", "chain-link-concrete", "block-wall", "block-grill", "steel-grill", "zinc-sheet", "wood-paling"]
     points: list[Vec2] = Field(min_length=2)
     height: float = Field(gt=0, le=4)
     color: str
@@ -437,6 +437,11 @@ class YardOptions(BaseModel):
     drain: str
     driveway: str
     paths: str
+    # Added with the yard & site tools; older files omit them (defaults apply).
+    fenceHeight: Optional[str] = None
+    yardSlab: Optional[str] = None
+    pathWidth: Optional[str] = None
+    sidePath: Optional[str] = None
 
 
 class ProjectFile(BaseModel):

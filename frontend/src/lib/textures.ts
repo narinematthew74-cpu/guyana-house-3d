@@ -51,6 +51,7 @@ export type Finish =
       polished?: boolean;
     }
   | { kind: "grass" }
+  | { kind: "sand" }
   | {
       kind: "tile";
       /** Tile size in meters: 0.6 for 60×60 cm, or [0.2, 1.2] for a 20×120 cm plank. */
@@ -114,6 +115,8 @@ export function generateTextureSet(
         : polishedConcrete(appearance, size, seed);
     case "grass":
       return grass(appearance, size, seed);
+    case "sand":
+      return sand(appearance, size, seed);
     case "tile":
       return tiles(
         {
@@ -448,6 +451,52 @@ function grass(a: Appearance, size: number, seed: number): TextureSet {
     tileMeters: [tile, tile],
     color,
     normal: heightToNormal(height, w, h, tile / w, tile / h, 0.6),
+    orm,
+  };
+}
+
+function sand(a: Appearance, size: number, seed: number): TextureSet {
+  // White sand fill: fine pale grains, darker mineral specks, a little leaf
+  // litter and a soft trodden unevenness. Tiles every 2 m; the renderer adds
+  // a larger variation on top.
+  const w = size;
+  const h = size;
+  const tile = 2.0;
+  const grains = cellular(w, h, 256, 256, seed + 91); // ~8 mm clusters of grains
+  const fine = fbm(w, h, 256, 256, 2, 0.5, seed + 92);
+  const trodden = fbm(w, h, 6, 6, 4, 0.55, seed + 93);
+  const mottle = fbm(w, h, 3, 3, 4, 0.5, seed + 94);
+  const specks = cellular(w, h, 80, 80, seed + 95);
+  const base = hexToRgb(a.color);
+  const mineral: [number, number, number] = [0.38, 0.35, 0.31];
+  const leaf: [number, number, number] = [0.46, 0.34, 0.2];
+  const height = new Float32Array(w * h);
+  const color = new Uint8Array(w * h * 4);
+  const orm = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const grain = 1 - smoothstep(0.0, 0.7, grains.f1[i]);
+    const shade = 0.93 + grain * grains.cellValue[i] * 0.1 + (fine[i] - 0.5) * 0.12 + (trodden[i] - 0.5) * 0.05;
+    let r = base[0] * (1 + (mottle[i] - 0.5) * 0.05);
+    let g = base[1];
+    let b = base[2] * (1 - (mottle[i] - 0.5) * 0.1);
+    const speck = specks.f1[i] < 0.1 && specks.cellValue[i] > 0.82 ? 0.75 : 0;
+    r = mix(r, mineral[0], speck);
+    g = mix(g, mineral[1], speck);
+    b = mix(b, mineral[2], speck);
+    const litter = specks.f1[i] < 0.28 && specks.cellValue[i] < 0.025 ? 0.85 : 0;
+    r = mix(r, leaf[0], litter);
+    g = mix(g, leaf[1], litter);
+    b = mix(b, leaf[2], litter);
+    writeRgb(color, i, r * shade, g * shade, b * shade);
+    writeOrm(orm, i, a.roughness - grain * 0.06, 0);
+    height[i] = trodden[i] * 0.003 + grain * 0.0008 + litter * 0.001;
+  }
+  return {
+    width: w,
+    height: h,
+    tileMeters: [tile, tile],
+    color,
+    normal: heightToNormal(height, w, h, tile / w, tile / h, 1),
     orm,
   };
 }

@@ -16,20 +16,20 @@ ProjectModel ──► applyYardOptions() ──► SiteScene / HouseScene / Sur
 | Name, id | `project.name`, `project.id` |
 | The house | `project.house` (HouseModel, unchanged format) |
 | Wall / floor / roof finishes | `project.finishes.materials`: **catalogue ids**, never texture data |
-| Yard choices: lot preset, fences, gate, wall & steel paint, drain, driveway, paths | `project.yard` |
-| Lot, apron, walkways, ground level | `project.site` |
+| Yard choices: lot preset, fences, chain-link height, gate, wall & steel paint, drain, driveway, yard slab, paths, path width, side path | `project.yard` |
+| Lot, ground treatment (`ground.finish`), apron width, walkways, ground level | `project.site` |
 | Location (lat/lon), front bearing, demo/official parcel info | `site.location`, `site.orientation`, `site.parcel` |
 | House position and rotation | `site.housePlacement` |
 | Neighbouring buildings and roads (OpenStreetMap, ODbL) | `site.surroundings`, in site-frame metres, with source, date and attribution |
 
-Fences, gates, drain bridges, driveway and path paving are **derived** from `project.yard` plus the site by
+Fences, gates, drain bridges, driveway, yard slabs and path paving are **derived** from `project.yard` plus the site by
 `applyYardOptions()`. Saving the choices rather than the generated geometry keeps a single source of truth, and
 the derivation is deterministic. A test checks that it rebuilds identically after a reload.
 
 **Not saved in the project:**
 
 - **Camera pose.** This is presentation state, stored separately per project (`ViewStateStore`).
-- **Orbit/walk mode, roof toggle and overlay toggles.** These are UI state.
+- **Orbit/walk mode, Day/Night, roof and fence toggles, and overlay toggles.** These are UI state.
 - **Three.js objects.** Never saved.
 - **Texture images.** Never saved; the project refers to materials by catalogue id.
 

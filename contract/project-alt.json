@@ -149,7 +149,7 @@
         ]
       },
       "ground": {
-        "finish": "grass"
+        "finish": "white-sand"
       },
       "apron": {
         "width": 0

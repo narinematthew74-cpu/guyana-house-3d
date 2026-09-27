@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import type { HouseModel, Vec2 } from "@/lib/houseModel";
-import { type SiteModel, type SiteSurface, walkwayQuads } from "@/lib/projectModel";
+import { GROUND_FINISHES, type GroundFinish, type SiteModel, type SiteSurface, walkwayQuads } from "@/lib/projectModel";
 import { exteriorBounds } from "@/lib/geometry";
 import { SLAB_PAD, buildOpeningDetails } from "@/lib/details";
 import { groundAO } from "@/lib/ao";
@@ -23,13 +23,33 @@ import {
   worldAOTexture,
 } from "./surfaceMaterials";
 import { DetailMeshes } from "./HouseScene";
-import { meterBoxGeometry, planPolygonGeometry, trianglesToGeometry } from "./meshUtils";
+import { meterBoxGeometry, planPolygonGeometry, planPolygonSides, trianglesToGeometry } from "./meshUtils";
 
 const GROUND_EXTENT = 400; // m, fades into the haze
 /** With DEM terrain: the level graded pad extends this far around the lot (m). */
 export const SITE_PAD = 6;
 const MACRO_TILE = 60; // m, size of the large-scale grass colour variation
 const EDGING = { width: 0.12, height: 0.06 };
+/**
+ * Top of each paved surface above the ground (m). Slabs show a concrete edge
+ * down to the ground, so they read as poured concrete rather than decals;
+ * the order keeps overlaps clean (driveway over a yard slab, paths over both).
+ */
+const LIFT = { apron: 0.05, slab: 0.045, walkway: 0.06, pavement: 0.065 };
+
+/**
+ * How the lot's ground treatment and the rough verge outside it are drawn:
+ * the same lawn maps, varied in the shader (kept lawn inside, rougher and
+ * darker outside), or white sand. `wear` adds bare trodden earth patches.
+ */
+const GROUND_LOOK: Record<GroundFinish | "verge", { amount: number; bleach: number; roughness: number; tint: string; wear: number; antiTile: number }> = {
+  grass: { amount: 0.14, bleach: 0.32, roughness: 0.08, tint: "#ffffff", wear: 0, antiTile: 0.35 },
+  "worn-grass": { amount: 0.2, bleach: 0.6, roughness: 0.1, tint: "#f6f3e6", wear: 0.85, antiTile: 0.35 },
+  "white-sand": { amount: 0.07, bleach: 0, roughness: 0.04, tint: "#ffffff", wear: 0, antiTile: 0.4 },
+  verge: { amount: 0.26, bleach: 0.7, roughness: 0.12, tint: "#b9c2a4", wear: 0, antiTile: 0 },
+};
+/** Poured concrete (apron, slabs, concrete paths): break up the 2 m texture repeat. */
+const CONCRETE_LOOK = { amount: 0.1, bleach: 0, roughness: 0.06, antiTile: 0.45 };
 
 /**
  * The yard, drawn from the SiteModel: lawn out to the horizon, the street
@@ -43,15 +63,21 @@ export function SiteScene({
   house,
   placement,
   terrain,
+  showFences = true,
 }: {
   site: SiteModel;
   house: HouseModel;
   placement: HousePlacement;
   terrain: TerrainData;
+  /** View setting: hide fences and gates (the SiteModel keeps them). */
+  showFences?: boolean;
 }) {
   const gl = useThree((s) => s.gl);
   const y0 = site.groundLevel;
-  const yard = useMemo(() => buildYard(site), [site]);
+  // An unknown finish (hand-edited file) falls back to the lawn; projectWarnings reports it.
+  const savedFinish = site.ground?.finish;
+  const groundFinish: GroundFinish = savedFinish && GROUND_FINISHES.includes(savedFinish) ? savedFinish : "grass";
+  const yard = useMemo(() => buildYard(site, { showFences }), [site, showFences]);
   const yardBoxes = useMemo(() => [...yard.boxes, ...(yard.drain?.boxes ?? [])], [yard]);
 
   const layout = useMemo(() => {
@@ -66,14 +92,20 @@ export function SiteScene({
     const lotBox = bbox(lot);
     const center: Vec2 = [(lotBox.minX + lotBox.maxX) / 2, (lotBox.minZ + lotBox.maxZ) / 2];
     const h = GROUND_EXTENT / 2;
-    const holes = yard.drain ? [yard.drain.hole] : [];
+    // The lot is cut out of the verge and drawn with its own ground
+    // treatment (sharing its outline, so the seam is watertight).
+    const holes = [...(yard.drain ? [yard.drain.hole] : []), lot];
     const streetTop = streetEdgeZ(site);
     const streetWidth = site.street?.width ?? 0;
-    const surfaces: { finish: SiteSurface; geometry: THREE.BufferGeometry; lift: number }[] = [
-      ...site.walkways.flatMap((w) =>
-        walkwayQuads(w.points, w.width).map((q) => ({ finish: w.finish, geometry: planPolygonGeometry(q), lift: 0.03 })),
-      ),
-      ...(site.pavements ?? []).map((p) => ({ finish: p.finish, geometry: planPolygonGeometry(p.polygon), lift: 0.035 })),
+    const slabOf = (finish: SiteSurface, poly: Vec2[], lift: number) => ({
+      finish,
+      geometry: planPolygonGeometry(poly),
+      sides: planPolygonSides(poly, lift + 0.02),
+      lift,
+    });
+    const surfaces = [
+      ...(site.pavements ?? []).map((p) => slabOf(p.finish, p.polygon, p.id.startsWith("slab-") ? LIFT.slab : LIFT.pavement)),
+      ...site.walkways.flatMap((w) => walkwayQuads(w.points, w.width).map((q) => slabOf(w.finish, q, LIFT.walkway))),
     ];
     // With DEM terrain the lot and its surrounds are a level graded pad; the
     // terrain mesh covers the rest (see terrainMeshData).
@@ -88,18 +120,31 @@ export function SiteScene({
         ? planPolygonGeometry(rect(pad.minX, pad.minZ, pad.maxX, pad.maxZ), holes)
         : planPolygonGeometry(rect(center[0] - h, center[1] - h, center[0] + h, center[1] + h), holes),
       outerGround: dem ? planPolygonGeometry(rect(center[0] - h, center[1] - h, center[0] + h, center[1] + h)) : null,
+      lotGround: planPolygonGeometry(lot),
       apron: aw > 0 ? planPolygonGeometry(apronOuter, [slab]) : null,
+      apronSides: aw > 0 ? planPolygonSides(apronOuter, LIFT.apron + 0.02) : null,
       street:
         streetWidth > 0
           ? planPolygonGeometry(rect(streetX0, streetTop - streetWidth, streetX1, streetTop))
           : null,
       surfaces,
-      // A low concrete edging marks the lot line when there's no fence.
-      edging: (site.fences ?? []).length ? [] : lot.map((p, i) => edgeBox(p, lot[(i + 1) % lot.length])),
+      // A low concrete edging marks the lot line when no fence is shown.
+      edging: showFences && (site.fences ?? []).length ? [] : lot.map((p, i) => edgeBox(p, lot[(i + 1) % lot.length])),
       trench: yard.drain?.trench ? trianglesToGeometry(yard.drain.trench.positions, yard.drain.trench.uvs) : null,
       aoArea: { minX: lotBox.minX - 3, minZ: lotBox.minZ - 3, maxX: lotBox.maxX + 3, maxZ: lotBox.maxZ + 3 },
     };
-  }, [house, site, yard, placement, terrain.kind]);
+  }, [house, site, yard, placement, terrain.kind, showFences]);
+  useEffect(
+    () => () => {
+      for (const g of [layout.ground, layout.outerGround, layout.lotGround, layout.apron, layout.apronSides, layout.street, layout.trench]) g?.dispose();
+      for (const sf of layout.surfaces) {
+        sf.geometry.dispose();
+        sf.sides.dispose();
+      }
+      for (const e of layout.edging) e.geometry.dispose();
+    },
+    [layout],
+  );
 
   const steps = useMemo(() => buildOpeningDetails(house, y0).filter((d) => d.kind === "step"), [house, y0]);
   const ao = useMemo(() => worldAOTexture(groundAO(house, layout.aoArea, 10, placement)), [house, layout, placement]);
@@ -125,30 +170,41 @@ export function SiteScene({
 
   // Textured materials: lawn, concrete, asphalt and one per paving finish.
   const mats = useMemo(() => {
+    // The rough verge outside the lot (also the drain banks and DEM terrain).
     // Double-sided so the sloped banks of an earth drain render from any side.
-    const grass = new THREE.MeshStandardMaterial({ name: "grass", aoMap: ao, side: THREE.DoubleSide });
-    installMacroVariation(grass, macro, MACRO_TILE, { amount: 0.22, bleach: 0.45, roughness: 0.1 });
+    const grass = new THREE.MeshStandardMaterial({ name: "verge-grass", aoMap: ao, side: THREE.DoubleSide });
+    installMacroVariation(grass, macro, MACRO_TILE, GROUND_LOOK.verge);
+    // The lot's own ground treatment.
+    const lot = new THREE.MeshStandardMaterial({ name: `lot-${groundFinish}`, aoMap: ao });
+    installMacroVariation(lot, macro, groundFinish === "white-sand" ? MACRO_TILE / 2 : MACRO_TILE, GROUND_LOOK[groundFinish]);
     const surface = new Map<SiteSurface, THREE.MeshStandardMaterial>();
     for (const id of Object.keys(SITE_SURFACE_PRESETS) as SiteSurface[]) {
-      surface.set(id, new THREE.MeshStandardMaterial({ name: `site-${id}`, aoMap: ao }));
+      const m = new THREE.MeshStandardMaterial({ name: `site-${id}`, aoMap: ao });
+      if (id === "concrete") installMacroVariation(m, macro, MACRO_TILE / 3, CONCRETE_LOOK);
+      surface.set(id, m);
     }
+    const concrete = new THREE.MeshStandardMaterial({ name: "site-concrete", aoMap: ao });
+    installMacroVariation(concrete, macro, MACRO_TILE / 3, CONCRETE_LOOK);
     return {
       grass,
+      lot,
+      lotPreset: groundFinish === "white-sand" ? SITE_PRESETS.sand : SITE_PRESETS.grass,
       surface,
       // Apron shares the concrete look and the ground's baked occlusion.
-      concrete: new THREE.MeshStandardMaterial({ name: "site-concrete", aoMap: ao }),
+      concrete,
       // Boxes (steps, edging, drain, bridges) have face-local UVs: no world AO.
       concreteBox: new THREE.MeshStandardMaterial({ name: "site-concrete-box" }),
       asphalt: new THREE.MeshStandardMaterial({ name: "asphalt" }),
       water: new THREE.MeshStandardMaterial({ name: "drain-water", color: "#34402f", roughness: 0.08, metalness: 0, envMapIntensity: 0.9 }),
       zinc: new THREE.MeshStandardMaterial({ name: "zinc-fence", side: THREE.DoubleSide }),
     };
-  }, [ao, macro]);
+  }, [ao, macro, groundFinish]);
 
   useEffect(() => {
     const anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     const jobs: [THREE.MeshStandardMaterial, MaterialPreset][] = [
       [mats.grass, SITE_PRESETS.grass],
+      [mats.lot, mats.lotPreset],
       [mats.concrete, SITE_PRESETS.concrete],
       [mats.concreteBox, SITE_PRESETS.concrete],
       [mats.asphalt, SITE_PRESETS.asphalt],
@@ -173,16 +229,22 @@ export function SiteScene({
   useEffect(
     () => () => {
       mats.grass.dispose();
+      mats.lot.dispose();
       mats.concrete.dispose();
       mats.concreteBox.dispose();
       mats.asphalt.dispose();
       mats.water.dispose();
       mats.zinc.dispose();
       mats.surface.forEach((m) => m.dispose());
+    },
+    [mats],
+  );
+  useEffect(
+    () => () => {
       ao.dispose();
       macro.dispose();
     },
-    [mats, ao, macro],
+    [ao, macro],
   );
 
   return (
@@ -191,22 +253,22 @@ export function SiteScene({
       {layout.outerGround && (
         <mesh name="site:outer-ground" geometry={layout.outerGround} material={mats.grass} position={[0, outerY, 0]} receiveShadow />
       )}
+      <mesh name={`site:lot-ground:${groundFinish}`} geometry={layout.lotGround} material={mats.lot} position={[0, groundY, 0]} receiveShadow />
       {terrainGeometry && <mesh name="site:terrain" geometry={terrainGeometry} material={mats.grass} receiveShadow castShadow={false} />}
       {layout.street && (
         <mesh name="site:street" geometry={layout.street} material={mats.asphalt} position={[0, y0 + 0.01, 0]} receiveShadow />
       )}
       {layout.apron && (
-        <mesh name="site:apron" geometry={layout.apron} material={mats.concrete} position={[0, y0 + 0.02, 0]} receiveShadow />
+        <mesh name="site:apron" geometry={layout.apron} material={mats.concrete} position={[0, y0 + LIFT.apron, 0]} receiveShadow />
+      )}
+      {layout.apronSides && (
+        <mesh name="site:apron-edge" geometry={layout.apronSides} material={mats.concreteBox} position={[0, y0 + LIFT.apron, 0]} receiveShadow />
       )}
       {layout.surfaces.map((s, i) => (
-        <mesh
-          key={i}
-          name={`site:surface:${s.finish}:${i}`}
-          geometry={s.geometry}
-          material={mats.surface.get(s.finish) ?? mats.concrete}
-          position={[0, y0 + s.lift, 0]}
-          receiveShadow
-        />
+        <group key={i} position={[0, y0 + s.lift, 0]}>
+          <mesh name={`site:surface:${s.finish}:${i}`} geometry={s.geometry} material={mats.surface.get(s.finish) ?? mats.concrete} receiveShadow />
+          <mesh name={`site:surface-edge:${i}`} geometry={s.sides} material={mats.concreteBox} receiveShadow />
+        </group>
       ))}
       {layout.edging.map((e, i) => (
         <mesh
@@ -298,9 +360,10 @@ function YardBoxes({ boxes, concrete }: { boxes: YardBox[]; concrete: THREE.Mate
       const mesh = new THREE.InstancedMesh(unit, materialFor(list[0]), list.length);
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
-      const up = new THREE.Vector3(0, 1, 0);
+      const e = new THREE.Euler();
       list.forEach((b, i) => {
-        q.setFromAxisAngle(up, b.rotationY);
+        // Turn about y, then tilt about the part's own across axis (struts).
+        q.setFromEuler(e.set(0, b.rotationY, b.tilt ?? 0));
         m.compose(new THREE.Vector3(...b.center), q, new THREE.Vector3(...b.size));
         mesh.setMatrixAt(i, m);
       });
@@ -352,7 +415,7 @@ function YardBoxes({ boxes, concrete }: { boxes: YardBox[]; concrete: THREE.Mate
           geometry={s.geometry}
           material={s.material}
           position={s.box.center}
-          rotation={[0, s.box.rotationY, 0]}
+          rotation={[0, s.box.rotationY, s.box.tilt ?? 0]}
           castShadow
           receiveShadow
         />

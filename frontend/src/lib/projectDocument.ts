@@ -21,7 +21,7 @@
  * version or another tool is not silently discarded.
  */
 import type { ProjectModel } from "./projectModel";
-import { validateProjectModel } from "./projectModel";
+import { GROUND_FINISHES, validateProjectModel } from "./projectModel";
 import { DEFAULT_SELECTION, MATERIAL_PRESETS, type MaterialSelection, type Surface } from "./materials";
 import { DEFAULT_YARD_OPTIONS, YARD_CHOICES, type YardOptions } from "./yardPresets";
 
@@ -196,9 +196,18 @@ const YARD_ALLOWED: { [K in keyof YardOptions]: readonly string[] } = {
   drain: YARD_CHOICES.drain.map((c) => c.id),
   driveway: ["none", ...YARD_CHOICES.surface.map((c) => c.id)],
   paths: YARD_CHOICES.surface.map((c) => c.id),
+  fenceHeight: YARD_CHOICES.fenceHeight.map((c) => c.id),
+  yardSlab: YARD_CHOICES.yardSlab.map((c) => c.id),
+  pathWidth: YARD_CHOICES.pathWidth.map((c) => c.id),
+  sidePath: YARD_CHOICES.sidePath.map((c) => c.id),
 };
 
-/** The yard options to render: saved choices, unknown values replaced by defaults for display only. */
+/**
+ * The yard options to render: saved choices, unknown values replaced by
+ * defaults for display only. Options added later (fence height, slabs, path
+ * width, side path) are simply missing from older files and take their
+ * defaults, which match how those files looked before.
+ */
 export function effectiveYard(project: ProjectModel): YardOptions {
   const saved = (project.yard ?? {}) as Partial<Record<keyof YardOptions, unknown>>;
   const out = { ...DEFAULT_YARD_OPTIONS } as Record<keyof YardOptions, string>;
@@ -220,6 +229,10 @@ export function projectWarnings(p: ProjectModel): string[] {
   for (const k of Object.keys(YARD_ALLOWED) as (keyof YardOptions)[]) {
     const v = (p.yard as Partial<YardOptions> | null | undefined)?.[k];
     if (v !== undefined && v !== yard[k]) w.push(`Unknown yard choice ${k} = "${String(v)}" — showing the default instead.`);
+  }
+  const ground = (p.site as { ground?: { finish?: unknown } } | undefined)?.ground?.finish;
+  if (ground !== undefined && !(GROUND_FINISHES as readonly unknown[]).includes(ground)) {
+    w.push(`Unknown ground finish "${String(ground)}" — showing lawn instead.`);
   }
   return w;
 }

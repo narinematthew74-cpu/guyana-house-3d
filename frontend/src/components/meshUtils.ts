@@ -105,3 +105,43 @@ export function planPolygonGeometry(outline: Vec2[], holes: Vec2[][] = []): THRE
   geometry.rotateX(-Math.PI / 2);
   return geometry;
 }
+
+/**
+ * The vertical sides of a slab whose top is `outline` at y = 0: one quad per
+ * edge from y = 0 down to −depth, facing out of the polygon (either winding).
+ * UVs in meters: u along the perimeter, v = height.
+ */
+export function planPolygonSides(outline: Vec2[], depth: number): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  let area = 0;
+  for (let i = 0; i < outline.length; i++) {
+    const [x0, z0] = outline[i];
+    const [x1, z1] = outline[(i + 1) % outline.length];
+    area += x0 * z1 - x1 * z0;
+  }
+  let u = 0;
+  for (let i = 0; i < outline.length; i++) {
+    let a = outline[i];
+    let b = outline[(i + 1) % outline.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 1e-6) continue;
+    // Wind each quad so its normal points out of the polygon (checked in
+    // meshUtils.test.ts for both windings).
+    if (area > 0) [a, b] = [b, a];
+    const quad: [number, number, number, number, number][] = [
+      [a[0], 0, a[1], u, depth],
+      [b[0], -depth, b[1], u + len, 0],
+      [b[0], 0, b[1], u + len, depth],
+      [a[0], 0, a[1], u, depth],
+      [a[0], -depth, a[1], u, 0],
+      [b[0], -depth, b[1], u + len, 0],
+    ];
+    for (const [x, y, z, uu, vv] of quad) {
+      positions.push(x, y, z);
+      uvs.push(uu, vv);
+    }
+    u += len;
+  }
+  return trianglesToGeometry(positions, uvs);
+}
