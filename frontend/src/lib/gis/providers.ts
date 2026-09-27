@@ -229,7 +229,7 @@ export function userFileProvider(text: string, fileName: string, now = new Date(
 }
 
 /** Order providers by the fallback hierarchy: official → user → test → demo. */
-export const STATUS_PRIORITY: Record<ParcelStatus, number> = { official: 0, user: 1, test: 2, demo: 3 };
+export const STATUS_PRIORITY: Record<ParcelStatus, number> = { official: 0, user: 1, drawn: 1, test: 2, demo: 3 };
 
 export function sortByPriority<T extends { info: ProviderInfo } | { status: ParcelStatus }>(items: T[]): T[] {
   const status = (t: T) => ("info" in t ? t.info.status : t.status);

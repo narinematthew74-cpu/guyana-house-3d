@@ -11,7 +11,7 @@ before any public or commercial launch, because providers change them.
 | Base map tiles (dev default) | OpenStreetMap Standard tiles, `tile.openstreetmap.org` | Data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright); service under the [OSMF Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) | No | Allowed but **not recommended**: no SLA, and access can be withdrawn |
 | Place search | Nominatim (public OSMF instance) through our `/api/geocode` route | Data ODbL; service under the [Nominatim Usage Policy](https://operations.osmfoundation.org/policies/nominatim/) | No | Limited: max 1 req/s, no autocomplete, no bulk geocoding |
 | Surroundings (3D context) | OpenStreetMap buildings + roads via the public Overpass API, through our `/api/osm-context` route | Data ODbL ("© OpenStreetMap contributors"); Overpass instance usage guidance | No | Public instance: light use only; commercial use should self-host or use a paid Overpass |
-| Parcels | **Demo only** (`DEMO-001`, made-up test coordinates) | n/a — our own test data | n/a | n/a |
+| Parcels | **Demo only** (`DEMO-001`, made-up test coordinates), your own GeoJSON file, or a lot you draw on the map (labelled *not surveyed*) | n/a — our own test data / your data | n/a | n/a |
 | Terrain | **Flat placeholder only** | n/a | n/a | n/a |
 | Town quick-jump list | Town-centre coordinates to ~1 km (degrees/minutes) | Public facts, used only to move the map | n/a | n/a |
 
@@ -154,6 +154,17 @@ Accuracy:
   - Never claim a parcel is government-allocated without authoritative data.
   - Never fabricate boundaries.
   - Never scrape.
+
+### Lots you draw yourself (Map & land selection)
+
+- On the map (*Mark your lot*) you can draw a rectangle or trace the corners of your lot over the OpenStreetMap
+  background, pick the street side and confirm it.
+- The result is a parcel with status **`drawn`**. It is labelled **DRAWN BY YOU (NOT SURVEYED)** everywhere:
+  - its provenance is `user-drawn`, not authoritative, with the date it was drawn;
+  - it has no "supplied" measurements; area and sizes are calculated from what you drew.
+- It is only as accurate as the drawing and the base map. It is not a survey, and it must not be used as a legal
+  boundary.
+- Nothing is sent anywhere: the drawn corners are saved only in the project.
 
 ## Terrain
 

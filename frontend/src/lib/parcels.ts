@@ -14,7 +14,7 @@
 import type { Vec2 } from "./houseModel";
 import { type LatLon, type SiteLocation, type SiteOrientation, siteToGeo } from "./geo";
 import type { AreaGeometry } from "./gis/geojson";
-import { type ParcelMeasures, type ParcelStatus, type Provenance, type SuppliedMeasures, statusBadge } from "./gis/parcel";
+import { PARCEL_STATUSES, type ParcelMeasures, type ParcelStatus, type Provenance, type SuppliedMeasures, statusBadge } from "./gis/parcel";
 
 export type { ParcelStatus } from "./gis/parcel";
 
@@ -132,7 +132,7 @@ export function parcelBadge(status: ParcelStatus | undefined): string {
 export function validateParcelInfo(p: ParcelInfo): string[] {
   const errors: string[] = [];
   if (!p.id) errors.push("parcel.id is required");
-  if (!["official", "user", "test", "demo"].includes(p.status)) errors.push(`parcel.status must be "official", "user", "test" or "demo"`);
+  if (!PARCEL_STATUSES.includes(p.status)) errors.push(`parcel.status must be one of ${PARCEL_STATUSES.map((s) => `"${s}"`).join(", ")}`);
   if (!p.source?.name) errors.push("parcel.source.name is required");
   if (p.status === "official" && (!p.source?.url || !p.source?.retrievedAt || p.provenance?.authoritative !== true)) {
     errors.push("an official parcel needs source.url, source.retrievedAt and authoritative provenance from the official dataset");

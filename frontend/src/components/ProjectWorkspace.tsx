@@ -200,8 +200,8 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
   }
 
   /** Put the house on a parcel; returns an error message if it can't be used. */
-  const selectParcel = (parcel: Parcel): string | null => {
-    const r = projectOnParcel(project, parcel, localSiteFor(project, template.site, template.house.id));
+  const selectParcel = (parcel: Parcel, choice?: { frontEdge?: number; confirmed?: boolean }): string | null => {
+    const r = projectOnParcel(project, parcel, localSiteFor(project, template.site, template.house.id), choice);
     if (!r.ok) return r.error;
     change(r.project);
     if (r.warnings.length) setWarnings(r.warnings);

@@ -119,7 +119,9 @@ export function SitePanel({
         <p className={styles.hint}>
           {site.parcel.status === "user"
             ? "From a file you imported — not verified, not an official boundary."
-            : "Test data only: not a surveyed or government-allocated lot."}
+            : site.parcel.status === "drawn"
+              ? "Drawn by you on the map — not surveyed, not an official boundary."
+              : "Test data only: not a surveyed or government-allocated lot."}
         </p>
       )}
       {site.parcel?.geometry && <ParcelDetails site={site} house={house} editable={editable} onSiteChange={onSiteChange} />}

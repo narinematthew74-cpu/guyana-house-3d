@@ -17,8 +17,11 @@ import { geoToEnu, enuToGeo } from "../geo";
 import { type AreaGeometry, type GeoFeature, GeoJSONError, type Position, signedArea } from "./geojson";
 
 /** official = authoritative government data; user = a file the user imported (unverified);
+ *  drawn = a boundary the user drew on the map (not surveyed);
  *  test = made-up test data shipped with the app; demo = the DEMO-001 development lot. */
-export type ParcelStatus = "official" | "user" | "test" | "demo";
+export type ParcelStatus = "official" | "user" | "drawn" | "test" | "demo";
+
+export const PARCEL_STATUSES: readonly ParcelStatus[] = ["official", "user", "drawn", "test", "demo"];
 
 export interface Provenance {
   /** Provider id, e.g. "test-geojson". */
@@ -247,12 +250,20 @@ export function parcelInBounds(p: Parcel, b: { south: number; west: number; nort
 
 /** Badge text for a parcel status — only authoritative data may say "official". */
 export function statusBadge(status: ParcelStatus): string {
-  return status === "official" ? "OFFICIAL PARCEL" : status === "user" ? "USER FILE (UNVERIFIED)" : status === "test" ? "TEST DATA" : "DEMO LOCATION";
+  return status === "official"
+    ? "OFFICIAL PARCEL"
+    : status === "user"
+      ? "USER FILE (UNVERIFIED)"
+      : status === "drawn"
+        ? "DRAWN BY YOU (NOT SURVEYED)"
+        : status === "test"
+          ? "TEST DATA"
+          : "DEMO LOCATION";
 }
 
 /** How to label `supplied` values for a status. */
 export function suppliedLabel(status: ParcelStatus): string {
-  return status === "official" ? "Official" : status === "user" ? "From file (unverified)" : "Test value";
+  return status === "official" ? "Official" : status === "user" ? "From file (unverified)" : status === "drawn" ? "Entered by you" : "Test value";
 }
 
 function round(v: number, d: number) {

@@ -234,6 +234,33 @@ parameters are swapped.
     at the same frame rate as before and night about 28 % slower. A graphics card should show much less
     difference; this hasn't been measured.
 
+## Map & land selection
+
+- The MAP tab has a **Mark your lot** panel for putting the house on a real piece of land, especially in Guyana:
+  1. **Find the place:** search, or use a quick-jump chip (Georgetown, New Amsterdam, …), then zoom in to street
+     level.
+  2. **Draw the lot:**
+     - **Draw a rectangle:** click where the lot is. Set frontage × depth in ft or m, or use a quick size
+       (50 × 100 ft and others). Drag **✥** to move it and **↻** to turn it, or use the ⟲/⟳ buttons. The red
+       edge is the street side.
+     - **Trace corners:** click each corner in order, then click the first corner or press **Finish**. Pick
+       the street side by clicking that edge, or from the list.
+  3. **Check it:** area (m² and ft²) is calculated as you draw. Crossing edges, repeated corners, and lots that
+     are too small or too large are refused with a clear message.
+  4. **Confirm lot:** the house is placed inside the lot and the 3D view opens. If the house doesn't fit, you're
+     told and nothing changes.
+- **What's stored in the SiteModel:**
+  - **lot boundary:** `site.lot.polygon`, in site metres, converted exactly from the drawn lat/lon;
+  - **centre coordinates:** `site.location`, with the site origin at the middle of the street edge;
+  - **orientation:** `site.orientation.frontBearing`, marked `source: "user"`;
+  - **the drawn shape and its provenance:** `site.parcel`, status `drawn`.
+- The yard tools refit to the new lot: fences, gates, drain, driveway, apron, slabs, paths and ground treatment.
+  Your ground and apron choices carry over. Day/Night lighting follows the lot's real orientation.
+- **A drawn lot is your own sketch.** It's labelled **DRAWN BY YOU (NOT SURVEYED)** on the map, in the header,
+  in the side panel and in 3D. It's never treated as official, and it's only as accurate as the base map.
+- The existing options still work: test and demo parcels, your own GeoJSON parcel file, and **Back to sample
+  lot**.
+
 ## Yard & site tools (after the Day / Night upgrade)
 
 Everything is in the 3D view's side panel → *Yard*, and every choice is saved with the project.

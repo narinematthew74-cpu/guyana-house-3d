@@ -1076,6 +1076,7 @@
           "enum": [
             "official",
             "user",
+            "drawn",
             "test",
             "demo"
           ],

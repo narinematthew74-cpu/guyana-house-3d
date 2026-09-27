@@ -331,7 +331,7 @@ class ParcelInfo(BaseModel):
     """Where a lot boundary came from. Only authoritative data may be "official"."""
 
     id: str = Field(min_length=1)
-    status: Literal["official", "user", "test", "demo"]
+    status: Literal["official", "user", "drawn", "test", "demo"]
     label: str
     source: ParcelSource
     frontage: Optional[float] = Field(default=None, gt=0)

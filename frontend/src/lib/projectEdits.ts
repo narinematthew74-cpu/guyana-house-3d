@@ -29,13 +29,27 @@ export function localSiteFor(project: ProjectModel, templateSite: SiteModel, tem
   return project.house.id === templateHouseId ? structuredClone(templateSite) : defaultSite(project.house);
 }
 
-/** Put the project's house on a parcel (DEMO-001 keeps its Milestone 5 site-frame definition). */
-export function projectOnParcel(project: ProjectModel, parcel: Parcel, templateSite: SiteModel): EditResult {
+/**
+ * Put the project's house on a parcel (DEMO-001 keeps its Milestone 5
+ * site-frame definition). `choice.frontEdge` says which boundary edge faces
+ * the street when the user chose it (e.g. a lot drawn on the map).
+ */
+export function projectOnParcel(
+  project: ProjectModel,
+  parcel: Parcel,
+  templateSite: SiteModel,
+  choice: { frontEdge?: number; confirmed?: boolean } = {},
+): EditResult {
+  // The yard's ground treatment and apron are the user's choices: keep them on the new lot.
+  const base: SiteModel = { ...templateSite, ground: project.site.ground ?? templateSite.ground, apron: project.site.apron ?? templateSite.apron };
   if (parcel.status === "demo" && parcel.id === DEMO_001.id) {
-    return { ok: true, project: { ...project, site: siteFromParcel(DEMO_001, project.house, templateSite) }, warnings: [] };
+    return { ok: true, project: { ...project, site: siteFromParcel(DEMO_001, project.house, base) }, warnings: [] };
   }
-  const r = siteFromGeoParcel(parcel, project.house, templateSite);
-  if (!r.houseFits) return { ok: false, error: `The house (${houseSize(project.house)}) doesn't fit inside ${parcel.id}'s boundary.` };
+  const r = siteFromGeoParcel(parcel, project.house, base, choice);
+  if (!r.houseFits) {
+    const what = parcel.status === "drawn" ? "the lot you drew" : `${parcel.id}'s boundary`;
+    return { ok: false, error: `The house (${houseSize(project.house)}) doesn't fit inside ${what}. Make the lot bigger or check the street side.` };
+  }
   return { ok: true, project: { ...project, site: r.site }, warnings: r.warnings };
 }
 

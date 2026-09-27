@@ -23,6 +23,7 @@ import { MAX_GEOJSON_BYTES } from "@/lib/gis/geojson";
 import { footprintInSite } from "@/lib/placement";
 import { type GeocodeResponse, type PlaceResult, QUICK_PLACES, normalizeQuery } from "@/lib/geocode";
 import { mapConfig } from "@/lib/mapConfig";
+import { type DrawMode, LotDrawer } from "./LotDrawer";
 import styles from "./MapView.module.css";
 
 type LeafletModule = typeof Leaflet;
@@ -35,7 +36,7 @@ interface LeafletHandle {
 
 const officialProvider = new OfficialParcelProvider();
 const localProviders: StaticParcelProvider[] = [testParcelProvider(), demoParcelProvider()];
-const STATUS_COLOR: Record<ParcelStatus, string> = { official: "#156534", user: "#2563eb", test: "#7c3aed", demo: "#c45c00" };
+const STATUS_COLOR: Record<ParcelStatus, string> = { official: "#156534", user: "#2563eb", drawn: "#ff7a00", test: "#7c3aed", demo: "#c45c00" };
 /** Official data is only requested for small areas (server-side filtering). */
 const OFFICIAL_MIN_ZOOM = 15;
 const SITE_COLOR = "#ffd23f";
@@ -59,7 +60,7 @@ export function MapView({
   project: ProjectModel;
   active: boolean;
   /** Returns an error message when the parcel can't be used (e.g. the house doesn't fit). */
-  onUseParcel: (p: Parcel) => string | null;
+  onUseParcel: (p: Parcel, choice?: { frontEdge?: number; confirmed?: boolean }) => string | null;
   onUseLocalSite: () => void;
   onOpen3D: () => void;
   canUseLocalSite: boolean;
@@ -67,6 +68,9 @@ export function MapView({
   const containerRef = useRef<HTMLDivElement>(null);
   const leaflet = useRef<LeafletHandle | null>(null);
   const [ready, setReady] = useState(false);
+  // The same Leaflet objects as `leaflet.current`, as state for the drawing tool.
+  const [drawHost, setDrawHost] = useState<{ L: LeafletModule; map: Leaflet.Map } | null>(null);
+  const [drawMode, setDrawMode] = useState<DrawMode>("off");
   const [mapError, setMapError] = useState<string | null>(null);
   const [parcels, setParcels] = useState<Parcel[]>([]);
   const [userProvider, setUserProvider] = useState<StaticParcelProvider | null>(null);
@@ -135,6 +139,7 @@ export function MapView({
         };
         m.on("moveend", track);
         track();
+        setDrawHost({ L, map: m });
         setReady(true);
       })
       .catch((e: unknown) => {
@@ -144,6 +149,7 @@ export function MapView({
       cancelled = true;
       map?.remove();
       leaflet.current = null;
+      setDrawHost(null);
     };
   }, []);
 
@@ -170,6 +176,8 @@ export function MapView({
     const { L, layers } = h;
     layers.clearLayers();
 
+    // While drawing, map clicks belong to the drawing tool.
+    const interactive = drawMode === "off";
     for (const p of parcels) {
       if (p.id === currentParcelId) continue; // drawn below as the current site
       const color = STATUS_COLOR[p.status];
@@ -180,12 +188,13 @@ export function MapView({
         weight: isSel ? 3 : 2,
         dashArray: p.status === "official" ? undefined : "6 4",
         fillOpacity: isSel ? 0.25 : 0.12,
+        interactive,
       }).addTo(layers);
       poly.bindTooltip(`${p.id} · ${statusBadge(p.status)}`, { permanent: isSel, direction: "top", className: styles.tooltip });
       poly.on("click", () => setSelectedId(p.id));
       // A dot that stays visible when zoomed out too far to see the lot.
       const c = p.calculated.centroid;
-      L.circleMarker([c.lat, c.lon], { radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
+      L.circleMarker([c.lat, c.lon], { radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1, interactive })
         .addTo(layers)
         .on("click", () => flyToParcel(p));
     }
@@ -194,17 +203,17 @@ export function MapView({
       const loc = site.location;
       const orientation = site.orientation;
       const lot = site.lot.polygon.map((q) => toLL(siteToGeo(q, loc, orientation)));
-      const lotLayer = L.polygon(lot, { color: SITE_COLOR, weight: 3, fillOpacity: 0.1 }).addTo(layers);
+      const lotLayer = L.polygon(lot, { color: SITE_COLOR, weight: 3, fillOpacity: 0.1, interactive }).addTo(layers);
       for (const part of site.lot.otherParts ?? []) {
         L.polygon(part.map((q) => toLL(siteToGeo(q, loc, orientation))), { color: SITE_COLOR, weight: 2, dashArray: "4 4", fillOpacity: 0.05 }).addTo(layers);
       }
       const label = site.parcel ? `${site.parcel.id} · ${parcelBadge(site.parcel.status)} · your site` : "Your site";
       lotLayer.bindTooltip(label, { permanent: true, direction: "top", className: styles.tooltip });
       const footprint = footprintInSite(project.house, sitePlacement(site)).map((q) => toLL(siteToGeo(q, loc, orientation)));
-      L.polygon(footprint, { color: "#ffffff", weight: 2, fillColor: "#1f6f5c", fillOpacity: 0.7 }).addTo(layers);
-      L.circleMarker(centroid(lot), { radius: 7, color: "#1c1f23", weight: 2, fillColor: SITE_COLOR, fillOpacity: 1 }).addTo(layers);
+      L.polygon(footprint, { color: "#ffffff", weight: 2, fillColor: "#1f6f5c", fillOpacity: 0.7, interactive: false }).addTo(layers);
+      L.circleMarker(centroid(lot), { radius: 7, color: "#1c1f23", weight: 2, fillColor: SITE_COLOR, fillOpacity: 1, interactive: false }).addTo(layers);
     }
-  }, [ready, parcels, selectedId, currentParcelId, site, project.house]);
+  }, [ready, parcels, selectedId, currentParcelId, site, project.house, drawMode]);
 
   function flyToParcel(p: Parcel) {
     setSelectedId(p.id);
@@ -311,6 +320,8 @@ export function MapView({
           </div>
         </section>
 
+        <LotDrawer L={drawHost?.L ?? null} map={drawHost?.map ?? null} onModeChange={setDrawMode} onConfirm={(p, choice) => onUseParcel(p, choice)} />
+
         <section>
           <h2 className={styles.heading}>Your site</h2>
           {site.parcel ? (
@@ -321,7 +332,9 @@ export function MapView({
               <p>
                 <b>{site.parcel.label}</b>
               </p>
-              <p className={styles.hint}>House footprint shown in green. Move or turn it in the 3D view.</p>
+              <p className={styles.hint}>
+                {site.parcel.status === "drawn" ? "Drawn by you — not surveyed. " : ""}House footprint shown in green. Move or turn it in the 3D view.
+              </p>
               <div className={styles.row}>
                 <button type="button" className={styles.primary} onClick={onOpen3D} data-testid="map-open-3d">
                   Open 3D view
@@ -335,7 +348,7 @@ export function MapView({
             </div>
           ) : (
             <p className={styles.hint} data-testid="map-site-status">
-              The current project uses a local sample lot with no map location. Pick a parcel below to place the house on the map.
+              The current project uses a local sample lot with no map location. Draw your lot above, or pick a parcel below, to place the house on the map.
             </p>
           )}
         </section>
