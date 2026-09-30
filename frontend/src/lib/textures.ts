@@ -681,7 +681,9 @@ export function generateChainLink(size = 256, color = "#b8bcbf"): TextureSet {
       // Round wire: normal tilts across the wire.
       const t = on ? d / wire : 0;
       const nz = Math.sqrt(Math.max(0, 1 - t * t));
-      const shade = on ? 0.75 + 0.25 * nz : 0;
+      // Off-wire texels keep the wire colour (alpha 0), so mipmaps average to
+      // the wire colour instead of darkening towards black at a distance.
+      const shade = on ? 0.75 + 0.25 * nz : 0.85;
       const o = i * 4;
       out[o] = toByte(base[0] * shade);
       out[o + 1] = toByte(base[1] * shade);

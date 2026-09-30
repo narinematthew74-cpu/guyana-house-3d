@@ -21,8 +21,9 @@ Everything the user uses runs here.
   - the DEM maths;
   - validation, migrations and persistence.
 - **Floor-plan import** (`src/lib/floorplan/`, [FLOOR_PLAN_IMPORT.md](FLOOR_PLAN_IMPORT.md)): a pure, deterministic
-  pipeline that runs in the browser (SVG → NormalizedPlan → HouseModel). It is designed so that heavier sources
-  can feed the same `NormalizedPlan` later: vector PDF or DXF here, raster/CV/AI recognition on the backend. The
+  pipeline that runs in the browser (SVG → PlanDrawing → HouseModel). It is designed so that other vector sources
+  (PDF, DXF) can feed the same `PlanDrawing` later. Raster/AI recognition is a separate pipeline (`ai/`, see
+  [AI_NORMALIZED_PLAN.md](AI_NORMALIZED_PLAN.md)) that ends in the same HouseModel. The
   imported house replaces the project's house only through the validated `projectWithImportedHouse` edit.
 - **Persistence:** browser `localStorage` via `ProjectRepository` ([PERSISTENCE.md](PERSISTENCE.md)). There is no
   server-side storage and there are no accounts.
@@ -48,8 +49,9 @@ Everything the user uses runs here.
   against the TypeScript types, and `contract/project.schema.json` is generated from it.
 - **Intended future role** (none of this is implemented):
   - server-side processing that does not belong in the browser, such as raster/scanned floor-plan recognition
-    (images, scanned PDF, AI/CV). It would return a `NormalizedPlan` (or the same JSON), so that the existing
-    detectors and the HouseModel conversion are reused;
+    (images, scanned PDF, AI/CV). The `ai/` package already defines that path offline: labelled shapes →
+    semantic `NormalizedPlan` → deterministic HouseModel conversion (`ai/ghai/to_house.py`), see
+    [AI_ROADMAP.md](AI_ROADMAP.md);
   - heavier GIS work (reprojection, large datasets, licensed official parcel services under a data agreement);
   - batch or long-running compute.
 

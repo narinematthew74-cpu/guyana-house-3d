@@ -203,6 +203,10 @@
   background: #7c3aed;
 }
 
+.badgeDrawn {
+  background: #be185d;
+}
+
 .facts {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -296,4 +300,200 @@
   color: inherit;
   font: inherit;
   font-size: 0.75rem;
+}
+
+/* ---- Editor: view toolbar, hover chip, inspector (Phase 1) ---- */
+.toolbar {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.toolbar > * {
+  pointer-events: auto;
+}
+
+.toolbar .segmented {
+  display: inline-grid;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.toolbar .segmented button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.toolButton {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(6px);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.toolButton.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.levelSelect select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.toolbarHint {
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--background) 75%, transparent);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.hoverChip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hoverChip button {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.inspector {
+  position: absolute;
+  z-index: 2;
+  top: 56px;
+  right: 10px;
+  bottom: 10px;
+  width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+}
+
+.inspectorHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inspectorHead b {
+  display: block;
+  font-size: 1rem;
+}
+
+.inspectorKind {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.iconButton {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.inspectorBody {
+  display: grid;
+  gap: 10px;
+}
+
+.inspectorField {
+  display: grid;
+  gap: 3px;
+  font-size: 0.8rem;
+}
+
+.inspectorField > span:first-child {
+  color: var(--muted);
+}
+
+.inspectorField select,
+.inspectorInput input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+}
+
+.inspectorInput {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inspectorValue {
+  font-weight: 600;
+}
+
+.inspectorError {
+  color: #b42318;
+}
+
+@media (max-width: 760px) {
+  .inspector {
+    top: auto;
+    left: 10px;
+    width: auto;
+    max-height: 55%;
+  }
+  .toolbarHint {
+    display: none;
+  }
 }

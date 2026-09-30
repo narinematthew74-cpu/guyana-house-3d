@@ -36,7 +36,7 @@ interface LeafletHandle {
 
 const officialProvider = new OfficialParcelProvider();
 const localProviders: StaticParcelProvider[] = [testParcelProvider(), demoParcelProvider()];
-const STATUS_COLOR: Record<ParcelStatus, string> = { official: "#156534", user: "#2563eb", drawn: "#ff7a00", test: "#7c3aed", demo: "#c45c00" };
+const STATUS_COLOR: Record<ParcelStatus, string> = { official: "#156534", user: "#2563eb", drawn: "#be185d", test: "#7c3aed", demo: "#c45c00" };
 /** Official data is only requested for small areas (server-side filtering). */
 const OFFICIAL_MIN_ZOOM = 15;
 const SITE_COLOR = "#ffd23f";
@@ -147,6 +147,10 @@ export function MapView({
       });
     return () => {
       cancelled = true;
+      // Stop any pan/zoom animation first: removing a map mid-animation makes
+      // Leaflet throw (e.g. when leaving the editor while the map is moving).
+      map?.stop();
+      map?.off();
       map?.remove();
       leaflet.current = null;
       setDrawHost(null);
@@ -320,13 +324,18 @@ export function MapView({
           </div>
         </section>
 
-        <LotDrawer L={drawHost?.L ?? null} map={drawHost?.map ?? null} onModeChange={setDrawMode} onConfirm={(p, choice) => onUseParcel(p, choice)} />
+        {/* Keyed by project: a half-drawn lot never carries over to another project. */}
+        <LotDrawer key={project.id} L={drawHost?.L ?? null} map={drawHost?.map ?? null} onModeChange={setDrawMode} onConfirm={(p, choice) => onUseParcel(p, choice)} />
 
         <section>
           <h2 className={styles.heading}>Your site</h2>
           {site.parcel ? (
             <div className={styles.card}>
-              <span className={site.parcel.status === "official" ? styles.badgeOfficial : styles.badgeDemo}>
+              <span
+                className={site.parcel.status === "official" ? styles.badgeOfficial : styles.badge}
+                style={site.parcel.status === "official" ? undefined : { background: STATUS_COLOR[site.parcel.status] }}
+                data-testid="map-site-badge"
+              >
                 {parcelBadge(site.parcel.status)}
               </span>
               <p>
@@ -362,6 +371,9 @@ export function MapView({
             </li>
             <li>
               <span className={styles.dot} style={{ background: STATUS_COLOR.user }} /> Your file: {userProvider ? userProvider.info.name.replace("Your file: ", "") : "none imported"}
+            </li>
+            <li>
+              <span className={styles.dot} style={{ background: STATUS_COLOR.drawn }} /> Drawn by you (not surveyed)
             </li>
             <li>
               <span className={styles.dot} style={{ background: STATUS_COLOR.test }} /> Test parcels (made up)

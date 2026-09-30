@@ -39,6 +39,10 @@ import { SurroundingsScene } from "./SurroundingsScene";
 import { WalkControls } from "./WalkControls";
 import { SiteOverlay } from "./SiteOverlay";
 import { SitePanel } from "./SitePanel";
+import { type HoverInfo, Highlight, Picker } from "./EditorPicking";
+import { Inspector } from "./Inspector";
+import { type DesignObjectRef, collectDesignObjects, sameRef } from "@/lib/designObjects";
+import { houseLevels } from "@/lib/levels";
 import styles from "./HouseViewer.module.css";
 
 export type ViewMode = "orbit" | "walk";
@@ -68,6 +72,10 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const [mode, setMode] = useState<ViewMode>("orbit");
   const [showRoof, setShowRoof] = useState(true);
   const [showFences, setShowFences] = useState(true);
+  // Hover → Edit: the object under the pointer, and the one open in the inspector.
+  const [hover, setHover] = useState<HoverInfo | null>(null);
+  const [selected, setSelected] = useState<DesignObjectRef | null>(null);
+  const [resetCount, setResetCount] = useState(0);
   // A view setting (like orbit/walk), not part of the saved project.
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>("day");
   const lighting = LIGHTING[timeOfDay];
@@ -113,11 +121,23 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const savedGround = project.site.ground?.finish;
   const groundValue: GroundFinish = savedGround && GROUND_FINISHES.includes(savedGround) ? savedGround : "grass";
   const setSurroundings = (surroundings: Surroundings | null) => update({ ...project, site: { ...project.site, surroundings } });
-  // Bumped whenever geometry changes, so the static shadow map refreshes.
+  // A new token whenever anything that casts or receives shadows may have
+  // changed (the resolved site, the house, terrain, toggles, time of day),
+  // so the static shadow map refreshes. Keyed on the objects themselves
+  // rather than a hand-picked list of settings, so nothing can be missed.
   const geometryVersion = useMemo(
-    () => JSON.stringify([showRoof, showFences, yardOptions, project.site.apron.width, groundValue, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings?.retrievedAt ?? null, timeOfDay]),
-    [showRoof, showFences, yardOptions, project.site.apron.width, groundValue, placement, frontBearing, showSurvey, showSurroundings, project.site.surroundings, timeOfDay],
+    () => ({}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the dependencies are the point: a new token when any changes
+    [site, model, terrain, showRoof, showFences, showSurvey, showSurroundings, project.site.surroundings, timeOfDay],
   );
+
+  const levels = useMemo(() => houseLevels(model), [model]);
+  const designObjects = useMemo(
+    () => collectDesignObjects({ house: model, placement, site, showRoof, showFences }),
+    [model, placement, site, showRoof, showFences],
+  );
+  const hoveredObject = hover ? designObjects.find((o) => sameRef(o.ref, hover.ref)) : undefined;
+  const selectedObject = selected ? designObjects.find((o) => sameRef(o.ref, selected)) : undefined;
 
   const errors = useMemo(() => validateProjectModel(project), [project]);
   const blockers = useMemo(() => blockersToSite(buildBlockers(buildWallPieces(model)), placement), [model, placement]);
@@ -128,10 +148,10 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const orbitPose = useMemo(() => defaultOrbitPose(model, placement), [model, placement]);
   // The last orbit camera (presentation state), per site: a new parcel re-frames the view.
   const [lastPose, setLastPose] = useState<{ key: string; pose: OrbitPose } | null>(
-    initialCamera ? { key: project.site.parcel?.id ?? "local", pose: initialCamera } : null,
+    initialCamera ? { key: `${project.site.parcel?.id ?? "local"}:0`, pose: initialCamera } : null,
   );
   const onOrbitEnd = (pose: OrbitPose) => {
-    setLastPose({ key: project.site.parcel?.id ?? "local", pose });
+    setLastPose({ key: `${project.site.parcel?.id ?? "local"}:${resetCount}`, pose });
     onCameraChange?.(pose);
   };
   // Re-frame the orbit camera only when the site itself changes, not on every house nudge.
@@ -140,7 +160,11 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   // Esc leaves walk mode.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "Escape") setMode("orbit");
+      if (e.code !== "Escape") return;
+      const t = e.target;
+      if (t instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName)) return;
+      setMode("orbit");
+      setSelected(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -186,63 +210,6 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
           onSurroundings={setSurroundings}
           onSiteChange={(next) => update({ ...project, site: next })}
         />
-
-        <section>
-          <h2 className={styles.heading}>View</h2>
-          <div className={styles.segmented} role="radiogroup" aria-label="View mode">
-            {(["orbit", "walk"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                data-testid={`mode-${m}`}
-                className={mode === m ? styles.active : undefined}
-                onClick={() => setMode(m)}
-              >
-                {m === "orbit" ? "Orbit" : "Walk"}
-              </button>
-            ))}
-          </div>
-          <div className={styles.segmented} role="radiogroup" aria-label="Time of day">
-            {TIMES_OF_DAY.map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="radio"
-                aria-checked={timeOfDay === t}
-                data-testid={`tod-${t}`}
-                className={timeOfDay === t ? styles.active : undefined}
-                onClick={() => setTimeOfDay(t)}
-              >
-                {t === "day" ? "Day" : "Night"}
-              </button>
-            ))}
-          </div>
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={showRoof}
-              onChange={(e) => setShowRoof(e.target.checked)}
-              data-testid="toggle-roof"
-            />
-            Show roof
-          </label>
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={showFences}
-              onChange={(e) => setShowFences(e.target.checked)}
-              data-testid="toggle-fences"
-            />
-            Show fences
-          </label>
-          <p className={styles.hint}>
-            {showRoof
-              ? "Hide the roof for an open plan view with room labels."
-              : "Plan view: roof, gable ends and ceilings are hidden."}
-          </p>
-        </section>
 
         <section>
           <h2 className={styles.heading}>Materials</h2>
@@ -339,6 +306,76 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
       </aside>
 
       <div className={styles.stage} data-testid="stage" data-mode={mode}>
+        <div className={styles.toolbar} role="toolbar" aria-label="View">
+          <div className={styles.segmented} role="radiogroup" aria-label="View mode">
+            {(["orbit", "walk"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={mode === m}
+                data-testid={`mode-${m}`}
+                className={mode === m ? styles.active : undefined}
+                onClick={() => setMode(m)}
+                title={m === "orbit" ? "Orbit: drag to rotate, right-drag to pan, scroll to zoom" : "Walk: W/A/S/D to move, drag to look, Esc to exit"}
+              >
+                {m === "orbit" ? "Orbit" : "Walk"}
+              </button>
+            ))}
+          </div>
+          <div className={styles.segmented} role="radiogroup" aria-label="Time of day">
+            {TIMES_OF_DAY.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={timeOfDay === t}
+                data-testid={`tod-${t}`}
+                className={timeOfDay === t ? styles.active : undefined}
+                onClick={() => setTimeOfDay(t)}
+              >
+                {t === "day" ? "Day" : "Night"}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className={`${styles.toolButton} ${showRoof ? styles.active : ""}`}
+            aria-pressed={showRoof}
+            onClick={() => setShowRoof((v) => !v)}
+            data-testid="toggle-roof"
+            title={showRoof ? "Hide the roof for an open plan view with room labels (view only, not saved)" : "Show the roof (view only, not saved)"}
+          >
+            Roof
+          </button>
+          <button
+            type="button"
+            className={`${styles.toolButton} ${showFences ? styles.active : ""}`}
+            aria-pressed={showFences}
+            onClick={() => setShowFences((v) => !v)}
+            data-testid="toggle-fences"
+            title={showFences ? "Hide fences and gates (view only; they stay in the project)" : "Show fences and gates (view only)"}
+          >
+            Fences
+          </button>
+          <button type="button" className={styles.toolButton} onClick={() => { setMode("orbit"); setResetCount((c) => c + 1); }} data-testid="view-reset" title="Back to the starting camera view">
+            Reset view
+          </button>
+          <label className={styles.levelSelect} title="Upper floors will appear here when multi-storey houses are supported">
+            <span className="sr-only">Level</span>
+            <select value={levels[0].id} onChange={() => undefined} data-testid="level-select">
+              {levels.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+              <option disabled>Upper floors (later)</option>
+            </select>
+          </label>
+          <span className={styles.toolbarHint} data-testid="toolbar-hint">
+            {mode === "walk" ? "Walk: W/A/S/D · drag to look · Esc to exit" : "Point at anything and click to edit"}
+          </span>
+        </div>
         <Canvas
           frameloop={active ? "always" : "never"}
           shadows="percentage"
@@ -378,14 +415,53 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
             <InteriorLights model={model} interior={lighting.interior} />
           </group>
 
+          <Picker
+            objects={designObjects}
+            enabled={active && mode === "orbit"}
+            hovered={hover?.ref ?? null}
+            onHover={setHover}
+            onSelect={(ref) => {
+              setSelected(ref);
+              setHover(null);
+            }}
+          />
+          {mode === "orbit" && hoveredObject && !sameRef(hoveredObject.ref, selected) && <Highlight object={hoveredObject} color="#60a5fa" />}
+          {mode === "orbit" && selectedObject && <Highlight object={selectedObject} color="#f59e0b" />}
+
           {mode === "orbit" ? (
-            <OrbitRig key={orbitKey} pose={lastPose?.key === orbitKey ? lastPose.pose : orbitPose} onEnd={onOrbitEnd} />
+            <OrbitRig key={`${orbitKey}:${resetCount}`} pose={lastPose?.key === `${orbitKey}:${resetCount}` ? lastPose.pose : orbitPose} onEnd={onOrbitEnd} />
           ) : (
             <WalkControls start={spawn} blockers={blockers} indoorExposure={lighting.indoorExposure} outdoorExposure={lighting.exposure} />
           )}
           {process.env.NODE_ENV !== "production" && <DebugHandle mode={mode} />}
         </Canvas>
         {mode === "walk" && <div className={styles.crosshair} aria-hidden />}
+        {mode === "orbit" && hover && hoveredObject && !sameRef(hover.ref, selected) && (
+          <div className={styles.hoverChip} style={{ left: hover.x + 14, top: hover.y + 14 }} data-hover-chip data-testid="hover-chip">
+            <span>{hoveredObject.label}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelected(hover.ref);
+                setHover(null);
+              }}
+              data-testid="hover-edit"
+            >
+              Edit
+            </button>
+          </div>
+        )}
+        {mode === "orbit" && selected && (
+          <Inspector
+            key={`${selected.kind}:${selected.id}`}
+            selected={selected}
+            project={project}
+            site={site}
+            editable={Boolean(onProjectChange)}
+            onChange={update}
+            onClose={() => setSelected(null)}
+          />
+        )}
         {showSurroundings && project.site.surroundings && (
           <p className={styles.attribution} data-testid="surroundings-attribution">
             {project.site.surroundings.attribution} · heights approximate
@@ -461,7 +537,7 @@ function DebugHandle({ mode }: { mode: ViewMode }) {
  * every frame. It refreshes for the first few frames (while meshes mount)
  * and whenever `version` changes.
  */
-function StaticShadows({ version }: { version: string }) {
+function StaticShadows({ version }: { version: object }) {
   const gl = useThree((s) => s.gl);
   const warmup = useRef(0);
   useEffect(() => {

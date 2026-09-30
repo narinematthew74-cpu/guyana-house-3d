@@ -143,6 +143,23 @@
         "roof": "galv-corrugated"
       }
     },
+    "brief": {
+      "projectType": "two-storey"
+    },
+    "drawings": {
+      "sheets": [
+        {
+          "id": "sheet-floor-ground",
+          "category": "floor-plan",
+          "level": "ground",
+          "fileName": "plan.svg",
+          "format": "svg",
+          "addedAt": "2026-09-27T12:00:00.000Z",
+          "contentHash": "0123abcd",
+          "usedFor": "house"
+        }
+      ]
+    },
     "yard": {
       "lot": "sample",
       "frontFence": "block-grill",

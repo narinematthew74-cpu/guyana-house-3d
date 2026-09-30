@@ -127,6 +127,8 @@
     },
     "finishes": null,
     "yard": null,
+    "brief": null,
+    "drawings": null,
     "site": {
       "lot": {
         "polygon": [

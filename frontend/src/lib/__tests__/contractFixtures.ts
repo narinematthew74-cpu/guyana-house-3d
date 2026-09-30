@@ -76,6 +76,21 @@ export const fullProjectDocument = {
     name: "Contract (full)",
     house: importedHouse,
     finishes: { materials: { walls: "acrylic-white", floor: "porcelain-beige-60", roof: "galv-corrugated" } },
+    brief: { projectType: "two-storey" },
+    drawings: {
+      sheets: [
+        {
+          id: "sheet-floor-ground",
+          category: "floor-plan",
+          level: "ground",
+          fileName: "plan.svg",
+          format: "svg",
+          addedAt: "2026-09-27T12:00:00.000Z",
+          contentHash: "0123abcd",
+          usedFor: "house",
+        },
+      ],
+    },
     yard: {
       lot: "sample",
       frontFence: "block-grill",
@@ -188,6 +203,8 @@ export const altProjectDocument = {
     house,
     finishes: null,
     yard: null,
+    brief: null,
+    drawings: null,
     site: {
       lot: { polygon: [[-6, -8], [14, -8], [14, 20], [-6, 20]] },
       ground: { finish: "white-sand" },

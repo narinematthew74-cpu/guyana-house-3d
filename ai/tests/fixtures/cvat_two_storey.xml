@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-made CVAT "for images 1.1" export used by the tests. Not a real building.
+     Two sheets of one plan: ground floor (L0) and first floor (L1), 50 px = 1 m. -->
+<annotations>
+  <version>1.1</version>
+  <meta>
+    <task><name>test-two-storey</name></task>
+  </meta>
+  <image id="0" name="demo-0001-L0.png" width="500" height="400">
+    <polygon label="wall" occluded="0" points="50,50;450,50;450,60;50,60" z_order="0">
+      <attribute name="wallType">exterior</attribute>
+      <attribute name="thickness_mm">200</attribute>
+    </polygon>
+    <polygon label="wall" occluded="0" points="50,340;450,340;450,350;50,350" z_order="0">
+      <attribute name="wallType">exterior</attribute>
+    </polygon>
+    <polygon label="wall" occluded="0" points="50,50;60,50;60,350;50,350" z_order="0">
+      <attribute name="wallType">exterior</attribute>
+    </polygon>
+    <polygon label="wall" occluded="0" points="440,50;450,50;450,350;440,350" z_order="0">
+      <attribute name="wallType">unknown</attribute>
+    </polygon>
+    <polygon label="wall" occluded="0" points="245,60;251,60;251,340;245,340" z_order="0">
+      <attribute name="wallType">interior</attribute>
+      <attribute name="thickness_mm">120</attribute>
+    </polygon>
+    <box label="door" occluded="0" xtl="200" ytl="150" xbr="251" ybr="195" z_order="0">
+      <attribute name="doorType">single_swing</attribute>
+      <attribute name="width_mm">900</attribute>
+    </box>
+    <box label="door" occluded="0" xtl="300" ytl="340" xbr="345" ybr="395" z_order="0">
+      <attribute name="doorType"></attribute>
+    </box>
+    <box label="window" occluded="0" xtl="100" ytl="48" xbr="160" ybr="62" z_order="0">
+      <attribute name="windowType">louvre</attribute>
+      <attribute name="width_mm">1200</attribute>
+    </box>
+    <polygon label="room" occluded="0" points="60,60;245,60;245,340;60,340" z_order="0">
+      <attribute name="roomType">bedroom</attribute>
+    </polygon>
+    <polygon label="room" occluded="0" points="251,60;440,60;440,340;251,340" z_order="0">
+      <attribute name="roomType">unknown</attribute>
+    </polygon>
+    <box label="room_label" occluded="0" xtl="300" ytl="190" xbr="380" ybr="205" z_order="0">
+      <attribute name="name">Gallery</attribute>
+    </box>
+    <polyline label="dimension" occluded="0" points="50,30;450,30" z_order="0">
+      <attribute name="value_text">8000</attribute>
+      <attribute name="value_mm">8000</attribute>
+    </polyline>
+    <polygon label="stair" occluded="0" points="380,250;430,250;430,330;380,330" z_order="0">
+      <attribute name="stairType">straight</attribute>
+      <attribute name="direction">up</attribute>
+    </polygon>
+    <box label="furniture" occluded="0" xtl="80" ytl="80" xbr="120" ybr="120" z_order="0"></box>
+    <ellipse label="column" occluded="0" cx="100" cy="100" rx="5" ry="5" z_order="0"></ellipse>
+  </image>
+  <image id="1" name="demo-0001-L1.png" width="500" height="400">
+    <polygon label="wall" occluded="0" points="50,50;450,50;450,60;50,60" z_order="0">
+      <attribute name="wallType">exterior</attribute>
+    </polygon>
+    <polygon label="wall" occluded="0" points="50,340;450,340;450,350;50,350" z_order="0">
+      <attribute name="wallType">exterior</attribute>
+    </polygon>
+    <polygon label="wall" occluded="0" points="50,50;60,50;60,350;50,350" z_order="0">
+      <attribute name="wallType">exterior</attribute>
+    </polygon>
+    <polygon label="wall" occluded="0" points="440,50;450,50;450,350;440,350" z_order="0">
+      <attribute name="wallType">exterior</attribute>
+    </polygon>
+    <polygon label="stair" occluded="0" points="380,250;430,250;430,330;380,330" z_order="0">
+      <attribute name="stairType">straight</attribute>
+      <attribute name="direction">down</attribute>
+    </polygon>
+    <polygon label="room" occluded="0" points="60,60;440,60;440,340;60,340" z_order="0">
+      <attribute name="roomType">bedroom</attribute>
+      <attribute name="name">Upstairs</attribute>
+    </polygon>
+  </image>
+</annotations>

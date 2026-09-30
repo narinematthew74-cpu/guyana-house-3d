@@ -1,0 +1,1265 @@
+{
+  "$comment": "GuyanaHouse 3D floor-plan annotation taxonomy. Versioned: never change the meaning of an existing label or value in place; add a new version (labels.v2.json) and a migration.",
+  "taxonomy": "guyanahouse-floorplan",
+  "version": "1.0.0",
+  "unknownValue": "unknown",
+  "geometryTypes": {
+    "polygon": "closed ring, ≥3 points, pixels",
+    "polyline": "≥2 points, pixels",
+    "box": "axis-aligned [x0,y0,x1,y1], pixels",
+    "points": "one or more points, pixels"
+  },
+  "labels": [
+    {
+      "id": "wall",
+      "group": "structural",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "definition": "A solid wall drawn on the plan: the filled or hatched band between two parallel faces, or its centre-line when only a single line is drawn.",
+      "attributes": [
+        {
+          "name": "wallType",
+          "type": "enum",
+          "values": [
+            "exterior",
+            "interior",
+            "partition",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": "exterior = separates inside from outside; interior = between rooms; partition = light non-structural divider."
+        },
+        {
+          "name": "thickness_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 40,
+          "max": 800,
+          "required": false,
+          "default": null,
+          "description": "Only when stated (dimension or note). Never measured from pixels by the annotator."
+        },
+        {
+          "name": "material",
+          "type": "enum",
+          "values": [
+            "concrete_block",
+            "reinforced_concrete",
+            "timber",
+            "steel",
+            "glass",
+            "other",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 500,
+          "max": 6000,
+          "required": false,
+          "default": null,
+          "description": "Only when stated on the drawing."
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Solid black or hatched band of a block wall",
+        "Double thin lines with the gap between them (unfilled wall)",
+        "Single thick line when the drawing shows walls as lines (use polyline + thickness_mm if stated)"
+      ],
+      "edgeCases": [
+        "One polygon per straight run, end to end; a run may continue past T-junctions; start a new polygon at each corner",
+        "Include the wall across door/window openings (the opening is labelled separately)",
+        "Half-height walls / parapets: label as wall and note it"
+      ],
+      "doNotLabel": [
+        "Fences, railings, kerbs, drains, furniture outlines",
+        "Dimension or grid lines",
+        "Walls of a neighbouring building shown for context"
+      ]
+    },
+    {
+      "id": "opening",
+      "group": "structural",
+      "geometry": [
+        "polygon",
+        "box"
+      ],
+      "definition": "A gap in a wall with no door or window: archway, pass-through, open doorway without a leaf.",
+      "attributes": [
+        {
+          "name": "openingType",
+          "type": "enum",
+          "values": [
+            "archway",
+            "pass_through",
+            "doorway_no_leaf",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": ""
+        },
+        {
+          "name": "width_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 200,
+          "max": 6000,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Archway between living and dining",
+        "Doorway with no door leaf drawn"
+      ],
+      "edgeCases": [
+        "If a door leaf or arc is drawn, it is a door, not an opening"
+      ],
+      "doNotLabel": [
+        "Windows",
+        "Gaps in fences"
+      ]
+    },
+    {
+      "id": "column",
+      "group": "structural",
+      "geometry": [
+        "polygon",
+        "box"
+      ],
+      "definition": "A free-standing or engaged column / pillar drawn in plan (solid square, rectangle or circle).",
+      "attributes": [
+        {
+          "name": "shape",
+          "type": "enum",
+          "values": [
+            "square",
+            "rectangular",
+            "round",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "material",
+          "type": "enum",
+          "values": [
+            "reinforced_concrete",
+            "steel",
+            "timber",
+            "other",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Solid square at a veranda corner",
+        "Round column in a carport"
+      ],
+      "edgeCases": [
+        "Columns embedded in a wall are still labelled when drawn distinctly"
+      ],
+      "doNotLabel": [
+        "Hatch pattern inside walls",
+        "Stair newel posts"
+      ]
+    },
+    {
+      "id": "beam",
+      "group": "structural",
+      "geometry": [
+        "polyline",
+        "polygon"
+      ],
+      "definition": "A beam shown on the plan, usually dashed overhead lines.",
+      "attributes": [
+        {
+          "name": "shown",
+          "type": "enum",
+          "values": [
+            "dashed",
+            "solid",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "depth_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 100,
+          "max": 1500,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Dashed lines marking a beam over an opening"
+      ],
+      "edgeCases": [
+        "Only when drawn; never infer beams"
+      ],
+      "doNotLabel": [
+        "Dashed roof-overhang lines (not beams)"
+      ]
+    },
+    {
+      "id": "slab",
+      "group": "structural",
+      "geometry": [
+        "polygon"
+      ],
+      "definition": "A slab outline that is not a room floor: balcony, landing, veranda deck, roof slab.",
+      "attributes": [
+        {
+          "name": "slabType",
+          "type": "enum",
+          "values": [
+            "floor",
+            "roof",
+            "balcony",
+            "veranda",
+            "landing",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Balcony outline",
+        "Veranda deck",
+        "Stair landing drawn as a slab"
+      ],
+      "edgeCases": [
+        "Where a room already covers the area, do not add a slab"
+      ],
+      "doNotLabel": [
+        "Room floors (use room)",
+        "Paths and driveways on the site"
+      ]
+    },
+    {
+      "id": "room",
+      "group": "architectural",
+      "geometry": [
+        "polygon"
+      ],
+      "definition": "The floor area of one room or space, bounded by wall faces (inside faces), open edges closed along the implied boundary.",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "description": "Exactly as written on the drawing (e.g. 'Master Bed', 'Gallery'). Leave empty when not written."
+        },
+        {
+          "name": "roomType",
+          "type": "enum",
+          "values": [
+            "bedroom",
+            "bathroom",
+            "toilet",
+            "kitchen",
+            "living",
+            "dining",
+            "gallery_veranda",
+            "garage",
+            "carport",
+            "laundry",
+            "storage",
+            "corridor",
+            "stair_hall",
+            "office",
+            "utility",
+            "other",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": ""
+        },
+        {
+          "name": "ceiling_height_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 1800,
+          "max": 6000,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Bedroom bounded by four walls",
+        "Open gallery bounded by walls on two sides and the slab edge on the others"
+      ],
+      "edgeCases": [
+        "Follow inside wall faces; across doors and openings close the polygon along the wall line",
+        "Open-plan spaces: split only where the drawing names separate spaces",
+        "Write the name exactly as printed; leave roomType unknown if unsure"
+      ],
+      "doNotLabel": [
+        "Corridors that are just the space between doors unless named or clearly a hall",
+        "Areas outside the building"
+      ]
+    },
+    {
+      "id": "floor",
+      "group": "architectural",
+      "geometry": [
+        "polygon"
+      ],
+      "definition": "A floor-finish zone drawn separately from rooms (e.g. hatched tiled area). Do not duplicate every room.",
+      "attributes": [
+        {
+          "name": "finish",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Hatched tile zone inside a kitchen"
+      ],
+      "edgeCases": [
+        "Only draw when the drawing distinguishes a finish zone"
+      ],
+      "doNotLabel": [
+        "Every room floor (rooms already cover them)"
+      ]
+    },
+    {
+      "id": "ceiling",
+      "group": "architectural",
+      "geometry": [
+        "polygon"
+      ],
+      "definition": "A ceiling zone on a reflected ceiling plan or a noted dropped/raised ceiling.",
+      "attributes": [
+        {
+          "name": "ceilingType",
+          "type": "enum",
+          "values": [
+            "flat",
+            "sloped",
+            "dropped",
+            "open_to_roof",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 1800,
+          "max": 8000,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Dropped ceiling zone on a reflected ceiling plan"
+      ],
+      "edgeCases": [
+        "Only when a ceiling is drawn or noted"
+      ],
+      "doNotLabel": [
+        "Roof outlines"
+      ]
+    },
+    {
+      "id": "door",
+      "group": "architectural",
+      "geometry": [
+        "box",
+        "polygon"
+      ],
+      "definition": "A door symbol: the opening in the wall plus its leaf and swing arc. Box = the full symbol including the arc.",
+      "attributes": [
+        {
+          "name": "doorType",
+          "type": "enum",
+          "values": [
+            "single_swing",
+            "double_swing",
+            "sliding",
+            "folding",
+            "pocket",
+            "garage_roller",
+            "louvre",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": ""
+        },
+        {
+          "name": "swingDirection",
+          "type": "enum",
+          "values": [
+            "left_hand",
+            "right_hand",
+            "both",
+            "none",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "From the side the leaf opens towards."
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "exterior",
+            "interior",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "exterior = in an exterior wall."
+        },
+        {
+          "name": "width_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 400,
+          "max": 6000,
+          "required": false,
+          "default": null,
+          "description": "Only when stated."
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Single door: straight leaf plus quarter arc",
+        "Double doors: two leaves and arcs",
+        "Sliding door: overlapping panels in the wall"
+      ],
+      "edgeCases": [
+        "The box covers the whole symbol: wall opening, leaf and arc",
+        "Doors in exterior walls: side = exterior",
+        "If the swing is not drawn, doorType stays unknown"
+      ],
+      "doNotLabel": [
+        "Cupboard and wardrobe doors inside furniture",
+        "Gates in fences (site plan items)"
+      ]
+    },
+    {
+      "id": "window",
+      "group": "architectural",
+      "geometry": [
+        "box",
+        "polygon"
+      ],
+      "definition": "A window symbol in a wall (usually parallel thin lines across the wall).",
+      "attributes": [
+        {
+          "name": "windowType",
+          "type": "enum",
+          "values": [
+            "sliding",
+            "casement",
+            "awning",
+            "louvre",
+            "fixed",
+            "hopper",
+            "jalousie",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": ""
+        },
+        {
+          "name": "width_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 200,
+          "max": 6000,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 200,
+          "max": 3000,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "sill_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 0,
+          "max": 2500,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Three parallel thin lines across a wall",
+        "Louvre window marked with a note",
+        "Bay window outline"
+      ],
+      "edgeCases": [
+        "Box covers the window symbol across the wall thickness",
+        "Record width/height only when written on the drawing"
+      ],
+      "doNotLabel": [
+        "Glazed doors (label as door)",
+        "Openings with no glazing symbol"
+      ]
+    },
+    {
+      "id": "stair",
+      "group": "architectural",
+      "geometry": [
+        "polygon"
+      ],
+      "definition": "The full stair footprint including landings drawn with it.",
+      "attributes": [
+        {
+          "name": "stairType",
+          "type": "enum",
+          "values": [
+            "straight",
+            "l_shaped",
+            "u_shaped",
+            "spiral",
+            "winder",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": ""
+        },
+        {
+          "name": "direction",
+          "type": "enum",
+          "values": [
+            "up",
+            "down",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "As marked by the arrow on this sheet."
+        },
+        {
+          "name": "fromLevel",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "toLevel",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "treads",
+          "type": "number",
+          "unit": "count",
+          "min": 1,
+          "max": 40,
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "location",
+          "type": "enum",
+          "values": [
+            "interior",
+            "exterior",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Straight flight with tread lines and an UP arrow",
+        "Exterior back steps",
+        "L-shaped stair with a landing"
+      ],
+      "edgeCases": [
+        "Label the stair on every floor where it is drawn; set direction as printed (UP/DN)",
+        "Exterior steps at the front or back: location = exterior",
+        "Only set fromLevel/toLevel when the sheets make them clear"
+      ],
+      "doNotLabel": [
+        "Single step changes of level (note them instead)",
+        "Ramps"
+      ]
+    },
+    {
+      "id": "railing",
+      "group": "architectural",
+      "geometry": [
+        "polyline"
+      ],
+      "definition": "A balustrade / handrail line (balcony, stair, veranda edge).",
+      "attributes": [
+        {
+          "name": "railType",
+          "type": "enum",
+          "values": [
+            "balustrade",
+            "handrail",
+            "grill",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Balcony balustrade line",
+        "Stair handrail"
+      ],
+      "edgeCases": [
+        "Polyline along the rail"
+      ],
+      "doNotLabel": [
+        "Fences on the site",
+        "Walls"
+      ]
+    },
+    {
+      "id": "dimension",
+      "group": "annotation",
+      "geometry": [
+        "polyline"
+      ],
+      "definition": "A dimension line: 2 points at the measured extent (the extension-line ends), not the text box.",
+      "attributes": [
+        {
+          "name": "value_text",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "description": "The text exactly as written (e.g. 12'-6\", 3800)."
+        },
+        {
+          "name": "value_mm",
+          "type": "number",
+          "unit": "mm",
+          "min": 1,
+          "max": 200000,
+          "required": false,
+          "default": null,
+          "description": "Only when the text is legible and unambiguous."
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Overall building length with ticks at both ends",
+        "Room width dimension"
+      ],
+      "edgeCases": [
+        "Two points at the ends of the measured length (extension-line ends)",
+        "value_text exactly as printed; value_mm only when the number is clearly millimetres or converted from feet/inches you can read"
+      ],
+      "doNotLabel": [
+        "Level marks / spot heights",
+        "Grid bubbles"
+      ]
+    },
+    {
+      "id": "text",
+      "group": "annotation",
+      "geometry": [
+        "box"
+      ],
+      "definition": "Any other text block (notes, specifications) that is not a room label, title or dimension.",
+      "attributes": [
+        {
+          "name": "content",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "General notes",
+        "Specification text"
+      ],
+      "edgeCases": [
+        "Transcribe only if readable; otherwise leave content empty"
+      ],
+      "doNotLabel": [
+        "Anything that is a room label, title, scale or dimension text",
+        "Names, addresses, phone numbers of people (do not transcribe personal data)"
+      ]
+    },
+    {
+      "id": "room_label",
+      "group": "annotation",
+      "geometry": [
+        "box"
+      ],
+      "definition": "The text naming a room (and its size note, if part of the same block).",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "description": "Exactly as written."
+        },
+        {
+          "name": "size_text",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "BEDROOM 1",
+        "KITCHEN 3.0 x 3.6"
+      ],
+      "edgeCases": [
+        "One box around the room name (and its size text if in the same block)"
+      ],
+      "doNotLabel": [
+        "Notes that are not room names"
+      ]
+    },
+    {
+      "id": "north_arrow",
+      "group": "annotation",
+      "geometry": [
+        "box",
+        "points"
+      ],
+      "definition": "The north arrow symbol.",
+      "attributes": [
+        {
+          "name": "bearing_deg",
+          "type": "number",
+          "unit": "deg",
+          "min": 0,
+          "max": 360,
+          "required": false,
+          "default": null,
+          "description": "Clockwise from the page's up direction to north, when readable."
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "North arrow symbol"
+      ],
+      "edgeCases": [
+        "bearing_deg: clockwise angle from sheet-up to north, only if clear"
+      ],
+      "doNotLabel": [
+        "Section markers"
+      ]
+    },
+    {
+      "id": "scale_indicator",
+      "group": "annotation",
+      "geometry": [
+        "box",
+        "polyline"
+      ],
+      "definition": "A written scale (e.g. 1:100) or a scale bar. For a scale bar use a polyline along a known length.",
+      "attributes": [
+        {
+          "name": "scale_text",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "bar_length_m",
+          "type": "number",
+          "unit": "m",
+          "min": 0.1,
+          "max": 1000,
+          "required": false,
+          "default": null,
+          "description": "Real length the polyline represents."
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "SCALE 1:100",
+        "Graphic scale bar"
+      ],
+      "edgeCases": [
+        "For a bar, a polyline over a length you can read, with bar_length_m"
+      ],
+      "doNotLabel": [
+        "Dimension lines"
+      ]
+    },
+    {
+      "id": "drawing_title",
+      "group": "annotation",
+      "geometry": [
+        "box"
+      ],
+      "definition": "The sheet / drawing title block text (e.g. GROUND FLOOR PLAN).",
+      "attributes": [
+        {
+          "name": "title",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "sheetKind",
+          "type": "enum",
+          "values": [
+            "floor_plan",
+            "elevation",
+            "section",
+            "roof_plan",
+            "site_plan",
+            "fence_plan",
+            "drainage_plan",
+            "other",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "GROUND FLOOR PLAN",
+        "FRONT ELEVATION"
+      ],
+      "edgeCases": [
+        "One box around the title text"
+      ],
+      "doNotLabel": [
+        "Title blocks with the owner's name/address (do not transcribe personal data)"
+      ]
+    },
+    {
+      "id": "architectural_symbol",
+      "group": "annotation",
+      "geometry": [
+        "box"
+      ],
+      "definition": "Fixtures and furniture symbols (toilet, sink, bed…), trees and cars drawn on the plan.",
+      "attributes": [
+        {
+          "name": "symbolType",
+          "type": "enum",
+          "values": [
+            "toilet",
+            "sink",
+            "shower",
+            "bathtub",
+            "stove",
+            "refrigerator",
+            "bed",
+            "table",
+            "tree",
+            "car",
+            "water_tank",
+            "other",
+            "unknown"
+          ],
+          "required": true,
+          "default": "unknown",
+          "description": ""
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "roof",
+            "site",
+            "unknown"
+          ],
+          "required": false,
+          "default": null,
+          "description": "Override the sheet's level for this object (rare; e.g. a stair drawn across two levels). Normally the level comes from the sheet."
+        }
+      ],
+      "examples": [
+        "Toilet, sink, bed, car, tree, water tank symbols"
+      ],
+      "edgeCases": [
+        "symbolType other when not listed"
+      ],
+      "doNotLabel": [
+        "Door and window symbols",
+        "Text"
+      ]
+    }
+  ],
+  "planFeatures": {
+    "$comment": "Observable local characteristics recorded per plan in the manifest (not pixel labels).",
+    "values": [
+      "concrete_construction",
+      "timber_construction",
+      "raised_foundation",
+      "ground_level_slab",
+      "zinc_roof",
+      "veranda_gallery",
+      "exterior_stair",
+      "interior_stair",
+      "carport",
+      "garage",
+      "front_drain",
+      "drain_bridge",
+      "fence",
+      "gate",
+      "water_tank",
+      "septic_tank",
+      "back_steps",
+      "bottom_house_open"
+    ]
+  }
+}

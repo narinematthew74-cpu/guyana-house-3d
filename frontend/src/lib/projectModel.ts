@@ -35,6 +35,8 @@ import { type ParcelInfo, validateParcelInfo } from "./parcels";
 import { type TerrainSpec, validateTerrainSpec } from "./terrain";
 import type { MaterialSelection } from "./materials";
 import type { YardOptions } from "./yardPresets";
+import { type DrawingPackage, validateDrawingPackage } from "./drawingPackage";
+import { PROJECT_TYPES, type ProjectType } from "./levels";
 import { type Surroundings, validateSurroundings } from "./surroundings";
 
 export interface ProjectModel {
@@ -53,6 +55,13 @@ export interface ProjectModel {
    * are derived from these + the site (yardPresets.ts). Absent = defaults.
    */
   yard?: YardOptions | null;
+  /** What kind of building the project is (Phase 1 product foundation). Absent = not stated. */
+  brief?: { projectType: ProjectType } | null;
+  /**
+   * The drawing package the project was built from: metadata of each sheet
+   * (never the file itself) and what it was used for. See drawingPackage.ts.
+   */
+  drawings?: DrawingPackage | null;
 }
 
 export interface SiteModel {
@@ -324,6 +333,8 @@ export function validateProjectModel(project: ProjectModel): string[] {
   if (project.schemaVersion !== 1) errors.push(`Unsupported project schemaVersion ${String(project.schemaVersion)}`);
   errors.push(...validateHouseModel(project.house).map((e) => `house: ${e}`));
   errors.push(...validateSiteModel(project.site, project.house).map((e) => `site: ${e}`));
+  if (project.brief && !PROJECT_TYPES.some((t) => t.id === project.brief!.projectType)) errors.push("brief.projectType is not a known project type");
+  if (project.drawings) errors.push(...validateDrawingPackage(project.drawings));
   return errors;
 }
 

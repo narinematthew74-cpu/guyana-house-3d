@@ -1,0 +1,9 @@
+# Image side: preprocessing, synthetic data, baseline model, metrics, overlays.
+-r requirements.txt
+numpy>=1.26
+Pillow>=10
+opencv-python-headless>=4.8
+scikit-learn>=1.3
+joblib>=1.3
+# PDF rasterization uses poppler's `pdftoppm` command (install separately) and only runs for
+# files whose manifest entry records permission.

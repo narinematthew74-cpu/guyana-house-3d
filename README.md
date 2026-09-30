@@ -2,7 +2,7 @@
 
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Milestone 8**: deterministic SVG floor-plan import, on top of the Milestone 7/7.5 GIS foundation.
+**Current status: Phase 1 (product / UI foundation)**: app shell, hover → edit inspector and drawing-package structure, on top of the 3D viewer, yard tools, map lot drawing and SVG floor-plan import.
 
 ### What works today
 
@@ -234,6 +234,38 @@ parameters are swapped.
     at the same frame rate as before and night about 28 % slower. A graphics card should show much less
     difference; this hasn't been measured.
 
+## Phase 1: product / UI foundation
+
+- The app now opens on **Home**, inside a slim sidebar: Home · New Project · My Projects · Editor · Material Library
+  · AI Plan Assistant · Settings. The Map/3D workspace you know is the **Editor**.
+- **New Project:** give a name and a project type, and optionally add an **SVG ground-floor plan** to the project's
+  drawing package. Other sheet types and PDF/PNG/JPG are shown as *not yet*.
+- **Editor:**
+  - A view toolbar: Orbit/Walk, Day/Night, Roof, Fences, Reset view, and Level (ground floor only for now).
+  - **Point at anything and click to edit:** walls, windows, doors, rooms, roof, fences, gates, drain, bridges,
+    driveway, slabs, paths, apron and the lot.
+  - The inspector on the right shows the object's properties. Only real edits are enabled.
+- **Material Library:** browse roofing, walls, floors and outdoor/site finishes. Windows and doors are coming later.
+- **AI Plan Assistant:** a placeholder. No AI is implemented.
+- Structure, integration points and what was left out: [`docs/PHASE1_UI.md`](docs/PHASE1_UI.md).
+
+## Phase 2: real-plan AI dataset + annotation pipeline
+
+Infrastructure for teaching the app to read real (scanned, photographed, hand-drawn) plans — not a finished AI.
+
+- `ai/` Python package `ghai`: versioned label taxonomy (walls, openings, rooms, doors, windows, stairs, dimensions,
+  text…, with `unknown` everywhere), dataset manifest with provenance and licence rules enforced in code, CVAT
+  (self-hosted, MIT) import/export, annotation validator, preprocessing that never edits originals, and a
+  deterministic NormalizedPlan → HouseModel bridge whose output the app opens like any project.
+- Multi-storey plans are represented (levels, stairs connecting levels) even though the HouseModel is single-storey.
+- A baseline wall/door/window/room detector, trained and evaluated on **synthetic** drawings only, with overlays and an
+  honest report (`ai/evaluation/reports/`). **Real plans ingested: 0** — collecting them (with written permission) is
+  the next milestone.
+- How to add a plan: [`ai/README.md`](ai/README.md). Rights: [`docs/AI_DATA_RIGHTS.md`](docs/AI_DATA_RIGHTS.md).
+  Labels: [`docs/AI_LABEL_TAXONOMY.md`](docs/AI_LABEL_TAXONOMY.md). Formats:
+  [`docs/AI_NORMALIZED_PLAN.md`](docs/AI_NORMALIZED_PLAN.md). Plan: [`docs/AI_ROADMAP.md`](docs/AI_ROADMAP.md).
+- The SVG importer's intermediate type was renamed `NormalizedPlan` → `PlanDrawing` so the name now means one thing.
+
 ## Map & land selection
 
 - The MAP tab has a **Mark your lot** panel for putting the house on a real piece of land, especially in Guyana:
@@ -305,9 +337,10 @@ Everything is in the 3D view's side panel → *Yard*, and every choice is saved 
 ## What's in Milestone 8 (deterministic SVG floor-plan import)
 
 - **Import floor plan** button → choose an SVG → review → calibrate (if needed) → **Apply to house**.
-- A source-independent intermediate format, `NormalizedPlan`, sits between the file and the house. The SVG is
-  parsed by our own safe XML parser. Transforms, curves and styles are resolved there. Future PDF, DXF or CV
-  importers are meant to produce the same format.
+- A source-independent intermediate format, `PlanDrawing` (called `NormalizedPlan` before Phase 2), sits between
+  the file and the house. The SVG is parsed by our own safe XML parser. Transforms, curves and styles are resolved
+  there. Future vector PDF or DXF importers are meant to produce the same format. (Raster/AI recognition uses the
+  semantic `NormalizedPlan` of the `ai/` pipeline instead — see docs/AI_NORMALIZED_PLAN.md.)
 - **Scale is never guessed.** It comes from a declaration in the file (`data-plan-units`, or `data-plan-scale` with
   the paper size), from agreeing dimensions (`10'-0"`, `12'-6"`, `3000 mm`, `3.5 m` …), or from your calibration.
   Paper size alone is never used.
@@ -405,7 +438,7 @@ guyana-house-3d/
 │           ├── polygon.ts      Canonical polygon containment (footprint vs lot, holes)
 │           ├── projectEdits.ts Pure UI edits: put house on a parcel, move/rotate
 │           ├── ttlCache.ts     Bounded caches / request queues for server routes
-│           ├── floorplan/      SVG → NormalizedPlan → HouseModel importer (docs/FLOOR_PLAN_IMPORT.md)
+│           ├── floorplan/      SVG → PlanDrawing → HouseModel importer (docs/FLOOR_PLAN_IMPORT.md)
 │           ├── parcels.ts      ParcelProvider interface + DEMO-001
 │           ├── terrain.ts      TerrainProvider interface + flat placeholder
 │           ├── siteSetup.ts    Parcel → SiteModel
@@ -435,7 +468,12 @@ guyana-house-3d/
     ├── app/schema.py           Writes/checks contract/project.schema.json
     └── tests/                  pytest tests (API + contract drift)
 contract/                       Shared contract fixtures + generated JSON Schema (docs/CONTRACT.md)
-docs/                           Architecture, contract, coordinates, floor-plan import, map data, persistence, GIS sources
+ai/                             Floor-plan dataset & annotation pipeline, baseline model (ai/README.md)
+    ├── ghai/                   Python package: schemas, taxonomy, CVAT, validation, NormalizedPlan → HouseModel, baseline
+    ├── taxonomy/labels.v1.json Versioned label taxonomy
+    ├── datasets/               Dataset root (only manifests are committed)
+    └── tests/                  pytest (run by Run Checks.cmd)
+docs/                           Architecture, contract, coordinates, floor-plan import, map data, persistence, GIS sources, AI
 ```
 
 ### How it fits together

@@ -68,9 +68,10 @@ class Spawn(BaseModel):
 
 
 class HouseSource(BaseModel):
-    """Provenance of an imported house (Milestone 8 SVG import); absent for hand-written houses."""
+    """Provenance of an imported house (SVG import, or a NormalizedPlan from the AI pipeline);
+    absent for hand-written houses."""
 
-    kind: Literal["svg-import"]
+    kind: Literal["svg-import", "normalized-plan"]
     fileName: Optional[str] = None
     contentHash: str
     importedAt: str
@@ -454,6 +455,27 @@ class ProjectFile(BaseModel):
     site: SiteModel
 
 
+class ProjectBrief(BaseModel):
+    projectType: Literal["single-storey", "two-storey", "three-storey", "multi-storey", "other"]
+
+
+class DrawingSheet(BaseModel):
+    """Metadata of one sheet in the drawing package (never the file itself)."""
+
+    id: str
+    category: Literal["floor-plan", "elevation", "section", "roof-plan", "site-plan", "fence-plan", "drainage-plan", "other"]
+    level: Optional[Literal["ground", "first", "second", "additional"]] = None
+    fileName: Optional[str] = None
+    format: Literal["svg", "pdf", "png", "jpg"]
+    addedAt: str
+    contentHash: Optional[str] = None
+    usedFor: Optional[Literal["house"]] = None
+
+
+class DrawingPackage(BaseModel):
+    sheets: list[DrawingSheet]
+
+
 class ProjectModel(BaseModel):
     """A project as served to the frontend: ProjectModel { site, house }."""
 
@@ -464,6 +486,8 @@ class ProjectModel(BaseModel):
     house: HouseModel
     finishes: Optional[Finishes] = None
     yard: Optional[YardOptions] = None
+    brief: Optional[ProjectBrief] = None
+    drawings: Optional[DrawingPackage] = None
 
 
 class ProjectDocument(BaseModel):

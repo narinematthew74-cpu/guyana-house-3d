@@ -8,7 +8,7 @@ import { apply, isSimilarity, multiply, parseTransform } from "../floorplan/svgT
 import { parsePathData } from "../floorplan/svgPath";
 import { SvgImportError, parseSvg } from "../floorplan/svgDocument";
 import { normalizeSvgGeometry, roleFromNames } from "../floorplan/svgNormalize";
-import { planToMetres } from "../floorplan/normalizedPlan";
+import { planToMetres } from "../floorplan/planDrawing";
 
 const LIMITS = { maxBytes: 1e6, maxElements: 1000, maxDepth: 20 };
 const close = (a: number[], b: number[], d = 6) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], d));
@@ -97,7 +97,7 @@ describe("SVG path data", () => {
   });
 });
 
-describe("normalization (SVG → NormalizedPlan)", () => {
+describe("normalization (SVG → PlanDrawing)", () => {
   it("reads line, polyline, polygon, rect, circle, ellipse, path and text", () => {
     const p = plan(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
       <line x1="0" y1="0" x2="10" y2="0" stroke="#000"/>

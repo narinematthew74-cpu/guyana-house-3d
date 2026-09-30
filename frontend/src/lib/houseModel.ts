@@ -33,7 +33,9 @@ export interface HouseModel {
 
 /** Where an imported house came from and what the importer assumed. */
 export interface HouseSource {
-  kind: "svg-import";
+  /** "svg-import": the deterministic SVG importer. "normalized-plan": the AI dataset
+   *  pipeline (ai/ghai/to_house.py) converting a reviewed NormalizedPlan. */
+  kind: "svg-import" | "normalized-plan";
   fileName: string | null;
   /** FNV-1a hash of the imported file's text, to recognise the same file again. */
   contentHash: string;
@@ -176,7 +178,7 @@ export function validateHouseModel(model: HouseModel): string[] {
 
   if (model.source) {
     const s = model.source;
-    if (s.kind !== "svg-import") errors.push(`Unknown house source kind "${String(s.kind)}"`);
+    if (s.kind !== "svg-import" && s.kind !== "normalized-plan") errors.push(`Unknown house source kind "${String(s.kind)}"`);
     if (!(s.metresPerUnit > 0)) errors.push("source.metresPerUnit must be > 0");
     if (!["declared", "dimensions", "manual"].includes(s.scaleBasis)) errors.push("source.scaleBasis must be declared, dimensions or manual");
   }

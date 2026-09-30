@@ -1,9 +1,14 @@
 /**
- * NormalizedPlan — the source-independent intermediate representation of a
- * 2D floor-plan drawing. Every importer (SVG today; vector PDF, DXF or a
- * raster/CV recogniser later) produces this, and everything downstream
- * (scale, feature detection, HouseModel conversion) reads only this — never
- * raw SVG.
+ * PlanDrawing — the source-independent representation of a vector
+ * floor-plan DRAWING (paths, arcs, circles, texts). Every vector importer
+ * (SVG today; vector PDF or DXF later) produces this, and the deterministic
+ * detectors (scale, walls, openings, rooms, HouseModel conversion) read only
+ * this — never raw SVG.
+ *
+ * (Called "NormalizedPlan" before Phase 2. That name now belongs to the AI
+ * pipeline's semantic intermediate representation — walls, rooms, doors…
+ * with confidence and review state — see ai/README.md and
+ * docs/AI_NORMALIZED_PLAN.md. This file is the drawing-primitives layer.)
  *
  * Coordinates: "drawing units", x to the right and y DOWN (screen/SVG
  * convention), after all source transforms. A source whose y axis points up
@@ -84,7 +89,7 @@ export interface PlanUnits {
   declarationError: string | null;
 }
 
-export interface NormalizedPlan {
+export interface PlanDrawing {
   source: { format: "svg"; fileName: string | null; bytes: number; elements: number };
   units: PlanUnits;
   paths: PlanPath[];
@@ -111,7 +116,7 @@ export function pathEdges(p: PlanPath): [Vec2, Vec2][] {
  * (HouseModel / docs/COORDINATES.md: seen from above, −z is at the top). The
  * origin shift to the house's corner happens later, in toHouseModel.
  */
-export function planToMetres(plan: NormalizedPlan, metresPerUnit: number): NormalizedPlan {
+export function planToMetres(plan: PlanDrawing, metresPerUnit: number): PlanDrawing {
   const s = metresPerUnit;
   const v = ([x, y]: Vec2): Vec2 => [x * s, y * s];
   return {

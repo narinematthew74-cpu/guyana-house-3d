@@ -1,7 +1,7 @@
 /**
  * The SVG floor-plan import pipeline:
  *
- *   SVG text ─ parseSvg ─► SvgDocument ─ normalizeSvgGeometry ─► NormalizedPlan
+ *   SVG text ─ parseSvg ─► SvgDocument ─ normalizeSvgGeometry ─► PlanDrawing
  *     ─ extractDimensions + determineScale ─► scale (never guessed)
  *     ─ planToMetres ─► detectWalls ─► detectOpenings ─► detectRooms
  *     ─ toHouseModel ─► HouseModel (validated) + everything needed for review.
@@ -12,7 +12,7 @@
  */
 import type { HouseModel, Vec2 } from "../houseModel";
 import { type PlanDimension, extractDimensions } from "./dimensions";
-import { type NormalizedPlan, type UnsupportedItem, pathEdges, planToMetres } from "./normalizedPlan";
+import { type PlanDrawing, type UnsupportedItem, pathEdges, planToMetres } from "./planDrawing";
 import { detectOpenings } from "./openings";
 import { detectRooms } from "./rooms";
 import { type ScaleResult, determineScale } from "./scale";
@@ -45,7 +45,7 @@ export interface FloorPlanImportResult {
   status: "failed" | "needs-scale" | "ready";
   house: HouseModel | null;
   source: { fileName: string | null; bytes: number; elements: number; contentHash: string };
-  plan: NormalizedPlan | null;
+  plan: PlanDrawing | null;
   scale: ScaleResult | null;
   dimensions: PlanDimension[];
   /** Drawing units → house coordinates: `(p · metresPerUnit) − origin`. */
@@ -90,7 +90,7 @@ export function importSvgFloorPlan(text: string, options: FloorPlanImportOptions
     requiresReview: false,
   };
 
-  let plan: NormalizedPlan;
+  let plan: PlanDrawing;
   try {
     plan = normalizeSvgGeometry(parseSvg(text, fileName));
   } catch (e) {
@@ -175,7 +175,7 @@ function houseName(fileName: string | null): string {
 }
 
 /** Lengths the user can calibrate against: dimension lines and the longest wall-layer lines. */
-function calibrationCandidates(plan: NormalizedPlan, dimensions: PlanDimension[]): CalibrationCandidate[] {
+function calibrationCandidates(plan: PlanDrawing, dimensions: PlanDimension[]): CalibrationCandidate[] {
   const out: CalibrationCandidate[] = [];
   const seen = new Set<string>();
   const add = (l: number, label: string) => {

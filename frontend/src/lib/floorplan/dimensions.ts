@@ -4,7 +4,7 @@
  * separate from walls; they are used to calibrate scale and shown for review.
  */
 import type { Vec2 } from "../houseModel";
-import { type NormalizedPlan, pathEdges } from "./normalizedPlan";
+import { type PlanDrawing, pathEdges } from "./planDrawing";
 
 export interface ParsedLength {
   metres: number;
@@ -91,7 +91,7 @@ export interface PlanDimension {
  * texts (e.g. a whole dimension layer that isn't grouped per dimension) is
  * reported as unresolved, not guessed.
  */
-export function extractDimensions(plan: NormalizedPlan): PlanDimension[] {
+export function extractDimensions(plan: PlanDrawing): PlanDimension[] {
   const symbols = new Map<string, { texts: string[]; edges: [Vec2, Vec2][] }>();
   const get = (k: string) => {
     let s = symbols.get(k);

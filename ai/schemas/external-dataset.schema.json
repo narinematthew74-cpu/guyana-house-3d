@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "description": "A third-party dataset we know about, with its licence as checked (research use vs production).",
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "licenseCheckedOn": {
+      "title": "Licensecheckedon",
+      "type": "string"
+    },
+    "licenseSource": {
+      "title": "Licensesource",
+      "type": "string"
+    },
+    "commercialUseAllowed": {
+      "title": "Commercialuseallowed",
+      "type": "boolean"
+    },
+    "allowedUse": {
+      "items": {
+        "enum": [
+          "research",
+          "baseline_comparison",
+          "method_study",
+          "production_training"
+        ],
+        "type": "string"
+      },
+      "title": "Alloweduse",
+      "type": "array"
+    },
+    "inProductionDataset": {
+      "default": false,
+      "title": "Inproductiondataset",
+      "type": "boolean"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "name",
+    "url",
+    "license",
+    "licenseCheckedOn",
+    "licenseSource",
+    "commercialUseAllowed",
+    "allowedUse"
+  ],
+  "title": "ExternalDataset",
+  "type": "object"
+}

@@ -1,0 +1,227 @@
+{
+  "kind": "guyana-house-3d/project",
+  "projectSchemaVersion": 2,
+  "savedAt": "2026-09-29T00:00:00+00:00",
+  "project": {
+    "schemaVersion": 1,
+    "id": "ai-demo-0001",
+    "name": "Demo 0001 (test fixture)",
+    "site": {
+      "lot": {
+        "polygon": [
+          [
+            -5.0,
+            -8.0
+          ],
+          [
+            13.0,
+            -8.0
+          ],
+          [
+            13.0,
+            12.0
+          ],
+          [
+            -5.0,
+            12.0
+          ]
+        ]
+      },
+      "ground": {
+        "finish": "grass"
+      },
+      "apron": {
+        "width": 0.6
+      },
+      "walkways": [],
+      "groundLevel": -0.15
+    },
+    "house": {
+      "schemaVersion": 1,
+      "id": "ai-demo-0001-l0",
+      "name": "demo-0001 (L0)",
+      "units": "meters",
+      "defaults": {
+        "wallHeight": 2.7,
+        "wallThickness": 0.2
+      },
+      "walls": [
+        {
+          "id": "w1",
+          "start": [
+            0.1,
+            0.1
+          ],
+          "end": [
+            7.9,
+            0.1
+          ],
+          "exterior": true,
+          "thickness": 0.2
+        },
+        {
+          "id": "w2",
+          "start": [
+            0.1,
+            0.1
+          ],
+          "end": [
+            0.1,
+            5.9
+          ],
+          "exterior": true,
+          "thickness": 0.2
+        },
+        {
+          "id": "w3",
+          "start": [
+            3.96,
+            0.1
+          ],
+          "end": [
+            3.96,
+            5.9
+          ],
+          "exterior": false,
+          "thickness": 0.12
+        },
+        {
+          "id": "w4",
+          "start": [
+            7.9,
+            0.1
+          ],
+          "end": [
+            7.9,
+            5.9
+          ],
+          "exterior": true,
+          "thickness": 0.2
+        },
+        {
+          "id": "w5",
+          "start": [
+            0.1,
+            5.9
+          ],
+          "end": [
+            7.9,
+            5.9
+          ],
+          "exterior": true,
+          "thickness": 0.2
+        }
+      ],
+      "openings": [
+        {
+          "id": "win1",
+          "wallId": "w1",
+          "type": "window",
+          "offset": 1.5,
+          "width": 1.2,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "d1",
+          "wallId": "w3",
+          "type": "door",
+          "offset": 2.35,
+          "width": 0.9,
+          "height": 2.1
+        },
+        {
+          "id": "d2",
+          "wallId": "w5",
+          "type": "door",
+          "offset": 5.35,
+          "width": 0.9,
+          "height": 2.1
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r1",
+          "name": "Bedroom",
+          "polygon": [
+            [
+              0.2,
+              0.2
+            ],
+            [
+              3.9,
+              0.2
+            ],
+            [
+              3.9,
+              5.8
+            ],
+            [
+              0.2,
+              5.8
+            ]
+          ]
+        },
+        {
+          "id": "r2",
+          "name": "Gallery",
+          "polygon": [
+            [
+              4.02,
+              0.2
+            ],
+            [
+              7.8,
+              0.2
+            ],
+            [
+              7.8,
+              5.8
+            ],
+            [
+              4.02,
+              5.8
+            ]
+          ]
+        }
+      ],
+      "roof": {
+        "type": "gable",
+        "pitchDeg": 25,
+        "overhang": 0.6,
+        "ridgeAxis": "auto"
+      },
+      "source": {
+        "kind": "normalized-plan",
+        "fileName": "demo-0001-L0.png",
+        "contentHash": "unknown",
+        "importedAt": "2026-09-29T00:00:00+00:00",
+        "metresPerUnit": 0.02,
+        "scaleBasis": "declared",
+        "assumptions": [
+          "Door height 2.1 m unless stated",
+          "Gable roof, 25\u00b0 pitch, 0.6 m overhang (roof plans are not read yet)",
+          "Wall height 2.7 m (not in a floor plan)",
+          "Window height 1.2 m and sill 0.9 m unless stated"
+        ]
+      }
+    },
+    "brief": {
+      "projectType": "single-storey"
+    },
+    "drawings": {
+      "sheets": [
+        {
+          "id": "sheet-floor-ground",
+          "category": "floor-plan",
+          "level": "ground",
+          "fileName": "demo-0001-L0.png",
+          "format": "png",
+          "addedAt": "2026-09-29T00:00:00+00:00",
+          "contentHash": "unknown",
+          "usedFor": "house"
+        }
+      ]
+    }
+  }
+}

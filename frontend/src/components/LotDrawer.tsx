@@ -236,6 +236,23 @@ export function LotDrawer({
     setClosed(false);
     setError(null);
   };
+  // Esc cancels drawing (not while typing in a field).
+  useEffect(() => {
+    if (mode === "off") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const t = e.target;
+      if (t instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName)) return;
+      setMode("off");
+      setCenter(null);
+      setCorners([]);
+      setClosed(false);
+      setError(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode]);
+
   const confirm = () => {
     if (!ready) return;
     try {
@@ -267,7 +284,7 @@ export function LotDrawer({
       <h2 className={styles.heading}>Mark your lot</h2>
       {mode === "off" && (
         <>
-          <p className={styles.hint}>Find the place, zoom in to street level, then draw the lot yourself.</p>
+          <p className={styles.hint}>Find the place, zoom in to street level, then draw the lot yourself. Esc cancels while drawing.</p>
           <div className={styles.row}>
             <button type="button" className={styles.primary} onClick={() => start("rectangle")} data-testid="draw-rectangle">
               Draw a rectangle

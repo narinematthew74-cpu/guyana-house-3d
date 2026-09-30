@@ -1,0 +1,306 @@
+{
+  "$defs": {
+    "AnnotationObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Overrides the sheet level (rare).",
+          "title": "Level"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model confidence; null for human annotation.",
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "occluded": {
+          "default": false,
+          "title": "Occluded",
+          "type": "boolean"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "geometry"
+      ],
+      "title": "AnnotationObject",
+      "type": "object"
+    },
+    "AnnotationRelationship": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "door_in_wall",
+            "window_in_wall",
+            "opening_in_wall",
+            "room_label_in_room",
+            "dimension_measures",
+            "stair_connects_levels",
+            "same_object_across_sheets"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "target"
+      ],
+      "title": "AnnotationRelationship",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "polygon",
+            "polyline",
+            "box",
+            "points"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "points": {
+          "description": "polygon/polyline/points: [[x,y],\u2026]; box: [[x0,y0],[x1,y1]].",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "points"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "ImageRef": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "file",
+        "width",
+        "height"
+      ],
+      "title": "ImageRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "ghx.annotation/1",
+      "default": "ghx.annotation/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "planId": {
+      "title": "Planid",
+      "type": "string"
+    },
+    "sheetId": {
+      "title": "Sheetid",
+      "type": "string"
+    },
+    "sheetKind": {
+      "default": "floor_plan",
+      "enum": [
+        "floor_plan",
+        "elevation",
+        "section",
+        "roof_plan",
+        "site_plan",
+        "fence_plan",
+        "drainage_plan",
+        "other"
+      ],
+      "title": "Sheetkind",
+      "type": "string"
+    },
+    "level": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "L0",
+      "title": "Level"
+    },
+    "image": {
+      "$ref": "#/$defs/ImageRef"
+    },
+    "taxonomyVersion": {
+      "title": "Taxonomyversion",
+      "type": "string"
+    },
+    "producedBy": {
+      "additionalProperties": true,
+      "description": "{kind: human|model|conversion, name, version, tool}",
+      "title": "Producedby",
+      "type": "object"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/AnnotationObject"
+      },
+      "title": "Objects",
+      "type": "array"
+    },
+    "relationships": {
+      "items": {
+        "$ref": "#/$defs/AnnotationRelationship"
+      },
+      "title": "Relationships",
+      "type": "array"
+    },
+    "metresPerPixel": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Metresperpixel"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "planId",
+    "sheetId",
+    "image",
+    "taxonomyVersion",
+    "producedBy"
+  ],
+  "title": "SheetAnnotation",
+  "type": "object"
+}

@@ -1,8 +1,9 @@
-import { ProjectWorkspace } from "@/components/ProjectWorkspace";
+import { AppShell } from "@/components/shell/AppShell";
 import { sampleProject } from "@/data/sampleProject";
 
-// New projects start from the sample house (the only HouseModel so far).
+// The app shell (Home, New Project, My Projects, Editor, Library, …). New
+// projects start from the sample house unless a floor plan is imported.
 // Projects are saved in the browser through the ProjectRepository.
 export default function Home() {
-  return <ProjectWorkspace template={sampleProject} />;
+  return <AppShell template={sampleProject} />;
 }

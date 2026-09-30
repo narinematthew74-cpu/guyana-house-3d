@@ -12,7 +12,7 @@
  * a room with no text stays unnamed.
  */
 import type { Vec2 } from "../houseModel";
-import type { NormalizedPlan } from "./normalizedPlan";
+import type { PlanDrawing } from "./planDrawing";
 import type { DetectedWall } from "./walls";
 import { WALL_RULES } from "./walls";
 import { looksLikeMeasurement } from "./dimensions";
@@ -52,7 +52,7 @@ interface HalfEdge {
   face: number;
 }
 
-export function detectRooms(metric: NormalizedPlan, walls: DetectedWall[]): RoomDetection {
+export function detectRooms(metric: PlanDrawing, walls: DetectedWall[]): RoomDetection {
   const warnings: string[] = [];
   const tol = WALL_RULES.tol;
 

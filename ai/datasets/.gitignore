@@ -1,0 +1,9 @@
+# Dataset contents never go into Git: drawings may be private, licensed or contain personal
+# data, and they are large. Only manifests (metadata + rights) and READMEs are committed.
+*
+!.gitignore
+!README.md
+!*/
+!manifests/*.json
+!*/README.md
+manifests/synthetic-*.json

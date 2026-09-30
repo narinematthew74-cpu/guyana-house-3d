@@ -103,7 +103,7 @@ export function SitePanel({
       {site.parcel ? (
         <p className={styles.siteLine}>
           <span
-            className={official ? styles.badgeOfficial : site.parcel.status === "demo" ? styles.badgeDemo : styles.badgeOther}
+            className={official ? styles.badgeOfficial : site.parcel.status === "demo" ? styles.badgeDemo : site.parcel.status === "drawn" ? `${styles.badgeOther} ${styles.badgeDrawn}` : styles.badgeOther}
             data-testid="parcel-badge"
           >
             {parcelBadge(site.parcel.status)}
@@ -138,8 +138,6 @@ export function SitePanel({
             ? `${compassPoint(site.orientation.frontBearing)} (${site.orientation.frontBearing}°) · ${site.orientation.source}`
             : "N (assumed)"}
         </dd>
-        <dt>Terrain</dt>
-        <dd data-testid="site-terrain">{terrain.placeholder ? "Flat placeholder (no elevation data)" : terrain.source}</dd>
       </dl>
       <TerrainControls site={site} house={house} terrain={terrain} editable={editable} onSiteChange={onSiteChange} />
 
@@ -283,12 +281,16 @@ function ParcelDetails({ site, house, editable, onSiteChange }: { site: SiteMode
         )}
         {prov?.retrievedAt && (
           <>
-            <dt>Loaded</dt>
+            <dt>{info.status === "drawn" ? "Drawn" : "Loaded"}</dt>
             <dd>{prov.retrievedAt.slice(0, 10)}</dd>
           </>
         )}
-        <dt>Licence</dt>
-        <dd>{prov?.licence ?? "Not stated"}</dd>
+        {info.status !== "drawn" && (
+          <>
+            <dt>Licence</dt>
+            <dd>{prov?.licence ?? "Not stated"}</dd>
+          </>
+        )}
         {calc && (
           <>
             <dt>Area</dt>

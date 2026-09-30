@@ -1,12 +1,12 @@
 /**
- * SvgDocument → NormalizedPlan: walk the SVG tree, apply every (nested)
+ * SvgDocument → PlanDrawing: walk the SVG tree, apply every (nested)
  * transform, resolve stroke/fill, flatten curves, and emit source-independent
  * primitives in drawing units (the root user space, y down). Nothing after
  * this step looks at SVG syntax.
  */
 import type { Vec2 } from "../houseModel";
 import { FLOOR_PLAN_LIMITS } from "./limits";
-import type { NormalizedPlan, PlanArc, PlanCircle, PlanPath, PlanRole, PlanText, PlanUnits, UnsupportedItem } from "./normalizedPlan";
+import type { PlanDrawing, PlanArc, PlanCircle, PlanPath, PlanRole, PlanText, PlanUnits, UnsupportedItem } from "./planDrawing";
 import { type Matrix, IDENTITY, TransformError, apply, isSimilarity, multiply, parseTransform, scaleFactor } from "./svgTransform";
 import { type PathPiece, PathError, arcCenter, cubicAt, flattenPiece, parsePathData } from "./svgPath";
 import { LENGTH_UNIT_METRES, type SvgDocument, SvgImportError, localName, parseDeclarations } from "./svgDocument";
@@ -77,7 +77,7 @@ interface Ctx {
   symbol: string;
 }
 
-export function normalizeSvgGeometry(doc: SvgDocument): NormalizedPlan {
+export function normalizeSvgGeometry(doc: SvgDocument): PlanDrawing {
   const paths: PlanPath[] = [];
   const arcs: PlanArc[] = [];
   const circles: PlanCircle[] = [];
@@ -351,7 +351,7 @@ function dedupeConsecutive(pts: Vec2[]): Vec2[] {
   return out;
 }
 
-function boundsOf(paths: PlanPath[], arcs: PlanArc[], circles: PlanCircle[], texts: PlanText[]): NormalizedPlan["bounds"] {
+function boundsOf(paths: PlanPath[], arcs: PlanArc[], circles: PlanCircle[], texts: PlanText[]): PlanDrawing["bounds"] {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;

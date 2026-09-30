@@ -129,7 +129,7 @@ export function SiteOverlay({
               text={`${site.parcel.id} · ${parcelBadge(site.parcel.status)}`}
               position={[data.badgeAt[0], y + 0.6, data.badgeAt[1]]}
               height={0.5}
-              background={site.parcel.status === "official" ? "rgba(21, 101, 52, 0.9)" : "rgba(196, 92, 0, 0.92)"}
+              background={site.parcel.status === "official" ? "rgba(21, 101, 52, 0.9)" : site.parcel.status === "drawn" ? "rgba(190, 24, 93, 0.92)" : "rgba(196, 92, 0, 0.92)"}
             />
           )}
         </>

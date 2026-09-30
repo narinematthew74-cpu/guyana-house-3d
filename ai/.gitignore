@@ -1,0 +1,4 @@
+# Trained models and local run outputs
+models/
+*.joblib
+evaluation/runs/

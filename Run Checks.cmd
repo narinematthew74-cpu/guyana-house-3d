@@ -3,6 +3,7 @@ title Guyana House 3D - project checks
 rem Double-click to run the project's real checks:
 rem   frontend: npm install, npm test (Vitest), npm run typecheck, npm run lint, npm run build
 rem   backend:  pytest (in backend\.venv, created on first run)
+rem   ai:       pytest for the dataset/annotation pipeline (uses the backend venv)
 rem Results are written to checks-report.txt next to this file.
 rem Tip: close the running viewer window first (npm run build and the dev server share .next).
 cd /d "%~dp0"
@@ -36,6 +37,11 @@ if not exist .venv\Scripts\python.exe call :step "create backend venv" %PY% -m v
 call :step "pip install" .venv\Scripts\python.exe -m pip install --disable-pip-version-check -q -r requirements.txt
 call :step "contract schema check" .venv\Scripts\python.exe -m app.schema
 call :step "backend pytest" .venv\Scripts\python.exe -m pytest -q
+
+rem AI dataset pipeline (ai/ghai). Core tests need only pydantic + pytest (already in the backend venv);
+rem image/model tests are skipped unless ai\requirements-cv.txt is installed.
+cd /d "%~dp0ai"
+call :step "ai pytest" ..\backend\.venv\Scripts\python.exe -m pytest -q
 
 :done
 echo. >> "%REPORT%"

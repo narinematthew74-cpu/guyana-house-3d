@@ -11,7 +11,7 @@
  * the status is "unknown" (calibration required). Paper size is never used.
  */
 import type { PlanDimension } from "./dimensions";
-import type { NormalizedPlan } from "./normalizedPlan";
+import type { PlanDrawing } from "./planDrawing";
 
 export type ScaleStatus = "manual" | "declared" | "dimensions" | "unknown" | "conflict";
 
@@ -34,7 +34,7 @@ export interface ScaleResult {
 export const DIMENSION_AGREEMENT = 0.01;
 export const SOURCE_AGREEMENT = 0.02;
 
-export function determineScale(plan: NormalizedPlan, dimensions: PlanDimension[], manualMetresPerUnit?: number | null): ScaleResult {
+export function determineScale(plan: PlanDrawing, dimensions: PlanDimension[], manualMetresPerUnit?: number | null): ScaleResult {
   const warnings: string[] = [];
   const candidates: ScaleCandidate[] = [];
   if (plan.units.declarationError) warnings.push(`Declared scale not used: ${plan.units.declarationError}`);

@@ -1,0 +1,50 @@
+{
+  "id": "gy-0001",
+  "sourceType": "user_provided",
+  "sourceDescription": "Ground and first floor plan of a two-storey house, scanned from a paper print supplied by the owner.",
+  "provenance": {
+    "source": "Scanned paper print handed over by the owner",
+    "ownerOrProvider": "Owner (initials only, e.g. 'R.S.')",
+    "permissionStatus": "granted_written",
+    "permissionEvidence": "Signed permission form 2026-10-01, kept in the private permissions folder (not in Git)",
+    "license": "Written permission \u2014 internal training and commercial use in GuyanaHouse 3D, no redistribution",
+    "commercialUseAllowed": true,
+    "trainingUseAllowed": true,
+    "redistributionAllowed": false,
+    "dateAcquired": "2026-10-01",
+    "originalFilename": null,
+    "anonymizationStatus": "not_reviewed",
+    "personalDataRemoved": false,
+    "notes": "Title block contains the owner's name: redact before assigning a split."
+  },
+  "buildingType": "detached_house",
+  "storeys": 2,
+  "country": "GY",
+  "region": "Demerara-Mahaica",
+  "localFeatures": [
+    "concrete_construction",
+    "exterior_stair",
+    "veranda_gallery"
+  ],
+  "drawingStyle": [
+    "scanned",
+    "cad"
+  ],
+  "sheets": [
+    {
+      "kind": "floor_plan",
+      "level": "L0",
+      "metresPerPixel": null,
+      "scaleBasis": null
+    },
+    {
+      "kind": "floor_plan",
+      "level": "L1",
+      "metresPerPixel": null,
+      "scaleBasis": null
+    }
+  ],
+  "annotationStatus": "unannotated",
+  "annotationVersion": null,
+  "split": "unassigned"
+}

@@ -359,3 +359,20 @@ describe("slab edges", () => {
     }
   });
 });
+
+describe("chain-link texture", () => {
+  it("keeps the wire colour in see-through texels, so distant mipmaps don't darken to black", async () => {
+    const { generateChainLink } = await import("../textures");
+    const t = generateChainLink(64);
+    let open = 0;
+    let wires = 0;
+    for (let i = 0; i < t.width * t.height; i++) {
+      if (t.color[i * 4 + 3] === 0) {
+        open++;
+        expect(t.color[i * 4]).toBeGreaterThan(100);
+      } else wires++;
+    }
+    expect(open).toBeGreaterThan(wires); // mostly holes
+    expect(wires).toBeGreaterThan(0);
+  });
+});

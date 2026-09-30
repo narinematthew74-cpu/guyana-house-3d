@@ -23,6 +23,7 @@ import {
   parseProjectText,
   serializeProjectDocument,
 } from "@/lib/projectDocument";
+import { withFloorPlanSheet } from "@/lib/drawingPackage";
 import { HouseViewer } from "./HouseViewer";
 import { FloorPlanImport } from "./FloorPlanImport";
 import { MapView } from "./MapView";
@@ -46,11 +47,20 @@ interface Issue {
  * between the Guyana map and the 3D view. Both views stay mounted, so
  * switching never loses state; opening another project remounts them.
  */
-export function ProjectWorkspace({ template }: { template: ProjectModel }) {
-  const services = useMemo(() => {
+export function ProjectWorkspace({
+  template,
+  services: shared,
+}: {
+  template: ProjectModel;
+  /** Storage shared with the app shell; created here when absent. */
+  services?: { repo: ProjectRepository; views: ViewStateStore; persistent: boolean };
+}) {
+  const own = useMemo(() => {
+    if (shared) return null;
     const { store, persistent } = browserStore();
     return { repo: new LocalProjectRepository(store) as ProjectRepository, views: new ViewStateStore(store), persistent };
-  }, []);
+  }, [shared]);
+  const services = shared ?? own!;
   const { repo, views } = services;
 
   const [project, setProject] = useState<ProjectModel | null>(null);
@@ -176,6 +186,8 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
     return () => {
       window.removeEventListener("pagehide", flush);
       window.removeEventListener("beforeunload", flush);
+      // Leaving the editor (another page of the app): save the last edit now.
+      flush();
     };
   }, [repo]);
 
@@ -212,7 +224,16 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
   const applyImportedHouse = (house: HouseModel): string | null => {
     const r = projectWithImportedHouse(project, house);
     if (!r.ok) return r.error;
-    change(r.project);
+    // Record the sheet in the project's drawing package (metadata only).
+    change({
+      ...r.project,
+      drawings: withFloorPlanSheet(r.project.drawings, {
+        level: "ground",
+        fileName: house.source?.fileName ?? null,
+        contentHash: house.source?.contentHash ?? null,
+        addedAt: house.source?.importedAt ?? new Date().toISOString(),
+      }),
+    });
     setView("3d");
     return null;
   };
@@ -311,7 +332,18 @@ export function ProjectWorkspace({ template }: { template: ProjectModel }) {
         <p className={styles.site} data-testid="workspace-site">
           {parcel ? (
             <>
-              <span className={parcel.status === "official" ? styles.badgeOfficial : parcel.status === "demo" ? styles.badgeDemo : styles.badgeOther}>
+              <span
+                className={
+                  parcel.status === "official"
+                    ? styles.badgeOfficial
+                    : parcel.status === "demo"
+                      ? styles.badgeDemo
+                      : parcel.status === "drawn"
+                        ? `${styles.badgeOther} ${styles.badgeDrawn}`
+                        : styles.badgeOther
+                }
+                data-testid="workspace-site-badge"
+              >
                 {parcelBadge(parcel.status)}
               </span>{" "}
               {parcel.id}

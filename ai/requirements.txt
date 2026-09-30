@@ -1,0 +1,4 @@
+# Core pipeline (taxonomy, manifests, CVAT conversion, validation, NormalizedPlan → HouseModel).
+# The backend venv already has these; "Run Checks.cmd" uses it.
+pydantic>=2.6,<3
+pytest>=8

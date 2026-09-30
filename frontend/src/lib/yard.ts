@@ -60,9 +60,9 @@ export interface YardGeometry {
 const CHAIN = { post: 0.048, spacing: 2.5, rail: 0.032 };
 /** Chain-link on precast concrete posts (m). */
 export const CONCRETE_CHAIN = {
-  post: 0.125,
+  post: 0.14,
   /** Straining posts at ends, corners and gates. */
-  endPost: 0.15,
+  endPost: 0.17,
   spacing: 2.7,
   /** Post tops stand this far above the mesh. */
   postAbove: 0.12,
@@ -75,7 +75,7 @@ export const CONCRETE_CHAIN = {
   strutReach: 1.1,
 };
 /** Concrete boundary marks ("paals") at the lot corners (m). */
-export const LOT_MARKER = { size: 0.1, above: 0.12 };
+export const LOT_MARKER = { size: 0.15, above: 0.2 };
 const BLOCK = { thickness: 0.17, pillar: 0.3, spacing: 3.0, capOver: 0.03, capH: 0.05, lowWall: 0.75 };
 const GRILL = { bar: 0.016, barSpacing: 0.12, rail: 0.04, post: 0.06, spacing: 2.4 };
 const TIMBER = { post: 0.1, spacing: 2.4, railH: 0.1, railT: 0.05, pale: 0.1, paleT: 0.02, paleGap: 0.03 };

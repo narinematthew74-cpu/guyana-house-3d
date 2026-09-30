@@ -16,7 +16,7 @@
  * left as they are (they may be passages).
  */
 import type { Vec2 } from "../houseModel";
-import { type NormalizedPlan, type PlanPath, pathEdges } from "./normalizedPlan";
+import { type PlanDrawing, type PlanPath, pathEdges } from "./planDrawing";
 import { type DetectedWall, WALL_RULES, normaliseWall } from "./walls";
 import { add, angleDiff, dist, dot, lineAngle, mul, sub, unit } from "./planMath";
 
@@ -59,7 +59,7 @@ export interface OpeningDetection {
 
 type Host = { kind: "wall"; i: number } | { kind: "bridge"; left: number; right: number; gapLo: number; gapHi: number; dir: Vec2 };
 
-export function detectOpenings(metric: NormalizedPlan, detectedWalls: DetectedWall[]): OpeningDetection {
+export function detectOpenings(metric: PlanDrawing, detectedWalls: DetectedWall[]): OpeningDetection {
   const R = OPENING_RULES;
   const tol = WALL_RULES.tol;
   const walls: (DetectedWall | null)[] = detectedWalls.map((w) => ({ ...w }));

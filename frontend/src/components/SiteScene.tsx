@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { HouseModel, Vec2 } from "@/lib/houseModel";
 import { GROUND_FINISHES, type GroundFinish, type SiteModel, type SiteSurface, walkwayQuads } from "@/lib/projectModel";
 import { exteriorBounds } from "@/lib/geometry";
@@ -356,7 +357,8 @@ function YardBoxes({ boxes, concrete }: { boxes: YardBox[]; concrete: THREE.Mate
         singles.push({ geometry: meterBoxGeometry(b.size), material: materialFor(b), box: b });
       }
     }
-    const instanced = [...groups.values()].map((list) => {
+    const instanced = [...groups.values()].map((list): THREE.Mesh => {
+      if (list[0].material === "concrete") return mergedConcrete(list, materialFor(list[0]));
       const mesh = new THREE.InstancedMesh(unit, materialFor(list[0]), list.length);
       const m = new THREE.Matrix4();
       const q = new THREE.Quaternion();
@@ -398,7 +400,7 @@ function YardBoxes({ boxes, concrete }: { boxes: YardBox[]; concrete: THREE.Mate
       built.materials.forEach((m) => m.dispose());
       built.unit.dispose();
       built.singles.forEach((s) => s.geometry.dispose());
-      built.instanced.forEach((i) => i.dispose());
+      built.instanced.forEach((i) => (i instanceof THREE.InstancedMesh ? i.dispose() : i.geometry.dispose()));
     },
     [built],
   );
@@ -439,16 +441,20 @@ function YardPanels({ panels, zinc }: { panels: YardPanel[]; zinc: THREE.Materia
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     tex.needsUpdate = true;
-    return new THREE.MeshStandardMaterial({
+    const material = new THREE.MeshStandardMaterial({
       name: "chain-link",
       map: tex,
       alphaTest: 0.35,
       // Smooth, stable edges on the thin wires where MSAA is available.
       alphaToCoverage: true,
       side: THREE.DoubleSide,
-      roughness: 0.4,
+      roughness: 0.45,
       metalness: 0.75,
+      // Thin wires: keep sky reflections from turning the mesh into a bright sheet.
+      envMapIntensity: 0.6,
     });
+    installChainLinkDistanceFade(material, set.width, msaaSamples(gl) > 0);
+    return material;
   }, [gl]);
 
   const geometries = useMemo(
@@ -494,6 +500,78 @@ function YardPanels({ panels, zinc }: { panels: YardPanel[]; zinc: THREE.Materia
       ))}
     </group>
   );
+}
+
+/**
+ * Small concrete parts (fence posts, struts, lot marks) as one merged mesh
+ * with per-part metre UVs, so the concrete texture keeps its real scale on
+ * every post (instancing a unit box would stretch one texture tile over each
+ * whole post and make them look like smooth plastic). Still one draw call.
+ */
+function mergedConcrete(list: YardBox[], material: THREE.Material): THREE.Mesh {
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const one = new THREE.Vector3(1, 1, 1);
+  const parts = list.map((b) => {
+    const g = meterBoxGeometry(b.size);
+    // Offset each part's UVs so neighbouring posts don't show the same patch.
+    const uv = g.getAttribute("uv") as THREE.BufferAttribute;
+    const du = (b.center[0] * 0.37 + b.center[2] * 0.61) % 2;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) + du);
+    q.setFromEuler(e.set(0, b.rotationY, b.tilt ?? 0));
+    g.applyMatrix4(m.compose(new THREE.Vector3(...b.center), q, one));
+    return g;
+  });
+  const geometry = mergeGeometries(parts) ?? new THREE.BufferGeometry();
+  parts.forEach((g) => g.dispose());
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.name = "yard:merged:concrete";
+  return mesh;
+}
+
+/** MSAA samples of the default framebuffer (0 = no multisampling). */
+function msaaSamples(gl: THREE.WebGLRenderer): number {
+  const c = gl.getContext();
+  return (c.getParameter(c.SAMPLES) as number) || 0;
+}
+
+/**
+ * Chain-link seen from a distance: the thin wires average out in the smaller
+ * mipmaps (to ~10 % cover) and would fall below the alpha cut-off, so a
+ * fence far away vanished and only its posts showed. Beyond ~4 texels per
+ * pixel the mesh is drawn as a faint haze of its true average cover instead
+ * (fractional coverage with MSAA, a fine stable dither without it); close up
+ * it is the normal cut-out wires.
+ */
+function installChainLinkDistanceFade(material: THREE.MeshStandardMaterial, texSize: number, msaa: boolean) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uChainTexSize = { value: texSize };
+    shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uChainTexSize;").replace(
+      "#include <alphatest_fragment>",
+      /* glsl */ `{
+  vec2 texel = vMapUv * uChainTexSize;
+  vec2 ddx = dFdx( texel );
+  vec2 ddy = dFdy( texel );
+  // Geometric mean of the two axes, so a fence seen edge-on keeps its wires.
+  float mipLevel = max( 0.0, 0.25 * log2( max( dot( ddx, ddx ) * dot( ddy, ddy ), 1e-8 ) ) );
+  float far = smoothstep( 1.0, 3.0, mipLevel );
+  float haze = clamp( diffuseColor.a * 2.5, 0.0, 0.32 );
+${
+  msaa
+    ? `  float nearA = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
+  diffuseColor.a = mix( nearA, haze, far );
+  if ( diffuseColor.a <= 0.0 ) discard;`
+    : `  float noise = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+  if ( far < 0.5 ? diffuseColor.a < alphaTest : noise > haze ) discard;
+  diffuseColor.a = 1.0;`
+}
+}`,
+    );
+  };
+  material.customProgramCacheKey = () => `chain-link-fade-${msaa ? "msaa" : "dither"}`;
 }
 
 function rect(x0: number, z0: number, x1: number, z1: number): Vec2[] {

@@ -19,7 +19,7 @@ SVG text
 SvgDocument
   │  normalizeSvgGeometry()     svgNormalize.ts, svgTransform.ts, svgPath.ts: transforms, styles, curves → primitives
   ▼
-NormalizedPlan                  normalizedPlan.ts: paths, arcs, circles, texts in drawing units (y down); no SVG syntax
+PlanDrawing                     planDrawing.ts: paths, arcs, circles, texts in drawing units (y down); no SVG syntax
   │  extractDimensions()        dimensions.ts
   │  determineScale()           scale.ts: declared / dimensions / manual, never guessed
   │  planToMetres()             the ONE drawing-units → metres conversion
@@ -34,11 +34,12 @@ FloorPlanImportResult           house + scale + dimensions + features + warnings
 projectWithImportedHouse()      projectEdits.ts: validated; the project is unchanged if anything fails
 ```
 
-Every later source should produce a `NormalizedPlan` and reuse everything below it:
+Every later source should produce a `PlanDrawing` and reuse everything below it:
 
 - a vector-PDF adapter would flip PDF's y-up axis to y-down in its own adapter;
 - a DXF adapter would do the same for its own format;
-- a raster/computer-vision recogniser would output the same primitives, with roles.
+- raster/scanned plans go through the separate AI dataset pipeline (`ai/`, [AI_NORMALIZED_PLAN.md](AI_NORMALIZED_PLAN.md)),
+  which produces labelled shapes and a semantic `NormalizedPlan`, then the same `HouseModel`.
 
 No second house representation exists. Three.js only renders the `HouseModel`.
 
@@ -78,7 +79,7 @@ No second house representation exists. Three.js only renders the `HouseModel`.
 ## Coordinates
 
 ```
-SVG user space (x right, y DOWN), after all transforms = "drawing units"      (NormalizedPlan)
+SVG user space (x right, y DOWN), after all transforms = "drawing units"      (PlanDrawing)
    │  × metresPerUnit                         planToMetres(): the only scale step, no axis flip
    ▼
 plan metres (x right, z = drawing y)                                          (detectors)
@@ -270,7 +271,7 @@ where `source` is `deterministic` or `unresolved`.
 - `status`: `failed`, `needs-scale` or `ready`;
 - `house`;
 - `source` (file name, bytes, elements, content hash);
-- `plan` (the NormalizedPlan);
+- `plan` (the PlanDrawing);
 - `scale` (status, metres per unit, basis, candidates);
 - `dimensions`;
 - `frame` (drawing units → house coordinates);
@@ -353,13 +354,14 @@ fixtures in `frontend/src/lib/__tests__/fixtures/floorplans/` show every support
   flat layer without an arc.
 - Windows drawn outside the wall band, or in plan-view bays.
 - Room names from anything but text inside the room; multi-storey plans, stairs, levels and floor elevations.
-- Furniture, fixtures, hatches and annotations other than dimensions: they are kept in the NormalizedPlan but not
+- Furniture, fixtures, hatches and annotations other than dimensions: they are kept in the PlanDrawing but not
   interpreted.
-- Scanned or raster plans, PDF, DXF: these are future milestones and would reuse the NormalizedPlan.
+- Vector PDF and DXF: future milestones that would reuse the PlanDrawing. Scanned/raster plans: see the `ai/`
+  pipeline ([AI_ROADMAP.md](AI_ROADMAP.md)).
 
 ## Next steps (M8.1 / M9)
 
-- A vector-PDF adapter that produces a NormalizedPlan (same detectors).
+- A vector-PDF adapter that produces a PlanDrawing (same detectors).
 - An editable review: accept or reject individual walls, openings and rooms; drag to fix; choose a door's hinge
   side.
 - Two-point calibration by clicking on the preview.

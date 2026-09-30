@@ -1,0 +1,914 @@
+[
+  {
+    "name": "wall",
+    "color": "#e6194b",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "wallType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "exterior",
+          "interior",
+          "partition",
+          "unknown"
+        ]
+      },
+      {
+        "name": "thickness_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "material",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "concrete_block",
+          "reinforced_concrete",
+          "timber",
+          "steel",
+          "glass",
+          "other",
+          "unknown"
+        ]
+      },
+      {
+        "name": "height_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "opening",
+    "color": "#3cb44b",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "openingType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "archway",
+          "pass_through",
+          "doorway_no_leaf",
+          "unknown"
+        ]
+      },
+      {
+        "name": "width_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "column",
+    "color": "#ffe119",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "shape",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "square",
+          "rectangular",
+          "round",
+          "unknown"
+        ]
+      },
+      {
+        "name": "material",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "reinforced_concrete",
+          "steel",
+          "timber",
+          "other",
+          "unknown"
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "beam",
+    "color": "#4363d8",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "shown",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "dashed",
+          "solid",
+          "unknown"
+        ]
+      },
+      {
+        "name": "depth_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "slab",
+    "color": "#f58231",
+    "type": "polygon",
+    "attributes": [
+      {
+        "name": "slabType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "floor",
+          "roof",
+          "balcony",
+          "veranda",
+          "landing",
+          "unknown"
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "room",
+    "color": "#911eb4",
+    "type": "polygon",
+    "attributes": [
+      {
+        "name": "name",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "roomType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "bedroom",
+          "bathroom",
+          "toilet",
+          "kitchen",
+          "living",
+          "dining",
+          "gallery_veranda",
+          "garage",
+          "carport",
+          "laundry",
+          "storage",
+          "corridor",
+          "stair_hall",
+          "office",
+          "utility",
+          "other",
+          "unknown"
+        ]
+      },
+      {
+        "name": "ceiling_height_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "floor",
+    "color": "#46f0f0",
+    "type": "polygon",
+    "attributes": [
+      {
+        "name": "finish",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ceiling",
+    "color": "#f032e6",
+    "type": "polygon",
+    "attributes": [
+      {
+        "name": "ceilingType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "flat",
+          "sloped",
+          "dropped",
+          "open_to_roof",
+          "unknown"
+        ]
+      },
+      {
+        "name": "height_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "door",
+    "color": "#bcf60c",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "doorType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "single_swing",
+          "double_swing",
+          "sliding",
+          "folding",
+          "pocket",
+          "garage_roller",
+          "louvre",
+          "unknown"
+        ]
+      },
+      {
+        "name": "swingDirection",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "left_hand",
+          "right_hand",
+          "both",
+          "none",
+          "unknown"
+        ]
+      },
+      {
+        "name": "side",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "exterior",
+          "interior",
+          "unknown"
+        ]
+      },
+      {
+        "name": "width_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "window",
+    "color": "#fabebe",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "windowType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "sliding",
+          "casement",
+          "awning",
+          "louvre",
+          "fixed",
+          "hopper",
+          "jalousie",
+          "unknown"
+        ]
+      },
+      {
+        "name": "width_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "height_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "sill_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "stair",
+    "color": "#008080",
+    "type": "polygon",
+    "attributes": [
+      {
+        "name": "stairType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "straight",
+          "l_shaped",
+          "u_shaped",
+          "spiral",
+          "winder",
+          "unknown"
+        ]
+      },
+      {
+        "name": "direction",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "up",
+          "down",
+          "unknown"
+        ]
+      },
+      {
+        "name": "fromLevel",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "unknown"
+        ]
+      },
+      {
+        "name": "toLevel",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "unknown"
+        ]
+      },
+      {
+        "name": "treads",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "location",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "interior",
+          "exterior",
+          "unknown"
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "railing",
+    "color": "#e6beff",
+    "type": "polyline",
+    "attributes": [
+      {
+        "name": "railType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "balustrade",
+          "handrail",
+          "grill",
+          "unknown"
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dimension",
+    "color": "#9a6324",
+    "type": "polyline",
+    "attributes": [
+      {
+        "name": "value_text",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "value_mm",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "text",
+    "color": "#800000",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "content",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "room_label",
+    "color": "#aaffc3",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "name",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "size_text",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "north_arrow",
+    "color": "#808000",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "bearing_deg",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "scale_indicator",
+    "color": "#000075",
+    "type": "any",
+    "attributes": [
+      {
+        "name": "scale_text",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "bar_length_m",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "drawing_title",
+    "color": "#808080",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "title",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "sheetKind",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "floor_plan",
+          "elevation",
+          "section",
+          "roof_plan",
+          "site_plan",
+          "fence_plan",
+          "drainage_plan",
+          "other",
+          "unknown"
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "architectural_symbol",
+    "color": "#ffd8b1",
+    "type": "rectangle",
+    "attributes": [
+      {
+        "name": "symbolType",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "toilet",
+          "sink",
+          "shower",
+          "bathtub",
+          "stove",
+          "refrigerator",
+          "bed",
+          "table",
+          "tree",
+          "car",
+          "water_tank",
+          "other",
+          "unknown"
+        ]
+      },
+      {
+        "name": "level",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "L0",
+          "L1",
+          "L2",
+          "L3",
+          "roof",
+          "site",
+          "unknown"
+        ]
+      }
+    ]
+  }
+]

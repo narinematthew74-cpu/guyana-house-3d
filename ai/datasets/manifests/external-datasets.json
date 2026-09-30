@@ -1,0 +1,20 @@
+{
+  "schema": "ghx.external-datasets/1",
+  "datasets": [
+    {
+      "name": "CubiCasa5K",
+      "url": "https://github.com/CubiCasa/CubiCasa5k",
+      "license": "Creative Commons non-commercial (CC BY-NC-SA 4.0 on the Zenodo record 10.5281/zenodo.2613548; described as CC BY-NC 4.0 in project notes). Either way: NON-COMMERCIAL.",
+      "licenseCheckedOn": "2026-09-29",
+      "licenseSource": "Zenodo record 2613548 licence field; CubiCasa5k GitHub README. Re-check before any use.",
+      "commercialUseAllowed": false,
+      "allowedUse": [
+        "research",
+        "baseline_comparison",
+        "method_study"
+      ],
+      "inProductionDataset": false,
+      "notes": "5,000 Finnish floor plans, 80+ categories. May be used only for non-commercial research/benchmarking on a separate machine or folder (ai/datasets/external/, git-ignored). Never mixed into manifests used to train a model shipped in GuyanaHouse 3D. The two licence descriptions differ (SA or not); treat the stricter one as binding until clarified."
+    }
+  ]
+}

@@ -302,6 +302,8 @@ export function checkProjectShape(p: unknown): string[] {
     if (!isObject(p.finishes) || !isObject(p.finishes.materials)) e.push("project.finishes.materials must be an object");
   }
   if (p.yard != null && !isObject(p.yard)) e.push("project.yard must be an object");
+  if (p.brief != null && !isObject(p.brief)) e.push("project.brief must be an object");
+  if (p.drawings != null && (!isObject(p.drawings) || !Array.isArray(p.drawings.sheets))) e.push("project.drawings.sheets must be a list");
   return e;
 }
 

@@ -1,7 +1,7 @@
 /**
  * M8 floor-plan import — the ten SVG fixtures end to end, scale handling,
  * HouseModel conversion, and the integration path
- *   SVG → NormalizedPlan → HouseModel → project validation → renderer inputs,
+ *   SVG → PlanDrawing → HouseModel → project validation → renderer inputs,
  * including that a failed or refused import never changes the project.
  */
 import { readFileSync } from "node:fs";
@@ -251,7 +251,7 @@ describe("other conservative behaviour", () => {
   });
 });
 
-describe("integration: SVG → NormalizedPlan → HouseModel → project → renderer", () => {
+describe("integration: SVG → PlanDrawing → HouseModel → project → renderer", () => {
   for (const name of ["01-simple-rectangle.svg", "02-two-rooms.svg", "03-door.svg", "04-window.svg", "05-transformed.svg", "06-irregular-room.svg", "07-dimensions.svg", "08-unsupported.svg", "09-duplicates.svg"]) {
     it(`${name}: valid HouseModel, valid project, renderer geometry builds`, () => {
       const r = load(name);

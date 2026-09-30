@@ -1,5 +1,5 @@
 /**
- * Deterministic wall detection on a metric NormalizedPlan (plan metres).
+ * Deterministic wall detection on a metric PlanDrawing (plan metres).
  *
  * Only primitives marked as walls (role "wall": a wall layer/group/id/class)
  * are considered — unmarked lines are never turned into walls. Rules, in
@@ -24,7 +24,7 @@
  * centre-lines). Nothing else is repaired.
  */
 import type { Vec2 } from "../houseModel";
-import { type NormalizedPlan, type PlanPath, pathEdges } from "./normalizedPlan";
+import { type PlanDrawing, type PlanPath, pathEdges } from "./planDrawing";
 import { FLOOR_PLAN_LIMITS } from "./limits";
 import { add, angleDiff, canonicalDir, dist, dot, len, lineAngle, lineIntersection, mul, sub } from "./planMath";
 
@@ -76,7 +76,7 @@ interface Edge {
 
 export class WallDetectionError extends Error {}
 
-export function detectWalls(metric: NormalizedPlan): WallDetection {
+export function detectWalls(metric: PlanDrawing): WallDetection {
   const R = WALL_RULES;
   const warnings: string[] = [];
   const walls: DetectedWall[] = [];

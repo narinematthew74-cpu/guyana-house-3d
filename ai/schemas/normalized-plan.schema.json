@@ -1,0 +1,1397 @@
+{
+  "$defs": {
+    "Confidence": {
+      "additionalProperties": false,
+      "properties": {
+        "overall": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Overall"
+        },
+        "method": {
+          "description": "How it was computed, e.g. 'human annotation (not scored)', 'mean object confidence'.",
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "Confidence",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "polygon",
+            "polyline",
+            "box",
+            "points"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "points": {
+          "description": "polygon/polyline/points: [[x,y],\u2026]; box: [[x0,y0],[x1,y1]].",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "points"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "PlanAnnotation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "north_arrow",
+            "scale_indicator",
+            "drawing_title",
+            "architectural_symbol"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "kind",
+        "geometry"
+      ],
+      "title": "PlanAnnotation",
+      "type": "object"
+    },
+    "PlanDimension": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "line": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Line",
+          "type": "array"
+        },
+        "valueText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valuetext"
+        },
+        "valueM": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valuem"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "line"
+      ],
+      "title": "PlanDimension",
+      "type": "object"
+    },
+    "PlanDoor": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "box": {
+          "description": "[x0,y0,x1,y1] pixels",
+          "items": {
+            "type": "number"
+          },
+          "title": "Box",
+          "type": "array"
+        },
+        "polygon": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polygon"
+        },
+        "doorType": {
+          "default": "unknown",
+          "title": "Doortype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "box"
+      ],
+      "title": "PlanDoor",
+      "type": "object"
+    },
+    "PlanLevel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "L0 = ground floor, L1 = first floor above, \u2026; 'roof' for roof plans.",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "elevationM": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elevationm"
+        },
+        "heightM": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heightm"
+        },
+        "sheetIds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sheetids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "index"
+      ],
+      "title": "PlanLevel",
+      "type": "object"
+    },
+    "PlanRoom": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "polygon": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Polygon",
+          "type": "array"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "roomType": {
+          "default": "unknown",
+          "title": "Roomtype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "polygon"
+      ],
+      "title": "PlanRoom",
+      "type": "object"
+    },
+    "PlanShape": {
+      "additionalProperties": false,
+      "description": "Columns, beams, generic openings, slabs, railings, floors, ceilings: label + geometry.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "label",
+        "geometry"
+      ],
+      "title": "PlanShape",
+      "type": "object"
+    },
+    "PlanSheet": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "floor_plan",
+            "elevation",
+            "section",
+            "roof_plan",
+            "site_plan",
+            "fence_plan",
+            "drainage_plan",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "widthPx": {
+          "title": "Widthpx",
+          "type": "integer"
+        },
+        "heightPx": {
+          "title": "Heightpx",
+          "type": "integer"
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "widthPx",
+        "heightPx",
+        "scale"
+      ],
+      "title": "PlanSheet",
+      "type": "object"
+    },
+    "PlanStair": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "polygon": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Polygon",
+          "type": "array"
+        },
+        "stairType": {
+          "default": "unknown",
+          "title": "Stairtype",
+          "type": "string"
+        },
+        "fromLevel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fromlevel"
+        },
+        "toLevel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tolevel"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "polygon"
+      ],
+      "title": "PlanStair",
+      "type": "object"
+    },
+    "PlanText": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "box": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Box",
+          "type": "array"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content"
+        },
+        "role": {
+          "default": "text",
+          "enum": [
+            "text",
+            "room_label",
+            "drawing_title",
+            "scale_indicator"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "box"
+      ],
+      "title": "PlanText",
+      "type": "object"
+    },
+    "PlanWall": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "polygon": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polygon"
+        },
+        "centerline": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Centerline"
+        },
+        "thicknessPx": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thicknesspx"
+        },
+        "wallType": {
+          "default": "unknown",
+          "title": "Walltype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level"
+      ],
+      "title": "PlanWall",
+      "type": "object"
+    },
+    "PlanWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "reviewStatus": {
+          "default": "unreviewed",
+          "enum": [
+            "unreviewed",
+            "needs_review",
+            "accepted",
+            "corrected",
+            "rejected"
+          ],
+          "title": "Reviewstatus",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "unknown": {
+          "description": "Required attributes whose value is not known yet (need review).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown",
+          "type": "array"
+        },
+        "sourceIds": {
+          "description": "Annotation object ids this came from.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sourceids",
+          "type": "array"
+        },
+        "box": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Box",
+          "type": "array"
+        },
+        "polygon": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Polygon"
+        },
+        "windowType": {
+          "default": "unknown",
+          "title": "Windowtype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sheet",
+        "level",
+        "box"
+      ],
+      "title": "PlanWindow",
+      "type": "object"
+    },
+    "Relationship": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "door_in_wall",
+            "window_in_wall",
+            "opening_in_wall",
+            "room_label_in_room",
+            "dimension_measures",
+            "stair_connects_levels",
+            "level_above",
+            "sheet_shows_level",
+            "same_object_across_sheets",
+            "wall_joins_wall"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "origin": {
+          "default": "derived",
+          "enum": [
+            "annotated",
+            "derived"
+          ],
+          "title": "Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "target"
+      ],
+      "title": "Relationship",
+      "type": "object"
+    },
+    "Scale": {
+      "additionalProperties": false,
+      "properties": {
+        "metresPerPixel": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Metresperpixel"
+        },
+        "status": {
+          "enum": [
+            "known",
+            "estimated",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Scale",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "ghx.normalized-plan/1",
+      "default": "ghx.normalized-plan/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "source": {
+      "additionalProperties": true,
+      "description": "{planId, producedBy:{kind,name,version}, taxonomyVersion, createdAt}",
+      "title": "Source",
+      "type": "object"
+    },
+    "canvas": {
+      "additionalProperties": true,
+      "title": "Canvas",
+      "type": "object"
+    },
+    "sheets": {
+      "items": {
+        "$ref": "#/$defs/PlanSheet"
+      },
+      "title": "Sheets",
+      "type": "array"
+    },
+    "levels": {
+      "items": {
+        "$ref": "#/$defs/PlanLevel"
+      },
+      "title": "Levels",
+      "type": "array"
+    },
+    "walls": {
+      "items": {
+        "$ref": "#/$defs/PlanWall"
+      },
+      "title": "Walls",
+      "type": "array"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/PlanRoom"
+      },
+      "title": "Rooms",
+      "type": "array"
+    },
+    "doors": {
+      "items": {
+        "$ref": "#/$defs/PlanDoor"
+      },
+      "title": "Doors",
+      "type": "array"
+    },
+    "windows": {
+      "items": {
+        "$ref": "#/$defs/PlanWindow"
+      },
+      "title": "Windows",
+      "type": "array"
+    },
+    "stairs": {
+      "items": {
+        "$ref": "#/$defs/PlanStair"
+      },
+      "title": "Stairs",
+      "type": "array"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/PlanShape"
+      },
+      "title": "Columns",
+      "type": "array"
+    },
+    "beams": {
+      "items": {
+        "$ref": "#/$defs/PlanShape"
+      },
+      "title": "Beams",
+      "type": "array"
+    },
+    "openings": {
+      "items": {
+        "$ref": "#/$defs/PlanShape"
+      },
+      "title": "Openings",
+      "type": "array"
+    },
+    "slabs": {
+      "items": {
+        "$ref": "#/$defs/PlanShape"
+      },
+      "title": "Slabs",
+      "type": "array"
+    },
+    "railings": {
+      "items": {
+        "$ref": "#/$defs/PlanShape"
+      },
+      "title": "Railings",
+      "type": "array"
+    },
+    "floors": {
+      "items": {
+        "$ref": "#/$defs/PlanShape"
+      },
+      "title": "Floors",
+      "type": "array"
+    },
+    "ceilings": {
+      "items": {
+        "$ref": "#/$defs/PlanShape"
+      },
+      "title": "Ceilings",
+      "type": "array"
+    },
+    "dimensions": {
+      "items": {
+        "$ref": "#/$defs/PlanDimension"
+      },
+      "title": "Dimensions",
+      "type": "array"
+    },
+    "text": {
+      "items": {
+        "$ref": "#/$defs/PlanText"
+      },
+      "title": "Text",
+      "type": "array"
+    },
+    "annotations": {
+      "items": {
+        "$ref": "#/$defs/PlanAnnotation"
+      },
+      "title": "Annotations",
+      "type": "array"
+    },
+    "relationships": {
+      "items": {
+        "$ref": "#/$defs/Relationship"
+      },
+      "title": "Relationships",
+      "type": "array"
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "reviewStatus": {
+      "default": "unreviewed",
+      "enum": [
+        "unreviewed",
+        "in_review",
+        "approved",
+        "rejected"
+      ],
+      "title": "Reviewstatus",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "source",
+    "sheets",
+    "levels",
+    "confidence"
+  ],
+  "title": "NormalizedPlan",
+  "type": "object"
+}

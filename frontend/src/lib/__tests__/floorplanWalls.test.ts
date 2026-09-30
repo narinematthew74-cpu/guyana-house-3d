@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { parseSvg } from "../floorplan/svgDocument";
 import { normalizeSvgGeometry } from "../floorplan/svgNormalize";
-import { planToMetres } from "../floorplan/normalizedPlan";
+import { planToMetres } from "../floorplan/planDrawing";
 import { detectWalls } from "../floorplan/walls";
 
 /** SVG in metres (data-plan-units="m"); walls in a "walls" layer. */

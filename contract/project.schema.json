@@ -254,6 +254,124 @@
       "title": "DemTerrain",
       "type": "object"
     },
+    "DrawingPackage": {
+      "additionalProperties": true,
+      "properties": {
+        "sheets": {
+          "items": {
+            "$ref": "#/$defs/DrawingSheet"
+          },
+          "title": "Sheets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sheets"
+      ],
+      "title": "DrawingPackage",
+      "type": "object"
+    },
+    "DrawingSheet": {
+      "additionalProperties": true,
+      "description": "Metadata of one sheet in the drawing package (never the file itself).",
+      "properties": {
+        "addedAt": {
+          "title": "Addedat",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "floor-plan",
+            "elevation",
+            "section",
+            "roof-plan",
+            "site-plan",
+            "fence-plan",
+            "drainage-plan",
+            "other"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "contentHash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contenthash"
+        },
+        "fileName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filename"
+        },
+        "format": {
+          "enum": [
+            "svg",
+            "pdf",
+            "png",
+            "jpg"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "enum": [
+                "ground",
+                "first",
+                "second",
+                "additional"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "usedFor": {
+          "anyOf": [
+            {
+              "const": "house",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usedfor"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "format",
+        "addedAt"
+      ],
+      "title": "DrawingSheet",
+      "type": "object"
+    },
     "FenceRun": {
       "additionalProperties": true,
       "properties": {
@@ -688,7 +806,7 @@
     },
     "HouseSource": {
       "additionalProperties": true,
-      "description": "Provenance of an imported house (Milestone 8 SVG import); absent for hand-written houses.",
+      "description": "Provenance of an imported house (SVG import, or a NormalizedPlan from the AI pipeline);\nabsent for hand-written houses.",
       "properties": {
         "assumptions": {
           "items": {
@@ -718,7 +836,10 @@
           "type": "string"
         },
         "kind": {
-          "const": "svg-import",
+          "enum": [
+            "svg-import",
+            "normalized-plan"
+          ],
           "title": "Kind",
           "type": "string"
         },
@@ -1255,10 +1376,53 @@
       "title": "Pavement",
       "type": "object"
     },
+    "ProjectBrief": {
+      "additionalProperties": true,
+      "properties": {
+        "projectType": {
+          "enum": [
+            "single-storey",
+            "two-storey",
+            "three-storey",
+            "multi-storey",
+            "other"
+          ],
+          "title": "Projecttype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectType"
+      ],
+      "title": "ProjectBrief",
+      "type": "object"
+    },
     "ProjectModel": {
       "additionalProperties": true,
       "description": "A project as served to the frontend: ProjectModel { site, house }.",
       "properties": {
+        "brief": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProjectBrief"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "drawings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DrawingPackage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "finishes": {
           "anyOf": [
             {
