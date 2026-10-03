@@ -299,6 +299,9 @@ Infrastructure for teaching the app to read real (scanned, photographed, hand-dr
 - **No leakage:** canonical splits kept, near-duplicates removed from validation/test, duplicate-aware group splits,
   selection on validation, test set only in logged final reports. [`docs/AI_TRAINING.md`](docs/AI_TRAINING.md)
 - Public-data scores are not Guyanese accuracy; the Guyanese fine-tune appears once accepted real plans exist.
+- **Import plan with AI** (website): pick a photo, scan or screenshot of a plan and type the house's width (e.g.
+  `40ft`). The AI proposes walls, doors, windows and rooms. After review it becomes the project's 3D house, which you can
+  edit. It runs the local model, so do "Train AI.cmd" option 1 once first.
 
 ## Map & land selection
 

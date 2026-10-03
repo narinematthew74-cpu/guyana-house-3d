@@ -66,6 +66,106 @@ def heavy_strokes(flat: np.ndarray):
     return heavy, wall_thickness_px(heavy.astype(bool))
 
 
+def _order_quad(q: np.ndarray) -> np.ndarray:
+    s, d = q.sum(1), np.diff(q, axis=1).ravel()
+    return np.array([q[s.argmin()], q[d.argmin()], q[s.argmax()], q[d.argmax()]], dtype=np.float32)  # tl, tr, br, bl
+
+
+def rectify_page(gray: np.ndarray) -> tuple[np.ndarray, dict | None]:
+    """Phone photo of a paper plan: find the sheet (bright quadrilateral clearly lighter than what
+    surrounds it, 20–97% of the frame) and warp it flat and straight. Screenshots, scans and photos
+    that are already square on are returned unchanged (None)."""
+    import cv2
+
+    H, W = gray.shape
+    f = 800 / max(H, W) if max(H, W) > 800 else 1.0
+    small = cv2.resize(gray, (round(W * f), round(H * f)), interpolation=cv2.INTER_AREA) if f != 1.0 else gray
+    blur = cv2.GaussianBlur(small, (5, 5), 0)
+    _, bright = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    k = max(5, (min(small.shape) // 40) | 1)
+    bright = cv2.morphologyEx(bright, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+    cs, _ = cv2.findContours(bright, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not cs:
+        return gray, None
+    c = max(cs, key=cv2.contourArea)
+    frac = cv2.contourArea(c) / float(small.shape[0] * small.shape[1])
+    if not 0.2 <= frac <= 0.97:
+        return gray, None
+    q = cv2.approxPolyDP(cv2.convexHull(c), 0.02 * cv2.arcLength(c, True), True).reshape(-1, 2)
+    if len(q) != 4:
+        return gray, None
+    inside = np.zeros(small.shape, np.uint8)
+    cv2.fillConvexPoly(inside, q.astype(np.int32), 1)
+    if inside.all() or blur[inside == 1].mean() - blur[inside == 0].mean() < 35:
+        return gray, None  # no darker surroundings: not a photographed sheet
+    q = _order_quad(q.astype(np.float32) / f)
+    x, y, w, h = cv2.boundingRect(q.astype(np.int32))
+    skew = max(np.hypot(*(q[i] - np.array(p, np.float32))) for i, p in enumerate([(x, y), (x + w, y), (x + w, y + h), (x, y + h)]))
+    if skew < 0.02 * np.hypot(W, H):  # already square on: just crop to the sheet
+        return gray[y : y + h, x : x + w], {"action": "cropped to the sheet", "sheet": [int(x), int(y), int(x + w), int(y + h)]}
+    tw = int(round(max(np.hypot(*(q[1] - q[0])), np.hypot(*(q[2] - q[3])))))
+    th = int(round(max(np.hypot(*(q[3] - q[0])), np.hypot(*(q[2] - q[1])))))
+    M = cv2.getPerspectiveTransform(q, np.array([[0, 0], [tw - 1, 0], [tw - 1, th - 1], [0, th - 1]], np.float32))
+    flat = cv2.warpPerspective(gray, M, (tw, th), flags=cv2.INTER_CUBIC, borderValue=255)
+    return flat, {"action": "perspective-corrected photo of a sheet", "corners": [[round(float(a), 1), round(float(b), 1)] for a, b in q], "size": [tw, th]}
+
+
+def fill_double_walls(crop: np.ndarray):
+    """CAD-style plans draw walls as two parallel lines (often hatched between). The model was
+    trained on solid walls, so fill the space between such line pairs. Text and symbols are left
+    out of the estimate (small separate shapes); the gap is the smallest closing that at least
+    1.7x the heavy-line area (two lines -> one band). Returns (image, gap px) or (None, None)."""
+    import cv2
+
+    ink = (crop < 170).astype(np.uint8)
+    heavy = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(heavy, connectivity=8)
+    small = 0.03 * max(crop.shape)
+    keep = np.zeros(n, bool)
+    keep[1:] = np.maximum(st[1:, cv2.CC_STAT_WIDTH], st[1:, cv2.CC_STAT_HEIGHT]) >= small
+    big = keep[lab].astype(np.uint8)
+    base = int(big.sum())
+    if base < 200:
+        return None, None
+    for k in range(3, max(4, int(0.05 * max(crop.shape))) + 1, 2):
+        closed = cv2.morphologyEx(big, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)
+        if closed.sum() >= 1.7 * base:
+            # Interior walls are usually thinner than exterior ones: allow up to ~2x this gap so
+            # both are filled (still far smaller than any room).
+            k2 = min(2 * k + 1, max(k, int(0.05 * max(crop.shape))))
+            if k2 > k:
+                closed = cv2.morphologyEx(big, cv2.MORPH_CLOSE, np.ones((k2, k2), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)
+            out = crop.copy()
+            out[(closed > 0) & (big == 0)] = 60
+            return out, k
+    return None, None
+
+
+def building_box(flat: np.ndarray, margin: float = 0.015):
+    """Bounding box of the house on a sheet: the largest connected group of heavy strokes
+    (walls are drawn connected; title blocks, notes and dimension strings are separate).
+    None when that group is small (then the whole drawing is used)."""
+    import cv2
+
+    ink = (flat < 170).astype(np.uint8)
+    heavy = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    if heavy.sum() < 200:
+        return None
+    k = max(3, int(round(max(flat.shape) / 300)))
+    joined = cv2.dilate(heavy, np.ones((k, k), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(joined, connectivity=8)
+    if n < 2:
+        return None
+    areas = st[1:, cv2.CC_STAT_WIDTH] * st[1:, cv2.CC_STAT_HEIGHT]
+    i = 1 + int(np.argmax(areas))
+    x, y, w, h = (int(v) for v in st[i, :4])
+    H, W = flat.shape
+    if w * h < 0.15 * W * H or (w * h > 0.9 * W * H):
+        return None
+    m = int(round(margin * max(w, h)))
+    return int(max(0, x - m)), int(max(0, y - m)), int(min(W, x + w + m)), int(min(H, y + h + m))
+
+
 def prepare_input(gray: np.ndarray, input_size: int, adapt: bool = True):
     """Make an uploaded drawing look like what the model was trained on, and say what was done:
     1. flatten the paper (grey or textured paper, shadows, scan tone → white);
@@ -81,6 +181,12 @@ def prepare_input(gray: np.ndarray, input_size: int, adapt: bool = True):
     flat = flatten_background(gray)
     flat = np.where(flat > 200, 255, flat).astype(np.uint8)  # paper texture → white
     crop, off = content_crop(flat)
+    b = building_box(crop)
+    if b is not None:  # drop title blocks, notes, north arrows and far dimension text around the house
+        x0, y0, x1, y1 = b
+        crop = crop[y0:y1, x0:x1]
+        off = (off[0] + x0, off[1] + y0)
+        diag["cropTo"] = "building (largest connected wall drawing)"
     diag["crop"] = [off[0], off[1], off[0] + crop.shape[1], off[1] + crop.shape[0]]
     fit = input_size / max(crop.shape)
     heavy, w = heavy_strokes(crop)
@@ -88,12 +194,19 @@ def prepare_input(gray: np.ndarray, input_size: int, adapt: bool = True):
     diag.update({"heavyStrokePx": round(w, 2) if w else None, "fitScale": round(fit, 4), "targetWallPxAtInput": target})
     if adapt and w and w * fit < 0.6 * target:
         need = target / fit  # wall width wanted in this image's pixels
-        k = int(round(need - w))
-        if k >= 1:
-            grown = cv2.dilate(heavy, np.ones((k + 1, k + 1), np.uint8))
-            crop = crop.copy()
-            crop[grown > 0] = 0
-            diag["thickened"] = f"heavy strokes {w:.1f}px -> ~{need:.1f}px (would be {w * fit:.1f}px at the model input; training walls are ~{target:.0f}px)"
+        filled, gap = fill_double_walls(crop)
+        if filled is not None:  # CAD-style double-line walls: fill them solid
+            crop = filled
+            diag["filledDoubleWalls"] = f"double-line walls filled solid (lines ~{gap}px apart), as in the training drawings"
+        else:
+            k = int(round(need - w))
+            if k > 2.5 * w + 2:
+                diag["notThickened"] = f"heavy strokes {w:.1f}px vs ~{need:.0f}px needed: too far apart to thicken safely, left as drawn"
+            elif k >= 1:  # single-line walls: thicken only the heavy strokes
+                grown = cv2.dilate(heavy, np.ones((k + 1, k + 1), np.uint8))
+                crop = crop.copy()
+                crop[grown > 0] = 0
+                diag["thickened"] = f"heavy strokes {w:.1f}px -> ~{need:.1f}px (would be {w * fit:.1f}px at the model input; training walls are ~{target:.0f}px)"
     return crop, off, diag
 
 
@@ -144,7 +257,12 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     model, ck = load_checkpoint(run_dir / "model.pt")
     cfg = ck["config"]
     gray0 = load_gray(image_path)
+    rect = None
+    if adapt:  # outputs are then in the straightened sheet's pixels (the overlay shows it)
+        gray0, rect = rectify_page(gray0)
     gray, (cx, cy), diag = prepare_input(gray0, cfg["inputSize"], adapt=adapt)
+    if rect:
+        diag["rectified"] = rect
     model_input = gray.copy()
     f = 1.0
     if max(gray.shape) > max_side:
@@ -155,7 +273,7 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     hid = house_id or stem
     work_mpp = (mpp / f) if mpp else None
     ann = extract(probs, house_id=hid, document_id=f"{hid}-L0", image_file=Path(image_path).name, metres_per_pixel=work_mpp,
-                  model_meta={"model": "ghai-unet", "runId": ck.get("runId")})
+                  model_meta={"model": "ghai-unet", "runId": ck.get("runId")}, gray=gray)
     # back to the original image's pixels (undo crop + resize)
     if f != 1.0 or cx or cy:
         objs = []
@@ -163,6 +281,9 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
             pts = [[round(p[0] / f + cx, 1), round(p[1] / f + cy, 1)] for p in o.geometry.points]
             objs.append(o.model_copy(update={"geometry": Geometry(type=o.geometry.type, points=pts)}))
         ann = ann.model_copy(update={"objects": objs, "metresPerPixel": mpp, "image": ann.image.model_copy(update={"width": gray0.shape[1], "height": gray0.shape[0]})})
+    from ..dedupe import sha256_file
+
+    ann = ann.model_copy(update={"image": ann.image.model_copy(update={"sha256": sha256_file(image_path)})})
     scale_note = "user-supplied metres per pixel" if mpp else None
     if not mpp and width:
         mpp, scale_note = scale_from_width(ann, width)
@@ -196,6 +317,8 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
                            "footprintM": [round(max(xs) - min(xs), 2), round(max(zs) - min(zs), 2)] if xs else None,
                            "wallThicknessMedianM": th[len(th) // 2] if th else None}
         if not errs:
+            result["houseModel"] = h.house
+            result["houseWarnings"] = h.warnings
             doc = project_document(h.house, f"ai-{stem}", f"AI draft — {stem}")
             (out_dir / f"{stem}.project.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
             result["files"]["project"] = str(out_dir / f"{stem}.project.json")

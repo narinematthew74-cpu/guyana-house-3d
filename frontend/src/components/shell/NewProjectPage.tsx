@@ -8,6 +8,7 @@ import { projectWithImportedHouse } from "@/lib/projectEdits";
 import { DRAWING_FORMATS, DRAWING_SLOTS, withFloorPlanSheet } from "@/lib/drawingPackage";
 import { PROJECT_TYPES, type ProjectType, storeyNote } from "@/lib/levels";
 import { FloorPlanImport } from "../FloorPlanImport";
+import { AiPlanImport } from "../AiPlanImport";
 import type { AppServices } from "./AppShell";
 import styles from "./Shell.module.css";
 
@@ -34,6 +35,7 @@ export function NewProjectPage({
   const [projectType, setProjectType] = useState<ProjectType>("single-storey");
   const [house, setHouse] = useState<HouseModel | null>(null);
   const [importing, setImporting] = useState(false);
+  const [importingAi, setImportingAi] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const drawingsRef = useRef<HTMLElement>(null);
@@ -115,7 +117,7 @@ export function NewProjectPage({
                     {s.supported
                       ? house
                         ? `${house.source?.fileName ?? "Imported plan"} · ${house.walls.length} walls, ${house.openings.length} openings, ${house.rooms.length} rooms`
-                        : "SVG floor plan · reviewed before it's used"
+                        : "SVG floor plan, or a photo/scan read by the AI · reviewed before it's used"
                       : s.note}
                   </span>
                 </div>
@@ -128,6 +130,9 @@ export function NewProjectPage({
                     )}
                     <button type="button" className={styles.button} onClick={() => setImporting(true)} data-testid="new-add-floorplan">
                       {house ? "Replace…" : "Add SVG plan…"}
+                    </button>
+                    <button type="button" className={styles.button} onClick={() => setImportingAi(true)} data-testid="new-add-aiplan">
+                      {house ? "Replace from picture (AI)…" : "Add plan picture (AI)…"}
                     </button>
                   </>
                 ) : (
@@ -155,6 +160,17 @@ export function NewProjectPage({
         </button>
       </div>
 
+      {importingAi && (
+        <AiPlanImport
+          currentHouse={template.house}
+          onApply={(h) => {
+            setHouse(h);
+            setImportingAi(false);
+            return null;
+          }}
+          onClose={() => setImportingAi(false)}
+        />
+      )}
       {importing && (
         <FloorPlanImport
           currentHouse={template.house}

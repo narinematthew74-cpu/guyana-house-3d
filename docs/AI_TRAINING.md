@@ -161,7 +161,46 @@ Before predicting, an upload is **prepared** so it looks like the training drawi
 3. if the heavy strokes would be much thinner than training walls once the plan is fitted to the model input
    (line-drawn plans), only those heavy strokes are thickened.
 
-`--no-adapt` turns this off for comparison.
+Phone photos are handled before these steps. When a bright sheet sits on darker surroundings (a table), the sheet is
+found and its perspective corrected: it is flattened and straightened. Screenshots and scans are left alone.
+
+`--no-adapt` turns all of this off for comparison.
+
+After segmentation, uploads also get **doorway rules** in extraction, using the prepared drawing.
+
+- **Finding gaps:** from each end of a wall, the rule looks along the wall for the next wall. A gap of 2.5–8 wall
+  thicknesses (about 0.5–1.6 m) is a doorway.
+- **Door or opening:** if swing or leaf ink is next to the gap, it becomes a **door** hung in a short piece of wall
+  across the gap. Otherwise it becomes an **opening** (a passage).
+- **Rooms:** each doorway closes off its rooms, so rooms joined by an open doorway are no longer merged.
+- **Lines outside the building:** small wall-like pieces with no rooms in them, separate from the main building
+  (dimension lines, frames, notes), are ignored. The number ignored is reported in the warnings.
+- **Confidence and scope:** these objects carry confidence 0.4–0.5 for review. Rendered-data evaluation does not use
+  the rule, so its scores stay comparable.
+
+## In the website: "Import plan with AI"
+
+The **Import plan with AI** button is in the project workspace and on the new-project page ("Add plan picture (AI)…").
+
+1. Choose a photo, scan or screenshot of the plan (PNG, JPEG or WebP, up to 15 MB). For a PDF plan, take a screenshot
+   or export the page as an image first.
+2. Type the house's overall width, outside wall to outside wall (`40ft`, `40ft 6in`, `12.2m`).
+3. Click **Read plan**. The dialog then shows:
+   - what the AI found;
+   - the overlay (your plan | what the AI saw | walls, doors, windows and rooms);
+   - notes and any problems.
+4. After review, **Apply to house** goes through the same validated path as the SVG importer, and the house opens in
+   3D, ready to edit.
+
+How it works: `frontend/src/app/api/ai-plan/route.ts` runs `python -m ghai plan-to-house` on the computer serving the
+site.
+
+- It uses `backend/.venv`, or the Python named in `GHAI_PYTHON`.
+- It uses the newest model in `ai/runs/`.
+- The image goes into a temporary folder that is deleted afterwards. Nothing is uploaded elsewhere.
+- The app re-validates the proposed HouseModel before offering it.
+
+This is meant for local use. A hosted site needs a real inference service; `GHAI_AI_IMPORT=off` disables the route.
 
 ## Real-plan evaluation set (the product metric)
 

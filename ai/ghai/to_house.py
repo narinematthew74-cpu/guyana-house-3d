@@ -229,7 +229,7 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
             "contentHash": (sheet.sha256 or "unknown")[:16],
             "importedAt": now or _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
             "metresPerUnit": mpp,
-            "scaleBasis": "dimensions" if sheet.scale.status == "estimated" else "declared",
+            "scaleBasis": "dimensions" if sheet.scale.status == "estimated" else "manual" if str(sheet.scale.basis or "").startswith(("user-stated", "user-supplied")) else "declared",
             "assumptions": sorted(set(used)),
         },
     }

@@ -26,6 +26,7 @@ import {
 import { withFloorPlanSheet } from "@/lib/drawingPackage";
 import { HouseViewer } from "./HouseViewer";
 import { FloorPlanImport } from "./FloorPlanImport";
+import { AiPlanImport } from "./AiPlanImport";
 import { MapView } from "./MapView";
 import { ProjectMenu } from "./ProjectMenu";
 import styles from "./ProjectWorkspace.module.css";
@@ -72,6 +73,7 @@ export function ProjectWorkspace({
   const [warnings, setWarnings] = useState<string[]>([]);
   const [view, setView] = useState<View>("3d");
   const [importingPlan, setImportingPlan] = useState(false);
+  const [importingAiPlan, setImportingAiPlan] = useState(false);
 
   const dirty = useRef(false);
   const latest = useRef<ProjectModel | null>(null);
@@ -366,6 +368,9 @@ export function ProjectWorkspace({
         <button type="button" className={styles.menuButton} onClick={() => setImportingPlan(true)} data-testid="floorplan-open">
           Import floor plan
         </button>
+        <button type="button" className={styles.menuButton} onClick={() => setImportingAiPlan(true)} data-testid="aiplan-open">
+          Import plan with AI
+        </button>
         <ProjectMenu
           current={project}
           projects={projects}
@@ -414,6 +419,7 @@ export function ProjectWorkspace({
       )}
 
       {importingPlan && <FloorPlanImport currentHouse={project.house} onApply={applyImportedHouse} onClose={() => setImportingPlan(false)} />}
+      {importingAiPlan && <AiPlanImport currentHouse={project.house} onApply={applyImportedHouse} onClose={() => setImportingAiPlan(false)} />}
 
       <div className={styles.views}>
         <div id="view-map" role="tabpanel" className={view === "map" ? styles.view : styles.hidden} aria-hidden={view !== "map"}>

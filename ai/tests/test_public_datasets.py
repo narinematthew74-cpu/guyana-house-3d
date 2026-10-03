@@ -402,3 +402,118 @@ def test_scale_from_stated_overall_width():
     mpp, note = scale_from_width(ann, "40ft")
     assert mpp == pytest.approx(12.192 / 400) and "40ft" in note
     assert scale_from_width(ann, "40")[0] is None  # a bare number has no unit: no guess
+
+
+def _gap_plan():
+    """Line-drawing-like plan: outer box, a partition with a door gap (+ swing arc) and a lower
+    partition with a plain gap; the segmentation sees the gaps as room (like real uploads)."""
+    import cv2
+    import numpy as np
+
+    H, W = 220, 300
+    m = np.zeros((H, W), np.uint8)
+    m[20:200, 20:280] = 4
+    for x0, y0, x1, y1 in ((20, 20, 280, 26), (20, 194, 280, 200), (20, 20, 26, 200), (274, 20, 280, 200)):
+        m[y0:y1, x0:x1] = 1
+    m[26:80, 147:153] = 1  # partition (vertical), door gap 80..110
+    m[110:194, 147:153] = 1
+    m[120:126, 26:60] = 1  # horizontal partition in the left room with a plain gap 60..95
+    m[120:126, 95:147] = 1
+    gray = np.full((H, W), 255, np.uint8)
+    gray[m == 1] = 0
+    cv2.ellipse(gray, (153, 80), (30, 30), 0, 0, 90, 0, 1)  # swing of the door
+    return m, gray
+
+
+def test_doorway_gaps_become_doors_or_openings_and_split_rooms():
+    pytest.importorskip("cv2")
+    from ghai.nn.extract import extract, one_hot
+    from ghai.validate import validate_annotation
+
+    m, gray = _gap_plan()
+    kw = dict(house_id="g", document_id="g-L0", image_file="g.png", metres_per_pixel=0.03)
+    plain = extract(one_hot(m), **kw)
+    assert sum(1 for o in plain.objects if o.label == "room") == 1  # without the drawing: one merged room
+    ann = extract(one_hot(m), gray=gray, **kw)
+    labels = [o.label for o in ann.objects]
+    assert labels.count("door") == 1 and labels.count("opening") == 1
+    assert labels.count("room") == 3
+    door = next(o for o in ann.objects if o.label == "door")
+    (x0, y0), (x1, y1) = door.geometry.points
+    assert 145 <= x0 <= 153 and 76 <= y0 <= 82 and 106 <= y1 <= 112
+    assert validate_annotation(ann).ok
+    from ghai.normalize import normalize
+    from ghai.to_house import to_house, validate_house
+
+    h = to_house(normalize([ann]))
+    assert validate_house(h.house) == [] and any(o["type"] == "door" for o in h.house["openings"])
+
+
+def test_dimension_lines_outside_the_building_are_not_walls():
+    pytest.importorskip("cv2")
+    import numpy as np
+
+    from ghai.nn.extract import extract, one_hot
+
+    m, gray = _gap_plan()
+    m2 = np.zeros((260, 300), np.uint8)
+    m2[:220] = m
+    g2 = np.full((260, 300), 255, np.uint8)
+    g2[:220] = gray
+    m2[226:230, 20:281] = 1  # a dimension line 1 m below the house, mis-read as wall
+    g2[226:230, 20:281] = 0
+    kw = dict(house_id="g", document_id="g-L0", image_file="g.png", metres_per_pixel=0.03)
+    ann = extract(one_hot(m2), gray=g2, **kw)
+    assert not any(o.label == "wall" and min(p[1] for p in o.geometry.points) > 210 for o in ann.objects)
+    assert any("outside the building" in w for w in ann.warnings)
+    plain = extract(one_hot(m2), **kw)  # rendered-data evaluation path is unchanged
+    assert any(o.label == "wall" and min(p[1] for p in o.geometry.points) > 210 for o in plain.objects)
+
+
+def test_phone_photo_of_a_sheet_is_straightened():
+    pytest.importorskip("cv2")
+    import cv2
+    import numpy as np
+
+    from ghai.nn.infer import rectify_page
+
+    sheet = np.full((300, 400), 245, np.uint8)
+    cv2.rectangle(sheet, (40, 40), (360, 260), 0, 6)
+    cv2.line(sheet, (200, 40), (200, 260), 0, 4)
+    M = cv2.getPerspectiveTransform(np.float32([[0, 0], [399, 0], [399, 299], [0, 299]]), np.float32([[120, 90], [700, 140], [660, 560], [90, 520]]))
+    photo = cv2.warpPerspective(sheet, M, (800, 640), borderValue=70)  # sheet on a darker table, at an angle
+    flat, info = rectify_page(photo)
+    assert info and info["action"].startswith("perspective")
+    assert np.abs(cv2.resize(flat, (400, 300)).astype(int) - sheet).mean() < 12
+    plain = np.full((300, 400), 250, np.uint8)  # a screenshot / scan: untouched
+    cv2.rectangle(plain, (40, 40), (360, 260), 0, 6)
+    assert rectify_page(plain)[1] is None
+
+
+def _hollow_plan():
+    """CAD-style sheet: double-line walls, a title block and dimension text away from the house."""
+    import cv2
+    import numpy as np
+
+    img = np.full((900, 1200), 255, np.uint8)
+    for (x0, y0, x1, y1) in ((100, 100, 900, 125), (100, 675, 900, 700), (100, 100, 125, 700), (875, 100, 900, 700), (480, 125, 497, 675)):
+        cv2.rectangle(img, (x0, y0), (x1, y1), 0, 3)  # two lines per wall, white between
+    cv2.rectangle(img, (920, 760), (1180, 880), 0, 3)  # title block
+    cv2.putText(img, "GROUND FLOOR PLAN", (930, 820), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 0, 2)
+    return img
+
+
+def test_cad_style_double_line_walls_are_filled_and_the_sheet_cropped_to_the_house():
+    pytest.importorskip("cv2")
+    from ghai.nn.infer import prepare_input
+
+    img = _hollow_plan()
+    crop, off, d = prepare_input(img, 256)
+    assert d.get("cropTo", "").startswith("building")
+    assert off[0] < 100 and off[1] < 100 and off[0] + crop.shape[1] < 920  # title block left out
+    assert "filledDoubleWalls" in d and "thickened" not in d
+    y = 112 - off[1]  # middle of the top wall: now solid
+    assert crop[y, 300 - off[0]] < 128
+    assert crop[400 - off[1], 300 - off[0]] == 255  # rooms stay white
+    _, _, raw = prepare_input(img, 256, adapt=False)
+    assert "filledDoubleWalls" not in raw

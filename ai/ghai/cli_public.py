@@ -453,6 +453,43 @@ def cmd_realplan(a, root: Path) -> int:
     return 2
 
 
+def cmd_plan_to_house(a, root: Path) -> int:
+    """Used by the website's "Import plan with AI": one image (+ overall width) -> one JSON file
+    (a.out/ai-plan.json) with the HouseModel when one could be built, and plain-language reasons
+    when not. Exit code 0 whenever the JSON was written."""
+    from .nn import runs
+    from .nn.infer import run
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    reply: dict = {"ok": False}
+    try:
+        run_dir = runs.resolve(a.run)
+        rec = runs.read(run_dir)
+        res = run(Path(a.input), run_dir, out, width=a.width or None)
+        house = res.get("houseModel")
+        reply = {
+            "ok": house is not None,
+            "house": house,
+            "objects": res.get("objects", {}),
+            "scale": res.get("scale"),
+            "inputPreparation": res.get("inputPreparation"),
+            "warnings": res.get("warnings", []) + res.get("houseWarnings", []),
+            "problems": [] if house else (res.get("house", {}).get("errors") or ["no house could be built"]),
+            "overlay": res.get("files", {}).get("overlay"),
+            "model": {"run": rec.get("runId"), "licenceClass": rec.get("lineage", {}).get("licenceClass"), "datasets": rec.get("lineage", {}).get("datasets")},
+        }
+        if not house and not (a.width or "").strip():
+            reply["problems"].insert(0, "No overall width was given, so the real size is unknown. Enter the house's width (outside wall to outside wall), e.g. 40ft or 12.2m.")
+    except FileNotFoundError as e:
+        reply = {"ok": False, "problems": [f"The AI model isn't set up on this computer yet ({e}). Run 'Train AI.cmd' option 1 once."]}
+    except Exception as e:  # noqa: BLE001 - always answer the website with something readable
+        reply = {"ok": False, "problems": [f"The AI could not read this image ({type(e).__name__}: {e})."]}
+    (out / "ai-plan.json").write_text(json.dumps(reply), encoding="utf-8")
+    print(json.dumps({k: v for k, v in reply.items() if k != "house"}))
+    return 0
+
+
 def register(add) -> None:
     s = add("datasets", None, "public datasets: list, inspect, download, prepare, validate")
     s.add_argument("action", choices=["list", "inspect", "download", "prepare", "validate"])
@@ -468,6 +505,11 @@ def register(add) -> None:
     s.add_argument("--run")
     s.add_argument("--acknowledge-flags", action="store_true", help="the dataset review flags were checked by a person")
     add("train-selftest", None, "tiny end-to-end PyTorch check on generated plans (no downloads)")
+    s = add("plan-to-house", None, "one plan image (+ overall width) -> HouseModel JSON for the website")
+    s.add_argument("--input", required=True)
+    s.add_argument("--width")
+    s.add_argument("--out", required=True)
+    s.add_argument("--run")
     s = add("realplan", None, "real-plan evaluation set: add / list / eval (never used for training)")
     s.add_argument("action", choices=["add", "list", "eval"])
     s.add_argument("--image")
@@ -496,7 +538,7 @@ def register(add) -> None:
     s.add_argument("--out")
 
 
-DISPATCH = {"realplan": cmd_realplan, "rescale-report": cmd_rescale_report, "first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
+DISPATCH = {"plan-to-house": cmd_plan_to_house, "realplan": cmd_realplan, "rescale-report": cmd_rescale_report, "first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
 
 
 def add_train_args(s) -> None:

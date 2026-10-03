@@ -82,3 +82,40 @@ def test_evaluate_reports_rate_and_compares_with_previous(tmp_path):
     reports = sorted((run_dir / "real-eval").glob("*/report.md"))
     assert reports and "real_plan_to_valid_3d_house_rate" in reports[-1].read_text(encoding="utf-8")
     assert e2["summary"] == e["summary"]
+
+
+def test_plan_to_house_command_for_the_website(tmp_path, monkeypatch):
+    """The website's AI import calls this command and reads ai-plan.json: a HouseModel when one
+    was built, plain-language problems otherwise (never a crash)."""
+    from ghai.cli import main
+    from ghai.nn import infer, runs
+
+    run_dir = tmp_path / "R1"
+    run_dir.mkdir()
+    (run_dir / "run.json").write_text(json.dumps({"runId": "R1", "lineage": {"licenceClass": "commercial_compatible", "datasets": ["resplan"]}}))
+    monkeypatch.setattr(runs, "resolve", lambda r: run_dir)
+    house = {"id": "ai-x", "walls": []}
+
+    def fake_run(img, rd, out, *, width=None, **kw):
+        r = json.loads(json.dumps(GOOD))
+        if width:
+            r["houseModel"] = house
+        else:
+            r["house"] = {"ok": False, "errors": ["Sheet x has no scale."]}
+        return r
+
+    monkeypatch.setattr(infer, "run", fake_run)
+    out = tmp_path / "o"
+    assert main(["plan-to-house", "--input", "p.png", "--width", "40ft", "--out", str(out)]) == 0
+    r = json.loads((out / "ai-plan.json").read_text())
+    assert r["ok"] and r["house"] == house and r["model"]["run"] == "R1"
+    assert main(["plan-to-house", "--input", "p.png", "--out", str(out)]) == 0
+    r = json.loads((out / "ai-plan.json").read_text())
+    assert not r["ok"] and r["house"] is None and "No overall width" in r["problems"][0]
+
+    def boom(*a, **k):
+        raise ValueError("not an image")
+
+    monkeypatch.setattr(infer, "run", boom)
+    assert main(["plan-to-house", "--input", "p.png", "--width", "40ft", "--out", str(out)]) == 0
+    assert "could not read" in json.loads((out / "ai-plan.json").read_text())["problems"][0]
