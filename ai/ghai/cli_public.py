@@ -323,23 +323,56 @@ def cmd_first_run(a, root: Path) -> int:
         if max_min:
             print(f"training time limit: {max_min} min (the best checkpoint so far is kept)")
         run_dir = train(root=root, profile="commercial_compatible", only=["resplan"], preset=preset, max_minutes=max_min, seed=0)
-        print("\n--- 5. final report on the held-out TEST split (once, logged) ---")
-        from .nn.evaluate import evaluate_run
+        _report(run_dir, root, d, t0, by="first-run")
+        return 0
+    finally:
+        sys.stdout = old
 
-        test = evaluate_run(run_dir, root=root, split="test", final=True, by="first-run", max_examples=None, overlays=16)
-        print("\n--- 6. inference on unseen test plans → NormalizedPlan → HouseModel ---")
-        from .nn.infer import run as infer_run
-        from .nn.train import collect
 
-        rows, _ = collect(root, [d], "test", 5, seed=1)
-        inf = []
-        for img, _, ex in rows:
-            r = infer_run(img, run_dir, run_dir / "inference", mpp=ex.metresPerPixel, house_id=ex.exampleId)
-            inf.append(r)
-            print(f"  {ex.exampleId}: objects {r['objects']}; HouseModel {'OK' if r.get('house', {}).get('ok') else 'no'}")
-        _summary(run_dir, test, inf, time.time() - t0)
-        print(f"\nDONE in {(time.time() - t0) / 60:.1f} min. Summary: {run_dir / 'SUMMARY.md'}")
-        print(f"Pictures: {run_dir / 'visualizations'}")
+def _report(run_dir: Path, root: Path, d, t0: float, by: str, validation: bool = False) -> None:
+    import time
+
+    from .nn.evaluate import evaluate_run
+    from .nn.infer import run as infer_run
+    from .nn.train import collect
+
+    if validation:
+        print("\n--- validation report ---")
+        evaluate_run(run_dir, root=root, split="validation")
+    print("\n--- final report on the held-out TEST split (logged) ---")
+    test = evaluate_run(run_dir, root=root, split="test", final=True, by=by, max_examples=None, overlays=16)
+    print("\n--- inference on unseen test plans → NormalizedPlan → HouseModel ---")
+    rows, _ = collect(root, [d], "test", 5, seed=1)
+    inf = []
+    for img, _, ex in rows:
+        r = infer_run(img, run_dir, run_dir / "inference", mpp=ex.metresPerPixel, house_id=ex.exampleId)
+        inf.append(r)
+        h = r.get("house", {})
+        print(f"  {ex.exampleId}: objects {r['objects']}; HouseModel {'OK' if h.get('ok') else 'no: ' + '; '.join(h.get('errors', []))[:160]}")
+    _summary(run_dir, test, inf, time.time() - t0)
+    print(f"\nDONE in {(time.time() - t0) / 60:.1f} min. Summary: {run_dir / 'SUMMARY.md'}")
+    print(f"Pictures: {run_dir / 'visualizations'}")
+
+
+def cmd_rescale_report(a, root: Path) -> int:
+    """After the ResPlan scale fix: refresh the prepared metadata (same images/masks/splits) and
+    re-report the latest run with geometry in metres + HouseModels. The model is not retrained
+    or re-selected; the extra test evaluation is logged."""
+    import time
+
+    from .datasets.prepare import refresh_metadata
+    from .nn import runs
+
+    runs.RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    old = sys.stdout
+    sys.stdout = _Tee(old, runs.RUNS_DIR / "first-run.log")
+    t0 = time.time()
+    try:
+        print(f"\n===== rescale + re-report {runs.now()} =====")
+        _, reg = _registry()
+        d = reg.get("resplan")
+        refresh_metadata(d, root)
+        _report(runs.resolve(a.run), root, d, t0, by="rescale-report", validation=True)
         return 0
     finally:
         sys.stdout = old
@@ -388,6 +421,8 @@ def register(add) -> None:
     s.add_argument("--full", action="store_true", help="prepare all of ResPlan even for the quick preset")
     s.add_argument("--max-minutes", type=float)
     s.add_argument("--skip-selftest", action="store_true")
+    s = add("rescale-report", None, "refresh ResPlan scale metadata (no re-render) and re-report a run (validation, logged test, inference)")
+    s.add_argument("--run")
     s = add("visualize", None, "run the model on a plan image and save an overlay")
     s.add_argument("--input")
     s.add_argument("--run")
@@ -395,7 +430,7 @@ def register(add) -> None:
     s.add_argument("--out")
 
 
-DISPATCH = {"first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
+DISPATCH = {"rescale-report": cmd_rescale_report, "first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
 
 
 def add_train_args(s) -> None:

@@ -46,6 +46,9 @@ Other things to know about ResPlan:
 - The plans are single-floor and mostly from South Asian markets.
 - The data is vectors only, so we render the drawings ourselves. A model trained on ResPlan alone has never seen a
   scan or a phone photo.
+- Its README says the coordinates are metric, but the released geometry is in another unit (room areas in the thousands,
+  wall depth 3–5). We estimate each plan's scale from its own stated floor area (m²) and its `inner` outline. That
+  gives a median wall thickness of about 0.22 m, and the result is labelled as an estimate.
 - Attribution: *ResPlan (Abouagour et al., arXiv:2508.14006), CC BY 4.0*.
 
 **FloorplanQA.** The 1,800 synthetic rooms are CC BY 4.0. The 200 HSSD-200 layouts inherit HSSD's CC BY-NC 4.0 and

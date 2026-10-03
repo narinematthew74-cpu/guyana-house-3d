@@ -189,6 +189,37 @@ def prepare(d: PublicDataset, root: Path, *, size: int = DEFAULT_SIZE, limits: d
     return rec
 
 
+def refresh_metadata(d: PublicDataset, root: Path, log=print) -> dict:
+    """Recompute example metadata (units, scale, objects in image frame) from the raw data after
+    an adapter fix, WITHOUT re-rendering: images, masks, splits, fingerprints and render styles
+    are kept, so a model trained on them can be re-evaluated on exactly the same pictures.
+    The image-frame fit does not depend on units, so object pixels stay where they were."""
+    from .example import read_jsonl
+
+    out = prepared_dir(root, d)
+    old = {e.exampleId: e for e in read_jsonl(out / "examples.jsonl")}
+    size = json.loads((out / "prepared.json").read_text(encoding="utf-8"))["imageSize"]
+    new: dict[str, TrainingExample] = {}
+    for ex in _source_examples(d, root, None, log):
+        o = old.get(ex.exampleId)
+        if o is None or ex.frame != "source":
+            continue
+        im = render.to_image_frame(ex, size, flip_y=bool(o.metadata.get("transform", {}).get("flipY", False)))
+        keep = {k: o.metadata[k] for k in ("fingerprint", "pixelCounts", "renderStyle", "excludedFrom") if k in o.metadata}
+        new[ex.exampleId] = im.model_copy(update={"split": o.split, "splitSource": o.splitSource, "warnings": o.warnings, "metadata": {**im.metadata, **keep}})
+        if len(new) == len(old):
+            break
+    final = [new.get(i, e) for i, e in old.items()]
+    write_jsonl(out / "examples.jsonl", final)
+    rec = json.loads((out / "prepared.json").read_text(encoding="utf-8"))
+    with_scale = sum(1 for e in final if e.metresPerPixel)
+    rec.update({"examplesSha256": hashlib.sha256((out / "examples.jsonl").read_bytes()).hexdigest(), "metadataRefreshedAt": _now(),
+                "examplesWithScale": with_scale})
+    (out / "prepared.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
+    log(f"{d.id}: metadata refreshed for {len(new)}/{len(old)} examples; {with_scale} now have a scale")
+    return rec
+
+
 def _top_reasons(excluded: dict[str, list[str]]) -> dict[str, int]:
     c: dict[str, int] = {}
     for errs in excluded.values():

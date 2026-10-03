@@ -78,7 +78,9 @@ describe("applyYardOptions", () => {
               count++;
             }
     expect(count).toBeGreaterThan(100);
-  });
+    // Exhaustive (every lot x fence x gate x drain x surface): ~1-8 s depending on machine load,
+    // so it gets its own timeout instead of Vitest's 5 s default.
+  }, 30_000);
 });
 
 describe("fence geometry", () => {

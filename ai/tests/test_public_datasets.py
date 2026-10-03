@@ -99,6 +99,60 @@ def test_resplan_units_are_not_assumed():
     assert plan_to_example("1", scaled).units == "unknown"
 
 
+def _scaled_plan(seed, k=20.0, stated=True):
+    p = resplan_plan(seed)
+
+    def mul(c):
+        return [mul(x) for x in c] if isinstance(c[0], list) else [v * k for v in c]
+
+    for key, g in p.items():
+        if isinstance(g, dict) and "coordinates" in g:
+            g["coordinates"] = mul(g["coordinates"])
+    p["wall_depth"] = 0.2 * k
+    if stated:
+        W = max(pt[0] for pt in p["wall"]["coordinates"][0][0]) / k
+        H = max(pt[1] for pt in p["wall"]["coordinates"][0][0]) / k
+        p["area"] = (W - 0.4) * (H - 0.4)  # the inner outline in m²
+    return p
+
+
+def test_resplan_scale_estimated_from_stated_area():
+    from ghai.datasets.resplan_adapter import plan_to_example
+
+    ex = plan_to_example("1", _scaled_plan(1))
+    assert ex.units == "m" and ex.unitsBasis.startswith("estimated")
+    assert ex.metadata["scaleEstimate"]["status"] == "estimated"
+    assert ex.metadata["wallDepth"] == pytest.approx(0.2, rel=1e-3)
+    assert plan_to_example("1", _scaled_plan(1, stated=False)).units == "unknown"  # no stated area: no guess
+
+
+def test_refresh_metadata_keeps_pictures_and_adds_scale(tmp_path):
+    pytest.importorskip("cv2")
+    import pickle
+
+    from ghai.datasets.prepare import load_prepared, prepare, refresh_metadata
+
+    d = R.load().get("resplan")
+    raw = R.raw_dir(tmp_path, d)
+    write_resplan(raw, n=12, duplicate_into_test=False)
+    pkl = raw / "ResPlan_unzipped" / "ResPlan.pkl"
+    unscaled = [_scaled_plan(i, stated=False) for i in range(12)]
+    pkl.write_bytes(pickle.dumps(unscaled))
+    prepare(d, tmp_path, size=128, log=lambda m: None)
+    _, before = load_prepared(tmp_path, d)
+    assert all(e.metresPerPixel is None for e in before)
+    pkl.write_bytes(pickle.dumps([_scaled_plan(i) for i in range(12)]))
+    rec = refresh_metadata(d, tmp_path, log=lambda m: None)
+    _, after = load_prepared(tmp_path, d)
+    assert rec["examplesWithScale"] == 12
+    for a, b in zip(before, after):
+        assert a.split == b.split and a.metadata["fingerprint"] == b.metadata["fingerprint"]
+        assert b.metresPerPixel and b.units == "m"
+        pa = a.walls[0].geometry.points
+        pb = b.walls[0].geometry.points
+        assert all(abs(x[0] - y[0]) < 0.05 and abs(x[1] - y[1]) < 0.05 for x, y in zip(pa, pb))  # same pixels, same orientation
+
+
 def test_resplan_pickle_loader_refuses_code(tmp_path):
     import pickle
 

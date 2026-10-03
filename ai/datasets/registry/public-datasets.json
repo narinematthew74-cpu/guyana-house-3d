@@ -44,6 +44,7 @@
         "About 6.9% near-duplicate plans (README) -> we fingerprint and drop validation/test plans that near-match a training plan.",
         "Mostly South Asian residential markets; single-floor only.",
         "Wall thickness normalised per plan.",
+        "The README says metric coordinates, but the released geometry is in another unit (room areas in the thousands, wall depth 3-5). We estimate each plan's scale from its stated floor 'area' (m2) and its 'inner' outline (median wall thickness then ~0.22 m) and mark it as an estimate.",
         "No drawings: we render images from the vectors, so a model trained on it has never seen scans, photos or hand drafting."
       ],
       "privacy": "No images, addresses or listing metadata are distributed (README/TAKEDOWN)."

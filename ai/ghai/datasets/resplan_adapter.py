@@ -128,6 +128,31 @@ def _units(rooms_areas: list[float], wall_depth) -> tuple[str, str]:
     return "unknown", f"median room area {med:.3g} / wall depth {wall_depth} not plausible in metres"
 
 
+def _scale_from_stated_area(plan: dict, objs, wall_depth):
+    """ResPlan's README says metres, but the released geometry is in another unit (room areas in
+    the thousands, wall depth ≈ 3–5). Each plan states its floor ``area`` in m², so the plan's
+    own scale is sqrt(area / area of its ``inner`` outline). Accepted only if the resulting wall
+    thickness is plausible (0.05–0.6 m); the result is an ESTIMATE (recorded as such)."""
+    stated = plan.get("area")
+    inner = [o for o in objs if o.sourceLabel == "inner" and o.geometry.kind == "polygon"]
+    if not isinstance(stated, (int, float)) or stated <= 0 or not inner:
+        return objs, wall_depth, None
+    a = sum(geo.area(o.geometry.points) - sum(geo.area(h) for h in o.geometry.holes) for o in inner)
+    if a <= 0:
+        return objs, wall_depth, None
+    mpu = (float(stated) / a) ** 0.5
+    if not isinstance(wall_depth, (int, float)) or not 0.05 <= float(wall_depth) * mpu <= 0.6:
+        return objs, wall_depth, None
+    out = []
+    for o in objs:
+        g = o.geometry
+        out.append(o.model_copy(update={"geometry": Geom(kind=g.kind, points=[[p[0] * mpu, p[1] * mpu] for p in g.points],
+                                                          holes=[[[p[0] * mpu, p[1] * mpu] for p in r] for r in g.holes])}))
+    info = {"metresPerUnit": round(mpu, 6), "status": "estimated",
+            "basis": f"estimated: plan's stated area {float(stated):.1f} m² / inner outline area -> {mpu:.4f} m per unit (wall {float(wall_depth) * mpu:.2f} m)"}
+    return out, float(wall_depth) * mpu, info
+
+
 def plan_to_example(sid: str, plan: dict, split: str = "unassigned") -> TrainingExample:
     objs: list[TrainingObject] = []
     meta_src: dict = {}
@@ -164,10 +189,16 @@ def plan_to_example(sid: str, plan: dict, split: str = "unassigned") -> Training
             objs.append(TrainingObject(id=f"o{n}", cls=cls, sourceLabel=key, geometry=g, attributes=dict(extra), sourceDataset=DATASET, sourceId=sid))
     areas = [geo.area(o.geometry.points) for o in objs if o.cls == "room"]
     units, basis = _units(areas, wall_depth)
+    scale_info = None
+    if units == "unknown":
+        objs, wall_depth, scale_info = _scale_from_stated_area(plan, objs, wall_depth)
+        if scale_info:
+            units, basis = "m", scale_info["basis"]
+            meta_src["sourceUnitsPerMetre"] = round(1 / scale_info["metresPerUnit"], 4)
     ex = TrainingExample(
         exampleId=f"resplan-{sid}", dataset=DATASET, datasetGroup="commercial_compatible", sourceId=sid, documentKind="floor_plan", level="L0",
         split=split, splitSource="canonical" if split != "unassigned" else None, units=units, unitsBasis=basis, objects=objs,
-        metadata={"source": meta_src, "wallDepth": wall_depth}, warnings=warnings,
+        metadata={"source": meta_src, "wallDepth": wall_depth, **({"scaleEstimate": scale_info} if scale_info else {})}, warnings=warnings,
     )
     ex.relationships = derive_connections(ex, wall_depth)
     return ex
