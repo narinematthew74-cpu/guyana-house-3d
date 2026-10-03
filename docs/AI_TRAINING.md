@@ -166,6 +166,11 @@ found and its perspective corrected: it is flattened and straightened. Screensho
 The sheet's true proportions come from the camera geometry (Zhang & He): using the edge lengths alone squashes
 the far side of a tilted sheet by 10–30%, which went straight into the house's depth. When a photo's corners do not
 allow this, the result carries a warning to check the depth.
+Scans and photos tilted 0.15–8° are then straightened (dominant wall angle), since the extraction works along
+the image axes. When double-line (CAD) walls are filled solid, windows are kept open: thin glass lines running
+along an exterior wall (the side facing the outside, with only the window frame between) are not filled; hatching,
+interior walls, outlines and furniture drawn against a wall are. Tuned on the GH3D test plans: clean 9/9, scan 7/9;
+photographed CAD walls are not handled well yet (blur makes glass lines look like outlines).
 
 `--no-adapt` turns all of this off for comparison.
 

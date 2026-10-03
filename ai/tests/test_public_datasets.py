@@ -530,6 +530,77 @@ def _hollow_plan():
     return img
 
 
+def _hatched_plan_with_windows():
+    """CAD sheet: hatched double-line walls, two windows (frame + two glass lines along the wall)
+    in exterior walls, a kitchen counter drawn against the top wall from inside."""
+    import cv2
+    import numpy as np
+
+    W, H = 1000, 800
+    mask = np.zeros((H, W), np.uint8)
+    cv2.rectangle(mask, (100, 100), (900, 700), 1, -1)
+    cv2.rectangle(mask, (124, 124), (876, 676), 0, -1)
+    cv2.rectangle(mask, (480, 124), (496, 676), 1, -1)  # interior wall
+    windows = [("h", 112, 250, 400), ("v", 112, 300, 450)]
+    for axis, c, a, b in windows:  # cut the wall where the windows go
+        if axis == "h":
+            mask[c - 12 : c + 12, a:b] = 0
+        else:
+            mask[a:b, c - 12 : c + 12] = 0
+    img = np.full((H, W), 255, np.uint8)
+    hatch = np.full((H, W), 255, np.uint8)
+    for k in range(-H, W, 10):
+        cv2.line(hatch, (k, 0), (k + H, H), 150, 1)
+    img[mask == 1] = hatch[mask == 1]
+    cs, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    cv2.drawContours(img, cs, -1, 0, 3)
+    for axis, c, a, b in windows:
+        if axis == "h":
+            cv2.rectangle(img, (a, c - 12), (b, c + 12), 0, 2)
+            for f in (-4, 4):
+                cv2.line(img, (a, c + f), (b, c + f), 0, 1)
+        else:
+            cv2.rectangle(img, (c - 12, a), (c + 12, b), 0, 2)
+            for f in (-4, 4):
+                cv2.line(img, (c + f, a), (c + f, b), 0, 1)
+    cv2.rectangle(img, (560, 128), (860, 180), 110, 2)  # counter against the top wall
+    return img
+
+
+def test_windows_in_cad_walls_stay_open_when_the_walls_are_filled():
+    """Regression (real-plan eval 2026-10-03): filling double-line walls also filled every window
+    (0-1 of 9 found on the GH3D test plans). Glass lines along an exterior wall keep it open;
+    hatching, interior walls and furniture drawn against a wall are still filled."""
+    pytest.importorskip("cv2")
+    from ghai.nn.infer import prepare_input
+
+    crop, off, d = prepare_input(_hatched_plan_with_windows(), 256)
+    assert "filledDoubleWalls" in d
+
+    def at(x, y):
+        return int(crop[y - off[1], x - off[0]])
+
+    assert at(325, 112) > 200 and at(112, 375) > 200  # windows: open between the glass lines
+    assert at(650, 112) < 100 and at(112, 600) < 100  # plain exterior walls: filled
+    assert at(488, 400) < 100  # interior wall: filled
+    assert at(700, 112) < 100  # wall behind the counter: filled, not taken for a window
+    assert at(700, 160) == 255  # inside the counter: untouched
+
+
+def test_crooked_scan_is_straightened():
+    pytest.importorskip("cv2")
+    import cv2
+
+    from ghai.nn.infer import deskew
+
+    img = _hatched_plan_with_windows()
+    M = cv2.getRotationMatrix2D((500, 400), 1.4, 1.0)
+    tilted = cv2.warpAffine(img, M, (1000, 800), borderValue=255)
+    out, info = deskew(tilted)
+    assert info and abs(info["angle"] + 1.4) < 0.15, info
+    assert deskew(img)[1] is None  # already straight: untouched
+
+
 def test_cad_style_double_line_walls_are_filled_and_the_sheet_cropped_to_the_house():
     pytest.importorskip("cv2")
     from ghai.nn.infer import prepare_input

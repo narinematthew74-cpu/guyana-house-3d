@@ -112,6 +112,43 @@ def rectify_page(gray: np.ndarray) -> tuple[np.ndarray, dict | None]:
                   "aspect": round(float(ratio), 4), "aspectFrom": how}
 
 
+def deskew(gray: np.ndarray) -> tuple[np.ndarray, dict | None]:
+    """Straighten a slightly crooked scan or photo (0.15–8°): the dominant angle of the long
+    heavy lines (walls), taken modulo 90°. Wall extraction and window/door detection work along
+    the image axes, so even 1–2° breaks long lines into steps. Larger angles are left alone
+    (a plan drawn at an angle on purpose, or not enough evidence). None when nothing was done."""
+    import cv2
+
+    H, W = gray.shape
+    f = 1600 / max(H, W) if max(H, W) > 1600 else 1.0
+    small = cv2.resize(gray, (round(W * f), round(H * f)), interpolation=cv2.INTER_AREA) if f != 1.0 else gray
+    ink = (small < 140).astype(np.uint8) * 255
+    segs = cv2.HoughLinesP(ink, 1, np.pi / 720, threshold=80, minLineLength=int(0.08 * max(small.shape)), maxLineGap=4)
+    if segs is None:
+        return gray, None
+    segs = np.asarray(segs, dtype=np.float64).reshape(-1, 4)  # (N,1,4) or (N,4) depending on the OpenCV build
+    ang, wt = [], []
+    for x1, y1, x2, y2 in segs:
+        a = np.degrees(np.arctan2(y2 - y1, x2 - x1))
+        a = (a + 45) % 90 - 45  # horizontal and vertical walls agree
+        ang.append(a)
+        wt.append(np.hypot(x2 - x1, y2 - y1))
+    ang, wt = np.array(ang), np.array(wt)
+    order = np.argsort(ang)
+    cum = np.cumsum(wt[order])
+    a = float(ang[order][np.searchsorted(cum, cum[-1] / 2)])  # length-weighted median
+    agree = wt[np.abs(ang - a) < 0.5].sum() / wt.sum()
+    if not (0.15 <= abs(a) <= 8) or agree < 0.6 or len(segs) < 4:
+        return gray, None
+    M = cv2.getRotationMatrix2D((W / 2, H / 2), a, 1.0)
+    c, s = abs(M[0, 0]), abs(M[0, 1])
+    nw, nh = int(round(H * s + W * c)), int(round(H * c + W * s))
+    M[0, 2] += nw / 2 - W / 2
+    M[1, 2] += nh / 2 - H / 2
+    out = cv2.warpAffine(gray, M, (nw, nh), flags=cv2.INTER_CUBIC, borderValue=255)
+    return out, {"action": f"straightened by {a:+.2f}°", "angle": round(a, 3), "agreement": round(float(agree), 2)}
+
+
 def sheet_aspect(q: np.ndarray, W: int, H: int) -> tuple[float, str]:
     """True width/height of a photographed rectangle from its four corners (tl, tr, br, bl).
 
@@ -143,7 +180,7 @@ def sheet_aspect(q: np.ndarray, W: int, H: int) -> tuple[float, str]:
     return float(naive), "edge lengths"
 
 
-def fill_double_walls(crop: np.ndarray):
+def fill_double_walls(crop: np.ndarray, stroke: float | None = None):
     """CAD-style plans draw walls as two parallel lines (often hatched between). The model was
     trained on solid walls, so fill the space between such line pairs. Text and symbols are left
     out of the estimate (small separate shapes); the gap is the smallest closing that at least
@@ -168,10 +205,145 @@ def fill_double_walls(crop: np.ndarray):
             k2 = min(2 * k + 1, max(k, int(0.05 * max(crop.shape))))
             if k2 > k:
                 closed = cv2.morphologyEx(big, cv2.MORPH_CLOSE, np.ones((k2, k2), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)
+            fill = (closed > 0) & (big == 0)
+            fill &= ~window_spans(crop, fill, closed > 0, k, stroke, heavy=big)
             out = crop.copy()
-            out[(closed > 0) & (big == 0)] = 60
+            out[fill] = 60
             return out, k
     return None, None
+
+
+def window_spans(crop: np.ndarray, fill: np.ndarray, band: np.ndarray, k: int, stroke: float | None = None, heavy: np.ndarray | None = None) -> np.ndarray:
+    """Parts of a double-line wall that are windows, to be left open when the wall is filled.
+
+    A CAD window is drawn in the wall band as glass line(s) running ALONG the wall, near the
+    middle of the band; wall hatching runs diagonally (or the band is empty). So: long
+    axis-parallel lines in the core of the band (away from its two outline strokes), kept only
+    where the band across them is wall-thick and the line sits near its middle. A line along a
+    merged wall+furniture blob (bath, counter, door leaf against a wall) fails that test: the
+    blob is several walls thick. Geometry only, no ink-darkness thresholds, so it carries over
+    to blurred scans and photos. Returns a boolean mask (empty when lines cover so much of the
+    walls that they are a hatch style, not windows)."""
+    import cv2
+
+    b8 = band.astype(np.uint8)
+    r = max(2, int(np.ceil(stroke)) + 1) if stroke else max(2, int(round(0.4 * k)))
+    core = cv2.erode(b8, np.ones((2 * r + 1, 2 * r + 1), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0) > 0
+    thin = ((crop < 200) & core).astype(np.uint8)
+    L = max(9, 2 * k)
+    wall_t = _wall_thickness(b8)
+    if wall_t is None:
+        return np.zeros(crop.shape, bool)
+    across = int(round(wall_t * 1.6)) | 1
+    outside = ~_footprint(b8)
+    ink = (crop < 200).astype(np.uint8)
+    keep = np.zeros(crop.shape, np.uint8)
+    for horizontal in (True, False):
+        kern = np.ones((1, L) if horizontal else (L, 1), np.uint8)
+        lines = cv2.morphologyEx(cv2.morphologyEx(thin, cv2.MORPH_CLOSE, np.ones((1, 3) if horizontal else (3, 1), np.uint8)), cv2.MORPH_OPEN, kern)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(lines, connectivity=8)
+        for i in range(1, n):
+            x, y, w, h = st[i, :4]
+            ys, xs = np.nonzero(lab[y : y + h, x : x + w] == i)
+            ok = 0
+            idx = np.linspace(0, len(xs) - 1, 7).astype(int)
+            for j in idx:
+                py, px = y + ys[j], x + xs[j]
+                if stroke and sum(_run(ink, py, px, horizontal)) + 1 > max(2.0, 0.7 * stroke):
+                    continue  # as heavy as a wall outline: an outline, not glass
+                a, b = _run(b8, py, px, horizontal)
+                # the band edge nearest the line, within one exterior wall, faces the outside
+                for d, sign in ((a, -1), (b, 1)):
+                    qy, qx = (py + sign * (d + 2), px) if horizontal else (py, px + sign * (d + 2))
+                    if d <= 1.2 * wall_t and 0 <= qy < b8.shape[0] and 0 <= qx < b8.shape[1] and outside[qy, qx]:
+                        # Inside a window only its frame lies between the glass and the outside;
+                        # an edge drawn against the wall from inside (counter, cupboard) has the
+                        # wall's two outline strokes beyond it.
+                        if heavy is None or _strokes_crossed(heavy, py, px, horizontal, sign, d + 2) <= 1:
+                            ok += 1
+                        break
+            if ok >= 5:
+                keep[lab == i] = 1
+    if not keep.any():
+        return np.zeros(crop.shape, bool)
+    win = np.zeros(crop.shape, bool)  # a horizontal line opens only its own (horizontal) wall
+    for horizontal in (True, False):
+        kern = np.ones((1, L) if horizontal else (L, 1), np.uint8)
+        part = cv2.morphologyEx(keep, cv2.MORPH_OPEN, kern)
+        part = cv2.morphologyEx(part, cv2.MORPH_CLOSE, kern)  # rejoin a line broken by scan noise
+        n, lab, st, _ = cv2.connectedComponentsWithStats(part, connectivity=8)
+        long_enough = np.zeros(n, bool)  # a window is several wall-thicknesses long; slivers at junctions are not
+        long_enough[1:] = st[1:, cv2.CC_STAT_WIDTH if horizontal else cv2.CC_STAT_HEIGHT] >= 4 * wall_t
+        part = long_enough[lab].astype(np.uint8)
+        if part.any():
+            win |= cv2.dilate(part, np.ones((across, 1) if horizontal else (1, across), np.uint8)) > 0
+    win &= fill
+    if win.sum() > 0.35 * fill.sum():
+        return np.zeros(crop.shape, bool)
+    return win
+
+
+def _strokes_crossed(heavy: np.ndarray, py: int, px: int, horizontal: bool, sign: int, n: int) -> int:
+    """Separate heavy strokes met walking n px from (py, px) across the wall (sign -1/+1)."""
+    if horizontal:
+        a, b = sorted((py + sign, py + sign * n))
+        path = heavy[max(0, a) : b + 1, px]
+    else:
+        a, b = sorted((px + sign, px + sign * n))
+        path = heavy[py, max(0, a) : b + 1]
+    path = (path > 0).astype(np.int8)
+    if sign < 0:
+        path = path[::-1]
+    return int(((path[1:] == 1) & (path[:-1] == 0)).sum() + (path[:1] == 1).sum())
+
+
+def _footprint(b8: np.ndarray) -> np.ndarray:
+    """The building's area: wall bands with door-sized gaps bridged and the inside filled."""
+    import cv2
+
+    k = max(15, int(0.12 * max(b8.shape))) | 1
+    pad = k
+    big = cv2.copyMakeBorder(b8, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0)
+    closed = cv2.morphologyEx(big, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+    flood = closed.copy()
+    mask = np.zeros((flood.shape[0] + 2, flood.shape[1] + 2), np.uint8)
+    cv2.floodFill(flood, mask, (0, 0), 2)
+    inside = flood != 2
+    return inside[pad:-pad, pad:-pad]
+
+
+def _run(b8: np.ndarray, py: int, px: int, horizontal: bool) -> tuple[int, int]:
+    """Extent of the band either side of (py, px), across a horizontal (or vertical) wall."""
+    H, W = b8.shape
+    a = b = 0
+    if horizontal:
+        while py - a - 1 >= 0 and b8[py - a - 1, px]:
+            a += 1
+        while py + b + 1 < H and b8[py + b + 1, px]:
+            b += 1
+    else:
+        while px - a - 1 >= 0 and b8[py, px - a - 1]:
+            a += 1
+        while px + b + 1 < W and b8[py, px + b + 1]:
+            b += 1
+    return a, b
+
+
+def _wall_thickness(b8: np.ndarray) -> float | None:
+    """Typical exterior-wall thickness of the filled bands (px): at sampled band pixels the
+    shorter of the horizontal and vertical runs is the local wall thickness; exterior walls are
+    the thicker ones, so take a high percentile."""
+    ys, xs = np.nonzero(b8)
+    if len(ys) < 50:
+        return None
+    rng = np.random.default_rng(0)
+    pick = rng.choice(len(ys), size=min(1500, len(ys)), replace=False)
+    t = []
+    for j in pick:
+        a, b = _run(b8, ys[j], xs[j], True)
+        c, d = _run(b8, ys[j], xs[j], False)
+        t.append(min(a + b, c + d) + 1)
+    return float(np.median(t))
 
 
 def building_box(flat: np.ndarray, margin: float = 0.015):
@@ -227,7 +399,7 @@ def prepare_input(gray: np.ndarray, input_size: int, adapt: bool = True):
     diag.update({"heavyStrokePx": round(w, 2) if w else None, "fitScale": round(fit, 4), "targetWallPxAtInput": target})
     if adapt and w and w * fit < 0.6 * target:
         need = target / fit  # wall width wanted in this image's pixels
-        filled, gap = fill_double_walls(crop)
+        filled, gap = fill_double_walls(crop, stroke=w)
         if filled is not None:  # CAD-style double-line walls: fill them solid
             crop = filled
             diag["filledDoubleWalls"] = f"double-line walls filled solid (lines ~{gap}px apart), as in the training drawings"
@@ -290,12 +462,15 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     model, ck = load_checkpoint(run_dir / "model.pt")
     cfg = ck["config"]
     gray0 = load_gray(image_path)
-    rect = None
+    rect = skew = None
     if adapt:  # outputs are then in the straightened sheet's pixels (the overlay shows it)
         gray0, rect = rectify_page(gray0)
+        gray0, skew = deskew(gray0)
     gray, (cx, cy), diag = prepare_input(gray0, cfg["inputSize"], adapt=adapt)
     if rect:
         diag["rectified"] = rect
+    if adapt and skew:
+        diag["deskewed"] = skew
     model_input = gray.copy()
     f = 1.0
     if max(gray.shape) > max_side:

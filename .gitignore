@@ -13,6 +13,7 @@ Thumbs.db
 
 # Output of "Run Checks.cmd"
 checks-report.txt
+real-eval-latest.txt
 
 # Dependencies / builds anywhere in the repo
 node_modules/
