@@ -832,6 +832,8 @@ def main(argv=None) -> int:
     s.add_argument("--model", help="Phase 2 baseline .joblib instead of a PyTorch run")
     s.add_argument("--out", help="output folder (PyTorch) or annotation file (baseline)")
     s.add_argument("--mpp", type=float, help="metres per pixel of the image, if known")
+    s.add_argument("--width", help="PyTorch: overall house width, outside wall to outside wall, e.g. 40ft or 12.2m (sets the scale)")
+    s.add_argument("--no-adapt", action="store_true", help="PyTorch: skip input preparation (paper flattening, stroke thickening)")
     s.add_argument("--house")
     s.add_argument("--doc")
     s.add_argument("--overlay")

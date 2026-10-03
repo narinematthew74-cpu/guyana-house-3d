@@ -33,6 +33,8 @@ echo   6  Train General Floor Plan Baseline - quick (CPU friendly)
 echo   7  Train General Floor Plan Baseline - standard (all data, for a GPU)
 echo   8  Evaluate the latest run (validation split)
 echo   9  Run the AI on a plan image
+echo   A  Add a real plan to the evaluation set (never used for training)
+echo   E  Evaluate the AI on ALL real plans in the set (stage-by-stage report)
 echo   R  Re-report the latest run with real-world scale (after an update)
 echo   O  Open the training runs folder
 echo   X  Research-only datasets (never used for a product model)
@@ -49,6 +51,8 @@ if "%CH%"=="6" goto quick
 if "%CH%"=="7" goto standard
 if "%CH%"=="8" goto evaluate
 if "%CH%"=="9" goto infer
+if /i "%CH%"=="A" goto addplan
+if /i "%CH%"=="E" goto realeval
 if /i "%CH%"=="R" goto rescale
 if /i "%CH%"=="O" goto open
 if /i "%CH%"=="X" goto research
@@ -91,12 +95,25 @@ goto done
 goto done
 
 :infer
-set "IMG=" & set "MPP="
+set "IMG=" & set "W="
 echo Drag a plan image (PNG/JPG) into this window, then press Enter.
 set /p "IMG=Image: "
-set /p "MPP=Metres per pixel if you know it (Enter to skip): "
-if "%MPP%"=="" ("%PY%" -m ghai infer --input %IMG%) else ("%PY%" -m ghai infer --input %IMG% --mpp %MPP%)
+echo To get a 3D house the AI needs the size. Type the house's overall width, outside wall to outside wall,
+echo as a number with a unit, e.g. 40ft or 12.2m. Press Enter to skip (you still get the overlay).
+set /p "W=Overall width: "
+if "%W%"=="" ("%PY%" -m ghai infer --input %IMG%) else ("%PY%" -m ghai infer --input %IMG% --width %W%)
 echo Results are in the newest ai\runs\...\inference folder (overlay PNG, prediction, normalized plan, project file).
+goto done
+
+:addplan
+"%PY%" -m ghai realplan add
+"%PY%" -m ghai realplan list
+goto done
+
+:realeval
+"%PY%" -m ghai realplan eval
+echo.
+echo Report: the newest folder in ai\runs\...\real-eval\  (history: ai\runs\real-eval-history.json)
 goto done
 
 :rescale

@@ -150,7 +150,43 @@ FutureCADPipeline  → … → NormalizedPlan
 - a `.project.json` the app opens (when the scale is known — give `--mpp`);
 - an overlay.
 
-The model never invents a scale.
+The model never invents a scale. Instead of `--mpp` you can give the house's overall width, outside wall to outside
+wall (`--width 40ft` or `--width 12.2m`). It is measured on the predicted walls and recorded as the scale basis.
+
+Before predicting, an upload is **prepared** so it looks like the training drawings. Everything done is listed under
+`inputPreparation` in `<name>.result.json`, and the overlay's middle panel shows exactly what the model saw:
+
+1. the paper is flattened, so grey or textured paper, shadows and scan tone become white;
+2. the image is cropped to the drawing;
+3. if the heavy strokes would be much thinner than training walls once the plan is fitted to the model input
+   (line-drawn plans), only those heavy strokes are thickened.
+
+`--no-adapt` turns this off for comparison.
+
+## Real-plan evaluation set (the product metric)
+
+`ai/datasets/real-eval/` is git-ignored, **evaluation only and never trained on**. It holds `plans.json` plus copies of
+real drawings. Each plan records:
+
+- its category: clean_digital, screenshot, scan, photo, hand_drawn or other;
+- whether it is a Guyanese plan;
+- its rights: own, permission or evaluation_only;
+- its overall width;
+- optionally, the expected numbers of doors, windows and rooms.
+
+Commands (also in `Train AI.cmd`: **A** adds a plan, **E** evaluates):
+
+- `python -m ghai realplan add` (interactive) adds a plan;
+- `python -m ghai realplan eval` evaluates.
+
+Every plan runs through the full chain twice, with and without input preparation. Each stage gets its own verdict:
+
+- A preprocessing · B walls · C doors · D windows · E rooms · F OCR/text · G scale
+- H geometry · I NormalizedPlan · J HouseModel · K valid 3D
+
+The headline number is **real_plan_to_valid_3d_house_rate**. Results are appended to `ai/runs/real-eval-history.json`,
+and each report lists what changed since the previous one. A model or pipeline change is accepted only if this rate
+and the ResPlan regression set do not get worse.
 
 ## Multi-document plans
 

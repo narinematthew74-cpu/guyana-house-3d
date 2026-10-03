@@ -49,6 +49,54 @@ def content_crop(gray: np.ndarray, pad_frac: float = 0.04):
     return gray[y0:y1, x0:x1], (int(x0), int(y0))
 
 
+TRAIN_WALL_PX_AT_256 = 4.0  # median wall thickness of the rendered ResPlan training images at a 256 px input
+
+
+def heavy_strokes(flat: np.ndarray):
+    """Mask of the page's heavy strokes (walls are usually drawn heavier than furniture, arcs and
+    text) and their typical width in pixels."""
+    import cv2
+
+    from .extract import wall_thickness_px
+
+    ink = (flat < 170).astype(np.uint8)
+    heavy = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    if heavy.sum() < 100:
+        return heavy, None
+    return heavy, wall_thickness_px(heavy.astype(bool))
+
+
+def prepare_input(gray: np.ndarray, input_size: int, adapt: bool = True):
+    """Make an uploaded drawing look like what the model was trained on, and say what was done:
+    1. flatten the paper (grey or textured paper, shadows, scan tone → white);
+    2. crop to the drawn content;
+    3. if the heavy strokes would be much thinner than training walls once the plan is fitted to
+       the model input (line-drawn plans), thicken ONLY those heavy strokes to the training width.
+    Returns (adapted image, (x0, y0) crop offset, diagnostics)."""
+    import cv2
+
+    from ..resolution import flatten_background
+
+    diag: dict = {"paperLevelBefore": float(np.percentile(gray, 60))}
+    flat = flatten_background(gray)
+    flat = np.where(flat > 200, 255, flat).astype(np.uint8)  # paper texture → white
+    crop, off = content_crop(flat)
+    diag["crop"] = [off[0], off[1], off[0] + crop.shape[1], off[1] + crop.shape[0]]
+    fit = input_size / max(crop.shape)
+    heavy, w = heavy_strokes(crop)
+    target = TRAIN_WALL_PX_AT_256 * input_size / 256
+    diag.update({"heavyStrokePx": round(w, 2) if w else None, "fitScale": round(fit, 4), "targetWallPxAtInput": target})
+    if adapt and w and w * fit < 0.6 * target:
+        need = target / fit  # wall width wanted in this image's pixels
+        k = int(round(need - w))
+        if k >= 1:
+            grown = cv2.dilate(heavy, np.ones((k + 1, k + 1), np.uint8))
+            crop = crop.copy()
+            crop[grown > 0] = 0
+            diag["thickened"] = f"heavy strokes {w:.1f}px -> ~{need:.1f}px (would be {w * fit:.1f}px at the model input; training walls are ~{target:.0f}px)"
+    return crop, off, diag
+
+
 def load_gray(path) -> np.ndarray:
     from PIL import Image, ImageOps
 
@@ -61,7 +109,24 @@ def load_gray(path) -> np.ndarray:
         return np.asarray(im.convert("L"))
 
 
-def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = None, max_side: int = 2048, house_id: str | None = None, log=print) -> dict:
+def scale_from_width(ann, width_text: str) -> tuple[float | None, str]:
+    """metres per pixel from the house's overall width (outside wall to outside wall) as the user
+    states it, e.g. "40'", "40ft 6in", "12.2 m". The width is measured on the PREDICTED walls,
+    so a missed outer wall makes the scale wrong — the basis is recorded."""
+    from ..dimensions import parse_length
+
+    ln = parse_length(width_text)
+    if ln.metres is None:
+        return None, f"could not read a length with a unit from {width_text!r} (write e.g. 40ft, 40'-6\", 12.2 m)"
+    xs = [p[0] for o in ann.objects if o.label == "wall" for p in o.geometry.points]
+    if not xs or max(xs) - min(xs) < 10:
+        return None, "no walls predicted to measure the width on"
+    px = max(xs) - min(xs)
+    return ln.metres / px, f"user-stated overall width {width_text} = {ln.metres:.2f} m over {px:.0f} px of predicted walls"
+
+
+def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = None, width: str | None = None, max_side: int = 2048,
+        house_id: str | None = None, adapt: bool = True, log=print) -> dict:
     """Full chain for one image. Writes prediction / normalized plan / house / overlay to out_dir."""
     import json
 
@@ -79,7 +144,8 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     model, ck = load_checkpoint(run_dir / "model.pt")
     cfg = ck["config"]
     gray0 = load_gray(image_path)
-    gray, (cx, cy) = content_crop(gray0)
+    gray, (cx, cy), diag = prepare_input(gray0, cfg["inputSize"], adapt=adapt)
+    model_input = gray.copy()
     f = 1.0
     if max(gray.shape) > max_side:
         f = max_side / max(gray.shape)
@@ -97,15 +163,24 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
             pts = [[round(p[0] / f + cx, 1), round(p[1] / f + cy, 1)] for p in o.geometry.points]
             objs.append(o.model_copy(update={"geometry": Geometry(type=o.geometry.type, points=pts)}))
         ann = ann.model_copy(update={"objects": objs, "metresPerPixel": mpp, "image": ann.image.model_copy(update={"width": gray0.shape[1], "height": gray0.shape[0]})})
+    scale_note = "user-supplied metres per pixel" if mpp else None
+    if not mpp and width:
+        mpp, scale_note = scale_from_width(ann, width)
+        if mpp:
+            ann = ann.model_copy(update={"metresPerPixel": mpp})
+        else:
+            ann = ann.model_copy(update={"warnings": ann.warnings + [f"scale not set: {scale_note}"]})
     out_dir.mkdir(parents=True, exist_ok=True)
     lin = ck.get("lineage", {})
     ann = ann.model_copy(update={"warnings": ann.warnings + [f"model {ck.get('runId')} (licence class: {lin.get('licenceClass', 'unknown')}) trained on {', '.join(lin.get('datasets', []))}"]})
     write_annotation(ann, out_dir / f"{stem}.prediction.json")
     rep = validate_annotation(ann)
-    result = {"image": str(image_path), "run": ck.get("runId"), "objects": {}, "annotationValid": rep.ok, "files": {"prediction": str(out_dir / f"{stem}.prediction.json")}}
+    result = {"image": str(image_path), "run": ck.get("runId"), "inputPreparation": diag, "scale": {"metresPerPixel": mpp, "basis": scale_note},
+              "objects": {}, "annotationValid": rep.ok, "files": {"prediction": str(out_dir / f"{stem}.prediction.json")}}
     for o in ann.objects:
         result["objects"][o.label] = result["objects"].get(o.label, 0) + 1
-    plan = normalize([ann], house_id=hid, scale_basis="user-supplied" if mpp else None)
+    result["warnings"] = list(ann.warnings)
+    plan = normalize([ann], house_id=hid, scale_basis=scale_note if mpp else None)
     (out_dir / f"{stem}.normalized-plan.json").write_text(plan.model_dump_json(by_alias=True, indent=1, exclude_none=True), encoding="utf-8")
     result["files"]["normalizedPlan"] = str(out_dir / f"{stem}.normalized-plan.json")
     result["relationships"] = {}
@@ -114,17 +189,25 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     try:
         h = to_house(plan)
         errs = validate_house(h.house)
-        result["house"] = {"ok": not errs, "errors": errs, "walls": len(h.house["walls"]), "openings": len(h.house.get("openings", [])), "rooms": len(h.house.get("rooms", [])), "warnings": len(h.warnings)}
+        xs = [p[0] for w in h.house["walls"] for p in (w["start"], w["end"])]
+        zs = [p[1] for w in h.house["walls"] for p in (w["start"], w["end"])]
+        th = sorted(w.get("thickness", 0) for w in h.house["walls"])
+        result["house"] = {"ok": not errs, "errors": errs, "walls": len(h.house["walls"]), "openings": len(h.house.get("openings", [])), "rooms": len(h.house.get("rooms", [])), "warnings": len(h.warnings),
+                           "footprintM": [round(max(xs) - min(xs), 2), round(max(zs) - min(zs), 2)] if xs else None,
+                           "wallThicknessMedianM": th[len(th) // 2] if th else None}
         if not errs:
             doc = project_document(h.house, f"ai-{stem}", f"AI draft — {stem}")
             (out_dir / f"{stem}.project.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
             result["files"]["project"] = str(out_dir / f"{stem}.project.json")
     except ConversionError as e:
         result["house"] = {"ok": False, "errors": [str(e)]}
-    # overlay: input | prediction (no ground truth for an upload)
+    # overlay: original | what the model saw (after preparation) | prediction on the original
     full = predict_full_mask(probs, f, (cx, cy), gray0.shape)
+    seen = np.full(gray0.shape, 255, np.uint8)
+    seen[cy : cy + model_input.shape[0], cx : cx + model_input.shape[1]] = model_input[: gray0.shape[0] - cy, : gray0.shape[1] - cx]
     pred_rgb = viz.draw_objects(viz.colorize(gray0, full, 0.4), ann, max(1, int(max(gray0.shape) / 800)))
-    viz.save(out_dir / f"{stem}.overlay.png", np.concatenate([np.repeat(gray0[..., None], 3, 2), np.full((gray0.shape[0], 6, 3), 200, np.uint8), pred_rgb], 1))
+    sep = np.full((gray0.shape[0], 6, 3), 200, np.uint8)
+    viz.save(out_dir / f"{stem}.overlay.png", np.concatenate([np.repeat(gray0[..., None], 3, 2), sep, np.repeat(seen[..., None], 3, 2), sep, pred_rgb], 1))
     result["files"]["overlay"] = str(out_dir / f"{stem}.overlay.png")
     (out_dir / f"{stem}.result.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     return result

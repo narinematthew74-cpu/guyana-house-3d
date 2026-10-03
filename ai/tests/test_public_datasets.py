@@ -353,3 +353,52 @@ def test_train_selftest_end_to_end(tmp_path, monkeypatch):
     assert any((run / "visualizations" / "validation").glob("*.png"))
     with pytest.raises(SystemExit, match="REFUSED"):  # the test split needs --final (and is logged)
         main(["--root", str(tmp_path), "evaluate", "--run", str(run), "--split", "test"])
+
+
+def test_upload_preparation_flattens_paper_and_thickens_line_drawn_walls():
+    """Found on the first real upload: grey textured paper and walls drawn as 2 px lines (the
+    model was trained on white paper and ~4 px walls at its input)."""
+    pytest.importorskip("cv2")
+    import cv2
+    import numpy as np
+
+    from ghai.nn.infer import prepare_input
+
+    rng = np.random.default_rng(0)
+    page = np.clip(rng.normal(205, 6, (400, 560)), 0, 255).astype(np.uint8)  # grey textured paper
+    for x0, y0, x1, y1 in ((60, 50, 500, 50), (60, 350, 500, 350), (60, 50, 60, 350), (500, 50, 500, 350), (280, 50, 280, 350)):
+        cv2.line(page, (x0, y0), (x1, y1), 25, 2)
+    cv2.ellipse(page, (150, 350), (40, 40), 0, 180, 270, 120, 1)  # a thin door swing
+    crop, off, d = prepare_input(page, 256)
+    assert np.percentile(crop, 50) == 255  # paper is white now
+    assert 30 <= off[0] <= 60 and 20 <= off[1] <= 50  # cropped to the drawing
+    assert "thickened" in d
+    col = crop[:, 280 - off[0] - 10 : 280 - off[0] + 10]
+    assert (col.min(axis=0) == 0).sum() >= 5  # the 2 px partition is now a wall band
+    _, _, d2 = prepare_input(page, 256, adapt=False)
+    assert "thickened" not in d2
+
+
+def test_rendered_training_style_is_left_alone():
+    pytest.importorskip("cv2")
+    from ghai.datasets.render import draw_plan, to_image_frame
+    from ghai.datasets.resplan_adapter import plan_to_example
+    from ghai.nn.infer import prepare_input
+
+    img, _ = draw_plan(to_image_frame(plan_to_example("2", resplan_plan(2)), 512))
+    _, _, d = prepare_input(img, 256)
+    assert "thickened" not in d
+
+
+def test_scale_from_stated_overall_width():
+    from ghai.nn.infer import scale_from_width
+    from ghai.schemas import SheetAnnotation
+
+    from conftest import obj
+
+    ann = SheetAnnotation.model_validate({"houseId": "h", "documentId": "d", "image": {"file": "x.png", "width": 600, "height": 400},
+                                          "taxonomyVersion": "1.1.0", "producedBy": {"kind": "model"},
+                                          "objects": [obj("w1", "wall", "polygon", [[100, 50], [500, 50], [500, 58], [100, 58]])]})
+    mpp, note = scale_from_width(ann, "40ft")
+    assert mpp == pytest.approx(12.192 / 400) and "40ft" in note
+    assert scale_from_width(ann, "40")[0] is None  # a bare number has no unit: no guess

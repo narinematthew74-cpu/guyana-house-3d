@@ -180,7 +180,7 @@ def cmd_infer_nn(a, image: str) -> int:
 
     run_dir = runs.resolve(a.run)
     out = Path(a.out) if a.out else run_dir / "inference"
-    res = run(Path(image), run_dir, out, mpp=a.mpp)
+    res = run(Path(image), run_dir, out, mpp=a.mpp, width=getattr(a, "width", None), adapt=not getattr(a, "no_adapt", False))
     print(json.dumps(res, indent=1))
     if not res.get("house", {}).get("ok"):
         print("note: no HouseModel yet —", "; ".join(res.get("house", {}).get("errors", [])) or "see warnings")
@@ -401,6 +401,58 @@ def _summary(run_dir: Path, test: dict, inf: list[dict], seconds: float) -> None
     (run_dir / "SUMMARY.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
+def _ask(prompt: str, default: str | None = None) -> str:
+    v = input(f"{prompt}{f' [{default}]' if default else ''}: ").strip().strip('"')
+    return v or (default or "")
+
+
+def cmd_realplan(a, root: Path) -> int:
+    from .nn import realeval as RE
+
+    if a.action == "list":
+        data = RE.load_set(root)
+        if not data["plans"]:
+            print(f"no real plans yet (folder {RE.set_dir(root)}); add one: python -m ghai realplan add")
+        for p in data["plans"]:
+            print(f"{p['id']}  {p['category']:13} {'GY ' if p.get('guyanese') else '   '}width {p.get('width') or '-':8} rights {p['rights']:16} {p['originalName']}")
+        return 0
+    if a.action == "add":
+        image = a.image or _ask("Drag the plan image here and press Enter")
+        cat = a.category
+        if not cat:
+            print("What kind of drawing is it?  " + "  ".join(f"{i}={c}" for i, c in enumerate(RE.CATEGORIES, 1)))
+            c = _ask("Number", "1")
+            cat = RE.CATEGORIES[int(c) - 1] if c.isdigit() and 1 <= int(c) <= len(RE.CATEGORIES) else c
+        rights = a.rights
+        if not rights:
+            print("Rights:  1=own (you drew it / your house)  2=permission (the owner said yes)  3=evaluation_only (found online etc.; never trained on)")
+            r = _ask("Number", "3")
+            rights = RE.RIGHTS[int(r) - 1] if r.isdigit() and 1 <= int(r) <= 3 else r
+        width = a.width if a.width is not None else _ask("Overall house width, outside wall to outside wall, e.g. 40ft or 12.2m (Enter if unknown)")
+        gy = a.guyanese or (a.image is None and _ask("Is it a Guyanese plan? y/n", "n").lower().startswith("y"))
+
+        def num(v, q):
+            if v is not None or a.image is not None:
+                return v
+            t = _ask(f"How many {q} are on the plan? (Enter to skip)")
+            return int(t) if t.isdigit() else None
+
+        doors, windows, rooms = num(a.doors, "doors"), num(a.windows, "windows"), num(a.rooms, "rooms")
+        try:
+            e = RE.add_plan(root, Path(image), category=cat, rights=rights, width=width or None, guyanese=gy, doors=doors, windows=windows, rooms=rooms, notes=a.notes)
+        except (ValueError, FileNotFoundError) as err:
+            print(f"NOT ADDED: {err}")
+            return 1
+        print(f"added {e['id']} ({e['category']}, rights {e['rights']}, width {e['width'] or 'unknown'}) — copied to {RE.set_dir(root) / e['file']}")
+        return 0
+    if a.action == "eval":
+        from .nn import runs
+
+        RE.evaluate(root, runs.resolve(a.run))
+        return 0
+    return 2
+
+
 def register(add) -> None:
     s = add("datasets", None, "public datasets: list, inspect, download, prepare, validate")
     s.add_argument("action", choices=["list", "inspect", "download", "prepare", "validate"])
@@ -416,6 +468,18 @@ def register(add) -> None:
     s.add_argument("--run")
     s.add_argument("--acknowledge-flags", action="store_true", help="the dataset review flags were checked by a person")
     add("train-selftest", None, "tiny end-to-end PyTorch check on generated plans (no downloads)")
+    s = add("realplan", None, "real-plan evaluation set: add / list / eval (never used for training)")
+    s.add_argument("action", choices=["add", "list", "eval"])
+    s.add_argument("--image")
+    s.add_argument("--category")
+    s.add_argument("--rights")
+    s.add_argument("--width")
+    s.add_argument("--guyanese", action="store_true")
+    s.add_argument("--doors", type=int)
+    s.add_argument("--windows", type=int)
+    s.add_argument("--rooms", type=int)
+    s.add_argument("--notes")
+    s.add_argument("--run")
     s = add("first-run", None, "the first real training run, start to finish (self-test, download, prepare, train, evaluate, infer)")
     s.add_argument("--preset", choices=["quick", "standard"], help="default: standard on a GPU, quick on a CPU")
     s.add_argument("--full", action="store_true", help="prepare all of ResPlan even for the quick preset")
@@ -427,10 +491,12 @@ def register(add) -> None:
     s.add_argument("--input")
     s.add_argument("--run")
     s.add_argument("--mpp", type=float)
+    s.add_argument("--width", help="overall house width, outside to outside, e.g. 40ft or 12.2m (sets the scale)")
+    s.add_argument("--no-adapt", action="store_true", help="skip input preparation (paper flattening, stroke thickening)")
     s.add_argument("--out")
 
 
-DISPATCH = {"rescale-report": cmd_rescale_report, "first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
+DISPATCH = {"realplan": cmd_realplan, "rescale-report": cmd_rescale_report, "first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
 
 
 def add_train_args(s) -> None:
