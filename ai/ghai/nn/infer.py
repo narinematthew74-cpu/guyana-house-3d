@@ -103,11 +103,44 @@ def rectify_page(gray: np.ndarray) -> tuple[np.ndarray, dict | None]:
     skew = max(np.hypot(*(q[i] - np.array(p, np.float32))) for i, p in enumerate([(x, y), (x + w, y), (x + w, y + h), (x, y + h)]))
     if skew < 0.02 * np.hypot(W, H):  # already square on: just crop to the sheet
         return gray[y : y + h, x : x + w], {"action": "cropped to the sheet", "sheet": [int(x), int(y), int(x + w), int(y + h)]}
+    ratio, how = sheet_aspect(q, W, H)
     tw = int(round(max(np.hypot(*(q[1] - q[0])), np.hypot(*(q[2] - q[3])))))
-    th = int(round(max(np.hypot(*(q[3] - q[0])), np.hypot(*(q[2] - q[1])))))
+    th = int(round(tw / ratio))
     M = cv2.getPerspectiveTransform(q, np.array([[0, 0], [tw - 1, 0], [tw - 1, th - 1], [0, th - 1]], np.float32))
     flat = cv2.warpPerspective(gray, M, (tw, th), flags=cv2.INTER_CUBIC, borderValue=255)
-    return flat, {"action": "perspective-corrected photo of a sheet", "corners": [[round(float(a), 1), round(float(b), 1)] for a, b in q], "size": [tw, th]}
+    return flat, {"action": "perspective-corrected photo of a sheet", "corners": [[round(float(a), 1), round(float(b), 1)] for a, b in q], "size": [tw, th],
+                  "aspect": round(float(ratio), 4), "aspectFrom": how}
+
+
+def sheet_aspect(q: np.ndarray, W: int, H: int) -> tuple[float, str]:
+    """True width/height of a photographed rectangle from its four corners (tl, tr, br, bl).
+
+    Edge lengths alone are wrong under perspective (the far edge looks short, so the sheet comes
+    out squashed — 10–30% on ordinary phone angles, which goes straight into the house's depth).
+    Zhang & He (2007, "Whiteboard scanning and image enhancement"): with the principal point at
+    the image centre, the corners determine the camera's focal length and from it the real ratio.
+    When the focal length is not recoverable (near-parallel edges, or corners no real camera could
+    produce) it falls back to the edge-length ratio and says so."""
+    c = np.array([W / 2.0, H / 2.0])
+    m1, m2, m4, m3 = (np.array([*(np.asarray(p, float) - c), 1.0]) for p in q)  # tl, tr, br, bl
+    naive = max(np.hypot(*(q[1] - q[0])), np.hypot(*(q[2] - q[3]))) / max(np.hypot(*(q[3] - q[0])), np.hypot(*(q[2] - q[1])))
+    try:
+        k2 = np.dot(np.cross(m1, m4), m3) / np.dot(np.cross(m2, m4), m3)
+        k3 = np.dot(np.cross(m1, m4), m2) / np.dot(np.cross(m3, m4), m2)
+    except FloatingPointError:
+        return float(naive), "edge lengths"
+    n2, n3 = k2 * m2 - m1, k3 * m3 - m1
+    den = n2[2] * n3[2]
+    diag = float(np.hypot(W, H))
+    if abs(den) > 1e-12:
+        f2 = -(n2[0] * n3[0] + n2[1] * n3[1]) / den
+        if (0.25 * diag) ** 2 <= f2 <= (8 * diag) ** 2:  # a plausible phone/camera focal length
+            r = np.sqrt((n2[0] ** 2 + n2[1] ** 2 + f2 * n2[2] ** 2) / (n3[0] ** 2 + n3[1] ** 2 + f2 * n3[2] ** 2))
+            if np.isfinite(r) and 0.2 < r < 5:
+                return float(r), "camera geometry"
+    if abs(n2[2]) < 1e-3 * np.hypot(*n2[:2]) and abs(n3[2]) < 1e-3 * np.hypot(*n3[:2]):
+        return float(np.hypot(*n2[:2]) / np.hypot(*n3[:2])), "parallel edges"  # square-on: affine ratio is exact
+    return float(naive), "edge lengths"
 
 
 def fill_double_walls(crop: np.ndarray):
@@ -291,6 +324,9 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
             ann = ann.model_copy(update={"metresPerPixel": mpp})
         else:
             ann = ann.model_copy(update={"warnings": ann.warnings + [f"scale not set: {scale_note}"]})
+    if rect and rect.get("aspectFrom") == "edge lengths":
+        ann = ann.model_copy(update={"warnings": ann.warnings + ["photo taken at an angle the sheet's proportions could not be recovered from: "
+                                                                 "the house depth may be off — check it against the plan, or photograph the plan square-on"]})
     out_dir.mkdir(parents=True, exist_ok=True)
     lin = ck.get("lineage", {})
     ann = ann.model_copy(update={"warnings": ann.warnings + [f"model {ck.get('runId')} (licence class: {lin.get('licenceClass', 'unknown')}) trained on {', '.join(lin.get('datasets', []))}"]})

@@ -414,7 +414,10 @@ def cmd_realplan(a, root: Path) -> int:
         if not data["plans"]:
             print(f"no real plans yet (folder {RE.set_dir(root)}); add one: python -m ghai realplan add")
         for p in data["plans"]:
-            print(f"{p['id']}  {p['category']:13} {'GY ' if p.get('guyanese') else '   '}width {p.get('width') or '-':8} rights {p['rights']:16} {p['originalName']}")
+            exp = p.get("expected") or {}
+            known = " ".join(f"{k} {v}" for k, v in exp.items()) or "no counts"
+            print(f"{p['id']}  {p['category']:13} {'GY ' if p.get('guyanese') else '   '}width {p.get('width') or '-':8} depth {p.get('depth') or '-':8} "
+                  f"{known:30} rights {p['rights']:16} {p['originalName']}")
         return 0
     if a.action == "add":
         image = a.image or _ask("Drag the plan image here and press Enter")
@@ -429,6 +432,7 @@ def cmd_realplan(a, root: Path) -> int:
             r = _ask("Number", "3")
             rights = RE.RIGHTS[int(r) - 1] if r.isdigit() and 1 <= int(r) <= 3 else r
         width = a.width if a.width is not None else _ask("Overall house width, outside wall to outside wall, e.g. 40ft or 12.2m (Enter if unknown)")
+        depth = a.depth if (a.depth is not None or a.image is not None) else _ask("Overall house depth (front to back), e.g. 30ft (Enter if unknown)")
         gy = a.guyanese or (a.image is None and _ask("Is it a Guyanese plan? y/n", "n").lower().startswith("y"))
 
         def num(v, q):
@@ -439,11 +443,22 @@ def cmd_realplan(a, root: Path) -> int:
 
         doors, windows, rooms = num(a.doors, "doors"), num(a.windows, "windows"), num(a.rooms, "rooms")
         try:
-            e = RE.add_plan(root, Path(image), category=cat, rights=rights, width=width or None, guyanese=gy, doors=doors, windows=windows, rooms=rooms, notes=a.notes)
+            e = RE.add_plan(root, Path(image), category=cat, rights=rights, width=width or None, guyanese=gy, doors=doors, windows=windows, rooms=rooms, notes=a.notes, depth=depth or None)
         except (ValueError, FileNotFoundError) as err:
             print(f"NOT ADDED: {err}")
             return 1
         print(f"added {e['id']} ({e['category']}, rights {e['rights']}, width {e['width'] or 'unknown'}) — copied to {RE.set_dir(root) / e['file']}")
+        return 0
+    if a.action == "set":
+        if not a.id:
+            print("give the plan with --id RP-###")
+            return 1
+        try:
+            e = RE.update_plan(root, a.id, width=a.width, depth=a.depth, doors=a.doors, windows=a.windows, rooms=a.rooms, notes=a.notes)
+        except ValueError as err:
+            print(f"NOT CHANGED: {err}")
+            return 1
+        print(f"{e['id']}: width {e.get('width') or '-'}, depth {e.get('depth') or '-'}, expected {e.get('expected') or '-'}")
         return 0
     if a.action == "eval":
         from .nn import runs
@@ -511,7 +526,9 @@ def register(add) -> None:
     s.add_argument("--out", required=True)
     s.add_argument("--run")
     s = add("realplan", None, "real-plan evaluation set: add / list / eval (never used for training)")
-    s.add_argument("action", choices=["add", "list", "eval"])
+    s.add_argument("action", choices=["add", "list", "set", "eval"])
+    s.add_argument("--id", help="for set: the plan to update, e.g. RP-003")
+    s.add_argument("--depth", help="overall house depth, front to back, e.g. 30ft (checks the built house's proportions)")
     s.add_argument("--image")
     s.add_argument("--category")
     s.add_argument("--rights")

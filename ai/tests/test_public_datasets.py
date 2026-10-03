@@ -490,6 +490,33 @@ def test_phone_photo_of_a_sheet_is_straightened():
     assert rectify_page(plain)[1] is None
 
 
+def test_photographed_sheet_keeps_its_true_proportions():
+    """Regression (RP-005): edge lengths squash the far side of a tilted sheet, so a 36x30 ft house
+    came out 7.7 m deep instead of 9.1 m. The camera geometry recovers the real width/height."""
+    pytest.importorskip("cv2")
+    import cv2
+    import numpy as np
+
+    from ghai.nn.infer import rectify_page, sheet_aspect
+
+    w, h, W, H, fpx = 500, 400, 1000, 800, 900.0
+    corners = np.array([[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], float)
+    for rot in ([0.45, 0.0, 0.03], [-0.2, 0.4, 0.0], [0.3, -0.15, 0.05]):
+        R, _ = cv2.Rodrigues(np.array(rot))
+        P = (R @ corners.T).T + [0, 0, 850.0]
+        q = np.float32(np.c_[fpx * P[:, 0] / P[:, 2] + W / 2, fpx * P[:, 1] / P[:, 2] + H / 2])
+        ratio, how = sheet_aspect(q, W, H)
+        assert how == "camera geometry" and abs(ratio - w / h) < 0.01 * w / h, (rot, ratio)
+        sheet = np.full((h, w), 245, np.uint8)
+        cv2.rectangle(sheet, (40, 40), (w - 40, h - 40), 0, 6)
+        M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]]), q)
+        flat, info = rectify_page(cv2.warpPerspective(sheet, M, (W, H), borderValue=70))
+        assert info and abs(flat.shape[1] / flat.shape[0] - w / h) < 0.03 * w / h, (rot, flat.shape)
+    # square-on (parallel edges): the plain ratio is already right
+    q = np.float32([[100, 100], [700, 100], [700, 580], [100, 580]])
+    assert abs(sheet_aspect(q, 800, 680)[0] - 600 / 480) < 1e-6
+
+
 def _hollow_plan():
     """CAD-style sheet: double-line walls, a title block and dimension text away from the house."""
     import cv2

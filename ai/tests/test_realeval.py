@@ -56,6 +56,33 @@ def test_judge_separates_stages():
     assert RE.judge(plan, thick)["G"][0] == "check"
 
 
+def test_usable_needs_the_house_to_match_the_real_one(tmp_path):
+    """Regression (eval 2026-10-03): raw input also gave "valid" houses from junk (6 walls, 17
+    windows). Valid is not enough: the footprint and counts must match what is known."""
+    plan = {"width": "40ft", "depth": "30ft", "expected": {"doors": 7, "windows": 6}}
+    v = RE.judge(plan, GOOD)  # 12.2 x 9.1 m vs 12.19 x 9.14 m
+    assert v["L"][0] == "ok" and RE.usable_3d(v) is True
+    squashed = json.loads(json.dumps(GOOD))
+    squashed["house"]["footprintM"] = [12.2, 7.67]  # the RP-005 photo: right width, wrong depth
+    v = RE.judge(plan, squashed)
+    assert v["L"][0] == "FAIL" and "-16%" in v["L"][1] and RE.valid_3d(v) and RE.usable_3d(v) is False
+    junk = json.loads(json.dumps(GOOD))
+    junk["objects"]["window"] = 17
+    v = RE.judge(plan, junk)
+    assert RE.valid_3d(v) and RE.usable_3d(v) is False
+    v = RE.judge({"width": "40ft"}, GOOD)  # nothing independent known: cannot be called usable either way
+    assert v["L"][0] == "ok" and RE.usable_3d(RE.judge({"width": None}, GOOD)) is None
+    root = tmp_path / "root"
+    e = RE.add_plan(root, _img(tmp_path), category="photo", rights="own", width="36ft", depth="30ft")
+    assert e["depth"] == "30ft"
+    e = RE.update_plan(root, e["id"], windows=9, depth="31ft")
+    assert e["depth"] == "31ft" and e["expected"] == {"windows": 9} and e["width"] == "36ft"
+    with pytest.raises(ValueError):
+        RE.update_plan(root, e["id"], depth="30")
+    with pytest.raises(ValueError):
+        RE.update_plan(root, "RP-999", depth="30ft")
+
+
 def test_evaluate_reports_rate_and_compares_with_previous(tmp_path):
     root = tmp_path / "root"
     RE.add_plan(root, _img(tmp_path, "a.png", 40), category="screenshot", rights="evaluation_only", width="40ft", doors=7)
@@ -77,6 +104,7 @@ def test_evaluate_reports_rate_and_compares_with_previous(tmp_path):
     s = e["summary"]
     assert s["prepared"]["real_plan_to_valid_3d_house_rate"] == 0.5 and s["prepared"]["stageFailures"]["G"] == 1
     assert s["raw"]["stageFailures"]["C"] == 1 and s["prepared"]["stageFailures"]["C"] == 0
+    assert s["prepared"]["real_plan_to_usable_3d_house_rate"] == 0.5 and s["prepared"]["usableScored"] == 2 and s["raw"]["real_plan_to_usable_3d_house_rate"] == 0.0
     e2 = RE.evaluate(root, run_dir, history=hist, infer=fake, log=lambda m: None)
     assert len(json.loads(hist.read_text())) == 2
     reports = sorted((run_dir / "real-eval").glob("*/report.md"))

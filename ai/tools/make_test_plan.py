@@ -250,7 +250,13 @@ def photo(clean: Path, out: Path) -> Path:
     h, w = sheet.shape
     W, H = 2000, 1600
     src = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
-    dst = np.float32([[230, 170], [1770, 120], [1880, 1450], [140, 1520]])
+    # A real pinhole camera (phone, ~26 mm equivalent) tilted towards the sheet — corners from an
+    # arbitrary warp can be ones no camera could produce, which hides proportion errors.
+    R, _ = cv2.Rodrigues(np.array([0.32, -0.12, 0.04]))
+    corners = np.array([[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]], float)
+    P = (R @ corners.T).T + [0, 0, 3300.0]
+    fpx = 1750.0
+    dst = np.float32(np.c_[fpx * P[:, 0] / P[:, 2] + W / 2, fpx * P[:, 1] / P[:, 2] + H / 2 + 20])
     M = cv2.getPerspectiveTransform(src, dst)
     warped = cv2.warpPerspective(sheet, M, (W, H), flags=cv2.INTER_AREA, borderValue=-1)
     table = np.full((H, W), 95, np.float32) + rng.normal(0, 6, (H, W))

@@ -163,6 +163,9 @@ Before predicting, an upload is **prepared** so it looks like the training drawi
 
 Phone photos are handled before these steps. When a bright sheet sits on darker surroundings (a table), the sheet is
 found and its perspective corrected: it is flattened and straightened. Screenshots and scans are left alone.
+The sheet's true proportions come from the camera geometry (Zhang & He): using the edge lengths alone squashes
+the far side of a tilted sheet by 10–30%, which went straight into the house's depth. When a photo's corners do not
+allow this, the result carries a warning to check the depth.
 
 `--no-adapt` turns all of this off for comparison.
 
@@ -223,7 +226,11 @@ Every plan runs through the full chain twice, with and without input preparation
 - A preprocessing · B walls · C doors · D windows · E rooms · F OCR/text · G scale
 - H geometry · I NormalizedPlan · J HouseModel · K valid 3D
 
-The headline number is **real_plan_to_valid_3d_house_rate**. Results are appended to `ai/runs/real-eval-history.json`,
+The headline numbers are **real_plan_to_valid_3d_house_rate** (the HouseModel passes validation) and
+**real_plan_to_usable_3d_house_rate** (valid *and* matching what is known about the real house: footprint within 5%
+of the stated width and depth — stage L — and door/window/room counts within tolerance). "Valid" alone also counts
+junk, so trust the usable rate. Fill in what you know about a plan with
+`python -m ghai realplan set --id RP-003 --depth 30ft --windows 9`. Results are appended to `ai/runs/real-eval-history.json`,
 and each report lists what changed since the previous one. A model or pipeline change is accepted only if this rate
 and the ResPlan regression set do not get worse.
 
