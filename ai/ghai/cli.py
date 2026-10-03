@@ -117,7 +117,7 @@ def cmd_source_add(a):
     if a.form:
         data = _form(a.form)
     else:
-        from .intake import _ask, _yes
+        from .intake import _ask
 
         print("A source is whoever provides plans, with the agreement that covers them.")
         st = _ask("Source type", ["user_provided", "licensed_private", "public", "own_work"])
@@ -581,8 +581,15 @@ def _manifest_root(a, m) -> Path:
 
 
 def cmd_train(a):
+    if not a.manifest:  # public datasets → PyTorch U-Net
+        from .cli_public import cmd_train_nn
+
+        return cmd_train_nn(a, _root(a))
     from .baseline import model as bm
 
+    if not a.out:
+        print("ERROR: --out is required with --manifest (Phase 2 baseline)")
+        return 2
     m = _load_manifest(a.manifest)
     if m.purpose != "training":
         print("REFUSED: that is a final-evaluation manifest; the test set is never used for training")
@@ -601,6 +608,18 @@ def cmd_train(a):
 
 
 def cmd_infer(a):
+    image = a.input or a.image
+    if not image:
+        print("ERROR: give the plan image: --input PLAN")
+        return 2
+    if not (a.model and str(a.model).endswith(".joblib")):  # PyTorch run (default: newest)
+        from .cli_public import cmd_infer_nn
+
+        return cmd_infer_nn(a, image)
+    a.image = image
+    if not a.out:
+        print("ERROR: --out is required for the Phase 2 baseline model")
+        return 2
     from .baseline import model as bm
     from .baseline.features import load_gray
     from .evaluate import predict_sheet
@@ -623,6 +642,13 @@ def cmd_infer(a):
 
 
 def cmd_evaluate(a):
+    if not a.manifest:  # PyTorch run on public datasets
+        from .cli_public import cmd_evaluate_nn
+
+        return cmd_evaluate_nn(a, _root(a))
+    if not a.model:
+        print("ERROR: --model is required with --manifest")
+        return 2
     from .baseline import model as bm
     from .evaluate import evaluate, write_report
 
@@ -791,26 +817,33 @@ def main(argv=None) -> int:
     s = add("synth", cmd_synth, "register synthetic houses (pipeline testing / pre-training only)")
     s.add_argument("--n", type=int, default=40)
     s.add_argument("--first-seed", type=int, default=1)
-    s = add("train", cmd_train, "train the baseline from a training manifest")
-    s.add_argument("--manifest", required=True)
-    s.add_argument("--out", required=True)
+    from . import cli_public
+
+    s = add("train", cmd_train, "train the PyTorch model on public datasets (or, with --manifest, the Phase 2 baseline)")
+    cli_public.add_train_args(s)
+    s.add_argument("--manifest", help="Phase 2 baseline: training manifest of the house registry")
+    s.add_argument("--out", help="Phase 2 baseline: model file")
     s.add_argument("--per-class", type=int, default=3000)
     s.add_argument("--augment-copies", type=int, default=1)
-    s = add("infer", cmd_infer, "run the baseline on one image")
-    s.add_argument("image")
-    s.add_argument("--model", required=True)
-    s.add_argument("--out", required=True)
-    s.add_argument("--mpp", type=float, help="metres per pixel, if known")
+    s = add("infer", cmd_infer, "run a trained model on one plan image → prediction, NormalizedPlan, HouseModel, overlay")
+    s.add_argument("image", nargs="?")
+    s.add_argument("--input", help="plan image")
+    s.add_argument("--run", help="PyTorch run id/folder (default: newest)")
+    s.add_argument("--model", help="Phase 2 baseline .joblib instead of a PyTorch run")
+    s.add_argument("--out", help="output folder (PyTorch) or annotation file (baseline)")
+    s.add_argument("--mpp", type=float, help="metres per pixel of the image, if known")
     s.add_argument("--house")
     s.add_argument("--doc")
     s.add_argument("--overlay")
-    s = add("evaluate", cmd_evaluate, "evaluate on the validation split (or, with --final, the logged test set)")
-    s.add_argument("--manifest", required=True)
-    s.add_argument("--model", required=True)
+    s = add("evaluate", cmd_evaluate, "evaluate a run on validation (or, with --split test --final, the logged test set)")
+    cli_public.add_eval_args(s)
+    s.add_argument("--manifest", help="Phase 2 baseline: manifest to evaluate on")
+    s.add_argument("--model", help="Phase 2 baseline .joblib")
     s.add_argument("--final", action="store_true")
     s.add_argument("--by")
     s.add_argument("--hide-scale", action="store_true", help="predict without the known scale, like an upload")
     s.add_argument("--report-dir", default=str(AI_DIR / "evaluation" / "reports"))
+    cli_public.register(lambda name, fn, help_: add(name, (lambda a, _n=name: cli_public.DISPATCH[_n](a, _root(a))), help_))
     s = add("robustness", cmd_robustness, "evaluate under resolution/scan/photo conditions (validation split)")
     s.add_argument("--manifest", required=True)
     s.add_argument("--model", required=True)

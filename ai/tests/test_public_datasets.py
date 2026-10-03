@@ -1,0 +1,301 @@
+"""Public-dataset registry, licence profiles, adapters, validation, leakage control and the
+segmentation-to-HouseModel chain. PyTorch tests are at the end (skipped without torch)."""
+
+import json
+
+import pytest
+from conftest import AI
+from public_fixtures import resplan_plan, write_cubicasa, write_floorplanqa, write_resplan
+
+from ghai.datasets import registry as R
+from ghai.datasets.example import TrainingExample
+
+
+# --- registry & licences (pydantic only) -----------------------------------------------------------
+
+
+def test_committed_public_registry_is_valid_and_conservative():
+    reg = R.load()
+    by = {d.id: d for d in reg.datasets}
+    # restricted / derived-from-restricted datasets are never commercial
+    for i in ("cubicasa5k", "floorplan-vlm", "floorplanqa-hssd", "floorplancad", "rplan"):
+        assert by[i].group == "research_only" and not by[i].shippable
+    assert by["floorplan-vlm"].upstreamDataset == "CubiCasa5K" and by["floorplan-vlm"].derivativeStatus == "derived_from_restricted"
+    assert "cubicasa5k" in by["floorplan-vlm"].sameImagesAs
+    # unclear licences are never commercial
+    assert all(d.group == "research_only" for d in reg.datasets if d.commercialUse == "unclear")
+    # ResPlan: commercial licence, but its upstream question is recorded, not hidden
+    assert by["resplan"].group == "commercial_compatible" and by["resplan"].reviewFlags
+    for d in reg.datasets:
+        assert d.license and d.sourceUrl and d.licenseCheckedOn and d.author
+
+
+def test_registry_rejects_inconsistent_entries():
+    base = R.load().get("cubicasa5k").model_dump()
+    with pytest.raises(ValueError):
+        R.PublicDataset.model_validate({**base, "group": "commercial_compatible"})
+    vlm = R.load().get("floorplan-vlm").model_dump()
+    with pytest.raises(ValueError):  # a CC BY label downstream cannot make CubiCasa data commercial
+        R.PublicDataset.model_validate({**vlm, "commercialUse": "allowed", "group": "commercial_compatible"})
+    with pytest.raises(ValueError):
+        R.PublicDataset.model_validate({**vlm, "derivativeStatus": "derived", "upstreamDataset": None})
+
+
+def test_profiles_never_include_restricted_data_by_default():
+    reg = R.load()
+    default = [d.id for d in R.datasets_for(reg, R.DEFAULT_PROFILE)]
+    assert default == ["resplan"]
+    allowed = {d.id for d in R.datasets_for(reg, "all-allowed")}
+    assert allowed == {"resplan", "floorplanqa-synthetic", "ghai-synthetic"}
+    research = [d.id for d in R.datasets_for(reg, "research_only")]
+    assert "cubicasa5k" in research and "floorplan-vlm" not in research  # same drawings: only one of the two
+    with pytest.raises(ValueError):
+        R.datasets_for(reg, "commercial_compatible", ["cubicasa5k"])  # asking cannot widen a profile
+    lin = R.lineage(R.datasets_for(reg, "research_only"))
+    assert lin["licenceClass"] == "research_only"
+    assert R.lineage(R.datasets_for(reg, "commercial_compatible"))["licenceClass"] == "commercial_compatible"
+
+
+def test_download_refuses_research_only_without_consent(tmp_path):
+    from ghai.datasets.download import DownloadRefused, download
+
+    with pytest.raises(DownloadRefused):
+        download(R.load().get("cubicasa5k"), tmp_path)
+    with pytest.raises(DownloadRefused):
+        download(R.load().get("swiss-dwellings"), tmp_path)  # registry entry only, no adapter yet
+
+
+# --- adapters --------------------------------------------------------------------------------------
+
+
+def test_resplan_adapter_maps_every_key_and_keeps_unknown_ones():
+    from ghai.datasets.resplan_adapter import plan_to_example
+
+    p = resplan_plan(3)
+    p["garden_shed"] = {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}
+    ex = plan_to_example("3", p, "train")
+    assert ex.units == "m" and "plausible" in ex.unitsBasis
+    assert {o.cls for o in ex.objects} == {"wall", "room", "door", "window", None}
+    assert {o.sourceLabel for o in ex.unmapped()} == {"inner", "garden_shed"}
+    assert [o.attributes for o in ex.doors if o.sourceLabel == "front_door"][0]["isEntrance"] is True
+    assert {o.attributes["roomType"] for o in ex.rooms} == {"living", "bedroom", "kitchen"}
+    assert ex.metadata["source"]["unitType"] == "2BR"
+    rels = {(r.type, r.via) for r in ex.relationships}
+    assert sum(1 for t, _ in rels if t == "connects") == 3  # 2 interior doors + front door
+    assert any(r.target == "exterior" for r in ex.relationships if r.type == "connects")
+    assert all(o.sourceDataset == "resplan" and o.sourceId == "3" for o in ex.objects)
+
+
+def test_resplan_units_are_not_assumed():
+    from ghai.datasets.resplan_adapter import plan_to_example
+
+    p = resplan_plan(1)
+    scaled = json.loads(json.dumps(p).replace('"wall_depth": 0.2', '"wall_depth": 20'))
+    for k in ("wall", "living", "bedroom", "kitchen"):
+        g = scaled[k]
+        def mul(c):
+            return [mul(x) for x in c] if isinstance(c[0], list) else [v * 100 for v in c]
+        g["coordinates"] = mul(g["coordinates"])
+    assert plan_to_example("1", scaled).units == "unknown"
+
+
+def test_resplan_pickle_loader_refuses_code(tmp_path):
+    import pickle
+
+    from ghai.datasets.resplan_adapter import load_pickle
+
+    class Evil:
+        def __reduce__(self):
+            return (print, ("pwned",))
+
+    f = tmp_path / "x.pkl"
+    f.write_bytes(pickle.dumps([Evil()]))
+    with pytest.raises(pickle.UnpicklingError):
+        load_pickle(f)
+    f.write_bytes(pickle.dumps([resplan_plan(0)]))
+    assert load_pickle(f)[0]["wall_depth"] == 0.2
+
+
+def test_resplan_splits_match_by_id_or_position(tmp_path):
+    from ghai.datasets.resplan_adapter import adapt
+
+    write_resplan(tmp_path, n=20)
+    exs = list(adapt(tmp_path, log=lambda m: None))
+    s = {e.sourceId: e.split for e in exs}
+    assert s["0"] == "train" and s["15"] == "validation" and s["19"] == "test" and s["20"] == "test"
+    sub = list(adapt(tmp_path, limit_per_split={"train": 3}, log=lambda m: None))
+    assert sum(1 for e in sub if e.split == "train") == 3
+
+
+def test_floorplanqa_adapter_separates_licence_groups(tmp_path):
+    from ghai.datasets.floorplanqa_adapter import adapt
+
+    write_floorplanqa(tmp_path)
+    syn = list(adapt(tmp_path, "floorplanqa-synthetic"))
+    hssd = list(adapt(tmp_path, "floorplanqa-hssd"))
+    assert len(syn) == 3 and len(hssd) == 2
+    assert {e.datasetGroup for e in syn} == {"synthetic"} and {e.datasetGroup for e in hssd} == {"research_only"}
+    ex = syn[0]
+    assert ex.units == "m" and ex.documentKind == "room_layout"
+    assert len(ex.walls) == 4 and len(ex.doors) == 1 and len(ex.windows) == 1
+    assert [o.sourceLabel for o in ex.unmapped()] == ["bed"]  # furniture kept, not discarded
+    assert any(r.type == "contains" for r in ex.relationships)
+
+
+def test_cubicasa_svg_parser():
+    from public_fixtures import CUBICASA_SVG
+
+    from ghai.datasets.cubicasa_adapter import parse_svg
+
+    objs = parse_svg(CUBICASA_SVG, "high_quality/1")
+    cls = sorted((o.cls or "-", o.sourceLabel) for o in objs)
+    assert ("door", "Door") in cls and ("window", "Window") in cls and ("-", "FixedFurniture Toilet") in cls
+    assert sum(1 for o in objs if o.cls == "wall") == 5
+    assert {o.attributes.get("roomType") for o in objs if o.cls == "room"} == {"bedroom", "kitchen"}
+
+
+def test_floorplanvlm_record_conversion_keeps_provenance():
+    from ghai.datasets.floorplanvlm_adapter import record_to_objects
+
+    rec = {"walls": [{"id": "wall_1", "start": [318, 163], "end": [535, 163], "thickness": 13, "curvature": 0,
+                      "openings": [{"type": "window", "center": 50, "width": 58}, {"type": "door", "center": 126, "width": 27}]}],
+           "rooms": [{"type": "living_room", "area": 25.5, "points": [[100, 200], [300, 200], [300, 400], [100, 400]]}]}
+    objs, _ = record_to_objects(rec, "test-00000#0")
+    w = next(o for o in objs if o.cls == "window")
+    assert w.geometry.points == [[318 + 21, 163], [318 + 79, 163]] and w.attributes["thicknessPx"] == 13
+    assert all(o.sourceDataset == "floorplan-vlm" for o in objs)
+    assert next(o for o in objs if o.cls == "room").attributes["roomType"] == "living"
+
+
+# --- validation & leakage ----------------------------------------------------------------------------
+
+
+def test_validation_rejects_broken_examples():
+    from ghai.datasets.checks import validate
+    from ghai.datasets.example import Geom, TrainingObject
+
+    o = TrainingObject(id="a", cls="room", sourceLabel="x", geometry=Geom(kind="polygon", points=[[0, 0], [1, 0], [2, 0]]), sourceDataset="t", sourceId="1")
+    ex = TrainingExample(exampleId="t-1", dataset="t", datasetGroup="synthetic", sourceId="1", objects=[o, o])
+    errs, _ = validate(ex)
+    assert any("duplicate" in e for e in errs) and any("zero-area" in e for e in errs) and any("no walls" in e for e in errs)
+
+
+def test_group_split_keeps_duplicates_together():
+    pytest.importorskip("numpy")
+    from ghai.datasets.checks import group_split
+
+    fp = lambda h: {"phash": h, "dhash": "0" * 16, "phashVariants": [h] * 7, "rooms": 3, "roomShare": 0.5}  # noqa: E731
+    items = [(f"e{i}", fp(f"{i * 7919:016x}")) for i in range(60)] + [("dup", fp(f"{5 * 7919:016x}"))]
+    s = group_split(items)
+    assert s["dup"] == s["e5"]
+    assert set(s.values()) <= {"train", "validation", "test"}
+
+
+# --- rendering, preparation, extraction, scoring (numpy + opencv) ------------------------------------
+
+
+def test_prepare_resplan_end_to_end_removes_cross_split_duplicate(tmp_path):
+    pytest.importorskip("cv2")
+    from ghai.datasets.prepare import load_prepared, prepare
+
+    d = R.load().get("resplan")
+    write_resplan(R.raw_dir(tmp_path, d), n=20)
+    rec = prepare(d, tmp_path, size=256, log=lambda m: None)
+    assert rec["examples"] == 21 and rec["excluded"] == 0
+    meta, exs = load_prepared(tmp_path, d)
+    dup = next(e for e in exs if e.sourceId == "20")
+    assert dup.split == "excluded" and "near-duplicate of resplan-0" in dup.warnings[-1]
+    assert rec["nearDuplicatesRemovedFromEval"] >= 1
+    e = next(e for e in exs if e.split == "train")
+    assert e.frame == "image" and e.metresPerPixel and e.image.rendered
+    base = R.prepared_dir(tmp_path, d)
+    assert (base / e.image.file).exists() and (base / "masks" / f"{e.exampleId}.png").exists()
+    assert (base / "prepared.json").exists()
+    # the raw pickle was only read
+    assert (R.raw_dir(tmp_path, d) / "ResPlan_unzipped" / "ResPlan.pkl").exists()
+
+
+def test_prepare_cubicasa_research_only(tmp_path):
+    pytest.importorskip("cv2")
+    from ghai.datasets.prepare import load_prepared, prepare
+
+    d = R.load().get("cubicasa5k")
+    write_cubicasa(R.raw_dir(tmp_path, d))
+    rec = prepare(d, tmp_path, size=128, log=lambda m: None)
+    # the fixture uses one drawing for every plan: validation and test copies of it are removed
+    assert rec["group"] == "research_only" and rec["bySplit"] == {"train": 2, "excluded": 2} and rec["nearDuplicatesRemovedFromEval"] == 2
+    assert "research_only" in str(R.prepared_dir(tmp_path, d))
+    _, exs = load_prepared(tmp_path, d)
+    assert all(not e.image.rendered for e in exs)
+
+
+def test_oracle_extraction_round_trips_to_a_house():
+    pytest.importorskip("cv2")
+    import numpy as np
+
+    from ghai.datasets.render import draw_plan, rasterize_mask, to_image_frame
+    from ghai.datasets.resplan_adapter import plan_to_example
+    from ghai.nn.evaluate import Aggregate, score_example
+    from ghai.nn.extract import one_hot
+
+    ex = to_image_frame(plan_to_example("5", resplan_plan(5), "validation"), 256)
+    img, style = draw_plan(ex)
+    m = rasterize_mask(ex)
+    assert img.shape == (256, 256) and set(np.unique(m)) <= {0, 1, 2, 3, 4}
+    assert (m == 2).sum() > 0 and (m == 3).sum() > 0
+    agg = Aggregate()
+    out = score_example(one_hot(m) * 0.9 + 0.02, m, ex, agg)
+    s = agg.summary()
+    assert s["pixel"]["mean"]["iou"] == 1.0
+    assert s["objectsVsOracle"]["door"]["recall"] == 1.0 and s["apAt50"]["door"]["ap"] == 1.0
+    assert s["structured"]["houseModelBuilt"] == 1.0 and s["geometry"]["wallRecallWithin0.3m"] == 1.0
+    assert s["rooms"]["meanBestIoUWithDatasetRooms"] > 0.8
+    assert {o.label for o in out["pred"].objects} == {"wall", "door", "window", "room"}
+
+
+def test_overlay_panel_shapes():
+    pytest.importorskip("cv2")
+    import numpy as np
+
+    from ghai.nn import viz
+
+    g = np.full((64, 64), 255, np.uint8)
+    m = np.zeros((64, 64), np.uint8)
+    m[10:12] = 1
+    p = viz.panel(g, m, m, None, "t")
+    assert p.shape[1] == 64 * 4 + 12 and p.shape[2] == 3
+
+
+def test_research_data_never_lands_in_git():
+    ignore = (AI / "datasets" / ".gitignore").read_text(encoding="utf-8")
+    assert ignore.splitlines()[2].strip() == "*"
+    assert "!public" not in ignore
+    runs_ignore = (AI / "runs" / ".gitignore").read_text(encoding="utf-8")
+    assert runs_ignore.splitlines()[0].strip() == "*"
+
+
+# --- PyTorch (skipped unless ai/requirements-train.txt is installed) ---------------------------------
+
+
+def test_unet_shapes():
+    torch = pytest.importorskip("torch")
+    from ghai.nn.model import UNet, n_params
+
+    m = UNet(base=8)
+    y = m(torch.zeros(2, 1, 64, 64))
+    assert tuple(y.shape) == (2, 5, 64, 64) and n_params(m) > 1000
+
+
+def test_train_selftest_end_to_end(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    pytest.importorskip("cv2")
+    from ghai.cli import main
+
+    monkeypatch.setattr("tempfile.mkdtemp", lambda prefix="": str(tmp_path))
+    assert main(["train-selftest"]) == 0
+    run = next((tmp_path / "runs").glob("R*"))
+    rec = json.loads((run / "run.json").read_text())
+    assert rec["status"] == "evaluated" and rec["counts"]["train"] == 24 and rec["lineage"]["licenceClass"] == "commercial_compatible"
+    assert any((run / "visualizations" / "validation").glob("*.png"))
+    with pytest.raises(SystemExit, match="REFUSED"):  # the test split needs --final (and is logged)
+        main(["--root", str(tmp_path), "evaluate", "--run", str(run), "--split", "test"])

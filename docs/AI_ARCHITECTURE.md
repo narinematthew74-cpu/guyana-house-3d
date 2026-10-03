@@ -37,7 +37,7 @@ explicit data between them; each part can be measured and replaced on its own.
 
 | Part | What it does | Status |
 |---|---|---|
-| **Model A — vision** | Finds walls, doors, windows, stairs, rooms, columns… as shapes with confidences. | Baseline only (`ghai/baseline/`: pixel classifier + geometric rules), trained on synthetic plans. To be replaced by a learned segmentation/detection network at AI-4. |
+| **Model A — vision** | Finds walls, doors, windows, stairs, rooms, columns… as shapes with confidences. | Phase 2.2: U-Net segmentation (`ghai/nn/`, PyTorch) trained on licence-checked public data (ResPlan first), with deterministic extraction (`ghai/nn/extract.py`) into `ghx.annotation/1`. The Phase 2 pixel-classifier baseline (`ghai/baseline/`) stays for comparison. See [AI_TRAINING.md](AI_TRAINING.md). |
 | **Model B — OCR** | Reads room names, dimensions, scale notes, titles, level names; classifies each text. | Foundation (`ghai/ocr.py`, `ghai/dimensions.py`): optional tesseract engine, text classification, dimension and scale parsing, conversion to reviewable annotation objects. |
 | **Geometry engine** | Cleans and measures: centre-lines and thickness from wall bands, dimension values with units, dimension text linked to its line, scale from dimensions (flagged as estimated), openings clamped to walls, walls joined and snapped. | Implemented, deterministic (`normalize.py`, `to_house.py`). |
 | **Relationship engine** | Builds the architectural graph: which walls bound which room, which doors connect which rooms (or the exterior), which room contains which window, which level a room belongs to, which levels a stair connects. | Implemented, deterministic (`graph.py`), tested on the two-storey fixture and synthetic plans. |
@@ -66,3 +66,16 @@ jitter, blur, noise, JPEG, line weight, contrast, fading; `ghai/augment.py`). Th
 suite evaluates every model under resolutions 512–2048 px, DPI change, JPEG, blur, noise, line
 weight, contrast, fading, rotation, perspective skew, shadow, screenshot framing and phone
 capture (`python -m ghai robustness`).
+
+## Input sources meet at NormalizedPlan
+
+```
+SVGImporter        → PlanDrawing → HouseModel                     (deterministic)
+AIInference        → ghx.annotation/1 → NormalizedPlan → HouseModel  (ghai/nn/infer.py)
+FuturePDFPipeline  → … → NormalizedPlan
+FutureCADPipeline  → … → NormalizedPlan
+```
+
+The model only proposes labelled shapes with confidences; geometry, relationships, validation and the HouseModel are
+produced by the deterministic engines above. An LLM/VLM may later help with semantics (room names, ambiguous labels)
+but is never the source of geometry.

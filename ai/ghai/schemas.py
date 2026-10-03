@@ -699,6 +699,16 @@ SCHEMA_MODELS = {
 }
 
 
+def _public_models():
+    from .datasets.example import TrainingExample
+    from .datasets.registry import PublicRegistry
+
+    return {"training-example": TrainingExample, "public-datasets": PublicRegistry}
+
+
+SCHEMA_MODELS.update(_public_models())
+
+
 def dump(model: BaseModel) -> Dict[str, Any]:
     return model.model_dump(mode="json", by_alias=True, exclude_none=False)
 

@@ -1,0 +1,6 @@
+# Training side: PyTorch model on public datasets (Phase 2.2). Installed by "Train AI.cmd" (option 2),
+# which picks the CUDA build of torch when an NVIDIA GPU is present (ai/tools/install_train.py).
+-r requirements-cv.txt
+torch>=2.4
+shapely>=2.0        # ResPlan stores its geometry as Shapely objects
+# Optional, research-only dataset (FloorplanVLM parquet files): pip install pyarrow

@@ -286,6 +286,20 @@ Infrastructure for teaching the app to read real (scanned, photographed, hand-dr
   (512–2048 px, DPI, JPEG, blur, noise, line weight, fading, skew, shadow, screenshot, phone photo).
 - Real houses registered: **0**. Synthetic houses are kept in a separate registry and never counted.
 
+### Phase 2.2: training on public datasets
+
+- **Train AI.cmd** (repo root) → *1 Do everything*: installs PyTorch (CUDA build when an NVIDIA GPU is found), runs a
+  self-test, downloads and prepares ResPlan, trains a U-Net, writes validation + one logged test report with overlays,
+  and runs the model on unseen plans through NormalizedPlan → HouseModel. Runs live in `ai/runs/` (not committed).
+- **Licences first:** every public dataset is in a provenance registry with its licence, upstream source and group
+  (`commercial_compatible` / `research_only` / `synthetic`); the default training profile never reads research-only
+  data, and `release-check` refuses models trained on it. [`docs/AI_DATASET_SOURCES.md`](docs/AI_DATASET_SOURCES.md)
+- **Adapters → TrainingExample:** ResPlan, FloorplanQA, CubiCasa5K (research only), FloorplanVLM (research only,
+  derived from CubiCasa5K), our synthetic plans; unknown source categories are kept, raw data is never modified.
+- **No leakage:** canonical splits kept, near-duplicates removed from validation/test, duplicate-aware group splits,
+  selection on validation, test set only in logged final reports. [`docs/AI_TRAINING.md`](docs/AI_TRAINING.md)
+- Public-data scores are not Guyanese accuracy; the Guyanese fine-tune appears once accepted real plans exist.
+
 ## Map & land selection
 
 - The MAP tab has a **Mark your lot** panel for putting the house on a real piece of land, especially in Guyana:

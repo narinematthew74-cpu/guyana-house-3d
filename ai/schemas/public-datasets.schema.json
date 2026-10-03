@@ -1,0 +1,328 @@
+{
+  "$defs": {
+    "Download": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "http",
+            "huggingface_files",
+            "manual"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "urls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Urls",
+          "type": "array"
+        },
+        "approxSize": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approxsize"
+        },
+        "smallestUsefulSubset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Smallestusefulsubset"
+        },
+        "instructions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instructions"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "Download",
+      "type": "object"
+    },
+    "PublicDataset": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "sourceUrl": {
+          "title": "Sourceurl",
+          "type": "string"
+        },
+        "author": {
+          "title": "Author",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "licenseUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licenseurl"
+        },
+        "licenseCheckedOn": {
+          "title": "Licensecheckedon",
+          "type": "string"
+        },
+        "licenseEvidence": {
+          "title": "Licenseevidence",
+          "type": "string"
+        },
+        "commercialUse": {
+          "enum": [
+            "allowed",
+            "not_allowed",
+            "unclear"
+          ],
+          "title": "Commercialuse",
+          "type": "string"
+        },
+        "allowedUse": {
+          "items": {
+            "enum": [
+              "production_training",
+              "research",
+              "benchmark",
+              "structured_reasoning",
+              "geometry_validation",
+              "taxonomy_reference"
+            ],
+            "type": "string"
+          },
+          "title": "Alloweduse",
+          "type": "array"
+        },
+        "attributionRequired": {
+          "title": "Attributionrequired",
+          "type": "boolean"
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attribution"
+        },
+        "upstreamDataset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upstreamdataset"
+        },
+        "upstreamLicense": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upstreamlicense"
+        },
+        "derivativeStatus": {
+          "enum": [
+            "original",
+            "derived",
+            "derived_from_restricted"
+          ],
+          "title": "Derivativestatus",
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "commercial_compatible",
+            "research_only",
+            "synthetic"
+          ],
+          "title": "Group",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        },
+        "reviewFlags": {
+          "description": "open licence/provenance questions; a model trained on a flagged dataset needs them acknowledged before release",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reviewflags",
+          "type": "array"
+        },
+        "ingested": {
+          "default": false,
+          "description": "an adapter exists and the dataset can be downloaded/prepared",
+          "title": "Ingested",
+          "type": "boolean"
+        },
+        "adapter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adapter"
+        },
+        "download": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Download"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "contents": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contents"
+        },
+        "canonicalSplits": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonicalsplits"
+        },
+        "knownIssues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Knownissues",
+          "type": "array"
+        },
+        "privacy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Privacy"
+        },
+        "sameImagesAs": {
+          "description": "datasets containing the same drawings: never combined in one run (leakage)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sameimagesas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "sourceUrl",
+        "author",
+        "license",
+        "licenseCheckedOn",
+        "licenseEvidence",
+        "commercialUse",
+        "allowedUse",
+        "attributionRequired",
+        "derivativeStatus",
+        "group"
+      ],
+      "title": "PublicDataset",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "ghx.public-datasets/1",
+      "default": "ghx.public-datasets/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "updated": {
+      "title": "Updated",
+      "type": "string"
+    },
+    "datasets": {
+      "items": {
+        "$ref": "#/$defs/PublicDataset"
+      },
+      "title": "Datasets",
+      "type": "array"
+    }
+  },
+  "required": [
+    "updated",
+    "datasets"
+  ],
+  "title": "PublicRegistry",
+  "type": "object"
+}

@@ -282,15 +282,20 @@ def _infer_exterior(walls: list[dict], rooms: list[list[tuple[float, float]]], w
         (x0, y0), (x1, y1) = w["a"], w["b"]
         length = math.hypot(x1 - x0, y1 - y0) or 1
         nx, ny = -(y1 - y0) / length, (x1 - x0) / length
-        mid = ((x0 + x1) / 2, (y0 + y1) / 2)
         off = w["t"] / 2 + 0.25
-        sides = [(mid[0] + nx * off, mid[1] + ny * off), (mid[0] - nx * off, mid[1] - ny * off)]
+        # Probe at several points along the wall: the midpoint alone can land on a T-junction
+        # with a partition, where neither side is inside a room.
+        probes = []
+        for f in (0.5, 0.25, 0.75, 0.15, 0.85):
+            mid = (x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)
+            probes.append([(mid[0] + nx * off, mid[1] + ny * off), (mid[0] - nx * off, mid[1] - ny * off)])
         if rooms:
-            inside = [any(geo.point_in_polygon(s, r) for r in rooms) for s in sides]
-            w["exterior"] = inside.count(True) == 1
+            counts = [[any(geo.point_in_polygon(s, r) for r in rooms) for s in sides].count(True) for sides in probes]
+            informative = [c for c in counts if c > 0]
+            w["exterior"] = bool(informative) and sum(1 for c in informative if c == 1) > len(informative) / 2
             rule = "one side inside a room, the other not" if w["exterior"] else "rooms on both sides (or none)"
         else:
-            inside = [geo.point_in_polygon(s, hull) for s in sides]
+            inside = [geo.point_in_polygon(s, hull) for s in probes[0]]
             w["exterior"] = inside.count(True) == 1
             rule = "on the outline of the building (no rooms annotated)"
         warnings.append(f"{w['src']}: wallType unknown — inferred {'exterior' if w['exterior'] else 'interior'} ({rule})")

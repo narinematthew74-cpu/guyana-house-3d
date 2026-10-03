@@ -1,0 +1,374 @@
+{
+  "$defs": {
+    "Geom": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "polygon",
+            "polyline",
+            "box",
+            "point"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "holes": {
+          "items": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": "Holes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "points"
+      ],
+      "title": "Geom",
+      "type": "object"
+    },
+    "ImageInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "rendered": {
+          "description": "True when we drew the image from vector data; False for a real raster drawing from the dataset",
+          "title": "Rendered",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file",
+        "width",
+        "height",
+        "rendered"
+      ],
+      "title": "ImageInfo",
+      "type": "object"
+    },
+    "TrainingObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "cls": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "our class (see CLASSES), or None when the source category has no equivalent yet",
+          "title": "Cls"
+        },
+        "sourceLabel": {
+          "description": "the category exactly as the source names it",
+          "title": "Sourcelabel",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geom"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        },
+        "sourceDataset": {
+          "title": "Sourcedataset",
+          "type": "string"
+        },
+        "sourceId": {
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "only for model/derived objects; dataset ground truth has none",
+          "title": "Confidence"
+        },
+        "derived": {
+          "default": false,
+          "description": "True when the adapter computed this object (e.g. a wall split out of a union polygon) rather than the source stating it",
+          "title": "Derived",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "sourceLabel",
+        "geometry",
+        "sourceDataset",
+        "sourceId"
+      ],
+      "title": "TrainingObject",
+      "type": "object"
+    },
+    "TrainingRelationship": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "via": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Via"
+        },
+        "origin": {
+          "default": "dataset",
+          "enum": [
+            "dataset",
+            "derived"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "source",
+        "target"
+      ],
+      "title": "TrainingRelationship",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "ghx.training-example/1",
+      "default": "ghx.training-example/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "exampleId": {
+      "title": "Exampleid",
+      "type": "string"
+    },
+    "dataset": {
+      "title": "Dataset",
+      "type": "string"
+    },
+    "datasetGroup": {
+      "enum": [
+        "commercial_compatible",
+        "research_only",
+        "synthetic"
+      ],
+      "title": "Datasetgroup",
+      "type": "string"
+    },
+    "sourceId": {
+      "title": "Sourceid",
+      "type": "string"
+    },
+    "documentKind": {
+      "default": "floor_plan",
+      "enum": [
+        "floor_plan",
+        "elevation",
+        "section",
+        "roof_plan",
+        "site_plan",
+        "fence_plan",
+        "drainage_plan",
+        "room_layout",
+        "other"
+      ],
+      "title": "Documentkind",
+      "type": "string"
+    },
+    "level": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Level"
+    },
+    "split": {
+      "default": "unassigned",
+      "enum": [
+        "train",
+        "validation",
+        "test",
+        "excluded",
+        "unassigned"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "splitSource": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "'canonical' (from the dataset) or 'group-hash' (ours, duplicate-aware)",
+      "title": "Splitsource"
+    },
+    "frame": {
+      "default": "source",
+      "enum": [
+        "source",
+        "image"
+      ],
+      "title": "Frame",
+      "type": "string"
+    },
+    "units": {
+      "default": "unknown",
+      "enum": [
+        "m",
+        "px",
+        "unknown"
+      ],
+      "title": "Units",
+      "type": "string"
+    },
+    "unitsBasis": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unitsbasis"
+    },
+    "metresPerPixel": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "image frame only, when the source scale is known",
+      "title": "Metresperpixel"
+    },
+    "image": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImageInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/TrainingObject"
+      },
+      "title": "Objects",
+      "type": "array"
+    },
+    "relationships": {
+      "items": {
+        "$ref": "#/$defs/TrainingRelationship"
+      },
+      "title": "Relationships",
+      "type": "array"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "exampleId",
+    "dataset",
+    "datasetGroup",
+    "sourceId"
+  ],
+  "title": "TrainingExample",
+  "type": "object"
+}

@@ -27,6 +27,7 @@ echo   8  Annotation status (annotating / self_reviewed / expert_reviewed / acce
 echo   9  Assign train / validation / test splits
 echo   V  Verify the registry (rights, duplicates, leakage, file checksums)
 echo   R  Dataset report (progress towards 1,000 houses)
+echo   T  Train the AI (opens "Train AI.cmd")
 echo   H  All commands (help)
 echo   0  Exit
 echo.
@@ -43,6 +44,7 @@ if "%CH%"=="8" goto status
 if "%CH%"=="9" goto split
 if /i "%CH%"=="V" goto verify
 if /i "%CH%"=="R" goto report
+if /i "%CH%"=="T" goto train
 if /i "%CH%"=="H" goto help
 if "%CH%"=="0" exit /b 0
 goto menu
@@ -114,6 +116,10 @@ goto done
 echo.
 echo (Saved as ai\datasets\reports\dataset-report.md)
 goto done
+
+:train
+call "%~dp0Train AI.cmd"
+goto menu
 
 :help
 "%PY%" -m ghai --help

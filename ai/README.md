@@ -24,6 +24,14 @@ source agreement ─► intake (rights, integrity, duplicates, QC) ─► HP-000
    normalize ─► NormalizedPlan + relationship graph ─► to-house ─► HouseModel ─► 3D
 ```
 
+## Training on public data (Phase 2.2)
+
+Double-click **`Train AI.cmd`** in the project folder and choose *1 Do everything*. Licences and sources:
+[`docs/AI_DATASET_SOURCES.md`](../docs/AI_DATASET_SOURCES.md); pipeline, metrics and limits:
+[`docs/AI_TRAINING.md`](../docs/AI_TRAINING.md). Code: `ghai/datasets/` (registry, adapters, preparation) and
+`ghai/nn/` (U-Net, training, evaluation, inference). Public data lives in `datasets/public/<group>/<dataset>/` and runs
+in `runs/`; neither is committed.
+
 ## Setup
 
 Easiest: double-click **`AI Dataset Tools.cmd`** in the project folder. It is a menu for installing the image
@@ -101,7 +109,8 @@ nothing leaves your machine. CVAT is the drawing tool, not the source of truth �
 | taxonomy & formats | `taxonomy [--markdown]`, `cvat-labels`, `schemas` |
 | registry | `source-add`, `intake`, `list`, `verify [--check-files]`, `redact`, `set-scale`, `quality-check`, `status`, `split`, `build-manifest [--commercial-only]`, `dataset-report` |
 | documents & annotations | `preprocess`, `import-cvat`, `to-cvat`, `validate-annotation`, `ocr`, `normalize [--with-ocr]`, `to-house` |
-| models | `--synthetic synth`, `train --manifest TM-…`, `infer`, `evaluate --manifest TM-…` (validation) / `--manifest FE-… --final` (logged test), `robustness` |
+| public datasets | `datasets list / inspect / download / prepare / validate`, `train [--dataset …] [--preset …]`, `evaluate [--run …] [--split test --final]`, `infer --input`, `visualize --input`, `release-check`, `train-selftest`, `first-run` |
+| Phase 2 baseline | `--synthetic synth`, `train --manifest TM-…`, `infer --model x.joblib`, `evaluate --manifest TM-…` (validation) / `--manifest FE-… --final` (logged test), `robustness` |
 
 ## Baseline model
 
