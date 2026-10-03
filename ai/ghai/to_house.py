@@ -185,7 +185,14 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
         else:
             nw += 1
             oid = f"win{nw}"
-        op = {"id": oid, "wallId": o["wall"], "type": o["kind"], "offset": _r(o["offset"]), "width": _r(o["width"]), "height": _r(o["height"])}
+        # Round to mm without letting rounding push the opening past a wall end (the rounded wall
+        # can be a fraction of a mm shorter, and offset ± width/2 must stay inside it).
+        hw = next(w for w in house_walls if w["id"] == o["wall"])
+        wall_len = math.floor(math.dist(hw["start"], hw["end"]) * 1000) / 1000
+        width = min(math.floor(o["width"] * 1000) / 1000, wall_len)
+        lo, hi = math.ceil(width / 2 * 1000) / 1000, math.floor((wall_len - width / 2) * 1000) / 1000
+        offset = min(max(_r(o["offset"]), lo), hi) if lo <= hi else _r(wall_len / 2)
+        op = {"id": oid, "wallId": o["wall"], "type": o["kind"], "offset": offset, "width": _r(width), "height": _r(o["height"])}
         if o["kind"] == "window":
             op["sillHeight"] = _r(o["sill"])
         house_openings.append(op)

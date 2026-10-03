@@ -87,3 +87,27 @@ def test_backend_accepts_the_project_document(plan):
         sys.path.remove(str(backend))
     _, doc = build(plan)
     ProjectDocument.model_validate(doc)
+
+
+def test_openings_at_a_wall_end_stay_inside_after_rounding():
+    """Rounding to mm once pushed openings flush with a wall end 0.5 mm past it (found on
+    ResPlan predictions: 'Opening … extends past the ends of wall …')."""
+    import random
+
+    rng = random.Random(7)
+    for _ in range(150):
+        x1 = 400 + rng.random() * 50
+        y1 = 300 + rng.random() * 40
+        t = 8 + rng.random() * 4
+        mpp = 0.01 + rng.random() * 0.02
+        walls = [obj("w1", "wall", "polygon", [[50, 50], [x1, 50], [x1, 50 + t], [50, 50 + t]], wallType="exterior"),
+                 obj("w2", "wall", "polygon", [[50, y1], [x1, y1], [x1, y1 + t], [50, y1 + t]], wallType="exterior"),
+                 obj("w3", "wall", "polygon", [[50, 50], [50 + t, 50], [50 + t, y1 + t], [50, y1 + t]], wallType="exterior"),
+                 obj("w4", "wall", "polygon", [[x1 - t, 50], [x1, 50], [x1, y1 + t], [x1 - t, y1 + t]], wallType="exterior")]
+        w = 20 + rng.random() * 30
+        win = obj("win1", "window", "box", [[x1 - t - w + rng.random(), 50], [x1 + rng.random() * 3, 50 + t]])
+        door = obj("d1", "door", "box", [[50 - rng.random() * 3, 120], [50 + t, 120 + w + 10]])
+        room = obj("r1", "room", "polygon", [[50 + t, 50 + t], [x1 - t, 50 + t], [x1 - t, y1], [50 + t, y1]])
+        p = normalize([human_sheet([*walls, win, door, room], width=500, height=400, metresPerPixel=mpp)], now=NOW)
+        h = to_house(p)
+        assert validate_house(h.house) == [], (mpp, x1, y1)
