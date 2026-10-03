@@ -87,13 +87,12 @@
     },
     "AnnotationRelationship": {
       "additionalProperties": false,
+      "description": "Relationships an annotator states explicitly (most are derived later by the geometry engine).",
       "properties": {
         "type": {
           "enum": [
-            "door_in_wall",
-            "window_in_wall",
-            "opening_in_wall",
-            "room_label_in_room",
+            "located_on",
+            "labels",
             "dimension_measures",
             "stair_connects_levels",
             "same_object_across_sheets"
@@ -211,12 +210,12 @@
       "title": "Schema",
       "type": "string"
     },
-    "planId": {
-      "title": "Planid",
+    "houseId": {
+      "title": "Houseid",
       "type": "string"
     },
-    "sheetId": {
-      "title": "Sheetid",
+    "documentId": {
+      "title": "Documentid",
       "type": "string"
     },
     "sheetKind": {
@@ -229,6 +228,8 @@
         "site_plan",
         "fence_plan",
         "drainage_plan",
+        "detail",
+        "schedule",
         "other"
       ],
       "title": "Sheetkind",
@@ -255,7 +256,7 @@
     },
     "producedBy": {
       "additionalProperties": true,
-      "description": "{kind: human|model|conversion, name, version, tool}",
+      "description": "{kind: human|model|ocr|conversion, name, version, tool}. model/ocr output needs confidences.",
       "title": "Producedby",
       "type": "object"
     },
@@ -286,6 +287,26 @@
       "default": null,
       "title": "Metresperpixel"
     },
+    "defaultDimensionUnit": {
+      "anyOf": [
+        {
+          "enum": [
+            "mm",
+            "cm",
+            "m",
+            "in",
+            "ft"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Only when the sheet states it (e.g. 'ALL DIMENSIONS IN MM').",
+      "title": "Defaultdimensionunit"
+    },
     "warnings": {
       "items": {
         "type": "string"
@@ -295,8 +316,8 @@
     }
   },
   "required": [
-    "planId",
-    "sheetId",
+    "houseId",
+    "documentId",
     "image",
     "taxonomyVersion",
     "producedBy"

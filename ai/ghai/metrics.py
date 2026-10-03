@@ -43,18 +43,21 @@ def _ratio(a: float, b: float) -> float | None:
     return round(a / b, 4) if b else None
 
 
-def _mask(obj, W: int, H: int) -> np.ndarray:
+def _mask(obj, box, W: int, H: int) -> np.ndarray:
+    """Rasterise an object inside `box` (x0, y0, x1, y1) only — much cheaper than the full page."""
     from PIL import Image, ImageDraw
 
-    img = Image.new("1", (W, H), 0)
+    x0, y0, x1, y1 = box
+    w, h = max(1, int(np.ceil(x1 - x0)) + 1), max(1, int(np.ceil(y1 - y0)) + 1)
+    img = Image.new("1", (w, h), 0)
     d = ImageDraw.Draw(img)
-    p = obj.geometry.points
+    p = [(x - x0, y - y0) for x, y in obj.geometry.points]
     if obj.geometry.type == "box":
-        d.rectangle([p[0][0], p[0][1], p[1][0], p[1][1]], fill=1)
+        d.rectangle([p[0], p[1]], fill=1)
     elif obj.geometry.type == "polygon":
-        d.polygon([tuple(q) for q in p], fill=1)
+        d.polygon(p, fill=1)
     else:
-        d.line([tuple(q) for q in p], fill=1, width=3)
+        d.line(p, fill=1, width=3)
     return np.asarray(img, dtype=bool)
 
 
@@ -65,7 +68,8 @@ def object_iou(a, b, W: int, H: int) -> float:
     ba, bb = _bbox(a), _bbox(b)
     if geo.iou_boxes(ba, bb) == 0:
         return 0.0
-    ma, mb = _mask(a, W, H), _mask(b, W, H)
+    box = (min(ba[0], bb[0]) - 2, min(ba[1], bb[1]) - 2, max(ba[2], bb[2]) + 2, max(ba[3], bb[3]) + 2)
+    ma, mb = _mask(a, box, W, H), _mask(b, box, W, H)
     u = (ma | mb).sum()
     return float((ma & mb).sum() / u) if u else 0.0
 

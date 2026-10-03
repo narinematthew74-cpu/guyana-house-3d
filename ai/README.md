@@ -1,138 +1,112 @@
-# AI floor-plan dataset & annotation pipeline (`ai/`)
+# AI floor-plan dataset, annotation and training pipeline (`ai/`)
 
-This folder is the infrastructure for teaching GuyanaHouse 3D to read **real** floor-plan
-drawings: collecting plans with their rights recorded, annotating them in CVAT, validating
-and versioning the labels, converting them into the app's own model, and training /
-evaluating models. It is **not** a finished AI. Status on 2026-09-29:
+Infrastructure for teaching GuyanaHouse 3D to read **real** floor-plan drawings. The production
+requirement is **≥ 1,000 unique, permissioned, accepted houses** (target 1,200–1,500), split at
+house level into ≈ 900 / 150 / 150. Status on 2026-09-30:
 
-- **Real plans ingested: 0.** The manifest `datasets/manifests/real-plans.json` is empty until
-  plans with documented permission are collected (see below).
+- **Real houses registered: 0.** The registry (`datasets/registry/`) is empty until plans with
+  documented permission are collected.
 - **Baseline model:** a pixel classifier + geometric rules, trained and measured on
-  **synthetic** drawings only (`evaluation/reports/synthetic-dev-test.md`). Those numbers say
-  nothing about real drawings.
+  **synthetic** drawings only (`evaluation/reports/`). Those numbers say nothing about real
+  drawings.
+
+Read first: [`docs/AI_DATASET.md`](../docs/AI_DATASET.md) (registry, intake, duplicates, splits,
+quality), [`docs/AI_DATA_RIGHTS.md`](../docs/AI_DATA_RIGHTS.md), [`docs/AI_LABEL_TAXONOMY.md`](../docs/AI_LABEL_TAXONOMY.md),
+[`docs/AI_ARCHITECTURE.md`](../docs/AI_ARCHITECTURE.md), [`docs/AI_NORMALIZED_PLAN.md`](../docs/AI_NORMALIZED_PLAN.md),
+[`docs/AI_ROADMAP.md`](../docs/AI_ROADMAP.md).
 
 ```
-drawing (PNG/JPG/PDF) ──ingest──▶ raw/ (original, sha256, rights in manifest)
-        │ preprocess (crop, grayscale, resize; transform recorded)
-        ▼
-   CVAT (humans label)  ◀──to-cvat── model predictions (pre-annotation, AI-5+)
-        │ export "CVAT for images 1.1"
-        ▼ import-cvat
- ghx.annotation/1 per sheet (pixels) ──validate──▶ needs-review list
-        │ normalize (all sheets of a plan: levels, stairs, relationships, scale)
-        ▼
- NormalizedPlan (ghx.normalized-plan/1)
-        │ to-house (deterministic geometry: snap, join, openings, rooms)
-        ▼
- HouseModel project file ──▶ opened in the app ──▶ user reviews / edits
+source agreement ─► intake (rights, integrity, duplicates, QC) ─► HP-000001 in the registry
+   redact ─► set scale ─► preprocess ─► CVAT (+ OCR / model pre-annotation) ─► import-cvat
+   ─► quality-check ─► status: annotating → self_reviewed → expert_reviewed → accepted
+   ─► split (house level, locked) ─► build-manifest (accepted only; test held out)
+   ─► train / evaluate (validation) / robustness ─► final test report (logged)
+   normalize ─► NormalizedPlan + relationship graph ─► to-house ─► HouseModel ─► 3D
 ```
-
-AI and geometry are kept apart on purpose: models (and people) only produce **labelled
-shapes with confidences**; walls, openings and rooms in metres are always built by the
-deterministic converter `ghai/to_house.py`, which records every assumption it makes. No LLM
-or model writes HouseModel geometry directly.
 
 ## Setup
+
+Easiest: double-click **`AI Dataset Tools.cmd`** in the project folder. It is a menu for installing the image
+tools, registering sources, adding houses, redaction, scale, quality checks, review status, splits, verification
+and the dataset report. The commands below do the same from a terminal.
 
 ```bat
 cd ai
 ..\backend\.venv\Scripts\python.exe -m pytest            &rem core tests (pydantic only)
-..\backend\.venv\Scripts\python.exe -m pip install -r requirements-cv.txt   &rem image side (optional)
+..\backend\.venv\Scripts\python.exe -m pip install -r requirements-cv.txt   &rem image side: needed for intake QC, hashing, training
 ..\backend\.venv\Scripts\python.exe -m ghai --help
 ```
 
-`Run Checks.cmd` runs the `ai` tests with the backend venv. Image/model tests are skipped
-there unless `requirements-cv.txt` is installed.
+`Run Checks.cmd` runs the `ai` tests with the backend venv; image/model tests are skipped there
+unless `requirements-cv.txt` is installed. OCR needs the separate `tesseract` program (optional).
 
-Data lives in `ai/datasets/` (git-ignored except manifests) or wherever `GHAI_DATA` points.
+Data lives in `ai/datasets/` (only `datasets/registry/` is committed) or wherever `GHAI_DATA` points.
 
-## How to add a real plan (step by step)
+## How to add a real house (step by step)
 
-1. **Rights first.** Before copying a file anywhere, get **written** permission from whoever
-   holds the rights to the drawing (owner, architect/draughtsman). Record what it allows:
-   training? commercial use? redistribution? Keep the signed form/email in a private
-   permissions folder, *not* in Git. Read `docs/AI_DATA_RIGHTS.md`. A plan found online is
-   not usable just because it is downloadable.
-2. **Fill in an intake form.** Copy `templates/intake.example.json` to a private place, set a
-   new `id` (e.g. `gy-0002`), and describe the plan: source, permission status and evidence,
-   licence text, `trainingUseAllowed`, `commercialUseAllowed`, building type, storeys,
-   `localFeatures` you can see, and one `sheets` entry per file in order (kind, level L0/L1…,
-   PDF page). Leave unknown things `null`/`unknown`.
-3. **Ingest:** `python -m ghai ingest --intake path\to\intake.json scan-ground.jpg scan-first.jpg`
-   Files are copied byte-for-byte to `datasets/raw/<id>/` with their SHA-256; the originals are
-   not changed. New plans always start in split `unassigned`.
-4. **Remove personal data.** Look at every sheet. Black out names, addresses, phone numbers,
-   signatures and stamps: `python -m ghai redact --plan gy-0002 --sheet gy-0002-L0 --box 1200,2900,2400,3100`
-   (repeat `--box`; add `--all-removed` on the last sheet when nothing personal remains).
-   If a sheet has no personal data, set `anonymizationStatus` to `none_found` in the manifest.
-5. **Validate & split:** `python -m ghai validate-manifest --check-files`, then
-   `python -m ghai split`. Only plans with training permission **and** reviewed personal data
-   get train/validation/test; the split is derived from the id, so it never changes later.
-6. **Preprocess:** `python -m ghai preprocess --plan gy-0002` → `datasets/normalized/…png`
-   (+ `.transform.json`). PDFs are rasterized only when permission is recorded. If you know
-   the drawing scale, set `metresPerPixel` on the sheet in the manifest (it is carried through
-   the resize) — otherwise draw the dimension lines; the scale is then estimated and flagged.
-7. **Annotate in CVAT** (next section) using the **preprocessed** images.
-8. **Import:** `python -m ghai import-cvat annotations.xml` — validates and writes
-   `datasets/annotations/<id>/<sheet>.ghx.json`; lists unknown required values ("needs review").
-   Set the plan's `annotationStatus` to `annotated` and `annotationVersion` to `1.0.0`.
-9. **Check it in the app:** `python -m ghai normalize --plan gy-0002` then
-   `python -m ghai to-house datasets\annotations\gy-0002\gy-0002.normalized-plan.json --out gy-0002.project.json`
-   and open the project file in GuyanaHouse 3D. Wrong walls or openings usually mean wrong
-   annotations — fix them in CVAT and re-import. When happy, set `annotationStatus: reviewed`.
-10. **Commit only the manifest change** (`datasets/manifests/real-plans.json`). Never commit
-   the drawings, annotations of private drawings, or permission documents.
-
-Target for AI-2: 20–50 plans, mixing CAD prints, hand drawings and scans, single- and
-two-storey, with verandas/galleries, exterior stairs and raised houses represented.
+1. **Register the source once.** Whoever provides plans (an owner, a drafting office) signs
+   a written agreement stating training / commercial / redistribution use. Keep it in a private
+   folder, not in Git. Then `python -m ghai source-add` (interactive) or
+   `--form templates/source.example.json` → `SRC-0001`.
+2. **Fill in the intake form for the house** (copy `templates/intake.example.json` somewhere
+   private): the source, **this plan's** rights (stated explicitly; never assumed), country /
+   region, building type, storeys, observable features (veranda_gallery, raised_foundation,
+   exterior_stair, bottom_house_open, front_drain, drain_bridge, fence, gate, carport, garage,
+   tropical_yard, zinc_roof, concrete/timber construction…), and **every document of the house**
+   (ground floor, first floor, elevations, sections, roof, site, fence plans) with its kind and level.
+   Or just run `python -m ghai intake` and answer the questions.
+3. **Intake:** `python -m ghai intake --form intake.json` → `HP-000001`. It checks file type by
+   content, decodes every file, refuses exact duplicates and links near-duplicates, copies the
+   originals read-only into `houses/HP-000001/source/`, runs quality checks and prints
+   *Ready for annotation? YES/NO* with the reasons.
+4. **Personal data:** for each document, `python -m ghai redact HP-000001 --doc HP-000001-D01
+   --box 1200,2900,2400,3100 --all-removed --by MN`, or `--none-found`.
+5. **Scale** (never guessed): `python -m ghai set-scale HP-000001 --doc HP-000001-D01 --stated "1:100" --dpi 300`,
+   or `--dimension "12'-0\"" --pixels 480`, and `--unit mm` if the drawing says "all dimensions in mm".
+   If there's no scale, annotate the dimension lines — the scale is then estimated and flagged.
+6. `python -m ghai quality-check HP-000001` → intake status updated, report in `datasets/reports/`.
+7. `python -m ghai preprocess HP-000001` → working images (from the redacted copies).
+8. **Annotate in CVAT** (next section) using `houses/HP-000001/processed/*.png`; optionally start
+   from OCR (`python -m ghai ocr HP-000001 --doc HP-000001-D01`) or model pre-annotations.
+9. `python -m ghai import-cvat export.xml --annotator AB` → annotations attached to the house.
+10. **Review:** `status HP-000001 self_reviewed --by AB`, then a different person checks it:
+    `status HP-000001 expert_reviewed --by CD`, then `status HP-000001 accepted --by CD`
+    (refused unless the quality gate passes: overall ≥ 0.8, every part ≥ 0.5). Or `rejected --note "…"`.
+11. **Check in the app:** `python -m ghai normalize HP-000001` and
+    `python -m ghai to-house datasets\houses\HP-000001\annotations\HP-000001.normalized-plan.json --out HP-000001.project.json`,
+    then Open project in GuyanaHouse 3D.
+12. `python -m ghai split` (house level, locked), `python -m ghai verify --check-files`,
+    `python -m ghai dataset-report`.
+13. **Commit only `datasets/registry/`.** Never commit drawings, private annotations or permission documents.
 
 ## CVAT workflow
 
-CVAT Community (MIT licence) is self-hosted with Docker (`docker compose up -d` from the
-CVAT repository); nothing leaves your machine. CVAT is the drawing tool, not the source of
-truth — our `ghx` files are.
+CVAT Community (MIT) is self-hosted with Docker (`docker compose up -d` in the CVAT repository);
+nothing leaves your machine. CVAT is the drawing tool, not the source of truth — our `ghx` files are.
 
-1. `python -m ghai cvat-labels` (already committed as `cvat/labels.json`).
-2. In CVAT: *Projects → +* → name `guyanahouse-floorplans-v1` → *Constructor → Raw* → paste
-   `cvat/labels.json` → Done. Every choice attribute defaults to `unknown`.
-3. Create a task per plan, upload the plan's preprocessed images (`datasets/normalized/<id>/*.png`).
-   Keep the file names — the importer matches them to manifest sheets.
-4. Label with the rules in `docs/AI_LABEL_TAXONOMY.md`: polygons for walls/rooms/stairs,
-   boxes for doors/windows (whole symbol), polylines for dimensions. Leave anything unclear
-   as `unknown` — it is flagged for review instead of becoming a wrong label.
-5. *Actions → Export task dataset → "CVAT for images 1.1"* → `python -m ghai import-cvat`.
-6. Review loop: a second person checks the task in CVAT (or the overlay from
-   `ghai.visualize`), corrections are exported and re-imported; objects can carry
-   `reviewStatus` (`accepted`, `corrected`, `rejected`). Model predictions go back into CVAT
-   with `python -m ghai to-cvat pred.ghx.json --out pre.xml` (*Upload annotations*), are
-   corrected by a person, and only then count as training data.
+1. Project labels: paste `cvat/labels.json` (Project → Constructor → Raw). Every choice
+   attribute defaults to `unknown`.
+2. One task per house; upload that house's processed images and keep their file names (the
+   importer matches them to documents).
+3. Label with `docs/AI_LABEL_TAXONOMY.md`: polygons for walls/rooms/stairs, boxes for
+   doors/windows (whole symbol), polylines for dimensions with the text as written
+   (`value_text`) and, when readable, `value` + `unit`. Unclear → `unknown` (sent to review).
+4. Export "CVAT for images 1.1" → `python -m ghai import-cvat`.
+5. Pre-annotations: `python -m ghai to-cvat prediction.ghx.json --out pre.xml` → CVAT *Upload annotations*.
 
 ## Commands
 
-| command | what it does |
+| area | commands |
 |---|---|
-| `taxonomy [--markdown F]` | check/list labels; regenerate `docs/AI_LABEL_TAXONOMY.md` |
-| `cvat-labels`, `schemas` | write `cvat/labels.json`, `schemas/*.schema.json` |
-| `ingest`, `redact`, `split`, `validate-manifest`, `export-split` | dataset management with rights checks |
-| `preprocess` | working images + transform records |
-| `import-cvat`, `to-cvat`, `validate-annotation` | annotation exchange and checks |
-| `normalize`, `to-house` | NormalizedPlan and HouseModel project file |
-| `synth` | synthetic plans with exact labels (pipeline testing only) |
-| `train`, `infer`, `evaluate`, `demo` | baseline model: train on a manifest's train split (`--commercial-only` to exclude non-commercial data), run, measure, overlay |
+| taxonomy & formats | `taxonomy [--markdown]`, `cvat-labels`, `schemas` |
+| registry | `source-add`, `intake`, `list`, `verify [--check-files]`, `redact`, `set-scale`, `quality-check`, `status`, `split`, `build-manifest [--commercial-only]`, `dataset-report` |
+| documents & annotations | `preprocess`, `import-cvat`, `to-cvat`, `validate-annotation`, `ocr`, `normalize [--with-ocr]`, `to-house` |
+| models | `--synthetic synth`, `train --manifest TM-…`, `infer`, `evaluate --manifest TM-…` (validation) / `--manifest FE-… --final` (logged test), `robustness` |
 
-## Formats
+## Baseline model
 
-- `ghai/schemas.py` (JSON Schemas in `schemas/`): manifest + provenance (`ghx.manifest/1`),
-  sheet annotation (`ghx.annotation/1`), NormalizedPlan (`ghx.normalized-plan/1`), external
-  dataset register. Details: `docs/AI_NORMALIZED_PLAN.md`.
-- Label taxonomy: `taxonomy/labels.v1.json` (versioned; doc generated from it).
-
-## Baseline model (AI-3 skeleton)
-
-`ghai/baseline/`: per-pixel gradient boosting on hand-made features (ink, blurs, line
-openings, thickness) → classes background/wall/door/window, then deterministic rules:
-axis-aligned wall bands, door/window components near walls, enclosed free space → rooms.
-It does **not** read text, cannot tell room types, and misses diagonal or curved walls; it
-segments pixels. Output is a `model` annotation with confidences for review.
-`python -m ghai demo` regenerates the synthetic report, including a resolution-shift table
-that shows how quickly it breaks outside its training distribution.
+`ghai/baseline/`: per-pixel gradient boosting on hand-made features → background / wall / door /
+window, then deterministic rules (axis-aligned wall bands, door/window components near walls,
+enclosed free space → rooms). Input is normalised to 40 px per metre first (`ghai/resolution.py`)
+and training adds degraded copies (`ghai/augment.py`). It segments pixels: no text reading, no
+room types, no diagonal or curved walls. Output is a `model` annotation with confidences, for review.

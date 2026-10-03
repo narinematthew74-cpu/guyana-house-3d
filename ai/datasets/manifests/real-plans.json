@@ -1,7 +1,0 @@
-{
-  "schema": "ghx.manifest/1",
-  "dataset": "real-plans",
-  "description": "Real floor plans collected with documented permission. Files live outside Git (ai/datasets/raw or $GHAI_DATA); only this manifest is committed.",
-  "taxonomyVersion": "1.0.0",
-  "entries": []
-}

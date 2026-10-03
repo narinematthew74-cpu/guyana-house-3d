@@ -1,1 +1,1 @@
-Training skeleton: `ai/ghai/baseline/` (features, pixel classifier, post-processing) and `python -m ghai train`. Models are written outside Git (`*.joblib` is ignored).
+Training skeleton: `ai/ghai/baseline/` (features, pixel classifier, post-processing), `ai/ghai/resolution.py` (canonical scale), `ai/ghai/augment.py` (degraded copies), `ai/ghai/manifests.py` (frozen training manifests). CLI: `build-manifest`, `train`, `evaluate`, `robustness`. Models are written outside Git (`*.joblib` is ignored).

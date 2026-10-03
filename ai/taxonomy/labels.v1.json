@@ -1,7 +1,7 @@
 {
-  "$comment": "GuyanaHouse 3D floor-plan annotation taxonomy. Versioned: never change the meaning of an existing label or value in place; add a new version (labels.v2.json) and a migration.",
+  "$comment": "GuyanaHouse 3D floor-plan annotation taxonomy. Versioned: never change the meaning of an existing label or value in place; add a new version (labels.v2.json) and a migration. Minor versions only ADD optional attributes, values or plan features; annotations made with an older minor version of the same major stay valid. 1.1.0: dimension value + unit; plan feature tropical_yard.",
   "taxonomy": "guyanahouse-floorplan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "unknownValue": "unknown",
   "geometryTypes": {
     "polygon": "closed ring, ≥3 points, pixels",
@@ -893,7 +893,28 @@
           "max": 200000,
           "required": false,
           "default": null,
-          "description": "Only when the text is legible and unambiguous."
+          "description": "Only when the text is legible and unambiguous. (taxonomy 1.0; prefer value + unit)"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "description": "The number as written (10.5 for 10'-6\", 3600 for 3600)."
+        },
+        {
+          "name": "unit",
+          "type": "enum",
+          "values": [
+            "mm",
+            "cm",
+            "m",
+            "in",
+            "ft",
+            "unknown"
+          ],
+          "required": false,
+          "default": "unknown",
+          "description": "Unit of `value`. Feet-and-inches are entered as decimal feet with unit ft. Leave unknown when the drawing doesn't say."
         },
         {
           "name": "level",
@@ -918,7 +939,8 @@
       ],
       "edgeCases": [
         "Two points at the ends of the measured length (extension-line ends)",
-        "value_text exactly as printed; value_mm only when the number is clearly millimetres or converted from feet/inches you can read"
+        "value_text exactly as printed; value_mm only when the number is clearly millimetres or converted from feet/inches you can read",
+        "Feet and inches: value_text exactly as written (10'-6\"); value 10.5 with unit ft"
       ],
       "doNotLabel": [
         "Level marks / spot heights",
@@ -1259,7 +1281,8 @@
       "water_tank",
       "septic_tank",
       "back_steps",
-      "bottom_house_open"
+      "bottom_house_open",
+      "tropical_yard"
     ]
   }
 }

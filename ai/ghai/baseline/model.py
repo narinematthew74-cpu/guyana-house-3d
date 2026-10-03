@@ -53,13 +53,57 @@ def sample_pixels(gray: np.ndarray, mask: np.ndarray, per_class: int, rng: np.ra
     return np.concatenate(xs), np.concatenate(ys)
 
 
-def train(samples: list[tuple[np.ndarray, "object"]], *, per_class: int = 4000, seed: int = 0, data_description: dict | None = None) -> TrainedModel:
-    """samples: [(gray image, SheetAnnotation)]. Returns a fitted model with metadata."""
+def canonicalize(gray: np.ndarray, ann, ref_stroke: float | None):
+    """Resize an annotated training image to the canonical scale (annotation moves with it)."""
+    from PIL import Image
+
+    from .. import augment
+    from ..resolution import CANONICAL_MPP, STROKE_OFFSET, stroke_px
+
+    if ann.metresPerPixel:
+        f = ann.metresPerPixel / CANONICAL_MPP
+    elif ref_stroke and (s := stroke_px(gray)):
+        f = (ref_stroke - STROKE_OFFSET) / max(s - STROKE_OFFSET, 0.5)
+    else:
+        return gray, ann
+    img, a = augment.resize(Image.fromarray(gray), ann, f)
+    if ann.metresPerPixel:
+        a = a.model_copy(update={"metresPerPixel": CANONICAL_MPP})
+    return np.asarray(img), a
+
+
+def train(samples: list[tuple[np.ndarray, "object"]], *, per_class: int = 4000, seed: int = 0, data_description: dict | None = None,
+          normalise: bool = True, augment_copies: int = 1) -> TrainedModel:
+    """samples: [(gray image, SheetAnnotation)]. Returns a fitted model with metadata.
+
+    normalise: bring every image to the canonical scale first (and record the reference stroke
+    width so unknown-scale images can be normalised at prediction time).
+    augment_copies: extra randomly degraded copies per image (scale jitter, blur, noise, JPEG,
+    line weight, contrast, fading) — the annotation is transformed with the image."""
+    import random
+
+    from PIL import Image
     from sklearn.ensemble import HistGradientBoostingClassifier
 
+    from .. import augment
+    from ..resolution import CANONICAL_MPP, stroke_px
+
     rng = np.random.default_rng(seed)
+    prng = random.Random(seed)
+    ref = None
+    prepared = list(samples)
+    if normalise:
+        known = [canonicalize(g, a, None) for g, a in prepared if a.metresPerPixel]
+        strokes = [s for g, _ in known if (s := stroke_px(g))]
+        ref = float(np.median(strokes)) if strokes else None
+        prepared = known + [canonicalize(g, a, ref) for g, a in prepared if not a.metresPerPixel]
+    expanded = list(prepared)
+    for g, a in prepared:
+        for _ in range(augment_copies):
+            img, aa = augment.training_augment(Image.fromarray(g), a, prng)
+            expanded.append((np.asarray(img.convert("L")), aa))
     X, y = [], []
-    for gray, ann in samples:
+    for gray, ann in expanded:
         a, b = sample_pixels(gray, gt_mask(ann), per_class, rng)
         X.append(a)
         y.append(b)
@@ -75,7 +119,10 @@ def train(samples: list[tuple[np.ndarray, "object"]], *, per_class: int = 4000, 
         "trainedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "trainSeconds": round(time.time() - t0, 1),
         "trainPixels": int(y.size),
-        "trainSheets": [ann.sheetId for _, ann in samples],
+        "trainSheets": [ann.documentId for _, ann in samples],
+        "canonicalMetresPerPixel": CANONICAL_MPP if normalise else None,
+        "referenceStrokePx": ref,
+        "augmentCopies": augment_copies,
         "data": data_description or {},
     }
     return TrainedModel(clf=clf, meta=meta)

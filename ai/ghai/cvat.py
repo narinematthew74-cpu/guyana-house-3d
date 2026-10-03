@@ -54,13 +54,13 @@ def _attr_value(raw: str | None, attr) -> Any:
 
 def convert_cvat_xml(
     xml_text: str,
-    plan_id_for: dict[str, dict] | None = None,
+    meta_for: dict[str, dict] | None = None,
     tax: Taxonomy | None = None,
     annotator: str = "cvat",
 ) -> CvatConversion:
     """Convert every <image> in a CVAT export.
 
-    `plan_id_for` maps an image name (as in the export) to {planId, sheetId, sheetKind, level,
+    `meta_for` maps an image name (as in the export) to {houseId, documentId, sheetKind, level,
     metresPerPixel}; images not in the map are converted with ids derived from the file name.
     """
     tax = tax or load_taxonomy()
@@ -71,7 +71,7 @@ def convert_cvat_xml(
         out.problems.append(f"CVAT export version {version}: this converter was written for 1.1 — check the result")
     for img in root.iter("image"):
         name = img.get("name", "")
-        meta = (plan_id_for or {}).get(name) or (plan_id_for or {}).get(name.split("/")[-1]) or {}
+        meta = (meta_for or {}).get(name) or (meta_for or {}).get(name.split("/")[-1]) or {}
         stem = name.split("/")[-1].rsplit(".", 1)[0]
         objects: list[AnnotationObject] = []
         n = 0
@@ -123,8 +123,8 @@ def convert_cvat_xml(
             )
         out.annotations.append(
             SheetAnnotation(
-                planId=meta.get("planId", stem),
-                sheetId=meta.get("sheetId", stem),
+                houseId=meta.get("houseId", stem),
+                documentId=meta.get("documentId", stem),
                 sheetKind=meta.get("sheetKind", "floor_plan"),
                 level=meta.get("level", "L0"),
                 image=ImageRef(file=name, width=int(img.get("width")), height=int(img.get("height")), sha256=meta.get("sha256")),

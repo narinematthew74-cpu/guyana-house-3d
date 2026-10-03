@@ -24,8 +24,8 @@ def test_schema_rejects_unknown_fields_and_bad_confidence():
 
 
 def test_dict_input_reports_schema_errors_instead_of_raising():
-    rep = validate_annotation({"schema": "ghx.annotation/1", "planId": "p"})
-    assert not rep.ok and any("sheetId" in e for e in rep.errors)
+    rep = validate_annotation({"schema": "ghx.annotation/1", "houseId": "p"})
+    assert not rep.ok and any("documentId" in e for e in rep.errors)
 
 
 def test_unknown_label_is_an_error():
@@ -76,7 +76,9 @@ def test_missing_required_attributes_need_review_not_guessing():
 
 def test_confidence_rules():
     model = human_sheet([{**WALL, "confidence": None}], producedBy={"kind": "model", "name": "m"})
-    assert any("need a confidence" in e for e in validate_annotation(model).errors)
+    assert any("needs a confidence" in e for e in validate_annotation(model).errors)
+    ocr = human_sheet([{**WALL, "confidence": None}], producedBy={"kind": "ocr", "name": "tesseract"})
+    assert any("ocr output needs a confidence" in e for e in validate_annotation(ocr).errors)
     ok = human_sheet([{**WALL, "confidence": 0.7}], producedBy={"kind": "model", "name": "m"})
     assert validate_annotation(ok).ok
     human = human_sheet([{**WALL, "confidence": 0.7}])
@@ -84,9 +86,9 @@ def test_confidence_rules():
 
 
 def test_levels_relationships_and_version():
-    ann = human_sheet([{**WALL, "level": "L9"}, DOOR], relationships=[{"type": "door_in_wall", "source": "d1", "target": "w404"}], level="basement", taxonomyVersion="0.9.0")
+    ann = human_sheet([{**WALL, "level": "L9"}, DOOR], relationships=[{"type": "located_on", "source": "d1", "target": "w404"}], level="basement", taxonomyVersion="0.9.0")
     msgs = " ".join(validate_annotation(ann).errors)
-    assert "level 'L9'" in msgs and "unknown object 'w404'" in msgs and "sheet level 'basement'" in msgs and "taxonomyVersion 0.9.0" in msgs
+    assert "level 'L9'" in msgs and "unknown object 'w404'" in msgs and "sheet level 'basement'" in msgs and "taxonomyVersion 0.9.0 is not compatible" in msgs
 
 
 def test_duplicate_ids():

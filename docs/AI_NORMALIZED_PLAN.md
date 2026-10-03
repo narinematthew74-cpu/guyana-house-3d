@@ -21,8 +21,9 @@ One file per drawing sheet (page), in **image pixels** (x right, y down), made b
   points}, `attributes`, optional `level` override, `confidence` (required for model output,
   normally null for humans), `reviewStatus` (unreviewed, needs_review, accepted, corrected,
   rejected), `occluded`, `note`
-- `relationships[]` (optional, annotated): door_in_wall, window_in_wall, opening_in_wall,
-  room_label_in_room, dimension_measures, stair_connects_levels, same_object_across_sheets
+- `relationships[]` (optional, annotated): located_on, labels, dimension_measures,
+  stair_connects_levels, same_object_across_sheets
+- `defaultDimensionUnit`: only when the sheet states it (e.g. "ALL DIMENSIONS IN MM")
 
 Validation (`ghai/validate.py`): label exists; geometry type allowed; polygons ≥ 3 points,
 not self-crossing, non-zero area; boxes ordered; points inside the image (2 px slack);
@@ -64,11 +65,33 @@ Every object carries `id` (`<sheetId>:<objectId>`), `sheet`, `level`, `confidenc
 - The same stair drawn on two sheets is two objects; linking them
   (`same_object_across_sheets`) is annotated, not inferred, in v1.
 
-### Derived relationships
+### Relationship graph (`ghai/graph.py`)
 
-`door_in_wall` / `window_in_wall` / `opening_in_wall` (item centre within the wall band),
-`room_label_in_room` (label centre inside the room polygon; its text becomes the room name
-when the room has none). Doors or windows in no wall produce a warning.
+Derived deterministically from the geometry (origin `derived`); annotated edges take precedence.
+
+| edge | meaning |
+|---|---|
+| `located_on` door/window/opening → wall | the item's centre lies in the wall band |
+| `bounds` wall → room | a room edge runs along the wall's face |
+| `contains` room → door/window/opening | the item sits on the stretch of wall that bounds that room |
+| `connects` room → room or `exterior`, `via` door/opening | the rooms on both sides of a door (or one room and the outside) |
+| `belongs_to` room/stair → level | |
+| `labels` room_label → room | label centre inside the room; its text becomes the room name if the room has none |
+| `dimension_measures` text → dimension | length text written beside a dimension line (annotated or OCR) |
+| `stair_connects_levels`, `level_above`, `sheet_shows_level` | multi-storey structure |
+
+`Graph(plan)` answers questions like `walls_of(room)`, `openings_of(room)`, `neighbours(room)`,
+`rooms_on("L1")`, `stair_levels(stair)`. Doors or windows in no wall produce a warning.
+
+### Dimensions
+
+`PlanDimension` keeps what the drawing says and what it means:
+`valueText` ("10'-6\""), `value` (10.5), `unit` (ft), `valueM` (3.2004), `parse`
+(`parsed` / `unit_from_sheet` / `no_unit` / `unparsed` / `annotated_mm`), `textSource`
+(annotation / ocr) and a confidence. A bare number ("3600") gets **no unit** unless the sheet
+states one — then `parse` says so. Dimension lines without a value take the nearest length text
+beside them. Parsers: `ghai/dimensions.py` (feet-inches with fractions, mm/cm/m, scales such as
+1:100 or 1/4" = 1'-0").
 
 ### Scale
 

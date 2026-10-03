@@ -7,8 +7,8 @@ from ghai.validate import validate_annotation
 
 def test_converts_every_image_and_shape(converted):
     l0, l1 = converted.annotations
-    assert (l0.sheetId, l0.level, l0.metresPerPixel) == ("demo-0001-L0", "L0", 0.02)
-    assert (l1.sheetId, l1.level) == ("demo-0001-L1", "L1")
+    assert (l0.documentId, l0.level, l0.metresPerPixel) == ("demo-0001-L0", "L0", 0.02)
+    assert (l1.documentId, l1.level) == ("demo-0001-L1", "L1")
     labels = [o.label for o in l0.objects]
     assert labels.count("wall") == 5 and labels.count("door") == 2 and labels.count("window") == 1
     assert labels.count("room") == 2 and "dimension" in labels and "stair" in labels and "room_label" in labels
@@ -51,7 +51,7 @@ def test_converted_annotations_validate(converted):
 
 def test_images_without_metadata_get_ids_from_file_names(cvat_xml):
     conv = convert_cvat_xml(cvat_xml)
-    assert conv.annotations[0].planId == "demo-0001-L0" and conv.annotations[0].metresPerPixel is None
+    assert conv.annotations[0].houseId == "demo-0001-L0" and conv.annotations[0].metresPerPixel is None
 
 
 def test_newer_cvat_format_is_flagged(cvat_xml):

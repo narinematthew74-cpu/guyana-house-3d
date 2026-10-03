@@ -1,48 +1,51 @@
 # AI roadmap (AI-0 … AI-9)
 
-The goal: a user uploads a real drawing of a house (often a scan or phone photo of a
-Guyanese plan) and gets an editable 3D model with every uncertain part marked for review.
-The app's `HouseModel` stays the source of truth; AI only proposes labelled shapes.
+The goal: a user uploads a real drawing of a house — often a scan or a phone photo of a
+Guyanese plan — and gets an editable 3D model with every uncertain part marked for review.
+`HouseModel` stays the source of truth; models only propose labelled shapes and text.
+
+**Hard dataset requirement:** production training needs **≥ 1,000 unique, permissioned,
+accepted house plans** (target 1,200–1,500 before QC losses), split at house level into
+≈ 900 / 150 / 150 (train / validation / held-out test). A house is one building with all its
+sheets. Details: [AI_DATASET.md](AI_DATASET.md). Architecture: [AI_ARCHITECTURE.md](AI_ARCHITECTURE.md).
 
 | Stage | Name | Done when | Status |
 |---|---|---|---|
-| **AI-0** | Deterministic import | SVG plans with real geometry import without AI (`frontend/src/lib/floorplan`). | ✅ earlier milestones |
-| **AI-1** | Data foundation | Taxonomy v1, manifest + rights rules, annotation / NormalizedPlan schemas, CVAT converter, validator, NormalizedPlan → HouseModel bridge, tests. | ✅ this milestone |
-| **AI-2** | First real dataset | 20–50 real plans with written permission, redacted, annotated in CVAT, second-person reviewed; splits assigned. | ⏳ **0 plans so far** |
-| **AI-3** | Baseline | Simple pixel model + geometric rules, trained on AI-2 data; precision / recall / IoU / geometry error reported on the real test split. | 🟡 skeleton trained on synthetic data only |
-| **AI-4** | Learned segmentation | A proper segmentation / detection network (e.g. U-Net or instance segmentation), GPU training, augmentations for scans and photos; must beat AI-3 on the real test split. | — |
-| **AI-5** | Assisted annotation | Model predictions pre-fill CVAT; humans correct; measured time saved per plan. Grows the dataset faster. | — (export path exists: `to-cvat`) |
-| **AI-6** | Reading text | OCR for room names, dimensions and scale notes; scale from dimensions; room types from names. Still reviewed. | — |
-| **AI-7** | In-app review | Upload in the app → prediction → HouseModel with low-confidence walls/openings highlighted; accept/fix in the editor; corrections flow back as new training data (with the user's permission). | — |
-| **AI-8** | Multi-storey | Levels, stairs connecting them, and elevations/sections for heights; HouseModel grows beyond one level. | — (NormalizedPlan already multi-level) |
-| **AI-9** | Production | Model versioning, commercial-only training set, evaluation gates in CI, monitoring of real-upload accuracy, rollback. | — |
+| **AI-0** | Deterministic import | SVG plans with real geometry import without AI. | ✅ |
+| **AI-1** | Data foundation | Taxonomy, schemas, CVAT converter, validator, NormalizedPlan → HouseModel bridge. | ✅ Phase 2 |
+| **AI-1.1** | Scale-ready dataset system | House registry (HP ids, sources, rights), intake, duplicate detection, house-level locked splits with leakage groups, QC + annotation workflow + acceptance gate, frozen training manifests, dataset report, dimension/OCR foundation, relationship graph, resolution normalisation + robustness suite. | ✅ Phase 2.1 |
+| **AI-2** | Real data, stage 1–2 | 20–50 accepted houses (validate the annotation system), then 100–200 (first real training). Permission forms, redaction, CVAT, second-person review. | ⏳ **0 real houses so far** |
+| **AI-3** | Real baseline | The baseline retrained on stage-2 data; first honest real-plan numbers on the validation split; weak categories identified. | 🟡 skeleton on synthetic data |
+| **AI-4** | Learned vision model (Model A) | Segmentation/detection network with GPU training and the augmentation suite; beats AI-3 on real validation data and on the robustness suite. | — |
+| **AI-5** | OCR in the loop (Model B) | OCR pre-fills room names, dimension text and scales; measured text accuracy; dimension-derived scales checked against stated ones. Moved earlier than before: dimensions give the geometry engine a real scale. | 🟡 foundation (parsers, schema, optional tesseract) |
+| **AI-6** | Assisted annotation | Model + OCR pre-annotations corrected in CVAT; annotation time per house measured; dataset grows to stage 3 (500). | — (export path exists) |
+| **AI-7** | In-app review | Upload → prediction → HouseModel with low-confidence walls/openings highlighted; corrections flow back (with permission). | — |
+| **AI-8** | Multi-storey + reasoning | Levels assembled via stairs, elevations/sections for heights, cross-sheet matching; HouseModel beyond one level. | — (NormalizedPlan + graph already multi-level) |
+| **AI-9** | Production | Stage 4–5 data (≥ 1,000 accepted, commercial-only manifest), model versioning, CI evaluation gates, one final test-set report per release, monitoring, rollback. | — |
 
 ## Current baseline, honestly
 
-- Trained and tested on **synthetic** plans from `ghai/synthetic.py` (axis-aligned walls,
-  one door style, one window style, clean rendering, known scale). On that data it is
-  nearly perfect for walls and windows and weaker on doors — see
-  `ai/evaluation/reports/synthetic-dev-test.md`.
-- Drawn at a different resolution than it was trained on, the same model loses most walls
-  (the report's resolution-shift table). Real plans differ far more: hatching, hand
-  drawing, furniture, text over walls, photos with perspective, stains.
-- It **segments pixels**. It does not read text, does not understand rooms, and cannot
-  handle diagonal or curved walls. Room names and types, wall types and door/window types
-  are always left `unknown` for review.
+- Trained and evaluated on **synthetic** plans only (clean rendering, axis-aligned walls, one
+  door and one window style). Its numbers (`ai/evaluation/reports/`) say nothing about real
+  drawings.
+- Phase 2 showed it lost most walls when the resolution changed. Phase 2.1 adds resolution
+  normalisation and training augmentation; the robustness report shows what that fixes and
+  what it doesn't (`ai/evaluation/reports/robustness-synthetic.md`).
+- It segments pixels. It does not read text, understand rooms, or handle diagonal/curved
+  walls; room names/types, wall/door/window types stay `unknown` for review.
 
-## Known limitations of the pipeline
+## Known limitations
 
-- One floor plan per level is converted; multiple sheets for the same level → the first is
-  used (with a warning).
-- Scale must be stated or measurable from annotated dimensions.
-- Stair objects on different sheets aren't matched automatically.
-- The HouseModel bridge assumes heights (listed as assumptions) — elevations/sections are
-  labelled but not yet used.
-- CVAT masks, ellipses, cuboids and skeletons are not part of the taxonomy (reported, skipped).
+- One floor plan per level is converted to a HouseModel (the app's HouseModel is single-storey).
+- Scale must be stated or measurable from dimensions; stroke-width estimation is only used to
+  resize model input, never written into the dataset.
+- Duplicate thresholds were measured on synthetic drawings; re-check on the first 100 real ones.
+- The same stair on two sheets is not matched automatically yet.
+- The relationship engine assumes room polygons follow wall faces (as the taxonomy asks).
 
 ## Next milestone
 
-**AI-2: collect and annotate the first 20 real plans** — permission forms, redaction,
-CVAT annotation with the v1 taxonomy, second-person review, then retrain the baseline on
-real data and publish the first honest real-plan numbers. Without that, further model work
-would only be tuned to synthetic drawings.
+**AI-2 stage 1:** register the first sources, collect and intake 20–50 real houses (with a
+good share of Guyanese plans obtained legally), redact, annotate in CVAT, expert-review,
+accept, split, build the first manifest, and check that the annotation system and quality
+gate work on real drawings before scaling to 100–200.

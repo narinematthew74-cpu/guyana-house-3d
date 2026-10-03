@@ -1,1 +1,1 @@
-Validation code: `ai/ghai/validate.py` (annotations) and `ai/ghai/manifest.py` (manifests + rights). CLI: `validate-annotation`, `validate-manifest`.
+Validation code: `ai/ghai/validate.py` (annotations), `ai/ghai/registry.py` (registry: rights, duplicates, split lock, leakage) and `ai/ghai/quality.py` (document/house checks, annotation quality, workflow). CLI: `validate-annotation`, `verify`, `quality-check`, `status`.

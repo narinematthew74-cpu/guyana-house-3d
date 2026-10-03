@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "ImageRef": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "file",
+        "width",
+        "height"
+      ],
+      "title": "ImageRef",
+      "type": "object"
+    },
+    "OcrBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "box": {
+          "description": "[x0,y0,x1,y1] pixels",
+          "items": {
+            "type": "number"
+          },
+          "title": "Box",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "classification": {
+          "default": "unknown",
+          "enum": [
+            "dimension",
+            "room_label",
+            "scale",
+            "title",
+            "level",
+            "note",
+            "unknown"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "parsed": {
+          "additionalProperties": true,
+          "title": "Parsed",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "text",
+        "confidence"
+      ],
+      "title": "OcrBlock",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Raw OCR output for one document image. Converted into `text`/`room_label`/`scale_indicator`\nannotation objects (producedBy kind 'ocr') that go through the same review as everything else.",
+  "properties": {
+    "schema": {
+      "const": "ghx.ocr/1",
+      "default": "ghx.ocr/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "houseId": {
+      "title": "Houseid",
+      "type": "string"
+    },
+    "documentId": {
+      "title": "Documentid",
+      "type": "string"
+    },
+    "image": {
+      "$ref": "#/$defs/ImageRef"
+    },
+    "engine": {
+      "additionalProperties": true,
+      "title": "Engine",
+      "type": "object"
+    },
+    "blocks": {
+      "items": {
+        "$ref": "#/$defs/OcrBlock"
+      },
+      "title": "Blocks",
+      "type": "array"
+    },
+    "createdAt": {
+      "title": "Createdat",
+      "type": "string"
+    }
+  },
+  "required": [
+    "houseId",
+    "documentId",
+    "image",
+    "engine",
+    "blocks",
+    "createdAt"
+  ],
+  "title": "OcrResult",
+  "type": "object"
+}

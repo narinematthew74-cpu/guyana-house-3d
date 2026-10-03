@@ -1,70 +1,73 @@
-"""Where things live inside a dataset root, and loading sheets for a split.
+"""Dataset root layout. One folder per house; the registry records are the metadata.
 
-    <root>/raw/<planId>/<sheetId>.<ext>                 originals (never edited)
-    <root>/normalized/<planId>/<sheetId>.png            preprocessed working images
-    <root>/normalized/<planId>/<sheetId>.transform.json how working pixels map to the original
-    <root>/annotations/<planId>/<sheetId>.ghx.json      reviewed ghx.annotation/1 (source of truth)
-    <root>/annotations/<planId>/cvat/…                  raw CVAT exports (kept for audit)
-    <root>/predictions/<model>/<sheetId>.ghx.json       model output (needs review)
-    <root>/previews/…                                   overlay PNGs
-    <root>/manifests/*.json                             manifests (these ARE committed)
-    <root>/external/                                    third-party datasets (never committed)
+    <root>/registry/sources/SRC-0001.json        who provides plans, under what agreement
+    <root>/registry/houses/HP-000001.json        the house record (metadata, rights, status, split)
+    <root>/registry/splits.lock.json             assigned splits — never change once written
+    <root>/registry/manifests/TM-….json          frozen training / final-evaluation manifests
+    <root>/registry/test-evaluations.json        every look at the test set, logged
+    <root>/registry/external-datasets.json       licence register of third-party datasets
+    <root>/houses/HP-000001/source/              byte-for-byte copies of the originals (never edited)
+    <root>/houses/HP-000001/processed/           redacted copies, working images + transform records
+    <root>/houses/HP-000001/annotations/         ghx annotations (source of truth), CVAT exports, OCR, NormalizedPlan
+    <root>/houses/HP-000001/predictions/         model output awaiting review
+    <root>/houses/HP-000001/manifest.json        file inventory with sha256 (written by intake / refresh)
+    <root>/reports/                              quality, dataset and robustness reports
+    <root>/synthetic/                            the same layout for SYN- houses (never mixed with real ones)
+
+The registry folder of the default root (ai/datasets) is committed to Git; everything else is
+git-ignored. GHAI_DATA moves the whole root elsewhere (e.g. an encrypted drive).
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import os
 from pathlib import Path
 
-from .schemas import Manifest, SheetAnnotation
+from .schemas import SheetAnnotation
+
+AI_DIR = Path(__file__).resolve().parent.parent
 
 
-def annotation_path(root: Path, plan_id: str, sheet_id: str) -> Path:
-    return root / "annotations" / plan_id / f"{sheet_id}.ghx.json"
+def data_root() -> Path:
+    return Path(os.environ.get("GHAI_DATA") or AI_DIR / "datasets")
 
 
-def working_image_path(root: Path, plan_id: str, sheet_id: str) -> Path:
-    return root / "normalized" / plan_id / f"{sheet_id}.png"
+def synthetic_root(root: Path) -> Path:
+    return root / "synthetic"
 
 
-def prediction_path(root: Path, model_name: str, sheet_id: str) -> Path:
-    return root / "predictions" / model_name / f"{sheet_id}.ghx.json"
+def house_dir(root: Path, house_id: str) -> Path:
+    return root / "houses" / house_id
+
+
+def annotation_path(root: Path, house_id: str, document_id: str) -> Path:
+    return house_dir(root, house_id) / "annotations" / f"{document_id}.ghx.json"
+
+
+def processed_path(root: Path, house_id: str, document_id: str, suffix: str = ".png") -> Path:
+    return house_dir(root, house_id) / "processed" / f"{document_id}{suffix}"
+
+
+def prediction_path(root: Path, house_id: str, model_name: str, document_id: str) -> Path:
+    return house_dir(root, house_id) / "predictions" / model_name / f"{document_id}.ghx.json"
+
+
+def rel(root: Path, p: Path) -> str:
+    return p.resolve().relative_to(root.resolve()).as_posix()
+
+
+def write_json(path: Path, data) -> None:
+    """Atomic write (temp file + replace), so an interrupted run never leaves half a record."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def write_annotation(ann: SheetAnnotation, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(ann.model_dump(by_alias=True), indent=1) + "\n", encoding="utf-8")
+    write_json(path, ann.model_dump(by_alias=True))
 
 
 def read_annotation(path: Path) -> SheetAnnotation:
     return SheetAnnotation.model_validate(json.loads(path.read_text(encoding="utf-8")))
-
-
-@dataclass
-class SheetSample:
-    plan_id: str
-    sheet_id: str
-    image_path: Path
-    annotation: SheetAnnotation | None
-
-
-def sheets_for_split(m: Manifest, root: Path, split: str, commercial_only: bool = False, kinds=("floor_plan",)) -> list[SheetSample]:
-    """Annotated floor-plan sheets of a split, from entries that allow training use.
-    The image is the preprocessed working image when it exists, else the raw file."""
-    out = []
-    for e in m.entries:
-        if e.split != split or not e.provenance.trainingUseAllowed:
-            continue
-        if commercial_only and not e.commercialUseAllowed:
-            continue
-        if e.annotationStatus not in ("annotated", "reviewed"):
-            continue
-        for s in e.sheets:
-            if s.kind not in kinds:
-                continue
-            ap = annotation_path(root, e.id, s.id)
-            wp = working_image_path(root, e.id, s.id)
-            img = wp if wp.exists() else root / s.file
-            out.append(SheetSample(e.id, s.id, img, read_annotation(ap) if ap.exists() else None))
-    return out

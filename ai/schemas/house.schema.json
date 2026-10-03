@@ -1,0 +1,1068 @@
+{
+  "$defs": {
+    "AnnotationInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "unannotated",
+          "enum": [
+            "unannotated",
+            "annotating",
+            "self_reviewed",
+            "expert_reviewed",
+            "accepted",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "taxonomyVersion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "annotation_version: the taxonomy the labels follow.",
+          "title": "Taxonomyversion"
+        },
+        "annotators": {
+          "description": "Initials.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Annotators",
+          "type": "array"
+        },
+        "reviewers": {
+          "description": "Initials of expert reviewers.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Reviewers",
+          "type": "array"
+        },
+        "quality": {
+          "$ref": "#/$defs/QualityScores"
+        },
+        "rejectedReason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rejectedreason"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/StatusEvent"
+          },
+          "title": "History",
+          "type": "array"
+        }
+      },
+      "title": "AnnotationInfo",
+      "type": "object"
+    },
+    "DocQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "not_checked",
+          "enum": [
+            "not_checked",
+            "pass",
+            "warn",
+            "fail"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "metrics": {
+          "additionalProperties": true,
+          "title": "Metrics",
+          "type": "object"
+        },
+        "checkedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checkedat"
+        }
+      },
+      "title": "DocQuality",
+      "type": "object"
+    },
+    "DocScale": {
+      "additionalProperties": false,
+      "properties": {
+        "metresPerPixel": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Of the processed image. Null when unknown \u2014 never guessed.",
+          "title": "Metresperpixel"
+        },
+        "status": {
+          "default": "unknown",
+          "enum": [
+            "known",
+            "estimated",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "basis": {
+          "default": "none",
+          "enum": [
+            "stated_scale",
+            "scale_bar",
+            "dimension",
+            "synthetic",
+            "none"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "title": "DocScale",
+      "type": "object"
+    },
+    "Document": {
+      "additionalProperties": false,
+      "description": "One file (or PDF page) belonging to a house: a floor plan, elevation, section\u2026",
+      "properties": {
+        "documentId": {
+          "pattern": "^(HP|SYN)-\\d{6}-D\\d{2}$",
+          "title": "Documentid",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "floor_plan",
+            "elevation",
+            "section",
+            "roof_plan",
+            "site_plan",
+            "fence_plan",
+            "drainage_plan",
+            "detail",
+            "schedule",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Floor plans: L0 (ground), L1 (first floor)\u2026; roof; site.",
+          "title": "Level"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "PDF page (1-based).",
+          "title": "Page"
+        },
+        "originalFilename": {
+          "title": "Originalfilename",
+          "type": "string"
+        },
+        "sourceFile": {
+          "description": "Byte-for-byte copy of the original, relative to the dataset root.",
+          "title": "Sourcefile",
+          "type": "string"
+        },
+        "fileType": {
+          "enum": [
+            "png",
+            "jpg",
+            "tif",
+            "pdf",
+            "svg"
+          ],
+          "title": "Filetype",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "bytes": {
+          "minimum": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "widthPx": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Widthpx"
+        },
+        "heightPx": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heightpx"
+        },
+        "dpi": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only when known from the file or the scanner.",
+          "title": "Dpi"
+        },
+        "perceptualHash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PerceptualHash"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scale": {
+          "$ref": "#/$defs/DocScale",
+          "description": "Scale of the original (and redacted copy) pixels."
+        },
+        "defaultDimensionUnit": {
+          "anyOf": [
+            {
+              "enum": [
+                "mm",
+                "cm",
+                "m",
+                "in",
+                "ft"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only when the drawing states it (e.g. 'ALL DIMENSIONS IN MM').",
+          "title": "Defaultdimensionunit"
+        },
+        "redaction": {
+          "$ref": "#/$defs/Redaction"
+        },
+        "processedFile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Working image made from the redacted copy (or the original when nothing needed redacting).",
+          "title": "Processedfile"
+        },
+        "processedSha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Processedsha256"
+        },
+        "transformFile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transformfile"
+        },
+        "annotationFile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Annotationfile"
+        },
+        "annotationSha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Annotationsha256"
+        },
+        "quality": {
+          "$ref": "#/$defs/DocQuality"
+        },
+        "duplicate": {
+          "$ref": "#/$defs/DuplicateInfo"
+        }
+      },
+      "required": [
+        "documentId",
+        "kind",
+        "originalFilename",
+        "sourceFile",
+        "fileType",
+        "sha256",
+        "bytes"
+      ],
+      "title": "Document",
+      "type": "object"
+    },
+    "DuplicateInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "unchecked",
+          "enum": [
+            "unchecked",
+            "unique",
+            "exact_duplicate",
+            "near_duplicate",
+            "suspected_duplicate",
+            "confirmed_distinct"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "matches": {
+          "items": {
+            "$ref": "#/$defs/DuplicateMatch"
+          },
+          "title": "Matches",
+          "type": "array"
+        },
+        "checkedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checkedat"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. 'sha256+dhash+phash (4 rotations)' or 'sha256 only'.",
+          "title": "Method"
+        }
+      },
+      "title": "DuplicateInfo",
+      "type": "object"
+    },
+    "DuplicateMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "documentId": {
+          "title": "Documentid",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "sha256",
+            "dhash",
+            "phash",
+            "metadata"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Hamming distance for perceptual hashes (0 = identical).",
+          "title": "Distance"
+        }
+      },
+      "required": [
+        "documentId",
+        "method"
+      ],
+      "title": "DuplicateMatch",
+      "type": "object"
+    },
+    "PerceptualHash": {
+      "additionalProperties": false,
+      "description": "64-bit perceptual hashes of the drawing content (margins cropped). `phashVariants` holds the\npHash of the other 7 orientations (rotated 90/180/270\u00b0, mirrored), so rotated scans and mirrored\nversions of the same design still match.",
+      "properties": {
+        "dhash": {
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Dhash",
+          "type": "string"
+        },
+        "phash": {
+          "pattern": "^[0-9a-f]{16}$",
+          "title": "Phash",
+          "type": "string"
+        },
+        "phashVariants": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Phashvariants",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dhash",
+        "phash"
+      ],
+      "title": "PerceptualHash",
+      "type": "object"
+    },
+    "QualityScores": {
+      "additionalProperties": false,
+      "properties": {
+        "geometry": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry"
+        },
+        "objects": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Objects"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "dimensions": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dimensions"
+        },
+        "consistency": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consistency"
+        },
+        "overall": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Overall"
+        },
+        "computedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Computedat"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "details": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Details",
+          "type": "array"
+        }
+      },
+      "title": "QualityScores",
+      "type": "object"
+    },
+    "Redaction": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "not_reviewed",
+          "enum": [
+            "not_reviewed",
+            "contains_personal_data",
+            "redacted",
+            "none_found",
+            "not_applicable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "redactedFile": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redactedfile"
+        },
+        "redactedSha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redactedsha256"
+        },
+        "boxes": {
+          "description": "[x0,y0,x1,y1] boxes blacked out on the copy.",
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": "Boxes",
+          "type": "array"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "By"
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At"
+        }
+      },
+      "title": "Redaction",
+      "type": "object"
+    },
+    "RelatedHouse": {
+      "additionalProperties": false,
+      "properties": {
+        "houseId": {
+          "title": "Houseid",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "same_design",
+            "other_version_of_same_house",
+            "near_duplicate_documents",
+            "exact_duplicate_documents"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "houseId",
+        "relation"
+      ],
+      "title": "RelatedHouse",
+      "type": "object"
+    },
+    "StatusEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "unannotated",
+            "annotating",
+            "self_reviewed",
+            "expert_reviewed",
+            "accepted",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "at": {
+          "title": "At",
+          "type": "string"
+        },
+        "by": {
+          "title": "By",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "status",
+        "at",
+        "by"
+      ],
+      "title": "StatusEvent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One unique house / building project. Everything that must stay together (all sheets of all\nfloors, elevations, sections, roof, site, fence plans) is listed in `documents`.",
+  "properties": {
+    "schema": {
+      "const": "ghx.house/1",
+      "default": "ghx.house/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "houseId": {
+      "pattern": "^(HP|SYN)-\\d{6}$",
+      "title": "Houseid",
+      "type": "string"
+    },
+    "sourceId": {
+      "pattern": "^SRC-\\d{4}$",
+      "title": "Sourceid",
+      "type": "string"
+    },
+    "sourceType": {
+      "enum": [
+        "licensed_private",
+        "user_provided",
+        "public",
+        "own_work",
+        "synthetic"
+      ],
+      "title": "Sourcetype",
+      "type": "string"
+    },
+    "sourceOwner": {
+      "description": "Rights holder (initials/role).",
+      "title": "Sourceowner",
+      "type": "string"
+    },
+    "sourceReference": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The provider's own reference, to spot the same plan sent twice.",
+      "title": "Sourcereference"
+    },
+    "permissionStatus": {
+      "enum": [
+        "not_requested",
+        "requested",
+        "granted_written",
+        "granted_verbal",
+        "refused",
+        "not_needed_own_work",
+        "not_needed_synthetic"
+      ],
+      "title": "Permissionstatus",
+      "type": "string"
+    },
+    "permissionEvidence": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Permissionevidence"
+    },
+    "permissionVerified": {
+      "title": "Permissionverified",
+      "type": "boolean"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "commercialUseAllowed": {
+      "title": "Commercialuseallowed",
+      "type": "boolean"
+    },
+    "trainingUseAllowed": {
+      "title": "Traininguseallowed",
+      "type": "boolean"
+    },
+    "redistributionAllowed": {
+      "default": false,
+      "title": "Redistributionallowed",
+      "type": "boolean"
+    },
+    "acquisitionDate": {
+      "title": "Acquisitiondate",
+      "type": "string"
+    },
+    "country": {
+      "description": "ISO 3166-1 alpha-2, e.g. GY.",
+      "pattern": "^([A-Z]{2}|unknown)$",
+      "title": "Country",
+      "type": "string"
+    },
+    "region": {
+      "default": "unknown",
+      "title": "Region",
+      "type": "string"
+    },
+    "buildingType": {
+      "default": "unknown",
+      "enum": [
+        "detached_house",
+        "semi_detached",
+        "townhouse",
+        "apartment",
+        "mixed_use",
+        "commercial",
+        "other",
+        "unknown"
+      ],
+      "title": "Buildingtype",
+      "type": "string"
+    },
+    "storeys": {
+      "anyOf": [
+        {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Storeys"
+    },
+    "features": {
+      "description": "Observable plan features (taxonomy planFeatures).",
+      "items": {
+        "type": "string"
+      },
+      "title": "Features",
+      "type": "array"
+    },
+    "drawingStyle": {
+      "description": "e.g. cad, hand_drawn, scanned, phone_photo, pdf_vector.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Drawingstyle",
+      "type": "array"
+    },
+    "documents": {
+      "items": {
+        "$ref": "#/$defs/Document"
+      },
+      "title": "Documents",
+      "type": "array"
+    },
+    "documentCount": {
+      "title": "Documentcount",
+      "type": "integer"
+    },
+    "documentTypes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Documenttypes",
+      "type": "array"
+    },
+    "checksum": {
+      "title": "Checksum",
+      "type": "string"
+    },
+    "intakeStatus": {
+      "default": "draft",
+      "enum": [
+        "draft",
+        "ready_for_annotation",
+        "blocked",
+        "excluded"
+      ],
+      "title": "Intakestatus",
+      "type": "string"
+    },
+    "intakeIssues": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Intakeissues",
+      "type": "array"
+    },
+    "annotation": {
+      "$ref": "#/$defs/AnnotationInfo"
+    },
+    "split": {
+      "default": "unassigned",
+      "enum": [
+        "train",
+        "validation",
+        "test",
+        "unassigned",
+        "excluded"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "relatedHouses": {
+      "items": {
+        "$ref": "#/$defs/RelatedHouse"
+      },
+      "title": "Relatedhouses",
+      "type": "array"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    },
+    "createdAt": {
+      "title": "Createdat",
+      "type": "string"
+    },
+    "updatedAt": {
+      "title": "Updatedat",
+      "type": "string"
+    }
+  },
+  "required": [
+    "houseId",
+    "sourceId",
+    "sourceType",
+    "sourceOwner",
+    "permissionStatus",
+    "permissionVerified",
+    "license",
+    "commercialUseAllowed",
+    "trainingUseAllowed",
+    "acquisitionDate",
+    "country",
+    "documents",
+    "documentCount",
+    "documentTypes",
+    "checksum",
+    "createdAt",
+    "updatedAt"
+  ],
+  "title": "HousePlan",
+  "type": "object"
+}

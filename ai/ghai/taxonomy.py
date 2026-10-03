@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 TAXONOMY_DIR = Path(__file__).resolve().parents[1] / "taxonomy"
-CURRENT_VERSION = "1.0.0"
+CURRENT_VERSION = "1.1.0"
 UNKNOWN = "unknown"
 
 
@@ -80,6 +80,17 @@ def _version_file(version: str) -> Path:
 
 
 @lru_cache(maxsize=4)
+def compatible(annotation_version: str, taxonomy_version: str = CURRENT_VERSION) -> bool:
+    """An annotation is valid under a taxonomy of the same major version and an equal or newer
+    minor version (minor versions only add optional attributes, values and features)."""
+    try:
+        a = [int(x) for x in annotation_version.split(".")[:2]]
+        t = [int(x) for x in taxonomy_version.split(".")[:2]]
+    except ValueError:
+        return False
+    return a[0] == t[0] and a[1] <= t[1]
+
+
 def load_taxonomy(version: str = CURRENT_VERSION) -> Taxonomy:
     raw = json.loads(_version_file(version).read_text(encoding="utf-8"))
     if raw["version"] != version:

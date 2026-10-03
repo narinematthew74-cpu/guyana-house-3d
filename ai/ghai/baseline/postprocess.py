@@ -76,11 +76,13 @@ def _components(mask: np.ndarray, prob: np.ndarray, min_area: int):
     import cv2
 
     n, lab, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    # Mean probability per component in one pass (not one full-image mask per component).
+    sums = np.bincount(lab.ravel(), weights=prob.ravel(), minlength=n)
     for i in range(1, n):
         x, y, w, h, area = stats[i]
         if area < min_area:
             continue
-        yield (int(x), int(y), int(x + w), int(y + h)), float(prob[lab == i].mean())
+        yield (int(x), int(y), int(x + w), int(y + h)), float(sums[i] / area)
 
 
 def _refine_door(ink: np.ndarray, band_mask: np.ndarray, walls, box):
@@ -102,11 +104,33 @@ def _refine_door(ink: np.ndarray, band_mask: np.ndarray, walls, box):
     return tuple(r)
 
 
+def _merge_overlapping(items, min_iou: float = 0.25):
+    """One symbol split into several components gives overlapping boxes: merge them."""
+    items = [(list(b), c) for b, c in items]
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                a, b = items[i][0], items[j][0]
+                inter = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+                small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])) or 1
+                if geo.iou_boxes(a, b) >= min_iou or inter / small >= 0.6:
+                    box = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+                    items[i] = (box, max(items[i][1], items[j][1]))
+                    del items[j]
+                    merged = True
+                    break
+            if merged:
+                break
+    return items
+
+
 def postprocess(
     probs: np.ndarray,
     *,
-    plan_id: str,
-    sheet_id: str,
+    house_id: str,
+    document_id: str,
     image_file: str,
     metres_per_pixel: float | None,
     model_meta: dict,
@@ -145,27 +169,47 @@ def postprocess(
         add("wall", "polygon", [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], conf)
 
     # Doors / windows: confident pixels, symbol-sized components that touch a wall band.
-    for label, c, min_long, min_short in (("door", 2, 0.5, 0.3), ("window", 3, 0.5, 0.05)):
+    # Door boxes cover the leaf and swing (≈ door width both ways); windows are thin along the wall.
+    for label, c, min_long, min_short in (("door", 2, 0.55, 0.5), ("window", 3, 0.5, 0.05)):
         m = cv2.morphologyEx((probs[..., c] > 0.5).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        found = []
         for (x0, y0, x1, y1), conf in _components(m, probs[..., c], px(0.2) ** 2):
             w, h = x1 - x0, y1 - y0
             if max(w, h) < px(min_long) or min(w, h) < px(min_short) or not near_wall[y0:y1, x0:x1].any():
                 continue
             if label == "door" and ink is not None:
                 x0, y0, x1, y1 = _refine_door(ink, band_mask, walls, (x0, y0, x1, y1))
-            add(label, "box", [[x0, y0], [x1, y1]], conf)
+                if max(x1 - x0, y1 - y0) < px(min_long) or min(x1 - x0, y1 - y0) < px(min_short):
+                    continue  # after refinement it is too small to be a door symbol (e.g. a window jamb)
+            found.append(([x0, y0, x1, y1], conf))
+        kept = _merge_overlapping(found)
+        if label == "window":
+            # A door candidate lying mostly on a window is part of the window symbol.
+            doors = [o for o in objects if o.label == "door"]
+            for o in doors:
+                (a0, b0), (a1, b1) = o.geometry.points
+                area = max(1, (a1 - a0) * (b1 - b0))
+                for box, _ in kept:
+                    inter = max(0, min(a1, box[2]) - max(a0, box[0])) * max(0, min(b1, box[3]) - max(b0, box[1]))
+                    if inter / area > 0.3:
+                        objects.remove(o)
+                        break
+        for box, conf in kept:
+            add(label, "box", [[box[0], box[1]], [box[2], box[3]]], conf)
 
     # Rooms: free space enclosed by walls (door leaves/arcs are ignored: door pixels count as wall).
     free = (1 - cv2.dilate(struct, np.ones((3, 3), np.uint8))).astype(np.uint8)
     nlab, lab, stats, _ = cv2.connectedComponentsWithStats(free, connectivity=4)
+    bg_sums = np.bincount(lab.ravel(), weights=probs[..., 0].ravel(), minlength=nlab)
     min_room = (1.5 / mpp) ** 2
     for i in range(1, nlab):
         x, y, w, h, area = stats[i]
         if area < min_room or x == 0 or y == 0 or x + w >= W or y + h >= H:
             continue
-        m = (lab == i).astype(np.uint8)
+        pad = 4
+        m = np.pad((lab[y : y + h, x : x + w] == i).astype(np.uint8), pad)
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE, offset=(x - pad, y - pad))
         if not cs:
             continue
         c = max(cs, key=cv2.contourArea)
@@ -177,12 +221,12 @@ def postprocess(
                 break
         if poly is None:
             continue
-        conf = float(probs[..., 0][lab == i].mean())
+        conf = float(bg_sums[i] / area)
         add("room", "polygon", [[int(a), int(b)] for a, b in poly], conf)
 
     return SheetAnnotation(
-        planId=plan_id,
-        sheetId=sheet_id,
+        houseId=house_id,
+        documentId=document_id,
         level=level,
         image=ImageRef(file=image_file, width=W, height=H),
         taxonomyVersion=load_taxonomy().version,

@@ -18,28 +18,33 @@ not allow training a model that ships in GuyanaHouse 3D.
 
 ## Rules enforced by the code
 
-`ghai/schemas.py` (`ManifestEntry`, `Provenance`, `ExternalDataset`) refuses a manifest
-that breaks these, and `tests/test_manifest.py` pins them:
+`ghai/schemas.py` (`Source`, `HousePlan`, `ExternalDataset`), the registry checks
+(`python -m ghai verify`) and intake refuse data that breaks these; `tests/test_registry.py`,
+`tests/test_intake.py` and `tests/test_splits.py` pin them.
 
-1. Every plan has **provenance**: source, rights holder (initials/role only), permission
-   status and where the evidence is kept, licence text, date acquired, original file name.
-2. `commercialUseAllowed = true` only with **written** permission (`granted_written`) or our
+1. Every house records its **rights explicitly**: source, rights holder (initials/role only),
+   permission status and where the evidence is kept, licence text, training / commercial /
+   redistribution use, acquisition date, original file names. Intake refuses a form that leaves
+   any of them out — **permission is never inferred**, not even from the source.
+2. A house's rights may not exceed its source's agreement (`SRC-…`): a house can't be
+   commercially usable if the provider's agreement isn't.
+3. `commercialUseAllowed = true` only with **written** permission (`granted_written`) or our
    **own work**. Verbal permission never counts as commercial.
-3. `trainingUseAllowed = true` only when permission was **granted** (not merely requested).
-4. A plan can only be in `train` / `validation` / `test` when training is allowed **and**
-   personal data has been reviewed (`redacted`, `none_found` or `not_applicable`).
-5. `license`, `commercialUseAllowed` and `permissionVerified` on the entry must agree with
-   the provenance record (no "headline says yes, detail says no").
-6. Synthetic plans are marked `synthetic` with `not_needed_synthetic` permission, and their
-   metrics are always reported as synthetic.
-7. Ingest never assigns a split and never edits the original; `validate-manifest
-   --check-files` detects a replaced or edited file by its SHA-256.
-8. External datasets are listed in `datasets/manifests/external-datasets.json` with the
-   licence as checked, the date and the source of that check. A dataset can only be used for
+4. `trainingUseAllowed = true` only when permission was **granted** (not merely requested).
+5. A house can only be in `train` / `validation` / `test` when training is allowed, personal
+   data has been reviewed on **every** document (`redacted`, `none_found`, `not_applicable`) and
+   intake passed.
+6. `permissionVerified` must match the permission status (written, own work or synthetic only).
+7. Synthetic houses have `SYN-` ids, live in a separate registry, and their metrics are always
+   reported as synthetic.
+8. Intake never assigns a split and never edits an original: files are copied byte-for-byte
+   (read-only), and `verify --check-files` detects a replaced or edited file by its SHA-256.
+9. External datasets are listed in `datasets/registry/external-datasets.json` with the licence
+   as checked, the date and the source of that check. A dataset can only be used for
    `production_training` if its licence allows commercial use, and only then can it be
    `inProductionDataset`.
-9. `train --commercial-only` trains only on commercially usable plans; the model's metadata
-   records which manifest, source types and filter it was trained with.
+10. `build-manifest --commercial-only` keeps only commercially usable houses; every model's
+    metadata records the manifest id and checksum it was trained on.
 
 ## Personal data
 
@@ -47,23 +52,25 @@ Title blocks and stamps often carry names, addresses, phone numbers, lot numbers
 signatures. They add nothing to learning walls and doors.
 
 - Do not transcribe them in annotations (the taxonomy forbids it).
-- Redact them on a copy with `python -m ghai redact` before a plan gets a split. The
-  original stays in `raw/` unchanged and never leaves the dataset folder.
-- Record owners by initials or role, never contact details, in the manifest.
+- Redact them on a copy with `python -m ghai redact` before a house gets a split (working
+  images are only made from the redacted copy). The original stays in `houses/<id>/source/`
+  unchanged and never leaves the dataset folder.
+- Record owners by initials or role, never contact details, in the registry.
 - Keep permission documents in a private folder outside the dataset and outside Git.
 
 ## Where data is kept
 
 - Drawings, annotations of private drawings, predictions and models: `ai/datasets/` (git-
   ignored) or `GHAI_DATA`. Nothing large or private is committed.
-- Committed: manifests (metadata + rights), the taxonomy, schemas, code, the synthetic
-  report, and the hand-made test fixture (not a real building).
+- Committed: the registry (metadata + rights + statuses + splits + manifests — no drawings),
+  the taxonomy, schemas, code, the synthetic reports, and the hand-made test fixture (not a
+  real building).
 
 ## External datasets
 
 | Dataset | Licence (as checked 2026-09-29) | Allowed here |
 |---|---|---|
-| CubiCasa5K (5,000 Finnish floor plans, 80+ categories) | Creative Commons **non-commercial** — CC BY-NC-SA 4.0 on the Zenodo record; described as CC BY-NC 4.0 in project notes. The stricter reading applies until clarified. | Research, method study and baseline comparison on a separate copy in `datasets/external/`. **Not** in our manifests, **not** used to train a model that ships. |
+| CubiCasa5K (5,000 Finnish floor plans, 80+ categories) | Creative Commons **non-commercial** — CC BY-NC-SA 4.0 on the Zenodo record; described as CC BY-NC 4.0 in project notes. The stricter reading applies until clarified. | Research, method study and baseline comparison on a separate copy in `datasets/external/`. **Not** registered as houses, **not** in our manifests, **not** used to train a model that ships. |
 
 Before using any other public dataset: record it in `external-datasets.json` with the
 licence text you read, where you read it and the date, and what it allows. "It's on GitHub"
@@ -74,6 +81,6 @@ or "it's used in papers" is not a licence.
 - [ ] Written permission on file; scope (training / commercial / redistribution) recorded
 - [ ] Rights holder is the right person (drawing author or someone they authorised)
 - [ ] Personal data redacted or confirmed absent on every sheet
-- [ ] `validate-manifest --check-files` passes
+- [ ] `python -m ghai verify --check-files` passes
 - [ ] Split assigned by `ghai split` (not by hand)
 - [ ] Annotation reviewed by a second person

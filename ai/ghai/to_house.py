@@ -120,7 +120,7 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
     # ── Doors and windows ───────────────────────────────────────────────
     openings: list[dict] = []
     per_wall: dict[str, list[dict]] = {}
-    rel_wall = {r.source: r.target for r in plan.relationships if r.type in ("door_in_wall", "window_in_wall")}
+    rel_wall = {r.source: r.target for r in plan.relationships if r.type == "located_on"}
     items = [("door", d) for d in plan.doors] + [("window", x) for x in plan.windows]
     for kind, it in items:
         if it.sheet != sheet.id or it.level != level or it.reviewStatus == "rejected":
@@ -208,8 +208,8 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
     sheet_name = (sheet.file or sheet.id).split("/")[-1]
     house = {
         "schemaVersion": 1,
-        "id": f"ai-{plan.source.get('planId', 'plan')}-{level}".lower().replace(" ", "-")[:60],
-        "name": name or f"{plan.source.get('planId', 'Plan')} ({level})",
+        "id": f"ai-{plan.source.get('houseId', 'plan')}-{level}".lower().replace(" ", "-")[:60],
+        "name": name or f"{plan.source.get('houseId', 'Plan')} ({level})",
         "units": "meters",
         "defaults": {"wallHeight": wall_height, "wallThickness": _r(statistics.median(ext))},
         "walls": house_walls,

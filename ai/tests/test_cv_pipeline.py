@@ -32,7 +32,7 @@ def trained():
     for seed in range(1, 7):
         img, ann, _ = synthetic_sheet(seed)
         samples.append((load_gray(img), ann))
-    return bm.train(samples, per_class=1500, data_description={"description": "test"})
+    return bm.train(samples, per_class=1500, augment_copies=0, data_description={"description": "test"})
 
 
 def test_synthetic_ground_truth_is_valid_and_converts():
@@ -89,7 +89,7 @@ def test_perfect_prediction_scores_perfectly():
 def test_baseline_predictions_are_reviewable_annotations(trained, tmp_path):
     img, ann, _ = synthetic_sheet(50)
     gray = load_gray(img)
-    probs, pred = predict_sheet(trained, gray, plan_id=ann.planId, sheet_id=ann.sheetId, image_file=ann.image.file, metres_per_pixel=ann.metresPerPixel)
+    probs, pred = predict_sheet(trained, gray, house_id=ann.houseId, document_id=ann.documentId, image_file=ann.image.file, metres_per_pixel=ann.metresPerPixel)
     assert probs.shape == (*gray.shape, len(CLASSES))
     assert pred.producedBy["kind"] == "model"
     assert all(o.confidence is not None and 0 <= o.confidence <= 1 and o.reviewStatus == "unreviewed" for o in pred.objects)

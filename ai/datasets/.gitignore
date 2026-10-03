@@ -1,9 +1,12 @@
-# Dataset contents never go into Git: drawings may be private, licensed or contain personal
-# data, and they are large. Only manifests (metadata + rights) and READMEs are committed.
+# Only the registry (metadata, rights, statuses, splits, manifests) is committed. Drawings,
+# annotations of private drawings, working images, reports and synthetic data never go into Git.
 *
 !.gitignore
 !README.md
-!*/
-!manifests/*.json
-!*/README.md
-manifests/synthetic-*.json
+!registry/
+!registry/**/
+!registry/*.json
+!registry/**/*.json
+!registry/**/README.md
+!external/
+!external/README.md

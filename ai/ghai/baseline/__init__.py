@@ -16,4 +16,4 @@ Needs ai/requirements-cv.txt (numpy, Pillow, opencv-python-headless, scikit-lear
 """
 
 CLASSES = ("background", "wall", "door", "window")
-FEATURE_VERSION = "hf-1"
+FEATURE_VERSION = "hf-2"  # hf-2: background flattening before features

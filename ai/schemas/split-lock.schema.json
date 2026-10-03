@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "description": "Assigned splits never change. The test set can never move into training.",
+  "properties": {
+    "schema": {
+      "const": "ghx.split-lock/1",
+      "default": "ghx.split-lock/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "ratios": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Ratios",
+      "type": "object"
+    },
+    "assignments": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "description": "houseId \u2192 {split, at, group}",
+      "title": "Assignments",
+      "type": "object"
+    }
+  },
+  "title": "SplitLock",
+  "type": "object"
+}

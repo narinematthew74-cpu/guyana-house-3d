@@ -1,8 +1,9 @@
 """GuyanaHouse annotations (one or more sheets of a plan) → NormalizedPlan.
 
-Deterministic: it only reorganises what was annotated (or predicted), derives simple
-relationships (which wall a door sits in, which room a label is in, which levels a stair
-connects) and estimates the scale from annotated dimensions when no scale is stated.
+Deterministic: it only reorganises what was annotated (or predicted / read by OCR), reads
+dimension values, links dimension texts to their lines, derives the relationship graph
+(ghai/graph.py: located_on, bounds, contains, connects, belongs_to, labels, stairs and levels)
+and estimates the scale from dimensions when no scale is stated — flagged as estimated.
 It never invents objects or attribute values.
 """
 
@@ -14,6 +15,8 @@ import statistics
 from typing import Any, Iterable
 
 from . import geometry as geo
+from . import graph
+from .dimensions import parse_length
 from .schemas import (
     Confidence,
     Geometry,
@@ -62,7 +65,7 @@ def wall_axis(polygon: list[list[float]]) -> tuple[list[list[float]], float] | N
 
 def normalize(
     annotations: Iterable[SheetAnnotation],
-    plan_id: str | None = None,
+    house_id: str | None = None,
     tax: Taxonomy | None = None,
     scale_basis: str | None = None,
     now: str | None = None,
@@ -71,7 +74,7 @@ def normalize(
     anns = list(annotations)
     if not anns:
         raise ValueError("no sheets to normalise")
-    plan_id = plan_id or anns[0].planId
+    house_id = house_id or anns[0].houseId
     warnings: list[str] = []
     sheets: list[PlanSheet] = []
     out: dict[str, list[Any]] = {k: [] for k in ("walls", "rooms", "doors", "windows", "stairs", "columns", "beams", "openings", "slabs", "railings", "floors", "ceilings", "dimensions", "text", "annotations")}
@@ -80,23 +83,23 @@ def normalize(
     kinds = {a.producedBy.get("kind") for a in anns}
 
     for ann in anns:
-        if ann.planId != plan_id:
-            raise ValueError(f"sheet {ann.sheetId} belongs to plan {ann.planId}, not {plan_id}")
+        if ann.houseId != house_id:
+            raise ValueError(f"sheet {ann.documentId} belongs to plan {ann.houseId}, not {house_id}")
         mpp = ann.metresPerPixel
         scale = Scale(metresPerPixel=mpp, status="known" if mpp else "unknown", basis=scale_basis if mpp else None)
         sheet_level = ann.level or "L0"
         for o in ann.objects:
             label = tax.label(o.label)
             if label is None:
-                warnings.append(f"{ann.sheetId}/{o.id}: label '{o.label}' is not in the taxonomy; skipped")
+                warnings.append(f"{ann.documentId}/{o.id}: label '{o.label}' is not in the taxonomy; skipped")
                 continue
             if o.reviewStatus == "rejected":
                 continue
             if o.confidence is not None:
                 confidences.append(o.confidence)
             common = dict(
-                id=f"{ann.sheetId}:{o.id}",
-                sheet=ann.sheetId,
+                id=f"{ann.documentId}:{o.id}",
+                sheet=ann.documentId,
                 level=o.level or sheet_level,
                 confidence=o.confidence,
                 reviewStatus=o.reviewStatus,
@@ -142,25 +145,27 @@ def normalize(
             elif o.label in SHAPE_GROUPS:
                 out[SHAPE_GROUPS[o.label]].append(PlanShape(**common, label=o.label, geometry=g))
             elif o.label == "dimension":
-                vmm = o.attributes.get("value_mm")
-                out["dimensions"].append(PlanDimension(**common, line=g.points, valueText=o.attributes.get("value_text") or None, valueM=(float(vmm) / 1000 if vmm not in (None, UNKNOWN) else None)))
+                out["dimensions"].append(_dimension(common, g.points, o.attributes, ann.defaultDimensionUnit))
             elif o.label in ("text", "room_label"):
                 content = o.attributes.get("content") if o.label == "text" else o.attributes.get("name")
-                out["text"].append(PlanText(**common, box=_box_of(g), content=content or None, role=o.label))
+                src = "ocr" if (ann.producedBy.get("kind") == "ocr") else "annotation"
+                out["text"].append(PlanText(**common, box=_box_of(g), content=content or None, role=o.label, source=src))
             elif o.label in ("north_arrow", "scale_indicator", "drawing_title", "architectural_symbol"):
                 out["annotations"].append(PlanAnnotation(**common, kind=o.label, geometry=g))
 
+        # Dimension lines without a value take the dimension text written next to them.
+        rels.extend(_link_dimension_texts([d for d in out["dimensions"] if d.sheet == ann.documentId], [t for t in out["text"] if t.sheet == ann.documentId], ann.defaultDimensionUnit))
         # Scale from annotated dimensions when the sheet has no stated scale.
         if mpp is None:
-            est = _scale_from_dimensions([d for d in out["dimensions"] if d.sheet == ann.sheetId])
+            est = _scale_from_dimensions([d for d in out["dimensions"] if d.sheet == ann.documentId])
             if est is not None:
                 scale = Scale(metresPerPixel=est[0], status="estimated", basis=f"median of {est[1]} annotated dimension(s)")
-                warnings.append(f"{ann.sheetId}: scale estimated from dimensions ({est[0]:.5f} m/px) — confirm before use")
-        sheets.append(PlanSheet(id=ann.sheetId, kind=ann.sheetKind, level=ann.level, file=ann.image.file, sha256=ann.image.sha256, widthPx=ann.image.width, heightPx=ann.image.height, scale=scale))
+                warnings.append(f"{ann.documentId}: scale estimated from dimensions ({est[0]:.5f} m/px) — confirm before use")
+        sheets.append(PlanSheet(id=ann.documentId, kind=ann.sheetKind, level=ann.level, file=ann.image.file, sha256=ann.image.sha256, widthPx=ann.image.width, heightPx=ann.image.height, scale=scale))
 
     # Levels, in building order, with sheet links and "above" relationships.
     level_ids = sorted({s.level for s in sheets if s.level} | {x.level for group in out.values() for x in group}, key=lambda l: (LEVEL_ORDER + ["site"]).index(l) if l in LEVEL_ORDER + ["site"] else 99)
-    levels = [PlanLevel(id=l, name=LEVEL_NAMES.get(l, l), index=i, sheetIds=[s.id for s in sheets if s.level == l]) for i, l in enumerate(level_ids)]
+    levels = [PlanLevel(id=l, name=LEVEL_NAMES.get(l, l), index=i, documentIds=[s.id for s in sheets if s.level == l]) for i, l in enumerate(level_ids)]
     for s in sheets:
         if s.level:
             rels.append(Relationship(type="sheet_shows_level", source=s.id, target=s.level, origin="annotated"))
@@ -168,30 +173,21 @@ def normalize(
     for lo, hi in zip(building, building[1:]):
         rels.append(Relationship(type="level_above", source=hi, target=lo))
 
-    rels.extend(_derive_openings_in_walls(out["walls"], out["doors"], "door_in_wall"))
-    rels.extend(_derive_openings_in_walls(out["walls"], out["windows"], "window_in_wall"))
-    rels.extend(_derive_openings_in_walls(out["walls"], out["openings"], "opening_in_wall"))
     rels.extend(_derive_labels_in_rooms(out["rooms"], out["text"]))
 
     # Room names from their label when the room itself has none.
     label_text = {t.id: t.content for t in out["text"]}
     for r in rels:
-        if r.type == "room_label_in_room":
+        if r.type == "labels":
             room = next(x for x in out["rooms"] if x.id == r.target)
             if not room.name and label_text.get(r.source):
                 room.name = label_text[r.source]
 
-    for group in ("doors", "windows"):
-        attached = {r.source for r in rels if r.type in ("door_in_wall", "window_in_wall")}
-        for o in out[group]:
-            if o.id not in attached:
-                warnings.append(f"{o.id}: {group[:-1]} is not in any annotated wall")
-
-    human = kinds == {"human"}
+    human = kinds <= {"human"}
     overall = None if human or not confidences else round(sum(confidences) / len(confidences), 4)
-    return NormalizedPlan(
-        id=f"{plan_id}:normalized",
-        source={"planId": plan_id, "producedBy": sorted(k for k in kinds if k), "taxonomyVersion": tax.version, "createdAt": now or _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")},
+    plan = NormalizedPlan(
+        id=f"{house_id}:normalized",
+        source={"houseId": house_id, "producedBy": sorted(k for k in kinds if k), "taxonomyVersion": tax.version, "createdAt": now or _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")},
         sheets=sheets,
         levels=levels,
         **out,
@@ -199,6 +195,15 @@ def normalize(
         confidence=Confidence(overall=overall, method="human annotation (not scored)" if human else "mean object confidence"),
         warnings=warnings,
     )
+    # The relationship graph (deterministic geometry engine).
+    derived = graph.derive(plan)
+    plan.relationships.extend(derived)
+    located = {r.source for r in plan.relationships if r.type == "located_on"}
+    for group in ("doors", "windows"):
+        for o in getattr(plan, group):
+            if o.id not in located:
+                plan.warnings.append(f"{o.id}: {group[:-1]} is not in any annotated wall")
+    return plan
 
 
 def _scale_from_dimensions(dims: list[PlanDimension]) -> tuple[float, int] | None:
@@ -214,26 +219,6 @@ def _scale_from_dimensions(dims: list[PlanDimension]) -> tuple[float, int] | Non
     return statistics.median(vals), len(vals)
 
 
-def _derive_openings_in_walls(walls: list[PlanWall], items: list, rel: str) -> list[Relationship]:
-    out = []
-    for it in items:
-        x0, y0, x1, y1 = it.box
-        c = ((x0 + x1) / 2, (y0 + y1) / 2)
-        best = None
-        for w in walls:
-            if w.level != it.level or w.sheet != it.sheet or not w.centerline:
-                continue
-            reach = (w.thicknessPx or 0) / 2 + max(x1 - x0, y1 - y0) / 2
-            for a, b in zip(w.centerline, w.centerline[1:]):
-                t, d, length = geo.project_on_segment(c, a, b)
-                if -reach * 0.25 <= t <= length + reach * 0.25 and d <= max(reach, 4):
-                    if best is None or d < best[0]:
-                        best = (d, w.id)
-        if best:
-            out.append(Relationship(type=rel, source=it.id, target=best[1]))
-    return out
-
-
 def _derive_labels_in_rooms(rooms: list[PlanRoom], texts: list[PlanText]) -> list[Relationship]:
     out = []
     for t in texts:
@@ -243,6 +228,61 @@ def _derive_labels_in_rooms(rooms: list[PlanRoom], texts: list[PlanText]) -> lis
         c = ((x0 + x1) / 2, (y0 + y1) / 2)
         for r in rooms:
             if r.sheet == t.sheet and geo.point_in_polygon(c, r.polygon):
-                out.append(Relationship(type="room_label_in_room", source=t.id, target=r.id))
+                out.append(Relationship(type="labels", source=t.id, target=r.id))
                 break
     return out
+
+
+def _dimension(common: dict, line, attrs: dict, sheet_unit: str | None) -> PlanDimension:
+    """Dimension value from its attributes. Order: explicit value+unit, value_mm (taxonomy 1.0),
+    then the written text (unit from the text, or from the sheet's stated unit)."""
+    text = attrs.get("value_text") or None
+    unit = attrs.get("unit")
+    value = attrs.get("value")
+    if isinstance(value, (int, float)) and unit not in (None, UNKNOWN):
+        from .dimensions import TO_M
+
+        return PlanDimension(**common, line=line, valueText=text, value=float(value), unit=unit, valueM=round(float(value) * TO_M[unit], 6), parse="parsed", textSource="annotation")
+    vmm = attrs.get("value_mm")
+    if isinstance(vmm, (int, float)):
+        return PlanDimension(**common, line=line, valueText=text, value=float(vmm), unit="mm", valueM=float(vmm) / 1000, parse="annotated_mm", textSource="annotation")
+    if text:
+        ln = parse_length(text, sheet_unit)
+        return PlanDimension(**common, line=line, valueText=text, value=ln.value, unit=ln.unit, valueM=ln.metres, parse=ln.parse, textSource="annotation")
+    return PlanDimension(**common, line=line)
+
+
+def _link_dimension_texts(dims: list[PlanDimension], texts: list[PlanText], sheet_unit: str | None) -> list[Relationship]:
+    """A dimension line with no value takes the length text written beside it (annotated or OCR).
+    Only texts that parse as a length count; each text is used once, nearest line first."""
+    rels = []
+    cands = []
+    for t in texts:
+        if t.role != "text" or not t.content:
+            continue
+        ln = parse_length(t.content, sheet_unit)
+        if ln.parse not in ("parsed", "unit_from_sheet", "no_unit"):
+            continue
+        x0, y0, x1, y1 = t.box
+        c = ((x0 + x1) / 2, (y0 + y1) / 2)
+        for d in dims:
+            if d.valueText or len(d.line) < 2:
+                continue
+            a, b = d.line[0], d.line[-1]
+            tpos, dist, length = geo.project_on_segment(c, a, b)
+            if length <= 0 or not (0 <= tpos <= length):
+                continue
+            if dist <= max(25.0, 0.15 * length):
+                cands.append((dist, t, d, ln))
+    used_t, used_d = set(), set()
+    for dist, t, d, ln in sorted(cands, key=lambda x: x[0]):
+        if t.id in used_t or d.id in used_d:
+            continue
+        used_t.add(t.id)
+        used_d.add(d.id)
+        d.valueText, d.value, d.unit, d.valueM, d.parse = t.content, ln.value, ln.unit, ln.metres, ln.parse
+        d.textSource = "ocr" if t.source == "ocr" else "annotation"
+        if t.confidence is not None:
+            d.confidence = t.confidence if d.confidence is None else min(d.confidence, t.confidence)
+        rels.append(Relationship(type="dimension_measures", source=t.id, target=d.id, confidence=t.confidence))
+    return rels

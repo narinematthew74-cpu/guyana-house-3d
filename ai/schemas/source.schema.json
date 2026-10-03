@@ -1,0 +1,142 @@
+{
+  "additionalProperties": false,
+  "description": "A provider of plans (an owner, a drafting office, our own team). Rights usually come from an\nagreement with a source; each house still records its own rights, which may not exceed these.",
+  "properties": {
+    "schema": {
+      "const": "ghx.source/1",
+      "default": "ghx.source/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "sourceId": {
+      "pattern": "^SRC-\\d{4}$",
+      "title": "Sourceid",
+      "type": "string"
+    },
+    "sourceType": {
+      "enum": [
+        "licensed_private",
+        "user_provided",
+        "public",
+        "own_work",
+        "synthetic"
+      ],
+      "title": "Sourcetype",
+      "type": "string"
+    },
+    "name": {
+      "description": "Short description, initials/role only (no personal contact details).",
+      "title": "Name",
+      "type": "string"
+    },
+    "owner": {
+      "description": "Rights holder: initials, role or organisation.",
+      "title": "Owner",
+      "type": "string"
+    },
+    "permissionStatus": {
+      "enum": [
+        "not_requested",
+        "requested",
+        "granted_written",
+        "granted_verbal",
+        "refused",
+        "not_needed_own_work",
+        "not_needed_synthetic"
+      ],
+      "title": "Permissionstatus",
+      "type": "string"
+    },
+    "permissionEvidence": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Where the signed agreement is kept (private folder), never its text.",
+      "title": "Permissionevidence"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "commercialUseAllowed": {
+      "title": "Commercialuseallowed",
+      "type": "boolean"
+    },
+    "trainingUseAllowed": {
+      "title": "Traininguseallowed",
+      "type": "boolean"
+    },
+    "redistributionAllowed": {
+      "default": false,
+      "title": "Redistributionallowed",
+      "type": "boolean"
+    },
+    "agreementDate": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Agreementdate"
+    },
+    "scope": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Which plans the agreement covers.",
+      "title": "Scope"
+    },
+    "expires": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expires"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "sourceId",
+    "sourceType",
+    "name",
+    "owner",
+    "permissionStatus",
+    "license",
+    "commercialUseAllowed",
+    "trainingUseAllowed"
+  ],
+  "title": "Source",
+  "type": "object"
+}

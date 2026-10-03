@@ -662,6 +662,29 @@
         ]
       },
       {
+        "name": "value",
+        "mutable": false,
+        "input_type": "text",
+        "default_value": "",
+        "values": [
+          ""
+        ]
+      },
+      {
+        "name": "unit",
+        "mutable": false,
+        "input_type": "select",
+        "default_value": "unknown",
+        "values": [
+          "mm",
+          "cm",
+          "m",
+          "in",
+          "ft",
+          "unknown"
+        ]
+      },
+      {
         "name": "level",
         "mutable": false,
         "input_type": "select",

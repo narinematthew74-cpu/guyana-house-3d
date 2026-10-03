@@ -1,0 +1,566 @@
+{
+ "data": "synthetic data \u2014 TM-20260930-f5b08336 / validation",
+ "sheets": 8,
+ "model": {
+  "model": "ghai-baseline-pixel-hgb",
+  "featureVersion": "hf-2",
+  "classes": [
+   "background",
+   "wall",
+   "door",
+   "window"
+  ],
+  "trainedAt": "2026-09-30T15:33:01Z",
+  "trainSeconds": 19.0,
+  "trainPixels": 1124544,
+  "trainSheets": [
+   "SYN-000001-D01",
+   "SYN-000002-D01",
+   "SYN-000003-D01",
+   "SYN-000004-D01",
+   "SYN-000007-D01",
+   "SYN-000008-D01",
+   "SYN-000009-D01",
+   "SYN-000010-D01",
+   "SYN-000012-D01",
+   "SYN-000013-D01",
+   "SYN-000015-D01",
+   "SYN-000016-D01",
+   "SYN-000017-D01",
+   "SYN-000019-D01",
+   "SYN-000020-D01",
+   "SYN-000021-D01",
+   "SYN-000022-D01",
+   "SYN-000023-D01",
+   "SYN-000024-D01",
+   "SYN-000025-D01",
+   "SYN-000027-D01",
+   "SYN-000028-D01",
+   "SYN-000029-D01",
+   "SYN-000030-D01",
+   "SYN-000032-D01",
+   "SYN-000033-D01",
+   "SYN-000034-D01",
+   "SYN-000036-D01",
+   "SYN-000037-D01",
+   "SYN-000038-D01",
+   "SYN-000040-D01",
+   "SYN-000041-D01",
+   "SYN-000042-D01",
+   "SYN-000043-D01",
+   "SYN-000044-D01",
+   "SYN-000045-D01",
+   "SYN-000046-D01",
+   "SYN-000047-D01",
+   "SYN-000048-D01",
+   "SYN-000049-D01",
+   "SYN-000052-D01",
+   "SYN-000053-D01",
+   "SYN-000055-D01",
+   "SYN-000056-D01",
+   "SYN-000059-D01",
+   "SYN-000062-D01",
+   "SYN-000063-D01",
+   "SYN-000064-D01"
+  ],
+  "canonicalMetresPerPixel": 0.025,
+  "referenceStrokePx": 9.545,
+  "augmentCopies": 1,
+  "data": {
+   "manifestId": "TM-20260930-f5b08336",
+   "manifestChecksum": "f5b08336609bf7b54273b4b144c6ca3a3fe56a2b1b9c3c73561ffaa6bf18b7eb",
+   "registry": "synthetic",
+   "filters": {
+    "annotationStatus": "accepted",
+    "commercialOnly": false,
+    "minQuality": null
+   },
+   "houses": 48,
+   "description": "TM-20260930-f5b08336 (synthetic data, 48 houses)"
+  }
+ },
+ "pixel": {
+  "wall": {
+   "precision": 0.9456,
+   "recall": 0.9894,
+   "iou": 0.9361
+  },
+  "door": {
+   "precision": 0.2502,
+   "recall": 0.9453,
+   "iou": 0.2466
+  },
+  "window": {
+   "precision": 0.839,
+   "recall": 0.9927,
+   "iou": 0.8338
+  }
+ },
+ "objects": {
+  "wall": {
+   "predicted": 78,
+   "groundTruth": 82,
+   "matched": 75,
+   "precision": 0.9615,
+   "recall": 0.9146,
+   "f1": 0.9375,
+   "meanMatchedIoU": 0.8256
+  },
+  "door": {
+   "predicted": 44,
+   "groundTruth": 53,
+   "matched": 30,
+   "precision": 0.6818,
+   "recall": 0.566,
+   "f1": 0.6185,
+   "meanMatchedIoU": 0.8581
+  },
+  "window": {
+   "predicted": 50,
+   "groundTruth": 51,
+   "matched": 50,
+   "precision": 1.0,
+   "recall": 0.9804,
+   "f1": 0.9901,
+   "meanMatchedIoU": 0.742
+  },
+  "room": {
+   "predicted": 57,
+   "groundTruth": 58,
+   "matched": 52,
+   "precision": 0.9123,
+   "recall": 0.8966,
+   "f1": 0.9044,
+   "meanMatchedIoU": 0.8063
+  }
+ },
+ "objectMatchIoU": 0.5,
+ "geometry": {
+  "sheetsConverted": 8,
+  "sheetsCleanHouseModel": 8,
+  "wallRecallWithin_0_3m": 0.8415,
+  "wallPrecisionWithin_0_3m": 0.8846,
+  "meanWallEndpointError_m": 0.046,
+  "roomCountExact": 7,
+  "doorCountExact": 1,
+  "windowCountExact": 7
+ },
+ "perSheet": [
+  {
+   "sheet": "SYN-000006-D01",
+   "objects": {
+    "wall": {
+     "predicted": 13,
+     "groundTruth": 13,
+     "matched": 12
+    },
+    "door": {
+     "predicted": 9,
+     "groundTruth": 10,
+     "matched": 9
+    },
+    "window": {
+     "predicted": 8,
+     "groundTruth": 8,
+     "matched": 8
+    },
+    "room": {
+     "predicted": 10,
+     "groundTruth": 10,
+     "matched": 10
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 13,
+     "groundTruth": 13,
+     "matchedWithin_m": 0.3,
+     "matched": 10,
+     "recall": 0.7692,
+     "precision": 0.7692,
+     "meanEndpointError_m": 0.055,
+     "lengthRatio": 0.9795
+    },
+    "doors": {
+     "predicted": 9,
+     "groundTruth": 10
+    },
+    "windows": {
+     "predicted": 8,
+     "groundTruth": 8
+    },
+    "rooms": {
+     "predicted": 10,
+     "groundTruth": 10,
+     "areaRatio": 0.8196
+    },
+    "predictionConvertsCleanly": true
+   }
+  },
+  {
+   "sheet": "SYN-000011-D01",
+   "objects": {
+    "wall": {
+     "predicted": 8,
+     "groundTruth": 8,
+     "matched": 8
+    },
+    "door": {
+     "predicted": 4,
+     "groundTruth": 5,
+     "matched": 3
+    },
+    "window": {
+     "predicted": 5,
+     "groundTruth": 5,
+     "matched": 5
+    },
+    "room": {
+     "predicted": 5,
+     "groundTruth": 5,
+     "matched": 4
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 8,
+     "groundTruth": 8,
+     "matchedWithin_m": 0.3,
+     "matched": 8,
+     "recall": 1.0,
+     "precision": 1.0,
+     "meanEndpointError_m": 0.031,
+     "lengthRatio": 1.0052
+    },
+    "doors": {
+     "predicted": 3,
+     "groundTruth": 5
+    },
+    "windows": {
+     "predicted": 5,
+     "groundTruth": 5
+    },
+    "rooms": {
+     "predicted": 5,
+     "groundTruth": 5,
+     "areaRatio": 0.8307
+    },
+    "predictionConvertsCleanly": true
+   }
+  },
+  {
+   "sheet": "SYN-000018-D01",
+   "objects": {
+    "wall": {
+     "predicted": 9,
+     "groundTruth": 10,
+     "matched": 9
+    },
+    "door": {
+     "predicted": 3,
+     "groundTruth": 5,
+     "matched": 1
+    },
+    "window": {
+     "predicted": 9,
+     "groundTruth": 9,
+     "matched": 9
+    },
+    "room": {
+     "predicted": 6,
+     "groundTruth": 6,
+     "matched": 6
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 9,
+     "groundTruth": 10,
+     "matchedWithin_m": 0.3,
+     "matched": 9,
+     "recall": 0.9,
+     "precision": 1.0,
+     "meanEndpointError_m": 0.049,
+     "lengthRatio": 0.9596
+    },
+    "doors": {
+     "predicted": 2,
+     "groundTruth": 5
+    },
+    "windows": {
+     "predicted": 9,
+     "groundTruth": 9
+    },
+    "rooms": {
+     "predicted": 6,
+     "groundTruth": 6,
+     "areaRatio": 0.8153
+    },
+    "predictionConvertsCleanly": true
+   }
+  },
+  {
+   "sheet": "SYN-000035-D01",
+   "objects": {
+    "wall": {
+     "predicted": 11,
+     "groundTruth": 12,
+     "matched": 11
+    },
+    "door": {
+     "predicted": 8,
+     "groundTruth": 9,
+     "matched": 5
+    },
+    "window": {
+     "predicted": 5,
+     "groundTruth": 5,
+     "matched": 5
+    },
+    "room": {
+     "predicted": 10,
+     "groundTruth": 10,
+     "matched": 9
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 11,
+     "groundTruth": 12,
+     "matchedWithin_m": 0.3,
+     "matched": 11,
+     "recall": 0.9167,
+     "precision": 1.0,
+     "meanEndpointError_m": 0.034,
+     "lengthRatio": 0.9782
+    },
+    "doors": {
+     "predicted": 7,
+     "groundTruth": 9
+    },
+    "windows": {
+     "predicted": 5,
+     "groundTruth": 5
+    },
+    "rooms": {
+     "predicted": 10,
+     "groundTruth": 10,
+     "areaRatio": 0.7742
+    },
+    "predictionConvertsCleanly": true
+   }
+  },
+  {
+   "sheet": "SYN-000039-D01",
+   "objects": {
+    "wall": {
+     "predicted": 9,
+     "groundTruth": 9,
+     "matched": 9
+    },
+    "door": {
+     "predicted": 3,
+     "groundTruth": 4,
+     "matched": 1
+    },
+    "window": {
+     "predicted": 8,
+     "groundTruth": 8,
+     "matched": 8
+    },
+    "room": {
+     "predicted": 6,
+     "groundTruth": 6,
+     "matched": 5
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 9,
+     "groundTruth": 9,
+     "matchedWithin_m": 0.3,
+     "matched": 8,
+     "recall": 0.8889,
+     "precision": 0.8889,
+     "meanEndpointError_m": 0.033,
+     "lengthRatio": 1.0197
+    },
+    "doors": {
+     "predicted": 2,
+     "groundTruth": 4
+    },
+    "windows": {
+     "predicted": 8,
+     "groundTruth": 8
+    },
+    "rooms": {
+     "predicted": 6,
+     "groundTruth": 6,
+     "areaRatio": 0.8516
+    },
+    "predictionConvertsCleanly": true
+   }
+  },
+  {
+   "sheet": "SYN-000051-D01",
+   "objects": {
+    "wall": {
+     "predicted": 12,
+     "groundTruth": 14,
+     "matched": 12
+    },
+    "door": {
+     "predicted": 9,
+     "groundTruth": 10,
+     "matched": 7
+    },
+    "window": {
+     "predicted": 4,
+     "groundTruth": 5,
+     "matched": 4
+    },
+    "room": {
+     "predicted": 9,
+     "groundTruth": 10,
+     "matched": 8
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 12,
+     "groundTruth": 14,
+     "matchedWithin_m": 0.3,
+     "matched": 11,
+     "recall": 0.7857,
+     "precision": 0.9167,
+     "meanEndpointError_m": 0.019,
+     "lengthRatio": 0.9577
+    },
+    "doors": {
+     "predicted": 9,
+     "groundTruth": 10
+    },
+    "windows": {
+     "predicted": 4,
+     "groundTruth": 5
+    },
+    "rooms": {
+     "predicted": 9,
+     "groundTruth": 10,
+     "areaRatio": 0.6994
+    },
+    "predictionConvertsCleanly": true
+   }
+  },
+  {
+   "sheet": "SYN-000058-D01",
+   "objects": {
+    "wall": {
+     "predicted": 8,
+     "groundTruth": 9,
+     "matched": 7
+    },
+    "door": {
+     "predicted": 4,
+     "groundTruth": 6,
+     "matched": 1
+    },
+    "window": {
+     "predicted": 5,
+     "groundTruth": 5,
+     "matched": 5
+    },
+    "room": {
+     "predicted": 6,
+     "groundTruth": 6,
+     "matched": 5
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 8,
+     "groundTruth": 9,
+     "matchedWithin_m": 0.3,
+     "matched": 7,
+     "recall": 0.7778,
+     "precision": 0.875,
+     "meanEndpointError_m": 0.082,
+     "lengthRatio": 0.944
+    },
+    "doors": {
+     "predicted": 1,
+     "groundTruth": 6
+    },
+    "windows": {
+     "predicted": 5,
+     "groundTruth": 5
+    },
+    "rooms": {
+     "predicted": 6,
+     "groundTruth": 6,
+     "areaRatio": 0.8095
+    },
+    "predictionConvertsCleanly": true
+   }
+  },
+  {
+   "sheet": "SYN-000061-D01",
+   "objects": {
+    "wall": {
+     "predicted": 8,
+     "groundTruth": 7,
+     "matched": 7
+    },
+    "door": {
+     "predicted": 4,
+     "groundTruth": 4,
+     "matched": 3
+    },
+    "window": {
+     "predicted": 6,
+     "groundTruth": 6,
+     "matched": 6
+    },
+    "room": {
+     "predicted": 5,
+     "groundTruth": 5,
+     "matched": 5
+    }
+   },
+   "geometry": {
+    "available": true,
+    "walls": {
+     "predicted": 8,
+     "groundTruth": 7,
+     "matchedWithin_m": 0.3,
+     "matched": 5,
+     "recall": 0.7143,
+     "precision": 0.625,
+     "meanEndpointError_m": 0.062,
+     "lengthRatio": 1.0242
+    },
+    "doors": {
+     "predicted": 4,
+     "groundTruth": 4
+    },
+    "windows": {
+     "predicted": 6,
+     "groundTruth": 6
+    },
+    "rooms": {
+     "predicted": 5,
+     "groundTruth": 5,
+     "areaRatio": 0.8789
+    },
+    "predictionConvertsCleanly": true
+   }
+  }
+ ]
+}

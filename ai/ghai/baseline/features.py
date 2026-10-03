@@ -21,6 +21,9 @@ def pixel_features(gray: np.ndarray) -> np.ndarray:
     resolution (pixels per metre) as the training data."""
     import cv2
 
+    from ..resolution import flatten_background
+
+    gray = flatten_background(gray)
     ink = (255 - gray.astype(np.float32)) / 255.0
     binary = (ink > 0.5).astype(np.uint8)
     feats = [ink]

@@ -149,6 +149,7 @@
     },
     "PlanDimension": {
       "additionalProperties": false,
+      "description": "A measured length. value/unit are what the drawing says; valueM only when the unit is known\n(written on the dimension, or stated for the whole sheet) \u2014 never assumed.",
       "properties": {
         "id": {
           "title": "Id",
@@ -231,6 +232,37 @@
           "default": null,
           "title": "Valuetext"
         },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "enum": [
+                "mm",
+                "cm",
+                "m",
+                "in",
+                "ft"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
         "valueM": {
           "anyOf": [
             {
@@ -242,6 +274,29 @@
           ],
           "default": null,
           "title": "Valuem"
+        },
+        "parse": {
+          "default": "missing",
+          "enum": [
+            "parsed",
+            "unit_from_sheet",
+            "no_unit",
+            "unparsed",
+            "missing",
+            "annotated_mm"
+          ],
+          "title": "Parse",
+          "type": "string"
+        },
+        "textSource": {
+          "default": "none",
+          "enum": [
+            "annotation",
+            "ocr",
+            "none"
+          ],
+          "title": "Textsource",
+          "type": "string"
         }
       },
       "required": [
@@ -396,11 +451,11 @@
           "default": null,
           "title": "Heightm"
         },
-        "sheetIds": {
+        "documentIds": {
           "items": {
             "type": "string"
           },
-          "title": "Sheetids",
+          "title": "Documentids",
           "type": "array"
         }
       },
@@ -608,6 +663,8 @@
             "site_plan",
             "fence_plan",
             "drainage_plan",
+            "detail",
+            "schedule",
             "other"
           ],
           "title": "Kind",
@@ -873,6 +930,15 @@
           ],
           "title": "Role",
           "type": "string"
+        },
+        "source": {
+          "default": "annotation",
+          "enum": [
+            "annotation",
+            "ocr"
+          ],
+          "title": "Source",
+          "type": "string"
         }
       },
       "required": [
@@ -1115,10 +1181,12 @@
       "properties": {
         "type": {
           "enum": [
-            "door_in_wall",
-            "window_in_wall",
-            "opening_in_wall",
-            "room_label_in_room",
+            "located_on",
+            "bounds",
+            "contains",
+            "connects",
+            "belongs_to",
+            "labels",
             "dimension_measures",
             "stair_connects_levels",
             "level_above",
@@ -1136,6 +1204,19 @@
         "target": {
           "title": "Target",
           "type": "string"
+        },
+        "via": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For 'connects': the door/opening between the two rooms.",
+          "title": "Via"
         },
         "confidence": {
           "anyOf": [
@@ -1228,7 +1309,7 @@
     },
     "source": {
       "additionalProperties": true,
-      "description": "{planId, producedBy:{kind,name,version}, taxonomyVersion, createdAt}",
+      "description": "{houseId, producedBy:{kind,name,version}, taxonomyVersion, createdAt}",
       "title": "Source",
       "type": "object"
     },

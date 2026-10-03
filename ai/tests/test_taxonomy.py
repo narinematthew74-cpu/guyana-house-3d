@@ -10,7 +10,7 @@ RAW = json.loads((AI / "taxonomy" / "labels.v1.json").read_text(encoding="utf-8"
 def test_taxonomy_file_is_well_formed():
     assert taxonomy_problems(RAW) == []
     tax = load_taxonomy()
-    assert tax.version == RAW["version"] == "1.0.0"
+    assert tax.version == RAW["version"] == "1.1.0"
     for required in ("wall", "opening", "column", "beam", "slab", "room", "floor", "ceiling", "door", "window", "stair", "railing",
                      "dimension", "text", "room_label", "north_arrow", "scale_indicator", "drawing_title", "architectural_symbol"):
         assert tax.label(required) is not None, required
@@ -47,7 +47,17 @@ def test_attribute_checks():
 
 def test_plan_features_cover_local_characteristics():
     feats = set(load_taxonomy().plan_features)
-    assert {"veranda_gallery", "exterior_stair", "raised_foundation", "zinc_roof", "front_drain", "bottom_house_open"} <= feats
+    assert {"veranda_gallery", "raised_foundation", "exterior_stair", "bottom_house_open", "front_drain", "drain_bridge", "fence", "gate",
+            "carport", "garage", "tropical_yard", "zinc_roof", "concrete_construction", "timber_construction"} <= feats
+
+
+def test_minor_versions_are_backwards_compatible():
+    from ghai.taxonomy import compatible
+
+    assert compatible("1.0.0", "1.1.0") and compatible("1.1.0", "1.1.0")
+    assert not compatible("1.2.0", "1.1.0") and not compatible("2.0.0", "1.1.0") and not compatible("x", "1.1.0")
+    dim = load_taxonomy().label("dimension")
+    assert dim.attribute("value").type == "number" and "ft" in dim.attribute("unit").values and dim.attribute("value_mm") is not None
 
 
 def test_cvat_config_matches_taxonomy():

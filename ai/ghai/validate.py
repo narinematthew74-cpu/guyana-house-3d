@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from . import geometry as geo
 from .schemas import SheetAnnotation
-from .taxonomy import UNKNOWN, Taxonomy, load_taxonomy
+from .taxonomy import UNKNOWN, Taxonomy, compatible, load_taxonomy
 
 LEVEL_IDS = {"L0", "L1", "L2", "L3", "roof", "site"}
 MIN_AREA_PX = 4.0
@@ -52,8 +52,8 @@ def validate_annotation(ann: SheetAnnotation | dict, tax: Taxonomy | None = None
     else:
         rep = Report()
     tax = tax or load_taxonomy()
-    if ann.taxonomyVersion != tax.version:
-        rep.errors.append(f"taxonomyVersion {ann.taxonomyVersion} does not match taxonomy {tax.version} (migrate the annotation first)")
+    if not compatible(ann.taxonomyVersion, tax.version):
+        rep.errors.append(f"taxonomyVersion {ann.taxonomyVersion} is not compatible with taxonomy {tax.version} (migrate the annotation first)")
     if ann.level is not None and ann.level not in LEVEL_IDS:
         rep.errors.append(f"sheet level '{ann.level}' is not one of {', '.join(sorted(LEVEL_IDS))}")
     W, H = ann.image.width, ann.image.height
@@ -83,13 +83,13 @@ def validate_annotation(ann: SheetAnnotation | dict, tax: Taxonomy | None = None
             rep.needs_review.append(f"{where}: unknown {', '.join(missing)}")
         if o.level is not None and o.level not in LEVEL_IDS:
             rep.errors.append(f"{where}: level '{o.level}' is not valid")
-        if ann.producedBy.get("kind") == "model" and o.confidence is None:
-            rep.errors.append(f"{where}: model predictions need a confidence")
+        if ann.producedBy.get("kind") in ("model", "ocr") and o.confidence is None:
+            rep.errors.append(f"{where}: {ann.producedBy.get('kind')} output needs a confidence")
         if ann.producedBy.get("kind") == "human" and o.confidence is not None:
             rep.warnings.append(f"{where}: human annotations normally have no confidence")
     for r in ann.relationships:
         for end in (r.source, r.target):
-            if end not in ids and not r.type == "stair_connects_levels":
+            if end not in ids and r.type != "stair_connects_levels":
                 rep.errors.append(f"relationship {r.type}: unknown object '{end}'")
     return rep
 

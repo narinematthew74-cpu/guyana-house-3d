@@ -1,0 +1,14 @@
+{
+  "$comment": "A provider of plans (python -m ghai source-add --form this.json). No contact details; keep the signed agreement in a private folder.",
+  "sourceType": "licensed_private",
+  "name": "Drafting office A (initials)",
+  "owner": "Drafting office A",
+  "permissionStatus": "granted_written",
+  "permissionEvidence": "Data agreement signed 2026-10-01, private folder",
+  "license": "Data agreement v1: training and commercial use, no redistribution",
+  "trainingUseAllowed": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": false,
+  "agreementDate": "2026-10-01",
+  "scope": "Residential plans drawn by the office 2015-2026"
+}

@@ -254,7 +254,7 @@ parameters are swapped.
 Infrastructure for teaching the app to read real (scanned, photographed, hand-drawn) plans — not a finished AI.
 
 - `ai/` Python package `ghai`: versioned label taxonomy (walls, openings, rooms, doors, windows, stairs, dimensions,
-  text…, with `unknown` everywhere), dataset manifest with provenance and licence rules enforced in code, CVAT
+  text…, with `unknown` everywhere), a house-level dataset registry with rights rules enforced in code, CVAT
   (self-hosted, MIT) import/export, annotation validator, preprocessing that never edits originals, and a
   deterministic NormalizedPlan → HouseModel bridge whose output the app opens like any project.
 - Multi-storey plans are represented (levels, stairs connecting levels) even though the HouseModel is single-storey.
@@ -265,6 +265,26 @@ Infrastructure for teaching the app to read real (scanned, photographed, hand-dr
   Labels: [`docs/AI_LABEL_TAXONOMY.md`](docs/AI_LABEL_TAXONOMY.md). Formats:
   [`docs/AI_NORMALIZED_PLAN.md`](docs/AI_NORMALIZED_PLAN.md). Plan: [`docs/AI_ROADMAP.md`](docs/AI_ROADMAP.md).
 - The SVG importer's intermediate type was renamed `NormalizedPlan` → `PlanDrawing` so the name now means one thing.
+
+### Phase 2.1: ready for 1,000+ real plans
+
+- **Requirement:** production training needs ≥ 1,000 unique, permissioned, accepted houses (target 1,200–1,500),
+  split ≈ 900 / 150 / 150 at house level. [`docs/AI_DATASET.md`](docs/AI_DATASET.md)
+- **Registry:** stable ids (`SRC-0001`, `HP-000001`, `HP-000001-D01`), one record per house with all its documents,
+  rights, duplicates, quality, annotation state and split; `python -m ghai intake` registers a house (interactive or
+  from a form) and checks format, integrity, rights, duplicates, redaction and quality without touching originals.
+- **No leakage:** house-level splits, related houses kept together, assignments locked forever, the test set only in
+  logged final evaluations. **Duplicates:** sha256 + perceptual hashes (resized, recompressed, screenshot, rotated,
+  mirrored copies) + metadata.
+- **Quality:** automatic image/house checks, annotation states (unannotated → annotating → self_reviewed →
+  expert_reviewed → accepted / rejected), quality scores and an acceptance gate; only accepted houses enter the frozen
+  training manifests. `python -m ghai dataset-report` tracks progress.
+- **Beyond pixels:** dimension/scale parsing (feet-inches, mm, 1:100), an OCR foundation (optional tesseract), and a
+  relationship graph (wall bounds room, room contains window, door connects rooms, stair connects levels).
+  [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md)
+- **Resolution robustness:** input normalised to a canonical scale, degraded training copies, and a robustness suite
+  (512–2048 px, DPI, JPEG, blur, noise, line weight, fading, skew, shadow, screenshot, phone photo).
+- Real houses registered: **0**. Synthetic houses are kept in a separate registry and never counted.
 
 ## Map & land selection
 
@@ -471,7 +491,7 @@ contract/                       Shared contract fixtures + generated JSON Schema
 ai/                             Floor-plan dataset & annotation pipeline, baseline model (ai/README.md)
     ├── ghai/                   Python package: schemas, taxonomy, CVAT, validation, NormalizedPlan → HouseModel, baseline
     ├── taxonomy/labels.v1.json Versioned label taxonomy
-    ├── datasets/               Dataset root (only manifests are committed)
+    ├── datasets/               Dataset root (only the registry is committed)
     └── tests/                  pytest (run by Run Checks.cmd)
 docs/                           Architecture, contract, coordinates, floor-plan import, map data, persistence, GIS sources, AI
 ```

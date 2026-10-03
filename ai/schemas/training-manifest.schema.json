@@ -1,0 +1,203 @@
+{
+  "$defs": {
+    "ManifestDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "documentId": {
+          "title": "Documentid",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "floor_plan",
+            "elevation",
+            "section",
+            "roof_plan",
+            "site_plan",
+            "fence_plan",
+            "drainage_plan",
+            "detail",
+            "schedule",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "image": {
+          "title": "Image",
+          "type": "string"
+        },
+        "imageSha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Imagesha256"
+        },
+        "annotation": {
+          "title": "Annotation",
+          "type": "string"
+        },
+        "annotationSha256": {
+          "title": "Annotationsha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "documentId",
+        "kind",
+        "image",
+        "annotation",
+        "annotationSha256"
+      ],
+      "title": "ManifestDocument",
+      "type": "object"
+    },
+    "ManifestHouse": {
+      "additionalProperties": false,
+      "properties": {
+        "houseId": {
+          "title": "Houseid",
+          "type": "string"
+        },
+        "checksum": {
+          "title": "Checksum",
+          "type": "string"
+        },
+        "qualityOverall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qualityoverall"
+        },
+        "commercialUseAllowed": {
+          "title": "Commercialuseallowed",
+          "type": "boolean"
+        },
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/ManifestDocument"
+          },
+          "title": "Documents",
+          "type": "array"
+        }
+      },
+      "required": [
+        "houseId",
+        "checksum",
+        "commercialUseAllowed",
+        "documents"
+      ],
+      "title": "ManifestHouse",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A frozen list of exactly which houses/documents/annotation versions a model may use.",
+  "properties": {
+    "schema": {
+      "const": "ghx.training-manifest/1",
+      "default": "ghx.training-manifest/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "manifestId": {
+      "title": "Manifestid",
+      "type": "string"
+    },
+    "purpose": {
+      "enum": [
+        "training",
+        "final_evaluation"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "createdAt": {
+      "title": "Createdat",
+      "type": "string"
+    },
+    "registry": {
+      "description": "'real' or 'synthetic' \u2014 never mixed in one manifest.",
+      "title": "Registry",
+      "type": "string"
+    },
+    "taxonomyVersion": {
+      "title": "Taxonomyversion",
+      "type": "string"
+    },
+    "filters": {
+      "additionalProperties": true,
+      "title": "Filters",
+      "type": "object"
+    },
+    "splits": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/ManifestHouse"
+        },
+        "type": "array"
+      },
+      "title": "Splits",
+      "type": "object"
+    },
+    "counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Counts",
+      "type": "object"
+    },
+    "excluded": {
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "checksum": {
+      "description": "sha256 of the sorted houseId:checksum:annotationSha256 lines.",
+      "title": "Checksum",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifestId",
+    "purpose",
+    "createdAt",
+    "registry",
+    "taxonomyVersion",
+    "filters",
+    "splits",
+    "counts",
+    "checksum"
+  ],
+  "title": "TrainingManifest",
+  "type": "object"
+}

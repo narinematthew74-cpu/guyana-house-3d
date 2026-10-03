@@ -32,9 +32,9 @@ def test_stair_with_unknown_direction_stays_unconnected():
 
 
 def test_openings_and_labels_are_related_to_walls_and_rooms(plan):
-    assert ("demo-0001-L0:door-6", "demo-0001-L0:wall-5") in rels(plan, "door_in_wall")
-    assert ("demo-0001-L0:window-8", "demo-0001-L0:wall-1") in rels(plan, "window_in_wall")
-    assert ("demo-0001-L0:room_label-11", "demo-0001-L0:room-10") in rels(plan, "room_label_in_room")
+    assert ("demo-0001-L0:door-6", "demo-0001-L0:wall-5") in rels(plan, "located_on")
+    assert ("demo-0001-L0:window-8", "demo-0001-L0:wall-1") in rels(plan, "located_on")
+    assert ("demo-0001-L0:room_label-11", "demo-0001-L0:room-10") in rels(plan, "labels")
     gallery = next(r for r in plan.rooms if r.id == "demo-0001-L0:room-10")
     assert gallery.name == "Gallery" and gallery.roomType == "unknown"
 
@@ -90,6 +90,6 @@ def test_normalized_plan_round_trips(plan):
 def test_sheets_from_another_plan_are_refused(converted):
     import pytest
 
-    other = converted.annotations[1].model_copy(update={"planId": "other"})
+    other = converted.annotations[1].model_copy(update={"houseId": "other"})
     with pytest.raises(ValueError, match="belongs to plan"):
         normalize([converted.annotations[0], other], "demo-0001", now=NOW)
