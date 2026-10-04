@@ -1,0 +1,777 @@
+{
+ "kind": "guyana-house-3d/project",
+ "projectSchemaVersion": 2,
+ "savedAt": "2026-09-29T00:00:00+00:00",
+ "project": {
+  "schemaVersion": 1,
+  "id": "ai-two-storey-fixture",
+  "name": "Two-storey fixture (two floor plans)",
+  "site": {
+   "lot": {
+    "polygon": [
+     [
+      -5.4,
+      -8.4
+     ],
+     [
+      15.6,
+      -8.4
+     ],
+     [
+      15.6,
+      15.6
+     ],
+     [
+      -5.4,
+      15.6
+     ]
+    ]
+   },
+   "ground": {
+    "finish": "grass"
+   },
+   "apron": {
+    "width": 0.6
+   },
+   "walkways": [],
+   "groundLevel": -0.15
+  },
+  "house": {
+   "schemaVersion": 1,
+   "id": "ai-two-storey-fixture",
+   "name": "two-storey-fixture",
+   "units": "meters",
+   "defaults": {
+    "wallHeight": 2.7,
+    "wallThickness": 0.2
+   },
+   "walls": [
+    {
+     "id": "w1",
+     "start": [
+      0.1,
+      0.1
+     ],
+     "end": [
+      10.1,
+      0.1
+     ],
+     "exterior": true,
+     "thickness": 0.2
+    },
+    {
+     "id": "w2",
+     "start": [
+      0.1,
+      0.1
+     ],
+     "end": [
+      0.1,
+      9.1
+     ],
+     "exterior": true,
+     "thickness": 0.2
+    },
+    {
+     "id": "w3",
+     "start": [
+      6.1,
+      0.1
+     ],
+     "end": [
+      6.1,
+      9.1
+     ],
+     "exterior": false,
+     "thickness": 0.15
+    },
+    {
+     "id": "w4",
+     "start": [
+      10.1,
+      0.1
+     ],
+     "end": [
+      10.1,
+      9.1
+     ],
+     "exterior": true,
+     "thickness": 0.2
+    },
+    {
+     "id": "w5",
+     "start": [
+      0.1,
+      5.6
+     ],
+     "end": [
+      6.1,
+      5.6
+     ],
+     "exterior": false,
+     "thickness": 0.15
+    },
+    {
+     "id": "w6",
+     "start": [
+      6.1,
+      5.9
+     ],
+     "end": [
+      10.1,
+      5.9
+     ],
+     "exterior": false,
+     "thickness": 0.15
+    },
+    {
+     "id": "w7",
+     "start": [
+      8.3,
+      5.9
+     ],
+     "end": [
+      8.3,
+      9.1
+     ],
+     "exterior": false,
+     "thickness": 0.12
+    },
+    {
+     "id": "w8",
+     "start": [
+      0.1,
+      9.1
+     ],
+     "end": [
+      10.1,
+      9.1
+     ],
+     "exterior": true,
+     "thickness": 0.2
+    }
+   ],
+   "openings": [
+    {
+     "id": "win1",
+     "wallId": "w1",
+     "type": "window",
+     "offset": 2.6,
+     "width": 1.6,
+     "height": 1.2,
+     "sillHeight": 0.9
+    },
+    {
+     "id": "d1",
+     "wallId": "w1",
+     "type": "door",
+     "offset": 7.3,
+     "width": 1.0,
+     "height": 2.1
+    },
+    {
+     "id": "win2",
+     "wallId": "w1",
+     "type": "window",
+     "offset": 9.2,
+     "width": 0.9,
+     "height": 1.2,
+     "sillHeight": 0.9
+    },
+    {
+     "id": "win3",
+     "wallId": "w2",
+     "type": "window",
+     "offset": 2.6,
+     "width": 1.6,
+     "height": 1.2,
+     "sillHeight": 0.9
+    },
+    {
+     "id": "win4",
+     "wallId": "w2",
+     "type": "window",
+     "offset": 7.2,
+     "width": 1.2,
+     "height": 1.0,
+     "sillHeight": 1.1
+    },
+    {
+     "id": "d2",
+     "wallId": "w3",
+     "type": "door",
+     "offset": 2.6,
+     "width": 0.9,
+     "height": 2.1
+    },
+    {
+     "id": "d3",
+     "wallId": "w5",
+     "type": "door",
+     "offset": 3.0,
+     "width": 1.8,
+     "height": 2.2
+    },
+    {
+     "id": "d4",
+     "wallId": "w6",
+     "type": "door",
+     "offset": 1.1,
+     "width": 0.8,
+     "height": 2.1
+    },
+    {
+     "id": "d5",
+     "wallId": "w6",
+     "type": "door",
+     "offset": 2.6,
+     "width": 0.8,
+     "height": 2.1
+    },
+    {
+     "id": "d6",
+     "wallId": "w8",
+     "type": "door",
+     "offset": 2.0,
+     "width": 0.9,
+     "height": 2.1
+    },
+    {
+     "id": "win5",
+     "wallId": "w8",
+     "type": "window",
+     "offset": 4.4,
+     "width": 1.2,
+     "height": 1.0,
+     "sillHeight": 1.1
+    },
+    {
+     "id": "win6",
+     "wallId": "w8",
+     "type": "window",
+     "offset": 7.1,
+     "width": 0.6,
+     "height": 0.6,
+     "sillHeight": 1.5
+    },
+    {
+     "id": "win7",
+     "wallId": "w8",
+     "type": "window",
+     "offset": 9.1,
+     "width": 0.6,
+     "height": 0.6,
+     "sillHeight": 1.5
+    }
+   ],
+   "rooms": [
+    {
+     "id": "r1",
+     "name": "Living Room",
+     "polygon": [
+      [
+       0.1,
+       0.1
+      ],
+      [
+       6.1,
+       0.1
+      ],
+      [
+       6.1,
+       5.6
+      ],
+      [
+       0.1,
+       5.6
+      ]
+     ]
+    },
+    {
+     "id": "r2",
+     "name": "Stair Hall",
+     "polygon": [
+      [
+       6.1,
+       0.1
+      ],
+      [
+       10.1,
+       0.1
+      ],
+      [
+       10.1,
+       5.9
+      ],
+      [
+       6.1,
+       5.9
+      ]
+     ]
+    },
+    {
+     "id": "r3",
+     "name": "Kitchen",
+     "polygon": [
+      [
+       0.1,
+       5.6
+      ],
+      [
+       6.1,
+       5.6
+      ],
+      [
+       6.1,
+       9.1
+      ],
+      [
+       0.1,
+       9.1
+      ]
+     ]
+    },
+    {
+     "id": "r4",
+     "name": "Bath",
+     "polygon": [
+      [
+       6.1,
+       5.9
+      ],
+      [
+       8.3,
+       5.9
+      ],
+      [
+       8.3,
+       9.1
+      ],
+      [
+       6.1,
+       9.1
+      ]
+     ]
+    },
+    {
+     "id": "r5",
+     "name": "Store",
+     "polygon": [
+      [
+       8.3,
+       5.9
+      ],
+      [
+       10.1,
+       5.9
+      ],
+      [
+       10.1,
+       9.1
+      ],
+      [
+       8.3,
+       9.1
+      ]
+     ]
+    }
+   ],
+   "roof": {
+    "type": "gable",
+    "pitchDeg": 25,
+    "overhang": 0.6,
+    "ridgeAxis": "auto"
+   },
+   "source": {
+    "kind": "normalized-plan",
+    "fileName": "two-storey-fixture-L0.png",
+    "contentHash": "unknown",
+    "importedAt": "2026-09-29T00:00:00+00:00",
+    "metresPerUnit": 0.02,
+    "scaleBasis": "declared",
+    "assumptions": [
+     "Door height 2.1 m unless stated",
+     "Gable roof, 25\u00b0 pitch, 0.6 m overhang (roof plans are not read yet)",
+     "Storey height 3 m: 2.7 m walls + 0.3 m floor (not in a floor plan)",
+     "Wall height 2.7 m (not in a floor plan)",
+     "Window height 1.2 m and sill 0.9 m unless stated"
+    ]
+   },
+   "upperFloors": [
+    {
+     "id": "first",
+     "name": "First floor",
+     "elevation": 3.0,
+     "wallHeight": 2.7,
+     "walls": [
+      {
+       "id": "l1-w1",
+       "start": [
+        0.1,
+        0.1
+       ],
+       "end": [
+        10.1,
+        0.1
+       ],
+       "exterior": true,
+       "thickness": 0.2
+      },
+      {
+       "id": "l1-w2",
+       "start": [
+        0.1,
+        0.1
+       ],
+       "end": [
+        0.1,
+        9.1
+       ],
+       "exterior": true,
+       "thickness": 0.2
+      },
+      {
+       "id": "l1-w3",
+       "start": [
+        6.1,
+        0.1
+       ],
+       "end": [
+        6.1,
+        9.1
+       ],
+       "exterior": false,
+       "thickness": 0.12
+      },
+      {
+       "id": "l1-w4",
+       "start": [
+        10.1,
+        0.1
+       ],
+       "end": [
+        10.1,
+        9.1
+       ],
+       "exterior": true,
+       "thickness": 0.2
+      },
+      {
+       "id": "l1-w5",
+       "start": [
+        0.1,
+        4.6
+       ],
+       "end": [
+        6.1,
+        4.6
+       ],
+       "exterior": false,
+       "thickness": 0.12
+      },
+      {
+       "id": "l1-w6",
+       "start": [
+        6.1,
+        5.9
+       ],
+       "end": [
+        10.1,
+        5.9
+       ],
+       "exterior": false,
+       "thickness": 0.12
+      },
+      {
+       "id": "l1-w7",
+       "start": [
+        8.3,
+        5.9
+       ],
+       "end": [
+        8.3,
+        9.1
+       ],
+       "exterior": false,
+       "thickness": 0.12
+      },
+      {
+       "id": "l1-w8",
+       "start": [
+        0.1,
+        9.1
+       ],
+       "end": [
+        10.1,
+        9.1
+       ],
+       "exterior": true,
+       "thickness": 0.2
+      }
+     ],
+     "openings": [
+      {
+       "id": "l1-win1",
+       "wallId": "l1-w1",
+       "type": "window",
+       "offset": 3.0,
+       "width": 1.4,
+       "height": 1.2,
+       "sillHeight": 0.9
+      },
+      {
+       "id": "l1-win2",
+       "wallId": "l1-w1",
+       "type": "window",
+       "offset": 8.0,
+       "width": 1.2,
+       "height": 1.2,
+       "sillHeight": 0.9
+      },
+      {
+       "id": "l1-win3",
+       "wallId": "l1-w2",
+       "type": "window",
+       "offset": 2.2,
+       "width": 1.2,
+       "height": 1.2,
+       "sillHeight": 0.9
+      },
+      {
+       "id": "l1-win4",
+       "wallId": "l1-w2",
+       "type": "window",
+       "offset": 6.8,
+       "width": 1.2,
+       "height": 1.2,
+       "sillHeight": 0.9
+      },
+      {
+       "id": "l1-d1",
+       "wallId": "l1-w3",
+       "type": "door",
+       "offset": 2.6,
+       "width": 0.9,
+       "height": 2.1
+      },
+      {
+       "id": "l1-d2",
+       "wallId": "l1-w3",
+       "type": "door",
+       "offset": 5.1,
+       "width": 0.8,
+       "height": 2.1
+      },
+      {
+       "id": "l1-win5",
+       "wallId": "l1-w4",
+       "type": "window",
+       "offset": 7.4,
+       "width": 1.0,
+       "height": 1.2,
+       "sillHeight": 0.9
+      },
+      {
+       "id": "l1-d3",
+       "wallId": "l1-w6",
+       "type": "door",
+       "offset": 1.1,
+       "width": 0.8,
+       "height": 2.1
+      },
+      {
+       "id": "l1-d4",
+       "wallId": "l1-w6",
+       "type": "door",
+       "offset": 3.0,
+       "width": 0.8,
+       "height": 2.1
+      },
+      {
+       "id": "l1-win6",
+       "wallId": "l1-w8",
+       "type": "window",
+       "offset": 3.0,
+       "width": 1.4,
+       "height": 1.2,
+       "sillHeight": 0.9
+      },
+      {
+       "id": "l1-win7",
+       "wallId": "l1-w8",
+       "type": "window",
+       "offset": 7.1,
+       "width": 0.6,
+       "height": 0.6,
+       "sillHeight": 1.5
+      },
+      {
+       "id": "l1-win8",
+       "wallId": "l1-w8",
+       "type": "window",
+       "offset": 9.1,
+       "width": 0.8,
+       "height": 1.2,
+       "sillHeight": 0.9
+      }
+     ],
+     "rooms": [
+      {
+       "id": "l1-r1",
+       "name": "Bedroom 1",
+       "polygon": [
+        [
+         0.1,
+         0.1
+        ],
+        [
+         6.1,
+         0.1
+        ],
+        [
+         6.1,
+         4.6
+        ],
+        [
+         0.1,
+         4.6
+        ]
+       ]
+      },
+      {
+       "id": "l1-r2",
+       "name": "Landing",
+       "polygon": [
+        [
+         6.1,
+         0.1
+        ],
+        [
+         10.1,
+         0.1
+        ],
+        [
+         10.1,
+         5.9
+        ],
+        [
+         6.1,
+         5.9
+        ]
+       ]
+      },
+      {
+       "id": "l1-r3",
+       "name": "Bedroom 2",
+       "polygon": [
+        [
+         0.1,
+         4.6
+        ],
+        [
+         6.1,
+         4.6
+        ],
+        [
+         6.1,
+         9.1
+        ],
+        [
+         0.1,
+         9.1
+        ]
+       ]
+      },
+      {
+       "id": "l1-r4",
+       "name": "Bath",
+       "polygon": [
+        [
+         6.1,
+         5.9
+        ],
+        [
+         8.3,
+         5.9
+        ],
+        [
+         8.3,
+         9.1
+        ],
+        [
+         6.1,
+         9.1
+        ]
+       ]
+      },
+      {
+       "id": "l1-r5",
+       "name": "Study",
+       "polygon": [
+        [
+         8.3,
+         5.9
+        ],
+        [
+         10.1,
+         5.9
+        ],
+        [
+         10.1,
+         9.1
+        ],
+        [
+         8.3,
+         9.1
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "stairs": [
+    {
+     "id": "stair1",
+     "from": "ground",
+     "to": "first",
+     "start": [
+      9.5,
+      0.9
+     ],
+     "end": [
+      9.5,
+      5.06
+     ],
+     "width": 1.0
+    }
+   ]
+  },
+  "brief": {
+   "projectType": "two-storey"
+  },
+  "drawings": {
+   "sheets": [
+    {
+     "id": "sheet-floor-ground",
+     "category": "floor-plan",
+     "level": "ground",
+     "fileName": "two-storey-fixture-L0.png",
+     "format": "png",
+     "addedAt": "2026-09-29T00:00:00+00:00",
+     "contentHash": "unknown",
+     "usedFor": "house"
+    },
+    {
+     "id": "sheet-floor-first",
+     "category": "floor-plan",
+     "level": "first",
+     "fileName": "two-storey-fixture-L1.png",
+     "format": "png",
+     "addedAt": "2026-09-29T00:00:00+00:00",
+     "contentHash": "unknown",
+     "usedFor": "house"
+    }
+   ]
+  }
+ }
+}

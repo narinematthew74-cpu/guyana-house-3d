@@ -483,6 +483,11 @@ def cmd_plan_to_house(a, root: Path) -> int:
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    inputs = a.input if isinstance(a.input, list) else [a.input]
+    widths = a.width if isinstance(a.width, list) else [a.width]
+    if len(inputs) > 1:
+        return _plan_to_house_floors(inputs, widths, out, a.run)
+    a.input, a.width = inputs[0], (widths[0] if widths else None)
     reply: dict = {"ok": False}
     try:
         run_dir = runs.resolve(a.run)
@@ -511,6 +516,76 @@ def cmd_plan_to_house(a, root: Path) -> int:
     return 0
 
 
+def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path, run_name: str | None) -> int:
+    """Several plan images, ground floor first → ONE HouseModel. Each image goes through the same
+    perception as a single plan; the sheets become levels L0, L1… of one NormalizedPlan, and the
+    deterministic bridge (to_house_levels) places the floors and joins them only with stairs the
+    drawings settle. Same reply format as one image, plus per-floor details."""
+    from .nn import runs
+    from .nn.infer import run
+    from .normalize import normalize
+    from .schemas import SheetAnnotation
+    from .to_house import ConversionError, to_house_levels, validate_house
+
+    reply: dict = {"ok": False}
+    try:
+        run_dir = runs.resolve(run_name)
+        rec = runs.read(run_dir)
+        anns, floors, warnings, problems = [], [], [], []
+        widths = list(widths or []) + [None] * len(inputs)
+        ground_mpp = ground_size = None
+        for i, img in enumerate(inputs):
+            level = f"L{i}"
+            res = run(Path(img), run_dir, out / level, width=widths[i] or None, house_id=f"plan-{level}")
+            ann = SheetAnnotation.model_validate_json(Path(res["files"]["prediction"]).read_text(encoding="utf-8"))
+            size = (ann.image.width, ann.image.height)
+            mpp = ann.metresPerPixel
+            if i == 0:
+                ground_mpp, ground_size = mpp, size
+            elif mpp is None and ground_mpp is not None and size == ground_size:
+                mpp = ground_mpp
+                warnings.append(f"Floor {i}: no width given; same page size as the ground floor, so its scale is taken to be the same — check")
+            elif mpp is None:
+                problems.append(f"Floor {i} ({Path(img).name}): enter its overall width too, so its size is known.")
+            ann = ann.model_copy(update={"houseId": "plan", "documentId": f"plan-{level}", "level": level, "metresPerPixel": mpp})
+            anns.append(ann)
+            floors.append({"level": level, "image": Path(img).name, "objects": res.get("objects", {}), "scale": res.get("scale"),
+                           "inputPreparation": res.get("inputPreparation"), "overlay": res.get("files", {}).get("overlay")})
+            warnings += [f"Floor {i}: {w}" for w in res.get("warnings", [])]
+        house = None
+        if not problems:
+            plan = normalize(anns, "plan", scale_basis="user-stated overall width")
+            try:
+                hr = to_house_levels(plan, name="AI plan")
+                errs = validate_house(hr.house)
+                warnings += hr.warnings
+                if errs:
+                    problems += errs
+                else:
+                    house = hr.house
+            except ConversionError as e:
+                problems.append(str(e))
+        reply = {
+            "ok": house is not None,
+            "house": house,
+            "floors": floors,
+            "objects": {k: sum(f["objects"].get(k, 0) for f in floors) for k in {k for f in floors for k in f["objects"]}},
+            "scale": floors[0]["scale"] if floors else None,
+            "inputPreparation": floors[0]["inputPreparation"] if floors else None,
+            "warnings": warnings,
+            "problems": problems if not house else [],
+            "overlay": floors[0]["overlay"] if floors else None,
+            "model": {"run": rec.get("runId"), "licenceClass": rec.get("lineage", {}).get("licenceClass"), "datasets": rec.get("lineage", {}).get("datasets")},
+        }
+    except FileNotFoundError as e:
+        reply = {"ok": False, "problems": [f"The AI model isn't set up on this computer yet ({e}). Run 'Train AI.cmd' option 1 once."]}
+    except Exception as e:  # noqa: BLE001 - always answer the website with something readable
+        reply = {"ok": False, "problems": [f"The AI could not read these images ({type(e).__name__}: {e})."]}
+    (out / "ai-plan.json").write_text(json.dumps(reply), encoding="utf-8")
+    print(json.dumps({k: v for k, v in reply.items() if k != "house"}))
+    return 0
+
+
 def register(add) -> None:
     s = add("datasets", None, "public datasets: list, inspect, download, prepare, validate")
     s.add_argument("action", choices=["list", "inspect", "download", "prepare", "validate"])
@@ -526,9 +601,9 @@ def register(add) -> None:
     s.add_argument("--run")
     s.add_argument("--acknowledge-flags", action="store_true", help="the dataset review flags were checked by a person")
     add("train-selftest", None, "tiny end-to-end PyTorch check on generated plans (no downloads)")
-    s = add("plan-to-house", None, "one plan image (+ overall width) -> HouseModel JSON for the website")
-    s.add_argument("--input", required=True)
-    s.add_argument("--width")
+    s = add("plan-to-house", None, "plan image(s) (+ overall width) -> HouseModel JSON for the website; several --input = floors, ground first")
+    s.add_argument("--input", required=True, action="append", help="a floor plan image; repeat for each floor, ground floor first")
+    s.add_argument("--width", action="append", help="overall width per --input, in the same order (e.g. 36ft); an upper floor may leave it out if its page matches the ground floor's")
     s.add_argument("--out", required=True)
     s.add_argument("--run")
     s = add("realplan", None, "real-plan evaluation set: add / list / eval (never used for training)")

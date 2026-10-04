@@ -508,6 +508,15 @@ class Scale(_Model):
     basis: Optional[str] = None
 
 
+class SheetRegistration(_Model):
+    """Where this sheet sits relative to the house's ground-floor frame: house metres = sheet metres
+    (pixel × metresPerPixel) − offsetM. Declared during review, or found when floors are combined."""
+
+    offsetM: List[float] = Field(min_length=2, max_length=2)
+    method: Literal["declared", "same_frame", "outline_corner", "stair", "ground"] = "declared"
+    score: Optional[float] = Field(None, ge=0, le=1, description="Share of this floor's outside walls lying on ground-floor walls.")
+
+
 class PlanSheet(_Model):
     id: str
     kind: SheetKind
@@ -517,6 +526,7 @@ class PlanSheet(_Model):
     widthPx: int
     heightPx: int
     scale: Scale
+    registration: Optional[SheetRegistration] = None
 
 
 class PlanLevel(_Model):

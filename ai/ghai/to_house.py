@@ -56,9 +56,19 @@ def _r(v: float) -> float:
 
 
 def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, assumptions: dict | None = None, now: str | None = None) -> HouseResult:
+    """One level of the plan as a single-storey HouseModel."""
     A = {**DEFAULT_ASSUMPTIONS, **(assumptions or {})}
     warnings: list[str] = []
     used: list[str] = []
+    lv = _convert_level(plan, level, A, warnings, used)
+    house = _house_dict(plan, level, lv, A, used, name, now)
+    return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=lv["origin"])
+
+
+def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str], used: list[str], origin: tuple[float, float] | None = None, prefix: str = "") -> dict:
+    """Walls, openings and rooms of one level in house metres. The house origin is the outer
+    corner of this level's exterior walls, unless `origin` (this sheet's metres) is given — how
+    an upper floor is placed in the ground floor's frame. Ids get `prefix` (unique across floors)."""
     sheets = [s for s in plan.sheets if s.level == level and s.kind == "floor_plan"]
     if not sheets:
         raise ConversionError(f"The plan has no floor-plan sheet for level {level}.")
@@ -100,19 +110,22 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
         raise ConversionError("No exterior walls could be identified.")
 
     # Origin: outer corner of the exterior walls (like the SVG importer's exteriorBounds).
-    xs, zs = [], []
-    for w in walls:
-        if w["exterior"]:
-            for p in (w["a"], w["b"]):
-                xs += [p[0] - w["t"] / 2, p[0] + w["t"] / 2]
-                zs += [p[1] - w["t"] / 2, p[1] + w["t"] / 2]
-    ox, oz = min(xs), min(zs)
+    if origin is None:
+        xs, zs = [], []
+        for w in walls:
+            if w["exterior"]:
+                for p in (w["a"], w["b"]):
+                    xs += [p[0] - w["t"] / 2, p[0] + w["t"] / 2]
+                    zs += [p[1] - w["t"] / 2, p[1] + w["t"] / 2]
+        ox, oz = min(xs), min(zs)
+    else:
+        ox, oz = origin
     shift = lambda p: [_r(p[0] - ox), _r(p[1] - oz)]  # noqa: E731
 
     walls.sort(key=lambda w: (round(min(w["a"][1], w["b"][1]), 2), round(min(w["a"][0], w["b"][0]), 2)))
     house_walls = []
     for i, w in enumerate(walls, 1):
-        w["id"] = f"w{i}"
+        w["id"] = f"{prefix}w{i}"
         house_walls.append({"id": w["id"], "start": shift(w["a"]), "end": shift(w["b"]), "exterior": w["exterior"], "thickness": _r(w["t"])})
     wall_height = A["wallHeight"]
     used.append(f"Wall height {wall_height} m (not in a floor plan)")
@@ -181,10 +194,10 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
     for o in openings:
         if o["kind"] == "door":
             nd += 1
-            oid = f"d{nd}"
+            oid = f"{prefix}d{nd}"
         else:
             nw += 1
-            oid = f"win{nw}"
+            oid = f"{prefix}win{nw}"
         # Round to mm without letting rounding push the opening past a wall end (the rounded wall
         # can be a fraction of a mm shorter, and offset ± width/2 must stay inside it).
         hw = next(w for w in house_walls if w["id"] == o["wall"])
@@ -208,8 +221,25 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
             warnings.append(f"{r.id}: room too small or degenerate; skipped")
             continue
         room_name = r.name or (r.roomType.replace("_", " ").title() if r.roomType not in ("unknown", "other") else f"Room {i}")
-        house_rooms.append({"id": f"r{i}", "name": room_name[:60], "polygon": poly})
+        house_rooms.append({"id": f"{prefix}r{i}", "name": room_name[:60], "polygon": poly})
 
+    return {
+        "sheet": sheet,
+        "mpp": mpp,
+        "walls": walls,
+        "house_walls": house_walls,
+        "openings": house_openings,
+        "rooms": house_rooms,
+        "origin": (ox, oz),
+        "wall_height": wall_height,
+        "shift": shift,
+        "m": m,
+    }
+
+
+def _house_dict(plan: NormalizedPlan, level: str, lv: dict, A: dict, used: list[str], name: str | None, now: str | None) -> dict:
+    sheet, walls, mpp, wall_height = lv["sheet"], lv["walls"], lv["mpp"], lv["wall_height"]
+    house_walls, house_openings, house_rooms = lv["house_walls"], lv["openings"], lv["rooms"]
     ext = [w["t"] for w in walls if w["exterior"]]
     used.append("Gable roof, 25° pitch, 0.6 m overhang (roof plans are not read yet)")
     sheet_name = (sheet.file or sheet.id).split("/")[-1]
@@ -233,7 +263,235 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
             "assumptions": sorted(set(used)),
         },
     }
-    return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=(ox, oz))
+    return house
+
+
+# ── Several floors → one house ──────────────────────────────────────────────
+
+FLOOR_IDS = {1: "first", 2: "second", 3: "third", 4: "fourth"}
+FLOOR_THICKNESS_M = 0.3  # assumed structural floor depth when a storey height isn't stated
+MIN_STOREY_M = 2.0
+MAX_STAIR_PITCH_DEG = 50.0
+REGISTRATION_MIN_SCORE = 0.6
+UP_ENDS = {"top": (0.0, -1.0), "bottom": (0.0, 1.0), "left": (-1.0, 0.0), "right": (1.0, 0.0)}  # sheet directions (y down)
+
+
+def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: dict | None = None, now: str | None = None) -> HouseResult:
+    """Every floor-plan level of the plan as ONE HouseModel: L0 is the ground floor (the house's
+    top-level walls, openings and rooms); L1, L2… become `upperFloors`, placed in the ground
+    floor's frame (sheet registration) at their elevations; stairs join floors only where the
+    drawings determine them. A plan with one floor-plan level gives exactly `to_house`'s house.
+
+    Nothing is invented: an upper floor that can't be aligned confidently, or a stair whose
+    position, direction or slope isn't settled by the drawings, is reported in the warnings
+    (for review) instead of being guessed."""
+    floor_levels = sorted({s.level for s in plan.sheets if s.kind == "floor_plan" and s.level}, key=_level_index(plan))
+    if len(floor_levels) <= 1:
+        return to_house(plan, floor_levels[0] if floor_levels else "L0", name=name, assumptions=assumptions, now=now)
+    A = {**DEFAULT_ASSUMPTIONS, **(assumptions or {})}
+    warnings: list[str] = []
+    used: list[str] = []
+    ground_id = floor_levels[0]
+    ground = _convert_level(plan, ground_id, A, warnings, used)
+    house = _house_dict(plan, ground_id, ground, A, used, name, now)
+    house["id"] = f"ai-{plan.source.get('houseId', 'plan')}".lower().replace(" ", "-")[:60]
+    house["name"] = name or str(plan.source.get("houseId", "Plan"))
+
+    levels_by_id = {lv.id: lv for lv in plan.levels}
+    frames = {ground_id: {"level": ground, "elevation": 0.0, "floor": "ground"}}
+    elevation = 0.0
+    upper = []
+    for i, level_id in enumerate(floor_levels[1:], 1):
+        sheet = next(s for s in plan.sheets if s.level == level_id and s.kind == "floor_plan")
+        reg = _register(plan, ground, ground_id, sheet, level_id, A, warnings)
+        if reg is None:
+            warnings.append(f"{level_id}: could not be placed over the ground floor; left out (review: state where it sits)")
+            continue
+        lv = _convert_level(plan, level_id, A, warnings, used, origin=reg["offset"], prefix=f"{level_id.lower()}-")
+        stated = levels_by_id.get(level_id).elevationM if level_id in levels_by_id else None
+        if stated is not None:
+            elevation = stated
+        else:
+            below = levels_by_id.get(floor_levels[i - 1])
+            storey = (below.heightM if below and below.heightM else A["wallHeight"]) + FLOOR_THICKNESS_M
+            elevation = round(elevation + storey, 3)
+            used.append(f"Storey height {storey:g} m: {A['wallHeight']} m walls + {FLOOR_THICKNESS_M} m floor (not in a floor plan)")
+        floor_id = FLOOR_IDS.get(i, f"level-{i}")
+        frames[level_id] = {"level": lv, "elevation": elevation, "floor": floor_id}
+        if reg["method"] != "declared":
+            warnings.append(f"{level_id}: placed over the ground floor by {reg['label']} (outside walls on ground-floor walls: {reg['score']:.0%}) — check")
+        upper.append({
+            "id": floor_id,
+            "name": (levels_by_id[level_id].name if level_id in levels_by_id else level_id)[:60],
+            "elevation": elevation,
+            "wallHeight": lv["wall_height"],
+            "walls": lv["house_walls"],
+            "openings": lv["openings"],
+            "rooms": lv["rooms"],
+        })
+    if upper:
+        house["upperFloors"] = upper
+    stairs = _stairs(plan, frames, floor_levels, warnings)
+    if stairs:
+        house["stairs"] = stairs
+    elif len(frames) > 1:
+        warnings.append("No stair joins the floors: none was drawn on both plans with its up direction marked (stairs are never guessed)")
+    house["source"]["assumptions"] = sorted(set(used))
+    return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=ground["origin"])
+
+
+def _level_index(plan: NormalizedPlan):
+    order = {lv.id: lv.index for lv in plan.levels}
+    return lambda level_id: order.get(level_id, 99)
+
+
+def _exterior_samples(walls: list[dict], step: float = 0.2) -> list[tuple[float, float]]:
+    pts = []
+    for w in walls:
+        if not w["exterior"]:
+            continue
+        n = max(1, int(math.dist(w["a"], w["b"]) / step))
+        pts += [(w["a"][0] + (w["b"][0] - w["a"][0]) * k / n, w["a"][1] + (w["b"][1] - w["a"][1]) * k / n) for k in range(n + 1)]
+    return pts
+
+
+def _register(plan: NormalizedPlan, ground: dict, ground_id: str, sheet, level_id: str, A: dict, warnings: list[str]) -> dict | None:
+    """Offset (this sheet's metres → ground-floor house metres) for an upper floor. A declared
+    registration is used as is. Otherwise candidates are tried — same page frame, matching outline
+    corners, matching stair positions — and scored by how much of this floor's outside walls lies
+    on ground-floor walls; the best is used if it scores well enough."""
+    if sheet.registration is not None:
+        off = tuple(sheet.registration.offsetM)
+        return {"offset": off, "method": "declared", "label": "declared registration", "score": 1.0}
+    try:
+        probe = _convert_level(plan, level_id, A, [], [], origin=(0.0, 0.0))
+    except ConversionError as err:
+        warnings.append(f"{level_id}: {err}")
+        return None
+    up_pts = _exterior_samples(probe["walls"])  # this sheet's metres (origin 0)
+    g_walls = [{"a": [p - o for p, o in zip(w["a"], ground["origin"])], "b": [p - o for p, o in zip(w["b"], ground["origin"])], "t": w["t"]} for w in ground["walls"]]
+    if not up_pts or not g_walls:
+        return None
+
+    def bbox(pts):
+        xs, zs = [p[0] for p in pts], [p[1] for p in pts]
+        return min(xs), min(zs), max(xs), max(zs)
+
+    gx0, gz0, gx1, gz1 = bbox([p for w in g_walls for p in (w["a"], w["b"])])
+    ux0, uz0, ux1, uz1 = bbox(up_pts)
+    cands: list[tuple[str, str, tuple[float, float]]] = []
+    if math.isclose(sheet.scale.metresPerPixel or 0, ground["mpp"], rel_tol=1e-6):
+        cands.append(("same_frame", "the same page frame as the ground floor", ground["origin"]))
+    for cname, (gx, gz), (ux, uz) in (
+        ("top-left", (gx0, gz0), (ux0, uz0)), ("top-right", (gx1, gz0), (ux1, uz0)),
+        ("bottom-left", (gx0, gz1), (ux0, uz1)), ("bottom-right", (gx1, gz1), (ux1, uz1)),
+    ):
+        cands.append(("outline_corner", f"its outline's {cname} corner", (ux - gx, uz - gz)))
+    g_st = [st for st in plan.stairs if st.level == ground_id and st.reviewStatus != "rejected"]
+    u_st = [st for st in plan.stairs if st.level == level_id and st.reviewStatus != "rejected"]
+    if len(g_st) == 1 and len(u_st) == 1:
+        gc = geo.centroid([ground["m"](p) for p in g_st[0].polygon])
+        uc = geo.centroid([probe["m"](p) for p in u_st[0].polygon])
+        cands.append(("stair", "its stair over the ground-floor stair", (uc[0] - (gc[0] - ground["origin"][0]), uc[1] - (gc[1] - ground["origin"][1]))))
+
+    def score(off):
+        tol = [w["t"] / 2 + 0.12 for w in g_walls]
+        hits = 0
+        for x, z in up_pts:
+            q = (x - off[0], z - off[1])
+            if any(geo.project_on_segment(q, w["a"], w["b"])[1] <= t for w, t in zip(g_walls, tol)):
+                hits += 1
+        return hits / len(up_pts)
+
+    scored = sorted(((score(off), method, label, off) for method, label, off in cands), key=lambda c: -c[0])
+    best = scored[0]
+    if best[0] < REGISTRATION_MIN_SCORE:
+        warnings.append(f"{level_id}: best alignment over the ground floor ({best[2]}) puts only {best[0]:.0%} of its outside walls on ground-floor walls")
+        return None
+    rivals = [c for c in scored[1:] if c[0] >= best[0] - 0.05 and math.dist(c[3], best[3]) > 0.3]
+    if rivals:
+        warnings.append(f"{level_id}: alignment ambiguous ({best[2]} vs {rivals[0][2]}); review")
+        return None
+    return {"offset": (best[3][0], best[3][1]), "method": best[1], "label": best[2], "score": best[0]}
+
+
+def _stairs(plan: NormalizedPlan, frames: dict, floor_levels: list[str], warnings: list[str]) -> list[dict]:
+    """Flights between consecutive floors, built only when the drawings settle them: the stair is
+    drawn on the lower floor's plan (and, if shown there, over the same spot on the upper one),
+    its up end is marked (attribute upEnd: top/bottom/left/right on the sheet, or a walkline
+    from foot to head), and the result is no steeper than a real stair."""
+    out: list[dict] = []
+    placed = [lv for lv in floor_levels if lv in frames]
+    for lo, hi in zip(placed, placed[1:]):
+        f_lo, f_hi = frames[lo], frames[hi]
+        rise = f_hi["elevation"] - f_lo["elevation"]
+
+        def ring(st, f):
+            lvl = f["level"]
+            return [tuple(lvl["shift"](lvl["m"](p))) for p in st.polygon]
+
+        lows = [st for st in plan.stairs if st.level == lo and st.reviewStatus != "rejected" and st.toLevel in (None, hi)]
+        highs = [st for st in plan.stairs if st.level == hi and st.reviewStatus != "rejected" and st.fromLevel in (None, lo)]
+        for st in lows:
+            r_lo = ring(st, f_lo)
+            match = next((h for h in highs if _overlap(r_lo, ring(h, f_hi)) >= 0.5), None)
+            (cx, cz), length, width, ang = geo.min_area_rect(r_lo)
+            pitch = math.degrees(math.atan2(rise, length)) if length > 0 else 90.0
+            if pitch > MAX_STAIR_PITCH_DEG:
+                warnings.append(f"{st.id}: drawn flight is {length:.2f} m long for a {rise:.2f} m rise ({pitch:.0f}°) — too steep for a stair, so the drawing doesn't show the whole flight; left out (review)")
+                continue
+            up = _up_direction(st) or (_up_direction(match) if match else None)
+            if match is not None and _up_direction(st) and _up_direction(match) and _dot(_up_direction(st), _up_direction(match)) < 0.5:
+                warnings.append(f"{st.id}: the two plans mark different up directions; stair left out (review)")
+                continue
+            if up is None:
+                warnings.append(f"{st.id}: stair from {lo} to {hi} has no up direction marked (upEnd or walkline); left out (review)")
+                continue
+            axis = (math.cos(ang), math.sin(ang))
+            if abs(_dot(axis, up)) < 0.7:
+                warnings.append(f"{st.id}: marked up direction runs across the stair, not along it; left out (review)")
+                continue
+            d = axis if _dot(axis, up) > 0 else (-axis[0], -axis[1])
+            start = (cx - d[0] * length / 2, cz - d[1] * length / 2)
+            end = (cx + d[0] * length / 2, cz + d[1] * length / 2)
+            if match is None:
+                warnings.append(f"{st.id}: stair seen on the {lo} plan only (not over the same spot on {hi}) — check")
+            stair = {"id": f"stair{len(out) + 1}", "from": f_lo["floor"], "to": f_hi["floor"], "start": [_r(start[0]), _r(start[1])], "end": [_r(end[0]), _r(end[1])], "width": _r(width)}
+            n = st.attributes.get("risers") or (match.attributes.get("risers") if match else None)
+            if isinstance(n, int) and n >= 2:
+                stair["risers"] = n
+            out.append(stair)
+    return out
+
+
+def _dot(a, b) -> float:
+    return a[0] * b[0] + a[1] * b[1]
+
+
+def _up_direction(st) -> tuple[float, float] | None:
+    if st is None:
+        return None
+    up = st.attributes.get("upEnd")
+    if up in UP_ENDS:
+        return UP_ENDS[up]
+    wl = st.attributes.get("walkline")
+    if isinstance(wl, list) and len(wl) >= 2:
+        (x0, y0), (x1, y1) = wl[0], wl[-1]
+        L = math.hypot(x1 - x0, y1 - y0)
+        if L > 0:
+            return ((x1 - x0) / L, (y1 - y0) / L)
+    return None
+
+
+def _overlap(a: list, b: list) -> float:
+    """Overlap of two (roughly rectangular) outlines: intersection over the smaller bbox."""
+    ax0, az0, ax1, az1 = geo.ring_bbox(a)
+    bx0, bz0, bx1, bz1 = geo.ring_bbox(b)
+    iw, ih = min(ax1, bx1) - max(ax0, bx0), min(az1, bz1) - max(az0, bz0)
+    if iw <= 0 or ih <= 0:
+        return 0.0
+    small = min((ax1 - ax0) * (az1 - az0), (bx1 - bx0) * (bz1 - bz0)) or 1e-9
+    return iw * ih / small
 
 
 def _snap_axes(walls: list[dict]) -> None:
@@ -329,10 +587,29 @@ def validate_house(h: dict) -> list[str]:
         walls[w["id"]] = w
         if math.dist(w["start"], w["end"]) <= 0:
             e.append(f"Wall {w['id']} has zero length")
-    if not any(w["exterior"] for w in h["walls"]):
+    upper = h.get("upperFloors") or []
+    if not any(w["exterior"] for w in h["walls"]) and not any(w["exterior"] for f in upper for w in f["walls"]):
         e.append("Model has no exterior walls")
+    e += _check_floor(h["walls"], h["openings"], h["rooms"], d.get("wallHeight", 0), check, walls)
+    e += _check_upper(h, upper, check)
+    roof = h.get("roof", {})
+    if not (0 < roof.get("pitchDeg", 0) < 80) or roof.get("overhang", -1) < 0:
+        e.append("roof is invalid")
+    return e
+
+
+def _check_floor(wall_list: list[dict], openings: list[dict], rooms: list[dict], wall_height: float, check, walls: dict | None = None) -> list[str]:
+    e: list[str] = []
+    if walls is None:
+        walls = {}
+        for w in wall_list:
+            check(w["id"])
+            walls[w["id"]] = w
+            if math.dist(w["start"], w["end"]) <= 0:
+                e.append(f"Wall {w['id']} has zero length")
+    d = {"wallHeight": wall_height}
     by_wall: dict[str, list[dict]] = {}
-    for o in h["openings"]:
+    for o in openings:
         check(o["id"])
         w = walls.get(o["wallId"])
         if not w:
@@ -352,21 +629,77 @@ def validate_house(h: dict) -> list[str]:
         for p, c in zip(ops, ops[1:]):
             if p["offset"] + p["width"] / 2 > c["offset"] - c["width"] / 2 + 1e-9:
                 e.append(f"Openings {p['id']} and {c['id']} overlap on wall {wid}")
-    for r in h["rooms"]:
+    for r in rooms:
         check(r["id"])
         if len(r["polygon"]) < 3:
             e.append(f"Room {r['id']} needs at least 3 points")
-    roof = h.get("roof", {})
-    if not (0 < roof.get("pitchDeg", 0) < 80) or roof.get("overhang", -1) < 0:
-        e.append("roof is invalid")
     return e
 
 
-def project_document(house: dict, project_id: str, name: str, saved_at: str | None = None) -> dict:
+def _check_upper(h: dict, upper: list[dict], check) -> list[str]:
+    """Upper floors, stairs and columns: the rules of frontend/src/lib/houseModel.ts."""
+    e: list[str] = []
+    elevation = {"ground": 0.0}
+    below = 0.0
+    for f in upper:
+        check(f["id"])
+        if f["id"] == "ground":
+            e.append('Upper floor id "ground" is reserved for the ground floor')
+        if not f.get("elevation", 0) >= below + 2.0:
+            e.append(f"Upper floor {f['id']} must be at least 2.0 m above the floor below")
+        below = f.get("elevation", below)
+        elevation[f["id"]] = f.get("elevation", 0)
+        e += _check_floor(f["walls"], f["openings"], f["rooms"], f.get("wallHeight") or h["defaults"]["wallHeight"], check)
+    for st in h.get("stairs") or []:
+        check(st["id"])
+        a, b = elevation.get(st["from"]), elevation.get(st["to"])
+        if a is None or b is None:
+            e.append(f"Stair {st['id']} joins an unknown floor")
+            continue
+        run = math.dist(st["start"], st["end"])
+        if not b > a:
+            e.append(f"Stair {st['id']} must go up")
+        elif not run > 0 or math.degrees(math.atan2(b - a, run)) > 50:
+            e.append(f"Stair {st['id']} is too steep")
+        if not st.get("width", 0) > 0:
+            e.append(f"Stair {st['id']} width must be > 0")
+        if "risers" in st and not (isinstance(st["risers"], int) and st["risers"] >= 2):
+            e.append(f"Stair {st['id']} risers must be a whole number >= 2")
+    for c in h.get("columns") or []:
+        check(c["id"])
+        if c.get("floor", "ground") not in elevation:
+            e.append(f"Column {c['id']} stands on an unknown floor")
+        if not c.get("size", 0) > 0:
+            e.append(f"Column {c['id']} size must be > 0")
+    return e
+
+
+def _drawing_sheets(house: dict, sheet_files: list[str] | None) -> list[dict]:
+    """One floor-plan sheet per floor (the app's level slots: ground, first, second, additional)."""
+    slots = ["ground", "first", "second"] + ["additional"] * 8
+    files = sheet_files or [house["source"]["fileName"]]
+    out = []
+    for i, f in enumerate(files[: 1 + len(house.get("upperFloors") or [])]):
+        level = slots[i]
+        out.append({
+            "id": f"sheet-floor-{level}" if level != "additional" else f"sheet-floor-additional-{i}",
+            "category": "floor-plan",
+            "level": level,
+            "fileName": f,
+            "format": "png" if str(f).lower().endswith(".png") else "jpg" if str(f).lower().endswith((".jpg", ".jpeg")) else "svg",
+            "addedAt": house["source"]["importedAt"],
+            "contentHash": house["source"]["contentHash"],
+            "usedFor": "house",
+        })
+    return out
+
+
+def project_document(house: dict, project_id: str, name: str, saved_at: str | None = None, sheet_files: list[str] | None = None) -> dict:
     """A .project.json the app can import (Projects → Import), with a plain local lot around the house."""
-    xs = [p[0] for w in house["walls"] for p in (w["start"], w["end"])]
-    zs = [p[1] for w in house["walls"] for p in (w["start"], w["end"])]
-    pad = max(w.get("thickness", house["defaults"]["wallThickness"]) for w in house["walls"]) / 2
+    all_walls = house["walls"] + [w for f in house.get("upperFloors") or [] for w in f["walls"]]
+    xs = [p[0] for w in all_walls for p in (w["start"], w["end"])] + [p[0] for st in house.get("stairs") or [] for p in (st["start"], st["end"])]
+    zs = [p[1] for w in all_walls for p in (w["start"], w["end"])] + [p[1] for st in house.get("stairs") or [] for p in (st["start"], st["end"])]
+    pad = max([w.get("thickness", house["defaults"]["wallThickness"]) for w in all_walls] + [st["width"] for st in house.get("stairs") or []]) / 2
     minx, maxx, minz, maxz = min(xs) - pad, max(xs) + pad, min(zs) - pad, max(zs) + pad
     sides, front, back = 5.0, 8.0, 6.0
     lot = [[_r(minx - sides), _r(minz - front)], [_r(maxx + sides), _r(minz - front)], [_r(maxx + sides), _r(maxz + back)], [_r(minx - sides), _r(maxz + back)]]
@@ -386,20 +719,7 @@ def project_document(house: dict, project_id: str, name: str, saved_at: str | No
                 "groundLevel": -0.15,
             },
             "house": house,
-            "brief": {"projectType": "single-storey"},
-            "drawings": {
-                "sheets": [
-                    {
-                        "id": "sheet-floor-ground",
-                        "category": "floor-plan",
-                        "level": "ground",
-                        "fileName": house["source"]["fileName"],
-                        "format": "png" if str(house["source"]["fileName"]).lower().endswith(".png") else "jpg" if str(house["source"]["fileName"]).lower().endswith((".jpg", ".jpeg")) else "svg",
-                        "addedAt": house["source"]["importedAt"],
-                        "contentHash": house["source"]["contentHash"],
-                        "usedFor": "house",
-                    }
-                ]
-            },
+            "brief": {"projectType": {0: "single-storey", 1: "two-storey", 2: "three-storey"}.get(len(house.get("upperFloors") or []), "multi-storey")},
+            "drawings": {"sheets": _drawing_sheets(house, sheet_files)},
         },
     }

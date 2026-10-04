@@ -716,6 +716,17 @@
         },
         "scale": {
           "$ref": "#/$defs/Scale"
+        },
+        "registration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SheetRegistration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -1292,6 +1303,53 @@
         "status"
       ],
       "title": "Scale",
+      "type": "object"
+    },
+    "SheetRegistration": {
+      "additionalProperties": false,
+      "description": "Where this sheet sits relative to the house's ground-floor frame: house metres = sheet metres\n(pixel \u00d7 metresPerPixel) \u2212 offsetM. Declared during review, or found when floors are combined.",
+      "properties": {
+        "offsetM": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Offsetm",
+          "type": "array"
+        },
+        "method": {
+          "default": "declared",
+          "enum": [
+            "declared",
+            "same_frame",
+            "outline_corner",
+            "stair",
+            "ground"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Share of this floor's outside walls lying on ground-floor walls.",
+          "title": "Score"
+        }
+      },
+      "required": [
+        "offsetM"
+      ],
+      "title": "SheetRegistration",
       "type": "object"
     }
   },
