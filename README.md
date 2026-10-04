@@ -8,7 +8,13 @@ Turn floor plans into an interactive 3D house you can orbit and walk through in 
 
 - A 3D viewer (orbit + walk mode) for the project's house, with a large catalogue of materials based on what is
   sold in Guyana, and yard & site tools: ground treatment, fences (including chain-link on concrete posts),
-  gates, drain, driveway, concrete apron and yard slabs, and paths. New projects start from a built-in sample house.
+  gates, drain, driveway, concrete apron and yard slabs, and paths. New projects start from a built-in sample house
+  (a bungalow, a two-storey house, or a raised house on columns with an open bottom house).
+- **Multi-storey houses**: upper floors with their own walls, doors, windows and rooms; floor slabs with stairwells;
+  straight stairs inside or outside the walls (solid concrete steps, handrails on open sides); columns; guard rails on
+  open upper-floor edges (galleries, landings, stairwells). The level menu cuts the house away above a floor to look
+  into it, and in walk mode you climb the stairs. Format: `upperFloors`, `stairs`, `columns` in the HouseModel
+  ([`frontend/src/lib/houseModel.ts`](frontend/src/lib/houseModel.ts), [`frontend/src/lib/storeys.ts`](frontend/src/lib/storeys.ts)).
 - **Import floor plan (SVG)**: walls, doors, windows, rooms and dimensions are read from an SVG whose layers or
   groups name them. The importer uses fixed rules; it never guesses. The scale comes from the file or its
   dimensions, or you calibrate it. You review the result before it replaces the house. Details:
@@ -27,9 +33,11 @@ Turn floor plans into an interactive 3D house you can orbit and walk through in 
   server-side connection point that reports "not connected" unless an operator configures a licensed source.
 - Floor-plan import other than SVG (PDF, DXF, images, scans), and any AI/computer-vision/OCR recognition;
   unmarked SVGs (no wall/door/window layer names) are not interpreted.
-- Editing the house layout by hand (walls, openings, rooms), multiple floors, and entering heights or the roof
-  for an imported house (these are listed assumptions).
-- Survey-grade terrain; solar simulation; trees/planting; furniture; multiple floors.
+- Editing the house layout by hand (walls, openings, rooms, floors, stairs), and entering heights or the roof
+  for an imported house (these are listed assumptions). Plan import builds the ground floor only (upper-floor
+  import is next). Stairs are straight flights (no L/U-shaped or winding stairs yet); roofs cover the top floor's
+  walls only (no roof over a gallery or a lower floor that sticks out).
+- Survey-grade terrain; solar simulation; trees/planting; furniture.
 - Accounts, cloud storage, sharing, authentication, payments, marketplace, cost estimates, permits or any
   regulatory checks.
 - The FastAPI backend only serves the sample house/project (legacy/demo endpoints); see
@@ -257,7 +265,8 @@ Infrastructure for teaching the app to read real (scanned, photographed, hand-dr
   text…, with `unknown` everywhere), a house-level dataset registry with rights rules enforced in code, CVAT
   (self-hosted, MIT) import/export, annotation validator, preprocessing that never edits originals, and a
   deterministic NormalizedPlan → HouseModel bridge whose output the app opens like any project.
-- Multi-storey plans are represented (levels, stairs connecting levels) even though the HouseModel is single-storey.
+- Multi-storey plans are represented (levels, stairs connecting levels); the HouseModel now has upper floors and stairs too,
+  but the AI → HouseModel bridge still converts one level (the ground floor) at a time.
 - A baseline wall/door/window/room detector, trained and evaluated on **synthetic** drawings only, with overlays and an
   honest report (`ai/evaluation/reports/`). **Real plans ingested: 0** — collecting them (with written permission) is
   the next milestone.
@@ -564,7 +573,7 @@ Open http://localhost:3000.
 | Mode  | Controls |
 | ----- | -------- |
 | Orbit | Left-drag rotate · right-drag pan · scroll zoom |
-| Walk  | W/A/S/D or arrow keys move · ←/→ turn · drag to look · Shift run · Esc back to orbit |
+| Walk  | W/A/S/D or arrow keys move · ←/→ turn · move the mouse to look (the mouse is captured; drag where it can't be) · Shift run · walk onto a stair to climb it · Esc frees the mouse, Esc again back to orbit |
 
 "Show roof" in the side panel hides the roof, gable ends and ceilings so you can see the room layout from above, with room labels.
 
@@ -663,5 +672,5 @@ backend (`/api/projects/{id}`) both combine it with the house file. Types: `fron
 ## Not yet included
 
 See "Not implemented" at the top: AI floor-plan recognition, PDF/DXF/image import, official (government) parcel
-data, survey-grade terrain, solar simulation, trees and planting, multiple floors, accounts, authentication,
+data, survey-grade terrain, solar simulation, trees and planting, accounts, authentication,
 payments and marketplace features are intentionally out of scope for now.

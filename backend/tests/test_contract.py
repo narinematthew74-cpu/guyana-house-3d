@@ -64,7 +64,9 @@ def test_fixtures_cover_every_declared_field():
     seen: dict[type, set[str]] = {}
 
     def visit(model: BaseModel, path: str) -> None:
-        seen.setdefault(type(model), set()).update(model.model_fields_set)
+        # by the JSON name (alias) — e.g. Stair.from_ is "from" in the file and the schema
+        fields = type(model).model_fields
+        seen.setdefault(type(model), set()).update(fields[f].alias or f for f in model.model_fields_set)
 
     for name in FIXTURES:
         walk(ProjectDocument.model_validate(load(name)), "document", visit)

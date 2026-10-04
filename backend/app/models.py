@@ -80,6 +80,41 @@ class HouseSource(BaseModel):
     assumptions: list[str]
 
 
+class UpperFloor(BaseModel):
+    """A floor above the ground floor (frontend/src/lib/houseModel.ts UpperFloor)."""
+
+    id: str
+    name: str
+    elevation: float = Field(gt=0)
+    wallHeight: Optional[float] = Field(default=None, gt=0)
+    walls: list[Wall]
+    openings: list[Opening]
+    rooms: list[Room]
+
+
+class Stair(BaseModel):
+    """A straight flight between two floors ("ground" or an upper floor's id)."""
+
+    id: str
+    # `from` is a Python keyword: the field is named from_ and serialised as "from".
+    from_: str = Field(alias="from")
+    to: str
+    start: Vec2
+    end: Vec2
+    width: float = Field(gt=0)
+    risers: Optional[int] = Field(default=None, ge=2)
+
+    model_config = ConfigDict(extra="allow", populate_by_name=True, serialize_by_alias=True)
+
+
+class Column(BaseModel):
+    id: str
+    floor: Optional[str] = None
+    position: Vec2
+    size: float = Field(gt=0)
+    height: Optional[float] = Field(default=None, gt=0)
+
+
 class HouseModel(BaseModel):
     schemaVersion: Literal[1]
     id: str
@@ -92,6 +127,9 @@ class HouseModel(BaseModel):
     roof: Roof
     spawn: Optional[Spawn] = None
     source: Optional[HouseSource] = None
+    upperFloors: Optional[list[UpperFloor]] = None
+    stairs: Optional[list[Stair]] = None
+    columns: Optional[list[Column]] = None
 
 
 class Lot(BaseModel):

@@ -13,6 +13,7 @@
  */
 import type { HouseModel, Vec2 } from "./houseModel";
 import { type Blocker, type Bounds, exteriorBounds } from "./geometry";
+import type { WalkWorld } from "./storeys";
 import { type FootprintIssue, PLACEMENT_EPSILON, footprintParcelIssue } from "./polygon";
 
 export interface HousePlacement {
@@ -97,6 +98,25 @@ export function placedBounds(house: HouseModel, p: HousePlacement, pad = 0): Bou
 export function blockersToSite(blockers: Blocker[], p: HousePlacement): Blocker[] {
   if (isIdentityPlacement(p)) return blockers;
   return blockers.map((b) => ({ ...b, center: houseToSite(b.center, p), dir: houseDirToSite(b.dir, p) }));
+}
+
+/** Walk-mode floors and stairs moved into the site frame. */
+export function walkWorldToSite(world: WalkWorld, p: HousePlacement): WalkWorld {
+  if (isIdentityPlacement(p)) return world;
+  return {
+    floors: world.floors.map((f) => ({
+      ...f,
+      blockers: blockersToSite(f.blockers, p),
+      areas: f.areas ? f.areas.map((ring) => ring.map((q) => houseToSite(q, p))) : null,
+    })),
+    stairs: world.stairs.map((s) => ({
+      ...s,
+      start: houseToSite(s.start, p),
+      dir: houseDirToSite(s.dir, p),
+      normal: houseDirToSite(s.normal, p),
+      sides: blockersToSite(s.sides, p),
+    })),
+  };
 }
 
 /** The plan-frame centre of the house's exterior walls. */

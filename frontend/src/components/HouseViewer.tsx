@@ -16,15 +16,16 @@ import {
 } from "@/lib/projectModel";
 import {
   type HousePlacement,
-  blockersToSite,
   houseToSite,
   houseYawToSite,
   placedBounds,
   placementRotationY,
+  walkWorldToSite,
 } from "@/lib/placement";
 import { projectWithPlacement } from "@/lib/projectEdits";
 import { type TerrainData, flatTerrain, terrainProviderFor } from "@/lib/terrain";
-import { boundsCenter, buildBlockers, buildRoof, buildWallPieces, spawnPoint } from "@/lib/geometry";
+import { boundsCenter, spawnPoint } from "@/lib/geometry";
+import { houseFloors, houseRoof, walkWorld } from "@/lib/storeys";
 import { type Surface, groupedPresets } from "@/lib/materials";
 import { effectiveMaterials, effectiveYard } from "@/lib/projectDocument";
 import type { CameraPose } from "@/lib/projectRepository";
@@ -36,7 +37,7 @@ import { LIGHTING, TIMES_OF_DAY, type TimeOfDay } from "@/lib/lighting";
 import { SITE_PAD, SiteScene } from "./SiteScene";
 import { YARD_CHOICES, type YardOptions, applyYardOptions } from "@/lib/yardPresets";
 import { SurroundingsScene } from "./SurroundingsScene";
-import { WalkControls } from "./WalkControls";
+import { WalkControls, requestLock } from "./WalkControls";
 import { SiteOverlay } from "./SiteOverlay";
 import { SitePanel } from "./SitePanel";
 import { type HoverInfo, Highlight, Picker } from "./EditorPicking";
@@ -71,6 +72,8 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const frontBearing = siteFrontBearing(project.site);
   const [mode, setMode] = useState<ViewMode>("orbit");
   const [showRoof, setShowRoof] = useState(true);
+  // Cutaway: the highest floor shown (index; null = the whole house). View only, not saved.
+  const [levelView, setLevelView] = useState<number | null>(null);
   const [showFences, setShowFences] = useState(true);
   // Hover → Edit: the object under the pointer, and the one open in the inspector.
   const [hover, setHover] = useState<HoverInfo | null>(null);
@@ -132,6 +135,10 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   );
 
   const levels = useMemo(() => houseLevels(model), [model]);
+  const floors = useMemo(() => houseFloors(model), [model]);
+  const cutaway = levelView !== null && levelView < floors.length - 1 ? levelView : null;
+  const allRooms = useMemo(() => floors.flatMap((f) => f.model.rooms.map((r) => ({ room: r, floor: f }))), [floors]);
+  const allOpenings = useMemo(() => floors.flatMap((f) => f.model.openings), [floors]);
   const designObjects = useMemo(
     () => collectDesignObjects({ house: model, placement, site, showRoof, showFences }),
     [model, placement, site, showRoof, showFences],
@@ -140,7 +147,7 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   const selectedObject = selected ? designObjects.find((o) => sameRef(o.ref, selected)) : undefined;
 
   const errors = useMemo(() => validateProjectModel(project), [project]);
-  const blockers = useMemo(() => blockersToSite(buildBlockers(buildWallPieces(model)), placement), [model, placement]);
+  const world = useMemo(() => walkWorldToSite(walkWorld(model), placement), [model, placement]);
   const spawn = useMemo(() => {
     const s = spawnPoint(model);
     return { position: houseToSite(s.position, placement), yaw: houseYawToSite(s.yaw, placement) };
@@ -157,17 +164,27 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
   // Re-frame the orbit camera only when the site itself changes, not on every house nudge.
   const orbitKey = project.site.parcel?.id ?? "local";
 
-  // Esc leaves walk mode.
+  // Esc leaves walk mode — but while the mouse is captured, the first Esc only frees it
+  // (the browser does that itself; it may or may not also deliver the key press).
   useEffect(() => {
+    let freedAt = 0;
+    const onLock = () => {
+      if (!document.pointerLockElement) freedAt = performance.now();
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "Escape") return;
       const t = e.target;
       if (t instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName)) return;
+      if (document.pointerLockElement || performance.now() - freedAt < 250) return;
       setMode("orbit");
       setSelected(null);
     };
+    document.addEventListener("pointerlockchange", onLock);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerlockchange", onLock);
+      window.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   if (errors.length > 0) {
@@ -189,9 +206,11 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
         <header>
           <h1 className={styles.title}>{project.name}</h1>
           <p className={styles.meta}>
-            {model.rooms.length} rooms · {model.walls.length} walls ·{" "}
-            {model.openings.filter((o) => o.type === "door").length} doors ·{" "}
-            {model.openings.filter((o) => o.type === "window").length} windows
+            {floors.length > 1 ? `${floors.length} floors · ` : ""}
+            {allRooms.length} rooms · {floors.reduce((n, f) => n + f.model.walls.length, 0)} walls ·{" "}
+            {allOpenings.filter((o) => o.type === "door").length} doors ·{" "}
+            {allOpenings.filter((o) => o.type === "window").length} windows
+            {model.stairs?.length ? ` · ${model.stairs.length} stair${model.stairs.length > 1 ? "s" : ""}` : ""}
           </p>
         </header>
 
@@ -285,8 +304,11 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
         <section>
           <h2 className={styles.heading}>Rooms</h2>
           <ul className={styles.rooms}>
-            {model.rooms.map((r) => (
-              <li key={r.id}>{r.name}</li>
+            {allRooms.map(({ room, floor }) => (
+              <li key={room.id}>
+                {room.name}
+                {floors.length > 1 ? <span className={styles.hint}> · {floor.name}</span> : null}
+              </li>
             ))}
           </ul>
         </section>
@@ -298,8 +320,9 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
             </p>
           ) : (
             <p>
-              <b>Walk:</b> W/A/S/D or arrow keys to move, drag to look, Shift to run, Esc to
-              exit.
+              <b>Walk:</b> W/A/S/D or arrow keys to move, move the mouse to look, Shift to run. Esc frees
+              the mouse (click the view to take it again); Esc again leaves walk mode.
+              {floors.length > 1 ? " Walk onto a stair to go up or down." : ""}
             </p>
           )}
         </section>
@@ -316,8 +339,16 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
                 aria-checked={mode === m}
                 data-testid={`mode-${m}`}
                 className={mode === m ? styles.active : undefined}
-                onClick={() => setMode(m)}
-                title={m === "orbit" ? "Orbit: drag to rotate, right-drag to pan, scroll to zoom" : "Walk: W/A/S/D to move, drag to look, Esc to exit"}
+                onClick={() => {
+                  setMode(m);
+                  // Entering walk mode captures the mouse right away (this click counts as the
+                  // user gesture), so moving the mouse looks around with no extra click.
+                  if (m === "walk") {
+                    const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="stage"] canvas');
+                    if (canvas) requestLock(canvas);
+                  }
+                }}
+                title={m === "orbit" ? "Orbit: drag to rotate, right-drag to pan, scroll to zoom" : "Walk: W/A/S/D to move, move the mouse to look, Esc frees the mouse"}
               >
                 {m === "orbit" ? "Orbit" : "Walk"}
               </button>
@@ -361,19 +392,33 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
           <button type="button" className={styles.toolButton} onClick={() => { setMode("orbit"); setResetCount((c) => c + 1); }} data-testid="view-reset" title="Back to the starting camera view">
             Reset view
           </button>
-          <label className={styles.levelSelect} title="Upper floors will appear here when multi-storey houses are supported">
+          <label
+            className={styles.levelSelect}
+            title={floors.length > 1 ? "Show the whole house, or cut it away above a floor to look into it (view only, not saved)" : "Single-storey house"}
+          >
             <span className="sr-only">Level</span>
-            <select value={levels[0].id} onChange={() => undefined} data-testid="level-select">
-              {levels.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-              <option disabled>Upper floors (later)</option>
+            <select
+              value={cutaway === null ? "all" : String(cutaway)}
+              onChange={(e) => setLevelView(e.target.value === "all" ? null : Number(e.target.value))}
+              disabled={floors.length < 2}
+              data-testid="level-select"
+            >
+              {floors.length > 1 ? (
+                <>
+                  <option value="all">Whole house ({floors.length} floors)</option>
+                  {levels.slice(0, -1).map((l, i) => (
+                    <option key={l.id} value={String(i)}>
+                      {l.name} (cut away above)
+                    </option>
+                  ))}
+                </>
+              ) : (
+                <option value="all">{levels[0].name}</option>
+              )}
             </select>
           </label>
           <span className={styles.toolbarHint} data-testid="toolbar-hint">
-            {mode === "walk" ? "Walk: W/A/S/D · drag to look · Esc to exit" : "Point at anything and click to edit"}
+            {mode === "walk" ? "Walk: W/A/S/D · move the mouse to look · Esc frees the mouse" : "Point at anything and click to edit"}
           </span>
         </div>
         <Canvas
@@ -408,11 +453,18 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
               model={model}
               materials={materials}
               showRoof={showRoof}
-              showLabels={mode === "orbit" && !showRoof}
+              showLabels={mode === "orbit" && (!showRoof || cutaway !== null)}
               onPendingChange={setPendingTextures}
               timeOfDay={timeOfDay}
+              topVisibleFloor={mode === "walk" ? undefined : (cutaway ?? undefined)}
             />
-            <InteriorLights model={model} interior={lighting.interior} />
+            {floors.map((f) =>
+              mode !== "walk" && cutaway !== null && f.index > cutaway ? null : (
+                <group key={f.id} position={[0, f.elevation, 0]}>
+                  <InteriorLights model={f.model} interior={lighting.interior} />
+                </group>
+              ),
+            )}
           </group>
 
           <Picker
@@ -431,7 +483,7 @@ export function HouseViewer({ project, onProjectChange, active = true, initialCa
           {mode === "orbit" ? (
             <OrbitRig key={`${orbitKey}:${resetCount}`} pose={lastPose?.key === `${orbitKey}:${resetCount}` ? lastPose.pose : orbitPose} onEnd={onOrbitEnd} />
           ) : (
-            <WalkControls start={spawn} blockers={blockers} indoorExposure={lighting.indoorExposure} outdoorExposure={lighting.exposure} />
+            <WalkControls start={spawn} world={world} indoorExposure={lighting.indoorExposure} outdoorExposure={lighting.exposure} />
           )}
           {process.env.NODE_ENV !== "production" && <DebugHandle mode={mode} />}
         </Canvas>
@@ -481,7 +533,7 @@ function defaultOrbitPose(model: HouseModel, placement: HousePlacement): OrbitPo
   const b = placedBounds(model, placement);
   const [cx, cz] = boundsCenter(b);
   const size = Math.max(b.maxX - b.minX, b.maxZ - b.minZ);
-  const roof = buildRoof(model);
+  const roof = houseRoof(model);
   return {
     target: [cx, roof.eaveHeight / 2, cz],
     position: [cx - size * 0.9, size * 0.85, cz - size * 1.1],

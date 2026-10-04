@@ -29,6 +29,7 @@ import {
   wallThickness,
 } from "./houseModel";
 import { type SiteLocation, type SiteOrientation, validateSiteLocation } from "./geo";
+import { exteriorBounds } from "./geometry";
 import { type HousePlacement, IDENTITY_PLACEMENT, placementIssue, placementIssueMessage } from "./placement";
 import { pointInRing, ringBoundaryDistance, ringIssues } from "./polygon";
 import { type ParcelInfo, validateParcelInfo } from "./parcels";
@@ -293,7 +294,7 @@ export function validateSiteModel(site: SiteModel, house?: HouseModel): string[]
 
   // Placement: the same canonical check the editor uses (placement.placementIssue).
   // Geometric validity only — no setbacks or building regulations.
-  if (house && !lotErrors.length && house.walls.some((w) => w.exterior)) {
+  if (house && !lotErrors.length && [...house.walls, ...(house.upperFloors ?? []).flatMap((f) => f.walls)].some((w) => w.exterior)) {
     const p = sitePlacement(site);
     if (p.position.every(Number.isFinite) && Number.isFinite(p.rotation)) {
       const issue = placementIssue(house, p, site.lot);
@@ -346,13 +347,16 @@ export function validateProjectModel(project: ProjectModel): string[] {
  */
 export function footprintCorners(house: HouseModel): Vec2[] {
   const pts: Vec2[] = [];
-  for (const wall of house.walls) {
+  for (const wall of [...house.walls, ...(house.upperFloors ?? []).flatMap((f) => f.walls)]) {
     if (!wall.exterior) continue;
     const half = wallThickness(house, wall) / 2;
     for (const [x, z] of [wall.start, wall.end]) {
       pts.push([x - half, z - half], [x + half, z + half], [x - half, z + half], [x + half, z - half]);
     }
   }
+  // Columns and stair flights (e.g. a raised house's outside stair) take up lot space too.
+  const b = exteriorBounds(house);
+  if (Number.isFinite(b.minX)) pts.push([b.minX, b.minZ], [b.maxX, b.maxZ]);
   return pts;
 }
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
-import type { HouseModel } from "@/lib/houseModel";
+import type { HouseModel, Vec2 } from "@/lib/houseModel";
 import {
   buildOpeningFills,
   buildRoof,
@@ -11,6 +11,17 @@ import {
   exteriorBounds,
   labelPoint,
 } from "@/lib/geometry";
+import {
+  FLOOR_THICKNESS,
+  RAIL_HEIGHT,
+  type FloorView,
+  ceilingHoles,
+  floorColumns,
+  floorPlates,
+  guardRails,
+  houseFloors,
+  stairShape,
+} from "@/lib/storeys";
 import { type DetailBox, SLAB_PAD, buildOpeningDetails, buildRoofTrim } from "@/lib/details";
 import { floorAO, wallAOProfile } from "@/lib/ao";
 import { type MaterialSelection, SITE_PRESETS, type Surface, getPreset } from "@/lib/materials";
@@ -25,7 +36,7 @@ import {
   wallAOTexture,
   worldAOTexture,
 } from "./surfaceMaterials";
-import { meterBoxGeometry, planPolygonGeometry, trianglesToGeometry, wallPieceGeometry } from "./meshUtils";
+import { meterBoxGeometry, planPolygonGeometry, planPolygonSides, trianglesToGeometry, wallPieceGeometry } from "./meshUtils";
 
 interface HouseSceneProps {
   model: HouseModel;
@@ -36,6 +47,11 @@ interface HouseSceneProps {
   onPendingChange?: (pending: Surface[]) => void;
   /** Interior look for the time of day: at night the glass glows warm and ceilings read as lit. */
   timeOfDay?: TimeOfDay;
+  /**
+   * Highest floor shown (index, ground = 0): floors above it — and the roof —
+   * are hidden, a cutaway for looking into a lower floor. Default: all floors.
+   */
+  topVisibleFloor?: number;
 }
 
 /**
@@ -50,28 +66,22 @@ interface HouseSceneProps {
  *  - baked ambient occlusion for floors, ceilings and walls — lib/ao.ts
  *  - procedural PBR textures at real-world scale — lib/textures.ts
  */
-export function HouseScene({ model, materials, showRoof, showLabels, onPendingChange, timeOfDay = "day" }: HouseSceneProps) {
+export function HouseScene({ model, materials, showRoof, showLabels, onPendingChange, timeOfDay = "day", topVisibleFloor }: HouseSceneProps) {
   const gl = useThree((s) => s.gl);
-  const pieces = useMemo(() => buildWallPieces(model), [model]);
-  const doorLeaves = useMemo(() => buildOpeningFills(model).filter((f) => f.kind === "door-leaf"), [model]);
-  const roof = useMemo(() => buildRoof(model), [model]);
+  const floors = useMemo(() => houseFloors(model), [model]);
+  const top = floors[floors.length - 1];
+  const cut = Math.min(topVisibleFloor ?? top.index, top.index);
+  const levels = useMemo(() => floors.map((f) => buildFloorParts(model, f)), [model, floors]);
+  const roof = useMemo(() => buildRoof(top.model), [top]);
   const bounds = useMemo(() => exteriorBounds(model), [model]);
-  const openingDetails = useMemo(
-    () => buildOpeningDetails(model).filter((d) => d.kind !== "step"),
+  const roofTrim = useMemo(() => buildRoofTrim(top.model), [top]);
+  const stairs = useMemo(
+    () => (model.stairs ?? []).map((s) => stairShape(model, s)).filter((s): s is NonNullable<typeof s> => s !== null),
     [model],
   );
-  const roofTrim = useMemo(() => buildRoofTrim(model), [model]);
 
   const roofGeometry = useMemo(() => trianglesToGeometry(roof.slopes, roof.slopeUVs), [roof]);
   const gableGeometry = useMemo(() => trianglesToGeometry(roof.gables, roof.gableUVs), [roof]);
-  const wallGeometries = useMemo(
-    () => pieces.map((p) => wallPieceGeometry(p, model.defaults.wallHeight)),
-    [pieces, model],
-  );
-  const floorGeometries = useMemo(
-    () => model.rooms.map((room) => ({ room, geometry: planPolygonGeometry(room.polygon) })),
-    [model],
-  );
 
   const pad = SLAB_PAD;
   const slab = useMemo(() => {
@@ -86,13 +96,13 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
     };
   }, [bounds, pad]);
 
-  // Baked ambient occlusion (computed once per model).
+  // Baked ambient occlusion (computed once per model), per floor.
   const ao = useMemo(
     () => ({
-      floor: worldAOTexture(floorAO(model)),
+      floors: floors.map((f) => worldAOTexture(floorAO(f.model))),
       walls: wallAOTexture(wallAOProfile(model.defaults.wallHeight)),
     }),
-    [model],
+    [model, floors],
   );
   const macro = useMemo(() => macroNoiseTexture(), []);
   useEffect(() => () => macro.dispose(), [macro]);
@@ -113,8 +123,10 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
       }),
       gables: new THREE.MeshPhysicalMaterial({ name: "gables", side: THREE.DoubleSide }),
       // Indoors a polished floor mirrors walls and ceiling, not open sky, so
-      // tone down the (outdoor) environment reflection on it.
-      floor: new THREE.MeshPhysicalMaterial({ name: "floor", envMapIntensity: 0.45, aoMap: ao.floor }),
+      // tone down the (outdoor) environment reflection on it. One per floor (its own AO).
+      floors: ao.floors.map((t, i) => new THREE.MeshPhysicalMaterial({ name: `floor-${i}`, envMapIntensity: 0.45, aoMap: t })),
+      // Edges of upper floor slabs (open verandahs, stairwells): painted like the walls.
+      slabEdges: new THREE.MeshPhysicalMaterial({ name: "slab-edges", side: THREE.DoubleSide }),
       roof: new THREE.MeshPhysicalMaterial({ name: "roof", side: THREE.DoubleSide }),
       slab: new THREE.MeshStandardMaterial({ name: "slab" }),
       // Powder-coated aluminium window frames.
@@ -124,18 +136,22 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
       // Ridge cap uses the roof sheet's colour and finish.
       ridge: new THREE.MeshStandardMaterial({ name: "ridge", side: THREE.DoubleSide }),
       doorLeaf: new THREE.MeshStandardMaterial({ name: "door", color: "#5b3a22", roughness: 0.55 }),
+      // Cast concrete steps and columns.
+      concrete: new THREE.MeshStandardMaterial({ name: "stair-concrete", color: "#b9b4aa", roughness: 0.85 }),
+      // Painted steel handrails and guard rails.
+      rail: new THREE.MeshStandardMaterial({ name: "rail", color: "#2f3236", roughness: 0.4, metalness: 0.6 }),
     };
-    for (const pm of [m.walls, m.wallEnds, m.gables, m.floor, m.roof]) installNormalAntiAliasing(pm);
+    for (const pm of [m.walls, m.wallEnds, m.gables, ...m.floors, m.roof, m.slabEdges]) installNormalAntiAliasing(pm);
     // Paint is never a perfectly even sheet: a gentle, large-scale (≈4 m)
     // brightness and roughness mottling, like real rendered and painted walls.
-    for (const pm of [m.walls, m.wallEnds, m.gables]) installMacroVariation(pm, macro, 4, { amount: 0.045, bleach: 0, roughness: 0.12 });
+    for (const pm of [m.walls, m.wallEnds, m.gables, m.slabEdges]) installMacroVariation(pm, macro, 4, { amount: 0.045, bleach: 0, roughness: 0.12 });
     return m;
   }, [ao, macro]);
 
   // Glass and ceilings depend on the time of day (warm glow at night). They are
   // derived materials, created for each look rather than mutated after
   // creation, so React state stays the single source of truth. Switching
-  // day/night only recompiles these two small materials.
+  // day/night only recompiles these small materials.
   const interior = LIGHTING[timeOfDay].interior;
   const glass = useMemo(
     () =>
@@ -156,30 +172,33 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
       }),
     [interior],
   );
-  const ceiling = useMemo(
+  const ceilings = useMemo(
     () =>
-      new THREE.MeshStandardMaterial({
-        name: "ceiling",
-        color: "#f4f2ec",
-        roughness: 0.95,
-        // Ceilings reuse the up-facing floor geometry, so render the underside.
-        side: THREE.BackSide,
-        // Lit mostly by bounce light in reality; keep it from going murky.
-        envMapIntensity: 0.4,
-        emissive: new THREE.Color(interior.color).multiplyScalar(0.8),
-        emissiveIntensity: interior.ceilingGlow,
-        aoMap: ao.floor,
-      }),
+      ao.floors.map(
+        (t, i) =>
+          new THREE.MeshStandardMaterial({
+            name: `ceiling-${i}`,
+            color: "#f4f2ec",
+            roughness: 0.95,
+            // Ceilings reuse the up-facing floor geometry, so render the underside.
+            side: THREE.BackSide,
+            // Lit mostly by bounce light in reality; keep it from going murky.
+            envMapIntensity: 0.4,
+            emissive: new THREE.Color(interior.color).multiplyScalar(0.8),
+            emissiveIntensity: interior.ceilingGlow,
+            aoMap: t,
+          }),
+      ),
     [interior, ao],
   );
   useEffect(() => () => glass.dispose(), [glass]);
-  useEffect(() => () => ceiling.dispose(), [ceiling]);
+  useEffect(() => () => ceilings.forEach((c) => c.dispose()), [ceilings]);
 
   useEffect(() => {
     const anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     const targets: [Surface, THREE.MeshStandardMaterial[]][] = [
-      ["walls", [mats.walls, mats.wallEnds, mats.gables]],
-      ["floor", [mats.floor]],
+      ["walls", [mats.walls, mats.wallEnds, mats.gables, mats.slabEdges]],
+      ["floor", mats.floors],
       ["roof", [mats.roof]],
     ];
     // The ridge cap follows the roof colour without its ribbed textures.
@@ -232,12 +251,13 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
 
   useEffect(
     () => () => {
-      Object.values(mats).forEach((m) => m.dispose());
-      ao.floor.dispose();
+      Object.values(mats).flat().forEach((m) => m.dispose());
+      ao.floors.forEach((t) => t.dispose());
       ao.walls.dispose();
     },
     [mats, ao],
   );
+  useEffect(() => () => levels.forEach(disposeFloorParts), [levels]);
 
   const wallFaceMaterials = useMemo(
     () => [mats.wallEnds, mats.wallEnds, mats.walls, mats.walls, mats.walls, mats.walls],
@@ -271,79 +291,274 @@ export function HouseScene({ model, materials, showRoof, showLabels, onPendingCh
         receiveShadow
       />
 
-      <group name="floors">
-        {floorGeometries.map(({ room, geometry }) => (
-          <mesh
-            key={room.id}
-            name={`floor:${room.id}`}
-            geometry={geometry}
-            material={mats.floor}
-            position={[0, 0.005, 0]}
-            receiveShadow
-          />
-        ))}
+      {levels.map((lv) => {
+        const f = lv.floor;
+        const shown = f.index <= cut;
+        // A floor's ceiling is the underside of the floor above: hidden with that floor
+        // (cutaway) or, on the top floor, with the roof.
+        const ceilingShown = f.isTop ? showRoof && cut === top.index : f.index < cut;
+        return (
+          <group key={f.id} name={`floor:${f.id}`} position={[0, f.elevation, 0]} visible={shown}>
+            <group name="floors">
+              {lv.plates.map((pl) => (
+                <mesh
+                  key={pl.id}
+                  name={`floor:${pl.id}`}
+                  geometry={pl.top}
+                  material={mats.floors[f.index]}
+                  position={[0, 0.005, 0]}
+                  receiveShadow
+                />
+              ))}
+              {/* Upper floors are slabs: underside (the ceiling below) and exposed edges. */}
+              {lv.plates.map((pl) =>
+                pl.edges ? (
+                  <mesh key={`${pl.id}:edges`} name={`slab-edge:${pl.id}`} geometry={pl.edges} material={mats.slabEdges} castShadow receiveShadow />
+                ) : null,
+              )}
+              {f.index > 0 &&
+                lv.plates.map((pl) => (
+                  <mesh
+                    key={`${pl.id}:under`}
+                    name={`slab-under:${pl.id}`}
+                    geometry={pl.top}
+                    material={ceilings[f.index - 1]}
+                    position={[0, -FLOOR_THICKNESS, 0]}
+                    castShadow
+                    receiveShadow
+                  />
+                ))}
+            </group>
+
+            <group name="walls">
+              {lv.pieces.map((p, i) => (
+                <mesh
+                  key={p.id}
+                  name={`wall:${p.id}`}
+                  geometry={lv.wallGeometries[i]}
+                  position={p.center}
+                  rotation={[0, p.rotationY, 0]}
+                  // BoxGeometry groups: +x, −x (end faces), +y, −y, +z, −z.
+                  material={wallFaceMaterials}
+                  castShadow
+                  receiveShadow
+                />
+              ))}
+            </group>
+
+            <group name="columns">
+              {lv.columns.map((c) => (
+                <mesh
+                  key={c.id}
+                  name={`column:${c.id}`}
+                  geometry={c.geometry}
+                  material={mats.walls}
+                  position={c.center}
+                  castShadow
+                  receiveShadow
+                />
+              ))}
+            </group>
+
+            <group name="openings">
+              {lv.doorLeaves.map((d) => (
+                <mesh
+                  key={d.id}
+                  name={`fill:${d.id}`}
+                  position={d.center}
+                  rotation={[0, d.rotationY, 0]}
+                  material={mats.doorLeaf}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={d.size} />
+                </mesh>
+              ))}
+              <DetailMeshes items={lv.openingDetails} materialFor={detailMaterial} />
+            </group>
+
+            <group name="guard-rails">
+              <DetailMeshes items={lv.rails} materialFor={() => mats.rail} />
+            </group>
+
+            <group name="ceilings" visible={ceilingShown}>
+              {lv.ceilings.map((c) => (
+                <mesh
+                  key={c.id}
+                  name={`ceiling:${c.id}`}
+                  geometry={c.geometry}
+                  material={ceilings[f.index]}
+                  position={[0, f.ceilingHeight - 0.01, 0]}
+                  receiveShadow
+                />
+              ))}
+            </group>
+
+            <group name="labels" visible={showLabels && f.index === cut}>
+              {f.model.rooms.map((room) => {
+                const [x, z] = labelPoint(room.polygon);
+                return <RoomLabel key={room.id} text={room.name} position={[x, 0.1, z]} />;
+              })}
+            </group>
+          </group>
+        );
+      })}
+
+      <group name="stairs">
+        {stairs.map((st) => {
+          // A flight starts on its lower floor: shown whenever that floor is.
+          const shown = levels.findIndex((l) => l.floor.id === st.stair.from) <= cut;
+          return (
+            <group key={st.stair.id} name={`stair:${st.stair.id}`} visible={shown}>
+              <StairMeshes shape={st} concrete={mats.concrete} rail={mats.rail} />
+            </group>
+          );
+        })}
       </group>
 
-      <group name="walls">
-        {pieces.map((p, i) => (
-          <mesh
-            key={p.id}
-            name={`wall:${p.id}`}
-            geometry={wallGeometries[i]}
-            position={p.center}
-            rotation={[0, p.rotationY, 0]}
-            // BoxGeometry groups: +x, −x (end faces), +y, −y, +z, −z.
-            material={wallFaceMaterials}
-            castShadow
-            receiveShadow
-          />
-        ))}
-      </group>
-
-      <group name="openings">
-        {doorLeaves.map((f) => (
-          <mesh
-            key={f.id}
-            name={`fill:${f.id}`}
-            position={f.center}
-            rotation={[0, f.rotationY, 0]}
-            material={mats.doorLeaf}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={f.size} />
-          </mesh>
-        ))}
-        <DetailMeshes items={openingDetails} materialFor={detailMaterial} />
-      </group>
-
-      {/* Roof, gable ends, trim and ceilings toggle together, so hiding the
-          roof gives a clean open plan view and showing it closes the house. */}
-      <group name="roof" visible={showRoof}>
+      {/* Roof, gable ends and trim on the top floor; hidden with the roof toggle or a cutaway. */}
+      <group name="roof" position={[0, top.elevation, 0]} visible={showRoof && cut === top.index}>
         <mesh name="roof:slopes" geometry={roofGeometry} material={mats.roof} castShadow receiveShadow />
         <mesh name="roof:gables" geometry={gableGeometry} material={mats.gables} castShadow receiveShadow />
         <DetailMeshes items={roofTrim} materialFor={detailMaterial} />
-        <group name="ceilings">
-          {floorGeometries.map(({ room, geometry }) => (
-            <mesh
-              key={room.id}
-              name={`ceiling:${room.id}`}
-              geometry={geometry}
-              material={ceiling}
-              position={[0, model.defaults.wallHeight - 0.01, 0]}
-              receiveShadow
-            />
-          ))}
-        </group>
-      </group>
-
-      <group name="labels" visible={showLabels}>
-        {model.rooms.map((room) => {
-          const [x, z] = labelPoint(room.polygon);
-          return <RoomLabel key={room.id} text={room.name} position={[x, 0.1, z]} />;
-        })}
       </group>
     </group>
+  );
+}
+
+interface FloorParts {
+  floor: FloorView;
+  pieces: ReturnType<typeof buildWallPieces>;
+  wallGeometries: THREE.BufferGeometry[];
+  doorLeaves: ReturnType<typeof buildOpeningFills>;
+  openingDetails: DetailBox[];
+  plates: { id: string; top: THREE.BufferGeometry; edges: THREE.BufferGeometry | null }[];
+  ceilings: { id: string; geometry: THREE.BufferGeometry }[];
+  columns: { id: string; geometry: THREE.BufferGeometry; center: [number, number, number] }[];
+  rails: DetailBox[];
+}
+
+/** Everything one floor needs, in that floor's frame (its level at y = 0). */
+function buildFloorParts(house: HouseModel, f: FloorView): FloorParts {
+  const pieces = buildWallPieces(f.model);
+  const holesBelow = ceilingHoles(house, f.id);
+  const upper = f.index > 0;
+  return {
+    floor: f,
+    pieces,
+    wallGeometries: pieces.map((p) => wallPieceGeometry(p, f.wallHeight)),
+    doorLeaves: buildOpeningFills(f.model).filter((x) => x.kind === "door-leaf"),
+    openingDetails: buildOpeningDetails(f.model).filter((d) => d.kind !== "step"),
+    plates: floorPlates(house, f.id)
+      .filter((pl) => !pl.noFloor)
+      .map((pl) => ({
+        id: pl.room.id,
+        top: planPolygonGeometry(pl.room.polygon, pl.holes),
+        // Exposed slab edges (room outline and stairwells), from the floor down to its underside.
+        edges: upper ? mergeSides([pl.room.polygon, ...pl.holes]) : null,
+      })),
+    ceilings: f.model.rooms.map((r) => ({ id: r.id, geometry: planPolygonGeometry(r.polygon, holesBelow.get(r.id) ?? []) })),
+    columns: floorColumns(house, f).map(({ column, height }) => ({
+      id: column.id,
+      geometry: meterBoxGeometry([column.size, height, column.size]),
+      center: [column.position[0], height / 2, column.position[1]],
+    })),
+    rails: guardRails(house, f.id).flatMap((r, i) => railBoxes(`${f.id}:rail:${i}`, r.a, r.b)),
+  };
+}
+
+function mergeSides(rings: Vec2[][]): THREE.BufferGeometry {
+  const parts = rings.map((r) => planPolygonSides(r, FLOOR_THICKNESS));
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  for (const g of parts) {
+    const pg = g.getAttribute("position");
+    const ug = g.getAttribute("uv");
+    for (let i = 0; i < pg.count; i++) {
+      positions.push(pg.getX(i), pg.getY(i), pg.getZ(i));
+      if (ug) uvs.push(ug.getX(i), ug.getY(i));
+    }
+    g.dispose();
+  }
+  return trianglesToGeometry(positions, uvs);
+}
+
+function disposeFloorParts(p: FloorParts) {
+  p.wallGeometries.forEach((g) => g.dispose());
+  p.plates.forEach((pl) => {
+    pl.top.dispose();
+    pl.edges?.dispose();
+  });
+  p.ceilings.forEach((c) => c.geometry.dispose());
+  p.columns.forEach((c) => c.geometry.dispose());
+}
+
+const RAIL_BAR = 0.045; // m, square steel bar
+const POST_SPACING = 1.2; // m
+
+/** A guard rail along a floor edge: top rail, mid rail and posts (floor frame). */
+function railBoxes(id: string, a: Vec2, b: Vec2): DetailBox[] {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const yaw = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+  const mid: Vec2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const boxes: DetailBox[] = [
+    { id: `${id}:top`, kind: "guard-rail", center: [mid[0], RAIL_HEIGHT, mid[1]], size: [len, RAIL_BAR, RAIL_BAR], rotation: [0, yaw, 0] },
+    { id: `${id}:mid`, kind: "guard-rail", center: [mid[0], RAIL_HEIGHT / 2, mid[1]], size: [len, RAIL_BAR * 0.7, RAIL_BAR * 0.7], rotation: [0, yaw, 0] },
+  ];
+  const posts = Math.max(1, Math.ceil(len / POST_SPACING));
+  for (let i = 0; i <= posts; i++) {
+    const t = i / posts;
+    boxes.push({
+      id: `${id}:post:${i}`,
+      kind: "guard-rail",
+      center: [a[0] + (b[0] - a[0]) * t, RAIL_HEIGHT / 2, a[1] + (b[1] - a[1]) * t],
+      size: [RAIL_BAR, RAIL_HEIGHT, RAIL_BAR],
+      rotation: [0, yaw, 0],
+    });
+  }
+  return boxes;
+}
+
+/** Solid concrete steps and steel handrails of one flight (house coordinates). */
+function StairMeshes({ shape, concrete, rail }: { shape: NonNullable<ReturnType<typeof stairShape>>; concrete: THREE.Material; rail: THREE.Material }) {
+  const steps = useMemo(() => shape.steps.map((s) => meterBoxGeometry(s.size)), [shape]);
+  useEffect(() => () => steps.forEach((g) => g.dispose()), [steps]);
+  const rails = useMemo(
+    () =>
+      shape.rails.map((r) => {
+        const dx = r.b[0] - r.a[0];
+        const dy = r.b[1] - r.a[1];
+        const dz = r.b[2] - r.a[2];
+        const horiz = Math.hypot(dx, dz);
+        return {
+          center: [(r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2, (r.a[2] + r.b[2]) / 2] as [number, number, number],
+          length: Math.hypot(horiz, dy),
+          yaw: Math.atan2(-dz, dx),
+          pitch: Math.atan2(dy, horiz),
+          posts: [r.a, r.b],
+        };
+      }),
+    [shape],
+  );
+  return (
+    <>
+      {shape.steps.map((s, i) => (
+        <mesh key={i} geometry={steps[i]} material={concrete} position={s.center} rotation={[0, s.rotationY, 0]} castShadow receiveShadow />
+      ))}
+      {rails.map((r, i) => (
+        <group key={i}>
+          {/* rotation order YXZ: yaw first, then tilt about the rail's horizontal cross axis */}
+          <mesh material={rail} position={r.center} rotation={[0, r.yaw, r.pitch, "YXZ"]} castShadow>
+            <boxGeometry args={[r.length, RAIL_BAR, RAIL_BAR]} />
+          </mesh>
+          {r.posts.map((p, k) => (
+            <mesh key={k} material={rail} position={[p[0], p[1] - RAIL_HEIGHT / 2, p[2]]} castShadow>
+              <boxGeometry args={[RAIL_BAR, RAIL_HEIGHT, RAIL_BAR]} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </>
   );
 }
 

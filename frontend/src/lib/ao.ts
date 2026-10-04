@@ -13,7 +13,8 @@
  */
 import type { HouseModel } from "./houseModel";
 import { type HousePlacement, IDENTITY_PLACEMENT, isIdentityPlacement, siteToHouse } from "./placement";
-import { type Blocker, buildBlockers, buildRoof, buildWallPieces, exteriorBounds } from "./geometry";
+import { type Blocker, buildBlockers, buildWallPieces, exteriorBounds } from "./geometry";
+import { houseRoof } from "./storeys";
 import { SLAB_PAD } from "./details";
 
 export interface AOMap {
@@ -94,7 +95,7 @@ export function groundAO(
 ): AOMap {
   const b = exteriorBounds(model);
   const slab = { minX: b.minX - SLAB_PAD, maxX: b.maxX + SLAB_PAD, minZ: b.minZ - SLAB_PAD, maxZ: b.maxZ + SLAB_PAD };
-  const roof = buildRoof(model);
+  const roof = houseRoof(model); // the top floor's roof: its eaves set how far the shade reaches
   const oh = model.roof.overhang;
   const eave = { minX: b.minX - oh, maxX: b.maxX + oh, minZ: b.minZ - oh, maxZ: b.maxZ + oh };
   const sizeX = area.maxX - area.minX;

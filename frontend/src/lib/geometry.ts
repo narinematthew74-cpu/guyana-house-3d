@@ -178,19 +178,37 @@ export interface Bounds {
   maxZ: number;
 }
 
-/** Outer footprint of the exterior walls (outer faces, not centrelines). */
+/**
+ * Outer footprint of the building (outer faces, not centrelines): the exterior
+ * walls of every floor, plus columns and stair flights (an outside stair takes
+ * up lot space too). A floor with no exterior walls (e.g. a raised house's open
+ * bottom house, seen on its own) falls back to its rooms.
+ */
 export function exteriorBounds(model: HouseModel): Bounds {
   const b: Bounds = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
-  for (const wall of model.walls) {
+  const add = (x: number, z: number, half = 0) => {
+    b.minX = Math.min(b.minX, x - half);
+    b.maxX = Math.max(b.maxX, x + half);
+    b.minZ = Math.min(b.minZ, z - half);
+    b.maxZ = Math.max(b.maxZ, z + half);
+  };
+  for (const wall of [...model.walls, ...(model.upperFloors ?? []).flatMap((f) => f.walls)]) {
     if (!wall.exterior) continue;
     const half = wallThickness(model, wall) / 2;
-    for (const [x, z] of [wall.start, wall.end]) {
-      b.minX = Math.min(b.minX, x - half);
-      b.maxX = Math.max(b.maxX, x + half);
-      b.minZ = Math.min(b.minZ, z - half);
-      b.maxZ = Math.max(b.maxZ, z + half);
+    for (const [x, z] of [wall.start, wall.end]) add(x, z, half);
+  }
+  for (const c of model.columns ?? []) add(c.position[0], c.position[1], c.size / 2);
+  for (const st of model.stairs ?? []) {
+    const len = Math.hypot(st.end[0] - st.start[0], st.end[1] - st.start[1]) || 1;
+    const nx = (-(st.end[1] - st.start[1]) / len) * (st.width / 2);
+    const nz = ((st.end[0] - st.start[0]) / len) * (st.width / 2);
+    for (const [x, z] of [st.start, st.end]) {
+      add(x + nx, z + nz);
+      add(x - nx, z - nz);
     }
   }
+  if (!Number.isFinite(b.minX)) for (const r of model.rooms) for (const [x, z] of r.polygon) add(x, z);
+  if (!Number.isFinite(b.minX)) return { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
   return b;
 }
 

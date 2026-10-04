@@ -7,6 +7,7 @@ import { cleanProjectName, createNewProject } from "@/lib/projectFactory";
 import { projectWithImportedHouse } from "@/lib/projectEdits";
 import { DRAWING_FORMATS, DRAWING_SLOTS, withFloorPlanSheet } from "@/lib/drawingPackage";
 import { PROJECT_TYPES, type ProjectType, storeyNote } from "@/lib/levels";
+import { SAMPLE_HOUSES, sampleForProjectType } from "@/data/sampleHouses";
 import { FloorPlanImport } from "../FloorPlanImport";
 import { AiPlanImport } from "../AiPlanImport";
 import type { AppServices } from "./AppShell";
@@ -16,7 +17,7 @@ import styles from "./Shell.module.css";
  * New project: details, then the drawing package. Only an SVG ground-floor
  * plan can be read today (the deterministic importer, with its own review
  * step); every other sheet type is listed as not supported yet. Without a
- * plan the project starts from the sample house.
+ * plan the project starts from a sample house (bungalow, two-storey or raised).
  */
 export function NewProjectPage({
   services,
@@ -34,6 +35,9 @@ export function NewProjectPage({
   const [name, setName] = useState("");
   const [projectType, setProjectType] = useState<ProjectType>("single-storey");
   const [house, setHouse] = useState<HouseModel | null>(null);
+  // Which sample to start from when no plan is added; follows the project type until chosen.
+  const [sampleId, setSampleId] = useState<string | null>(null);
+  const sample = SAMPLE_HOUSES.find((s) => s.id === sampleId) ?? sampleForProjectType(projectType);
   const [importing, setImporting] = useState(false);
   const [importingAi, setImportingAi] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -50,6 +54,11 @@ export function NewProjectPage({
     setError(null);
     try {
       let p: ProjectModel = { ...createNewProject(template, cleanProjectName(name)), brief: { projectType } };
+      if (!house && sample.house.id !== template.house.id) {
+        const r = projectWithImportedHouse(p, structuredClone(sample.house));
+        if (!r.ok) throw new Error(r.error);
+        p = r.project;
+      }
       if (house) {
         const r = projectWithImportedHouse(p, house);
         if (!r.ok) throw new Error(r.error);
@@ -142,7 +151,18 @@ export function NewProjectPage({
             ))}
           </div>
         ))}
-        {!house && <p className={styles.muted}>No plan? The project starts from the sample bungalow, which you can replace later.</p>}
+        {!house && (
+          <label className={styles.muted} data-testid="new-sample">
+            No plan? Start from a sample house, which you can replace later:{" "}
+            <select value={sample.id} onChange={(e) => setSampleId(e.target.value)} data-testid="new-sample-select">
+              {SAMPLE_HOUSES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </section>
 
       <h2 className={styles.sectionTitle}>3 · Create</h2>

@@ -16,7 +16,8 @@
 import type { HouseModel, Vec2 } from "./houseModel";
 import { openingSill } from "./houseModel";
 import type { Vec3 } from "./geometry";
-import { buildRoof, exteriorBounds, wallFrame } from "./geometry";
+import { exteriorBounds, wallFrame } from "./geometry";
+import { houseFloors, houseRoof } from "./storeys";
 import { type HousePlacement, houseToSite, placementRotationY } from "./placement";
 import { type SiteModel, polylineLength, walkwayQuads } from "./projectModel";
 import { SLAB_PAD } from "./details";
@@ -129,9 +130,10 @@ export function collectDesignObjects({ house, placement, site, showRoof, showFen
   for (const r of house.rooms) {
     out.push({ ref: { kind: "room", id: r.id }, label: r.name || "Room", level: "ground", shapes: [{ type: "area", y: 0.01, polygon: r.polygon.map(toSite) }] });
   }
-  if (showRoof && house.walls.some((w) => w.exterior)) {
-    const b = exteriorBounds(house);
-    const roof = buildRoof(house);
+  const top = houseFloors(house).at(-1)!;
+  if (showRoof && top.model.walls.some((w) => w.exterior)) {
+    const b = exteriorBounds(top.model);
+    const roof = houseRoof(house);
     const oh = house.roof.overhang;
     const c: Vec2 = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
     const bottom = roof.eaveHeight - 0.05;

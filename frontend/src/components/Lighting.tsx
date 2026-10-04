@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import type { HouseModel, Vec2 } from "@/lib/houseModel";
-import { type Bounds, boundsCenter, buildRoof } from "@/lib/geometry";
+import { type Bounds, boundsCenter } from "@/lib/geometry";
+import { houseRoof } from "@/lib/storeys";
 import { enuDirectionToSite } from "@/lib/geo";
 import { type HousePlacement, IDENTITY_PLACEMENT, placedBounds } from "@/lib/placement";
 import { SkyDome } from "./SkyDome";
@@ -55,7 +56,7 @@ export function Lighting({
     // plus room for its shadow when there's no lot.
     const b = lot && lot.length >= 3 ? lotBounds(lot, hb) : hb;
     const [cx, cz] = boundsCenter(b);
-    const roof = buildRoof(model);
+    const roof = houseRoof(model);
     const half = Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 + model.roof.overhang + (lot ? 2 : 5);
     const target = new THREE.Vector3(cx, roof.ridgeHeight / 3, cz);
     const distance = 45;

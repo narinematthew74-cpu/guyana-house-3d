@@ -1,0 +1,703 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-two-storey",
+  "name": "Sample Two-Storey House",
+  "units": "meters",
+  "defaults": {
+    "wallHeight": 2.75,
+    "wallThickness": 0.2
+  },
+  "walls": [
+    {
+      "id": "g-front",
+      "start": [
+        0,
+        0
+      ],
+      "end": [
+        10,
+        0
+      ],
+      "exterior": true
+    },
+    {
+      "id": "g-right",
+      "start": [
+        10,
+        0
+      ],
+      "end": [
+        10,
+        9
+      ],
+      "exterior": true
+    },
+    {
+      "id": "g-back",
+      "start": [
+        10,
+        9
+      ],
+      "end": [
+        0,
+        9
+      ],
+      "exterior": true
+    },
+    {
+      "id": "g-left",
+      "start": [
+        0,
+        9
+      ],
+      "end": [
+        0,
+        0
+      ],
+      "exterior": true
+    },
+    {
+      "id": "g-hall",
+      "start": [
+        6,
+        0
+      ],
+      "end": [
+        6,
+        9
+      ],
+      "exterior": false,
+      "thickness": 0.15
+    },
+    {
+      "id": "g-kitchen",
+      "start": [
+        0,
+        5.5
+      ],
+      "end": [
+        6,
+        5.5
+      ],
+      "exterior": false,
+      "thickness": 0.15
+    },
+    {
+      "id": "g-bath",
+      "start": [
+        6,
+        5.8
+      ],
+      "end": [
+        10,
+        5.8
+      ],
+      "exterior": false,
+      "thickness": 0.15
+    },
+    {
+      "id": "g-store",
+      "start": [
+        8.2,
+        5.8
+      ],
+      "end": [
+        8.2,
+        9
+      ],
+      "exterior": false,
+      "thickness": 0.12
+    }
+  ],
+  "openings": [
+    {
+      "id": "g-d-front",
+      "wallId": "g-front",
+      "type": "door",
+      "offset": 7.3,
+      "width": 1.0,
+      "height": 2.1
+    },
+    {
+      "id": "g-win-hall-front",
+      "wallId": "g-front",
+      "type": "window",
+      "offset": 9.2,
+      "width": 0.9,
+      "height": 1.2,
+      "sillHeight": 0.9
+    },
+    {
+      "id": "g-win-living-front",
+      "wallId": "g-front",
+      "type": "window",
+      "offset": 2.6,
+      "width": 1.6,
+      "height": 1.2,
+      "sillHeight": 0.9
+    },
+    {
+      "id": "g-win-living-left",
+      "wallId": "g-left",
+      "type": "window",
+      "offset": 6.4,
+      "width": 1.6,
+      "height": 1.2,
+      "sillHeight": 0.9
+    },
+    {
+      "id": "g-win-kitchen-left",
+      "wallId": "g-left",
+      "type": "window",
+      "offset": 1.8,
+      "width": 1.2,
+      "height": 1.0,
+      "sillHeight": 1.1
+    },
+    {
+      "id": "g-d-back",
+      "wallId": "g-back",
+      "type": "door",
+      "offset": 8.0,
+      "width": 0.9,
+      "height": 2.1
+    },
+    {
+      "id": "g-win-kitchen-back",
+      "wallId": "g-back",
+      "type": "window",
+      "offset": 5.6,
+      "width": 1.2,
+      "height": 1.0,
+      "sillHeight": 1.1
+    },
+    {
+      "id": "g-win-bath",
+      "wallId": "g-back",
+      "type": "window",
+      "offset": 2.9,
+      "width": 0.6,
+      "height": 0.6,
+      "sillHeight": 1.5
+    },
+    {
+      "id": "g-win-store",
+      "wallId": "g-back",
+      "type": "window",
+      "offset": 0.9,
+      "width": 0.6,
+      "height": 0.6,
+      "sillHeight": 1.5
+    },
+    {
+      "id": "g-d-living",
+      "wallId": "g-hall",
+      "type": "door",
+      "offset": 2.6,
+      "width": 0.9,
+      "height": 2.1,
+      "swing": -1
+    },
+    {
+      "id": "g-d-arch",
+      "wallId": "g-kitchen",
+      "type": "door",
+      "offset": 3.0,
+      "width": 1.8,
+      "height": 2.2,
+      "swing": 0
+    },
+    {
+      "id": "g-d-bath",
+      "wallId": "g-bath",
+      "type": "door",
+      "offset": 1.1,
+      "width": 0.8,
+      "height": 2.1,
+      "swing": 1
+    },
+    {
+      "id": "g-d-store",
+      "wallId": "g-bath",
+      "type": "door",
+      "offset": 2.6,
+      "width": 0.8,
+      "height": 2.1,
+      "swing": 1
+    }
+  ],
+  "rooms": [
+    {
+      "id": "g-room-living",
+      "name": "Living Room",
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          6,
+          5.5
+        ],
+        [
+          0,
+          5.5
+        ]
+      ]
+    },
+    {
+      "id": "g-room-kitchen",
+      "name": "Kitchen",
+      "polygon": [
+        [
+          0,
+          5.5
+        ],
+        [
+          6,
+          5.5
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          0,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "g-room-hall",
+      "name": "Stair Hall",
+      "polygon": [
+        [
+          6,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          5.8
+        ],
+        [
+          6,
+          5.8
+        ]
+      ]
+    },
+    {
+      "id": "g-room-bath",
+      "name": "Bath",
+      "polygon": [
+        [
+          6,
+          5.8
+        ],
+        [
+          8.2,
+          5.8
+        ],
+        [
+          8.2,
+          9
+        ],
+        [
+          6,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "g-room-store",
+      "name": "Store",
+      "polygon": [
+        [
+          8.2,
+          5.8
+        ],
+        [
+          10,
+          5.8
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          8.2,
+          9
+        ]
+      ]
+    }
+  ],
+  "roof": {
+    "type": "gable",
+    "pitchDeg": 25,
+    "overhang": 0.6,
+    "ridgeAxis": "auto"
+  },
+  "spawn": {
+    "position": [
+      7.3,
+      0.8
+    ],
+    "yawDeg": 180
+  },
+  "upperFloors": [
+    {
+      "id": "first",
+      "name": "First floor",
+      "elevation": 3.0,
+      "wallHeight": 2.7,
+      "walls": [
+        {
+          "id": "u-front",
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            10,
+            0
+          ],
+          "exterior": true
+        },
+        {
+          "id": "u-right",
+          "start": [
+            10,
+            0
+          ],
+          "end": [
+            10,
+            9
+          ],
+          "exterior": true
+        },
+        {
+          "id": "u-back",
+          "start": [
+            10,
+            9
+          ],
+          "end": [
+            0,
+            9
+          ],
+          "exterior": true
+        },
+        {
+          "id": "u-left",
+          "start": [
+            0,
+            9
+          ],
+          "end": [
+            0,
+            0
+          ],
+          "exterior": true
+        },
+        {
+          "id": "u-hall",
+          "start": [
+            6,
+            0
+          ],
+          "end": [
+            6,
+            9
+          ],
+          "exterior": false,
+          "thickness": 0.12
+        },
+        {
+          "id": "u-beds",
+          "start": [
+            0,
+            4.5
+          ],
+          "end": [
+            6,
+            4.5
+          ],
+          "exterior": false,
+          "thickness": 0.12
+        },
+        {
+          "id": "u-bath",
+          "start": [
+            6,
+            5.8
+          ],
+          "end": [
+            10,
+            5.8
+          ],
+          "exterior": false,
+          "thickness": 0.12
+        },
+        {
+          "id": "u-study",
+          "start": [
+            8.2,
+            5.8
+          ],
+          "end": [
+            8.2,
+            9
+          ],
+          "exterior": false,
+          "thickness": 0.12
+        }
+      ],
+      "openings": [
+        {
+          "id": "u-win-bed1-front",
+          "wallId": "u-front",
+          "type": "window",
+          "offset": 3.0,
+          "width": 1.4,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "u-win-landing",
+          "wallId": "u-front",
+          "type": "window",
+          "offset": 8.0,
+          "width": 1.2,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "u-win-bed1-left",
+          "wallId": "u-left",
+          "type": "window",
+          "offset": 6.8,
+          "width": 1.2,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "u-win-bed2-left",
+          "wallId": "u-left",
+          "type": "window",
+          "offset": 2.2,
+          "width": 1.2,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "u-win-bed2-back",
+          "wallId": "u-back",
+          "type": "window",
+          "offset": 7.0,
+          "width": 1.4,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "u-win-bath",
+          "wallId": "u-back",
+          "type": "window",
+          "offset": 2.9,
+          "width": 0.6,
+          "height": 0.6,
+          "sillHeight": 1.5
+        },
+        {
+          "id": "u-win-study-back",
+          "wallId": "u-back",
+          "type": "window",
+          "offset": 0.9,
+          "width": 0.8,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "u-win-study-right",
+          "wallId": "u-right",
+          "type": "window",
+          "offset": 7.4,
+          "width": 1.0,
+          "height": 1.2,
+          "sillHeight": 0.9
+        },
+        {
+          "id": "u-d-bed1",
+          "wallId": "u-hall",
+          "type": "door",
+          "offset": 2.6,
+          "width": 0.9,
+          "height": 2.1,
+          "swing": -1
+        },
+        {
+          "id": "u-d-bed2",
+          "wallId": "u-hall",
+          "type": "door",
+          "offset": 5.1,
+          "width": 0.8,
+          "height": 2.1,
+          "swing": -1
+        },
+        {
+          "id": "u-d-bath",
+          "wallId": "u-bath",
+          "type": "door",
+          "offset": 1.1,
+          "width": 0.8,
+          "height": 2.1,
+          "swing": 1
+        },
+        {
+          "id": "u-d-study",
+          "wallId": "u-bath",
+          "type": "door",
+          "offset": 3.0,
+          "width": 0.8,
+          "height": 2.1,
+          "swing": 1
+        }
+      ],
+      "rooms": [
+        {
+          "id": "u-room-bed1",
+          "name": "Bedroom 1",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              6,
+              4.5
+            ],
+            [
+              0,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "u-room-bed2",
+          "name": "Bedroom 2",
+          "polygon": [
+            [
+              0,
+              4.5
+            ],
+            [
+              6,
+              4.5
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              0,
+              9
+            ]
+          ]
+        },
+        {
+          "id": "u-room-landing",
+          "name": "Landing",
+          "polygon": [
+            [
+              6,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              5.8
+            ],
+            [
+              6,
+              5.8
+            ]
+          ]
+        },
+        {
+          "id": "u-room-bath",
+          "name": "Bath",
+          "polygon": [
+            [
+              6,
+              5.8
+            ],
+            [
+              8.2,
+              5.8
+            ],
+            [
+              8.2,
+              9
+            ],
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "id": "u-room-study",
+          "name": "Study",
+          "polygon": [
+            [
+              8.2,
+              5.8
+            ],
+            [
+              10,
+              5.8
+            ],
+            [
+              10,
+              9
+            ],
+            [
+              8.2,
+              9
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "stairs": [
+    {
+      "id": "stair-main",
+      "from": "ground",
+      "to": "first",
+      "start": [
+        9.4,
+        0.8
+      ],
+      "end": [
+        9.4,
+        4.96
+      ],
+      "width": 1.0,
+      "risers": 17
+    }
+  ]
+}

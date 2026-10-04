@@ -71,6 +71,66 @@
       "title": "Bridge",
       "type": "object"
     },
+    "Column": {
+      "additionalProperties": true,
+      "properties": {
+        "floor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Floor"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "position": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "size": {
+          "exclusiveMinimum": 0,
+          "title": "Size",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "position",
+        "size"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
     "Defaults": {
       "additionalProperties": true,
       "properties": {
@@ -692,6 +752,21 @@
     "HouseModel": {
       "additionalProperties": true,
       "properties": {
+        "columns": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Column"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Columns"
+        },
         "defaults": {
           "$ref": "#/$defs/Defaults"
         },
@@ -747,10 +822,40 @@
           ],
           "default": null
         },
+        "stairs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Stair"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stairs"
+        },
         "units": {
           "const": "meters",
           "title": "Units",
           "type": "string"
+        },
+        "upperFloors": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/UpperFloor"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upperfloors"
         },
         "walls": {
           "items": {
@@ -1924,6 +2029,80 @@
       "title": "Spawn",
       "type": "object"
     },
+    "Stair": {
+      "additionalProperties": true,
+      "description": "A straight flight between two floors (\"ground\" or an upper floor's id).",
+      "properties": {
+        "end": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "End",
+          "type": "array"
+        },
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "risers": {
+          "anyOf": [
+            {
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Risers"
+        },
+        "start": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Start",
+          "type": "array"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "start",
+        "end",
+        "width"
+      ],
+      "title": "Stair",
+      "type": "object"
+    },
     "Street": {
       "additionalProperties": true,
       "properties": {
@@ -2182,6 +2361,69 @@
         "frontBearing"
       ],
       "title": "SurroundingsBasis",
+      "type": "object"
+    },
+    "UpperFloor": {
+      "additionalProperties": true,
+      "description": "A floor above the ground floor (frontend/src/lib/houseModel.ts UpperFloor).",
+      "properties": {
+        "elevation": {
+          "exclusiveMinimum": 0,
+          "title": "Elevation",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "openings": {
+          "items": {
+            "$ref": "#/$defs/Opening"
+          },
+          "title": "Openings",
+          "type": "array"
+        },
+        "rooms": {
+          "items": {
+            "$ref": "#/$defs/Room"
+          },
+          "title": "Rooms",
+          "type": "array"
+        },
+        "wallHeight": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wallheight"
+        },
+        "walls": {
+          "items": {
+            "$ref": "#/$defs/Wall"
+          },
+          "title": "Walls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "elevation",
+        "walls",
+        "openings",
+        "rooms"
+      ],
+      "title": "UpperFloor",
       "type": "object"
     },
     "Walkway": {

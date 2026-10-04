@@ -26,7 +26,8 @@ export type DetailKind =
   | "fascia"
   | "barge-board"
   | "ridge-cap"
-  | "step";
+  | "step"
+  | "guard-rail";
 
 export interface DetailBox {
   id: string;

@@ -39,9 +39,27 @@ const house = {
   spawn: { position: [4, 3], yawDeg: 0 },
 } satisfies HouseModel;
 
-/** The same house as imported from an SVG (HouseModel.source, Milestone 8). */
+/** The same house as imported from an SVG (HouseModel.source, Milestone 8), with an upper floor, a stair and a column. */
 const importedHouse = {
   ...house,
+  upperFloors: [
+    {
+      id: "first",
+      name: "First floor",
+      elevation: 3.0,
+      wallHeight: 2.6,
+      walls: [
+        { id: "u-front", start: [0, 0], end: [8, 0], exterior: true },
+        { id: "u-right", start: [8, 0], end: [8, 6], exterior: true, thickness: 0.2, height: 2.6 },
+        { id: "u-back", start: [8, 6], end: [0, 6], exterior: true },
+        { id: "u-left", start: [0, 6], end: [0, 0], exterior: true },
+      ],
+      openings: [{ id: "u-win-front", wallId: "u-front", type: "window", offset: 4, width: 1.2, height: 1.2, sillHeight: 0.9 }],
+      rooms: [{ id: "u-main", name: "Upstairs", polygon: [[0, 0], [8, 0], [8, 6], [0, 6]] }],
+    },
+  ],
+  stairs: [{ id: "s-main", from: "ground", to: "first", start: [1, 1], end: [1, 5.2], width: 0.9, risers: 17 }],
+  columns: [{ id: "c-main", floor: "ground", position: [5, 3], size: 0.3, height: 3.0 }],
   source: {
     kind: "svg-import",
     fileName: "plan.svg",
