@@ -176,9 +176,12 @@ would otherwise be ~1 px and get missed, which let rooms leak into each other. O
 strokes count as walls, so bold room names are never filled.
 
 **Doors and open passages.** A doorway counts as a door only when its swing arc is drawn (a quarter arc from either
-jamb; two half arcs for double doors). Without one it is an open passage: it still separates the rooms, and the wall
+jamb; two half arcs for double doors; the hinge position and radius are searched around the model's door box, and
+the arc must be a thin line with paper either side, so a label next to a passage does not count). Without one it is an open passage: it still separates the rooms, and the wall
 is removed over it so the 3D house has a real opening. Gaps of up to 12 wall thicknesses between wall ends count
 as doorways; model door pieces shorter than 2 wall thicknesses are fragments and pieces of one doorway are merged.
+Short wall pieces that touch no other wall are dropped: on photos, bold room names were predicted as walls and the
+doorway rule then sliced rooms up between them and the room's walls.
 
 **Replay.** Every inference also saves the model's own output (`<plan>.replay.npz`, a few hundred KB). Rule changes
 can then be measured without torch on exactly what the model said for each real plan:

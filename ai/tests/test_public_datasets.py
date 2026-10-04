@@ -684,6 +684,18 @@ def test_saved_model_output_replays_the_whole_chain_without_torch(tmp_path):
     assert (tmp_path / "out" / "h.overlay.png").exists() and (tmp_path / "out" / "h.result.json").exists()
 
 
+def test_short_wall_pieces_touching_nothing_are_labels_not_walls():
+    """Regression (RP-006 photo, 10/7 rooms): bold room names became short wall pieces in the middle
+    of rooms, and the gaps from them to the room's walls were read as doorways, slicing rooms up."""
+    from ghai.nn.extract import _drop_floating
+
+    t = 10.0
+    room = [(0, 0, 400, 10), (0, 300, 400, 310), (0, 0, 10, 310), (390, 0, 400, 310), (200, 10, 210, 60)]  # 4 walls + a stub on the top wall
+    label = (150, 150, 210, 158)  # "BEDROOM 1" taken for a wall
+    kept = _drop_floating(room + [label], t)
+    assert label not in kept and all(w in kept for w in room)
+
+
 def test_door_swing_needs_an_arc():
     pytest.importorskip("cv2")
     import cv2

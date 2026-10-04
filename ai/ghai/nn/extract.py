@@ -62,23 +62,40 @@ def door_swing(ink: np.ndarray, box, axis: str) -> float:
 
     def frac(hinge, direction, side, radius):
         # the hinge sits on the wall's face (or its centre line, depending on the drawing)
-        return max(_arc(hinge, direction, side, radius, c + side * off) for off in (0.0, th / 2))
+        return max(_arc(hinge, direction, side, radius, c + side * off) for off in (0.0, th / 2, 0.75 * th, th))
 
-    def _arc(hinge, direction, side, radius, cc):
+    def _pts(hinge, direction, side, radius, cc):
         al = hinge + direction * radius * np.cos(ang)
         ac = cc + side * radius * np.sin(ang)
         xs, ys = (al, ac) if axis == "h" else (ac, al)
-        xs, ys = np.round(xs).astype(int), np.round(ys).astype(int)
+        return np.round(xs).astype(int), np.round(ys).astype(int)
+
+    def _arc(hinge, direction, side, radius, cc):
+        # on the arc there is ink, and just inside and just outside it there is paper: a thin
+        # curved line, not a word or a blob that happens to cover the same spot
+        xs, ys = _pts(hinge, direction, side, radius, cc)
         ok = (xs >= 0) & (xs < W) & (ys >= 0) & (ys < H)
+        if ok.sum() < 0.7 * len(xs) or radius < 6:
+            return 0.0
+        d = max(5.0, 0.08 * radius)
+        xi, yi = _pts(hinge, direction, side, radius - d, cc)
+        xo, yo = _pts(hinge, direction, side, radius + d, cc)
+        ok &= (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H) & (xo >= 0) & (xo < W) & (yo >= 0) & (yo < H)
         if ok.sum() < 0.7 * len(xs):
             return 0.0
-        return float(ink[ys[ok], xs[ok]].mean() * ok.mean())
+        thin_line = ink[ys[ok], xs[ok]] & ~ink[yi[ok], xi[ok]] & ~ink[yo[ok], xo[ok]]
+        return float(thin_line.mean() * ok.mean())
 
+    # The model's box only roughly marks the doorway: search the hinge near either end and the
+    # radius around the box length (an arc of the wrong size or place scores low).
     best = 0.0
+    shifts = (-0.2, -0.1, 0.0, 0.1, 0.2)
+    radii = (0.7, 0.8, 0.9, 1.0, 1.1, 1.2)
     for side in (-1, 1):
-        for f in (0.85, 1.0, 1.15):
-            best = max(best, frac(a0, 1, side, f * g), frac(a1, -1, side, f * g))
-            best = max(best, (frac(a0, 1, side, f * g / 2) + frac(a1, -1, side, f * g / 2)) / 2)  # double door
+        for sh in shifts:
+            for f in radii:
+                best = max(best, frac(a0 + sh * g, 1, side, f * g), frac(a1 - sh * g, -1, side, f * g))
+                best = max(best, (frac(a0 + sh * g, 1, side, f * g / 2) + frac(a1 - sh * g, -1, side, f * g / 2)) / 2)  # double door
     return best
 
 
@@ -109,6 +126,26 @@ def _merge_collinear(found: list, t: float) -> list:
             if changed:
                 break
     return [((o[0], o[1], o[2], o[3]), o[4]) for o in out]
+
+
+def _drop_floating(walls: list, t: float, max_len_t: float = 8.0) -> list:
+    """Walls join other walls (corners, T-junctions, the stub beside a doorway). A short piece that
+    touches no other wall at all is a bold room label or a symbol the model took for wall; left in,
+    the doorway rule would also read the space between it and the room's walls as doorways and
+    slice the room up. Long free-standing walls are kept."""
+    r = max(2, int(round(t)))
+    keep = []
+    for i, (x0, y0, x1, y1) in enumerate(walls):
+        if max(x1 - x0, y1 - y0) >= max_len_t * t:
+            keep.append(walls[i])
+            continue
+        touches = any(
+            j != i and min(x1 + r, b[2]) > max(x0 - r, b[0]) and min(y1 + r, b[3]) > max(y0 - r, b[1])
+            for j, b in enumerate(walls)
+        )
+        if touches:
+            keep.append(walls[i])
+    return keep
 
 
 def _cut_walls(walls: list, box, axis: str) -> list:
@@ -233,6 +270,11 @@ def extract(probs: np.ndarray, *, house_id: str, document_id: str, image_file: s
             walls = [b for b in walls if building[b[1] : b[3], b[0] : b[2]].mean() > 0.5]
             if len(walls) < before:
                 warnings.append(f"{before - len(walls)} wall-like line(s) outside the building ignored (dimension lines, frames, notes)")
+    if gray is not None and walls:
+        before = len(walls)
+        walls = _drop_floating(walls, t)
+        if len(walls) < before:
+            warnings.append(f"{before - len(walls)} short wall piece(s) touching no other wall ignored (labels, symbols)")
     band = np.zeros((H, W), np.uint8)
     for x0, y0, x1, y1 in walls:
         band[y0:y1, x0:x1] = 1
