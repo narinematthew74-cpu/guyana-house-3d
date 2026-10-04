@@ -19,6 +19,11 @@ import numpy as np
 def predict_probs(model, gray: np.ndarray, input_size: int, device="cpu") -> np.ndarray:
     """(H, W, C) softmax probabilities at the resolution of ``gray`` (any size). The image is
     padded to a square with white, resized to input_size, predicted, and mapped back."""
+    return probs_from_small(small_probs(model, gray, input_size, device), *gray.shape)
+
+
+def small_probs(model, gray: np.ndarray, input_size: int, device="cpu") -> np.ndarray:
+    """The model's own output: (input_size, input_size, C) softmax for ``gray`` padded square."""
     import cv2
     import torch
 
@@ -30,7 +35,16 @@ def predict_probs(model, gray: np.ndarray, input_size: int, device="cpu") -> np.
     small = cv2.resize(canvas, (input_size, input_size), interpolation=cv2.INTER_AREA if S > input_size else cv2.INTER_LINEAR)
     x = torch.from_numpy(small.astype(np.float32) / 255.0)[None, None].to(device)
     with torch.no_grad():
-        p = torch.softmax(model(x), 1)[0].cpu().numpy().transpose(1, 2, 0)
+        return torch.softmax(model(x), 1)[0].cpu().numpy().transpose(1, 2, 0)
+
+
+def probs_from_small(p: np.ndarray, H: int, W: int) -> np.ndarray:
+    """Map small_probs output back to an (H, W) image's pixels (no torch needed)."""
+    import cv2
+
+    p = np.asarray(p, np.float32)
+    S = max(H, W)
+    oy, ox = (S - H) // 2, (S - W) // 2
     big = np.stack([cv2.resize(np.ascontiguousarray(p[..., c]), (S, S), interpolation=cv2.INTER_LINEAR) for c in range(p.shape[-1])], -1)
     big = big[oy : oy + H, ox : ox + W]
     return big / np.maximum(big.sum(-1, keepdims=True), 1e-6)
@@ -180,11 +194,16 @@ def sheet_aspect(q: np.ndarray, W: int, H: int) -> tuple[float, str]:
     return float(naive), "edge lengths"
 
 
-def fill_double_walls(crop: np.ndarray, stroke: float | None = None):
+def fill_double_walls(crop: np.ndarray, stroke: float | None = None, want: float | None = None, soft: np.ndarray | None = None):
     """CAD-style plans draw walls as two parallel lines (often hatched between). The model was
     trained on solid walls, so fill the space between such line pairs. Text and symbols are left
     out of the estimate (small separate shapes); the gap is the smallest closing that at least
-    1.7x the heavy-line area (two lines -> one band). Returns (image, gap px) or (None, None)."""
+    1.7x the heavy-line area (two lines -> one band). Returns (image, gap px) or (None, None).
+
+    ``want``: the wall width (px, this image) that matches the training drawings once the plan
+    is fitted to the model input. Thin walls (typically interior ones) are thickened towards it:
+    the training drawings show every wall at roughly one width, and the model misses walls that
+    end up ~1 px wide at its input (rooms then leak into each other)."""
     import cv2
 
     ink = (crop < 170).astype(np.uint8)
@@ -193,6 +212,13 @@ def fill_double_walls(crop: np.ndarray, stroke: float | None = None):
     small = 0.03 * max(crop.shape)
     keep = np.zeros(n, bool)
     keep[1:] = np.maximum(st[1:, cv2.CC_STAT_WIDTH], st[1:, cv2.CC_STAT_HEIGHT]) >= small
+    # Wall drawings contain long straight horizontal/vertical strokes; text, symbols and blurred
+    # bold labels (which can join into one shape in a photo) do not.
+    Ls = max(9, int(0.05 * max(crop.shape)))
+    straight = (cv2.morphologyEx(heavy, cv2.MORPH_OPEN, np.ones((1, Ls), np.uint8)) | cv2.morphologyEx(heavy, cv2.MORPH_OPEN, np.ones((Ls, 1), np.uint8))) > 0
+    has_line = np.zeros(n, bool)
+    has_line[np.unique(lab[straight])] = True
+    keep &= has_line
     big = keep[lab].astype(np.uint8)
     base = int(big.sum())
     if base < 200:
@@ -206,14 +232,46 @@ def fill_double_walls(crop: np.ndarray, stroke: float | None = None):
             if k2 > k:
                 closed = cv2.morphologyEx(big, cv2.MORPH_CLOSE, np.ones((k2, k2), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0)
             fill = (closed > 0) & (big == 0)
-            fill &= ~window_spans(crop, fill, closed > 0, k, stroke, heavy=big)
+            win = window_spans(crop, fill, closed > 0, k, stroke, heavy=big, soft=soft)
+            fill &= ~win
             out = crop.copy()
             out[fill] = 60
+            if want:
+                # only wall bands (filled between two lines, plus their outline strokes): furniture,
+                # fixtures and text are single outlines with nothing filled beside them
+                r = max(2, int(np.ceil(stroke or 2)) + 1)
+                wallish = (closed > 0) & ~win & (cv2.dilate(fill.astype(np.uint8), np.ones((2 * r + 1, 2 * r + 1), np.uint8)) > 0)
+                grow = thicken_thin_walls(wallish, want)
+                out[grow & ~win & (out > 60)] = 60
             return out, k
     return None, None
 
 
-def window_spans(crop: np.ndarray, fill: np.ndarray, band: np.ndarray, k: int, stroke: float | None = None, heavy: np.ndarray | None = None) -> np.ndarray:
+def thicken_thin_walls(walls: np.ndarray, want: float) -> np.ndarray:
+    """Pixels to add so walls thinner than ~0.75*want grow (evenly on both sides) towards it.
+    Only the thin walls grow; thick ones and their ends are left as drawn. Returns a mask."""
+    import cv2
+
+    m = int(round(0.75 * want))
+    w8 = walls.astype(np.uint8)
+    if m < 3 or not w8.any():
+        return np.zeros(walls.shape, bool)
+    thick = cv2.morphologyEx(w8, cv2.MORPH_OPEN, np.ones((m, m), np.uint8)) > 0
+    thin = walls & ~thick
+    if not thin.any():
+        return np.zeros(walls.shape, bool)
+    dt = cv2.distanceTransform(w8, cv2.DIST_L2, 3)
+    ridge = thin & (dt >= cv2.dilate(dt, np.ones((3, 3), np.uint8)) - 0.5)  # medial pixels of thin walls
+    t_thin = float(np.median(2 * dt[ridge])) if ridge.any() else 1.0
+    r = int(np.ceil((m - t_thin) / 2))
+    if r < 1:
+        return np.zeros(walls.shape, bool)
+    grown = cv2.dilate(thin.astype(np.uint8), np.ones((2 * r + 1, 2 * r + 1), np.uint8)) > 0
+    return grown & ~walls
+
+
+def window_spans(crop: np.ndarray, fill: np.ndarray, band: np.ndarray, k: int, stroke: float | None = None, heavy: np.ndarray | None = None,
+                 soft: np.ndarray | None = None) -> np.ndarray:
     """Parts of a double-line wall that are windows, to be left open when the wall is filled.
 
     A CAD window is drawn in the wall band as glass line(s) running ALONG the wall, near the
@@ -229,14 +287,15 @@ def window_spans(crop: np.ndarray, fill: np.ndarray, band: np.ndarray, k: int, s
     b8 = band.astype(np.uint8)
     r = max(2, int(np.ceil(stroke)) + 1) if stroke else max(2, int(round(0.4 * k)))
     core = cv2.erode(b8, np.ones((2 * r + 1, 2 * r + 1), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0) > 0
-    thin = ((crop < 200) & core).astype(np.uint8)
+    src = soft if soft is not None else crop  # before pale grey was whitened: faint (blurred) glass lines survive
+    thin = ((src < 215) & core).astype(np.uint8)
     L = max(9, 2 * k)
     wall_t = _wall_thickness(b8)
     if wall_t is None:
         return np.zeros(crop.shape, bool)
     across = int(round(wall_t * 1.6)) | 1
     outside = ~_footprint(b8)
-    ink = (crop < 200).astype(np.uint8)
+    solid = (src < 200).astype(np.uint8)
     keep = np.zeros(crop.shape, np.uint8)
     for horizontal in (True, False):
         kern = np.ones((1, L) if horizontal else (L, 1), np.uint8)
@@ -245,12 +304,14 @@ def window_spans(crop: np.ndarray, fill: np.ndarray, band: np.ndarray, k: int, s
         for i in range(1, n):
             x, y, w, h = st[i, :4]
             ys, xs = np.nonzero(lab[y : y + h, x : x + w] == i)
+            # A wall's own outline runs on past this stretch (it was only caught here because
+            # something drawn against the wall widened the band); glass lines stop at the frame.
+            if _continues(solid, lab == i, horizontal, int(round(1.5 * wall_t))):
+                continue
             ok = 0
             idx = np.linspace(0, len(xs) - 1, 7).astype(int)
             for j in idx:
                 py, px = y + ys[j], x + xs[j]
-                if stroke and sum(_run(ink, py, px, horizontal)) + 1 > max(2.0, 0.7 * stroke):
-                    continue  # as heavy as a wall outline: an outline, not glass
                 a, b = _run(b8, py, px, horizontal)
                 # the band edge nearest the line, within one exterior wall, faces the outside
                 for d, sign in ((a, -1), (b, 1)):
@@ -281,6 +342,26 @@ def window_spans(crop: np.ndarray, fill: np.ndarray, band: np.ndarray, k: int, s
     if win.sum() > 0.35 * fill.sum():
         return np.zeros(crop.shape, bool)
     return win
+
+
+def _continues(solid: np.ndarray, line: np.ndarray, horizontal: bool, reach: int) -> bool:
+    """Does solid ink carry on along the line's own row/column beyond either end (past a frame
+    stroke of a few px) for most of ``reach`` px?"""
+    ys, xs = np.nonzero(line)
+    if not len(ys):
+        return False
+    H, W = solid.shape
+    if horizontal:
+        row = int(np.median(ys))
+        a, b = int(xs.min()), int(xs.max())
+        seg_l = solid[max(0, row - 1) : row + 2, max(0, a - 4 - reach) : max(0, a - 4)].any(0)
+        seg_r = solid[max(0, row - 1) : row + 2, min(W, b + 5) : min(W, b + 5 + reach)].any(0)
+    else:
+        col = int(np.median(xs))
+        a, b = int(ys.min()), int(ys.max())
+        seg_l = solid[max(0, a - 4 - reach) : max(0, a - 4), max(0, col - 1) : col + 2].any(1)
+        seg_r = solid[min(H, b + 5) : min(H, b + 5 + reach), max(0, col - 1) : col + 2].any(1)
+    return any(len(sg) >= 0.5 * reach and sg.mean() > 0.8 for sg in (seg_l, seg_r))
 
 
 def _strokes_crossed(heavy: np.ndarray, py: int, px: int, horizontal: bool, sign: int, n: int) -> int:
@@ -383,8 +464,8 @@ def prepare_input(gray: np.ndarray, input_size: int, adapt: bool = True):
     from ..resolution import flatten_background
 
     diag: dict = {"paperLevelBefore": float(np.percentile(gray, 60))}
-    flat = flatten_background(gray)
-    flat = np.where(flat > 200, 255, flat).astype(np.uint8)  # paper texture → white
+    soft0 = flatten_background(gray)
+    flat = np.where(soft0 > 200, 255, soft0).astype(np.uint8)  # paper texture → white
     crop, off = content_crop(flat)
     b = building_box(crop)
     if b is not None:  # drop title blocks, notes, north arrows and far dimension text around the house
@@ -399,7 +480,8 @@ def prepare_input(gray: np.ndarray, input_size: int, adapt: bool = True):
     diag.update({"heavyStrokePx": round(w, 2) if w else None, "fitScale": round(fit, 4), "targetWallPxAtInput": target})
     if adapt and w and w * fit < 0.6 * target:
         need = target / fit  # wall width wanted in this image's pixels
-        filled, gap = fill_double_walls(crop, stroke=w)
+        soft = soft0[off[1] : off[1] + crop.shape[0], off[0] : off[0] + crop.shape[1]]
+        filled, gap = fill_double_walls(crop, stroke=w, want=need, soft=soft)
         if filled is not None:  # CAD-style double-line walls: fill them solid
             crop = filled
             diag["filledDoubleWalls"] = f"double-line walls filled solid (lines ~{gap}px apart), as in the training drawings"
@@ -450,13 +532,6 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
 
     import cv2
 
-    from ..dataset import write_annotation
-    from ..normalize import normalize
-    from ..schemas import Geometry
-    from ..to_house import ConversionError, project_document, to_house, validate_house
-    from ..validate import validate_annotation
-    from . import viz
-    from .extract import extract
     from .model import load_checkpoint
 
     model, ck = load_checkpoint(run_dir / "model.pt")
@@ -476,8 +551,46 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     if max(gray.shape) > max_side:
         f = max_side / max(gray.shape)
         gray = cv2.resize(gray, (round(gray.shape[1] * f), round(gray.shape[0] * f)), interpolation=cv2.INTER_AREA)
-    probs = predict_probs(model, gray, cfg["inputSize"])
+    p_small = small_probs(model, gray, cfg["inputSize"])
+    from ..dedupe import sha256_file
+
+    meta = {"runId": ck.get("runId"), "lineage": ck.get("lineage", {}), "imageName": Path(image_path).name, "imagePath": str(image_path),
+            "imageSha256": sha256_file(image_path), "diag": diag, "rect": rect, "cx": int(cx), "cy": int(cy), "f": float(f)}
+    out_dir.mkdir(parents=True, exist_ok=True)
     stem = Path(image_path).stem
+    # Everything after the model, saved so the rest of the chain can be replayed without torch
+    # (python -m ghai realplan eval --replay ...). Small: the model output is input-size square.
+    np.savez_compressed(out_dir / f"{stem}.replay.npz", p_small=p_small.astype(np.float16), gray0=gray0, model_input=model_input, gray=gray,
+                        meta=np.array(json.dumps(meta)))
+    return finish(p_small, gray0, model_input, gray, meta, out_dir, stem, mpp=mpp, width=width, house_id=house_id)
+
+
+def replay(npz_path: Path, out_dir: Path, *, mpp: float | None = None, width: str | None = None, house_id: str | None = None) -> dict:
+    """Re-run everything after the model from a saved .replay.npz (no torch, no checkpoint)."""
+    import json
+
+    z = np.load(npz_path, allow_pickle=False)
+    meta = json.loads(str(z["meta"]))
+    stem = Path(npz_path).name[: -len(".replay.npz")]
+    return finish(z["p_small"], z["gray0"], z["model_input"], z["gray"], meta, Path(out_dir), stem, mpp=mpp, width=width, house_id=house_id)
+
+
+def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: str, *, mpp=None, width=None, house_id=None) -> dict:
+    import json
+
+    from ..dataset import write_annotation
+    from ..normalize import normalize
+    from ..schemas import Geometry
+    from ..to_house import ConversionError, project_document, to_house, validate_house
+    from ..validate import validate_annotation
+    from . import viz
+    from .extract import extract
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cx, cy, f, diag, rect = meta["cx"], meta["cy"], meta["f"], meta["diag"], meta.get("rect")
+    ck = {"runId": meta.get("runId"), "lineage": meta.get("lineage", {})}
+    image_path = Path(meta.get("imagePath") or meta["imageName"])
+    probs = probs_from_small(p_small, *gray.shape)
     hid = house_id or stem
     work_mpp = (mpp / f) if mpp else None
     ann = extract(probs, house_id=hid, document_id=f"{hid}-L0", image_file=Path(image_path).name, metres_per_pixel=work_mpp,
@@ -489,9 +602,7 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
             pts = [[round(p[0] / f + cx, 1), round(p[1] / f + cy, 1)] for p in o.geometry.points]
             objs.append(o.model_copy(update={"geometry": Geometry(type=o.geometry.type, points=pts)}))
         ann = ann.model_copy(update={"objects": objs, "metresPerPixel": mpp, "image": ann.image.model_copy(update={"width": gray0.shape[1], "height": gray0.shape[0]})})
-    from ..dedupe import sha256_file
-
-    ann = ann.model_copy(update={"image": ann.image.model_copy(update={"sha256": sha256_file(image_path)})})
+    ann = ann.model_copy(update={"image": ann.image.model_copy(update={"sha256": meta["imageSha256"]})})
     scale_note = "user-supplied metres per pixel" if mpp else None
     if not mpp and width:
         mpp, scale_note = scale_from_width(ann, width)
@@ -502,7 +613,6 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     if rect and rect.get("aspectFrom") == "edge lengths":
         ann = ann.model_copy(update={"warnings": ann.warnings + ["photo taken at an angle the sheet's proportions could not be recovered from: "
                                                                  "the house depth may be off — check it against the plan, or photograph the plan square-on"]})
-    out_dir.mkdir(parents=True, exist_ok=True)
     lin = ck.get("lineage", {})
     ann = ann.model_copy(update={"warnings": ann.warnings + [f"model {ck.get('runId')} (licence class: {lin.get('licenceClass', 'unknown')}) trained on {', '.join(lin.get('datasets', []))}"]})
     write_annotation(ann, out_dir / f"{stem}.prediction.json")

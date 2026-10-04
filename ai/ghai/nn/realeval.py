@@ -3,7 +3,7 @@
     python -m ghai realplan add --image plan.png --category scan --width 40ft --rights own
     python -m ghai realplan list
     python -m ghai realplan set --id RP-003 --depth 30ft --windows 9
-    python -m ghai realplan eval [--run R…]
+    python -m ghai realplan eval [--run R…] [--replay <earlier eval folder>]
 
 The set lives in ``<root>/real-eval/`` (git-ignored): ``plans.json`` + ``images/RP-###.*``
 (copies; originals are never touched). It is NEVER used for training or model selection
@@ -277,6 +277,23 @@ def evaluate(root: Path, run_dir: Path, *, out_root: Path | None = None, history
 
 def _yn(v: bool | None) -> str:
     return "not scored" if v is None else "YES" if v else "no"
+
+
+def replay_infer(src: Path):
+    """An ``infer`` for evaluate() that re-runs everything after the model from a previous
+    evaluation's saved model outputs (<src>/<variant>/<id>.replay.npz): no torch, no checkpoint.
+    Used to test extraction/house-building changes on exactly the model output the plans got."""
+    from .infer import replay
+
+    src = Path(src)
+
+    def infer(img, run_dir, out_dir, *, width=None, adapt=True, house_id=None):
+        npz = src / ("prepared" if adapt else "raw") / f"{Path(img).stem}.replay.npz"
+        if not npz.exists():
+            raise FileNotFoundError(f"no saved model output {npz} (that evaluation predates replay files: run a normal evaluation once)")
+        return replay(npz, out_dir, width=width, house_id=house_id)
+
+    return infer
 
 
 def summarise(rows: list[dict]) -> dict:

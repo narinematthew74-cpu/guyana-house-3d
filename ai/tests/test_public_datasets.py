@@ -587,6 +587,119 @@ def test_windows_in_cad_walls_stay_open_when_the_walls_are_filled():
     assert at(700, 160) == 255  # inside the counter: untouched
 
 
+def _test_plan_oracle(tmp_path, *, opening_called_door: bool):
+    """The GH3D test plan (tools/make_test_plan.py) drawn, plus a perfect model output for it: the
+    extraction rules alone must then recover the plan exactly."""
+    import sys
+
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    sys.path.insert(0, str(AI / "tools"))
+    import make_test_plan as T
+
+    from ghai.nn.extract import SEG, extract
+    from ghai.nn.infer import load_gray
+
+    g = load_gray(T.draw(tmp_path))
+    H, W = g.shape
+    lab = np.zeros((H, W), np.uint8)
+    house = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(house).rectangle([T.P(0, 0), T.P(T.W_FT, T.D_FT)], fill=255)
+    lab[np.asarray(house) > 0] = SEG["room"]
+    m, _ = T.wall_mask((W, H))
+    lab[np.asarray(m) > 0] = SEG["wall"]
+
+    def box(axis, c, a, b, t):
+        (x0, y0), (x1, y1) = (T.P(a, c - t / 2), T.P(b, c + t / 2)) if axis == "h" else (T.P(c - t / 2, a), T.P(c + t / 2, b))
+        return int(x0), int(y0), int(x1), int(y1)
+
+    for _, axis, c, a, b, *_ in T.DOORS:
+        x0, y0, x1, y1 = box(axis, c, a, b, T.thickness_at(axis, c))
+        lab[y0:y1, x0:x1] = SEG["door"]
+    for _, axis, c, a, b in T.OPENINGS:
+        x0, y0, x1, y1 = box(axis, c, a, b, T.INT)
+        lab[y0:y1, x0:x1] = SEG["door"] if opening_called_door else SEG["room"]
+    for axis, c, a, b in T.WINDOWS:
+        x0, y0, x1, y1 = box(axis, c, a, b, T.EXT)
+        lab[y0:y1, x0:x1] = SEG["window"]
+    probs = np.eye(5, dtype=np.float32)[lab] * 0.9 + 0.02
+    return T, extract(probs, house_id="tp", document_id="tp-L0", image_file="tp.png", metres_per_pixel=0.3048 / T.PX, gray=g)
+
+
+@pytest.mark.parametrize("opening_called_door", [True, False])
+def test_test_plan_rules_recover_doors_openings_and_rooms(tmp_path, opening_called_door):
+    """Regression (real-plan eval 2026-10-03): rooms merged through an open passage (4/7 rooms) and
+    open passages / door fragments were counted as doors (10-11/7). A door is a doorway with its
+    swing arc drawn; one without is an open passage (no wall over it in 3D) that still separates
+    rooms. With a perfect model output, the rules must give the plan's own counts and a valid house."""
+    pytest.importorskip("cv2")
+    from ghai.normalize import normalize
+    from ghai.to_house import to_house, validate_house
+
+    T, ann = _test_plan_oracle(tmp_path, opening_called_door=opening_called_door)
+    count = {}
+    for o in ann.objects:
+        count[o.label] = count.get(o.label, 0) + 1
+    assert count.get("door") == len(T.DOORS) and count.get("window") == len(T.WINDOWS), count
+    assert count.get("room") == len(T.ROOMS) and count.get("opening") == len(T.OPENINGS), count
+    h = to_house(normalize([ann], house_id="tp", scale_basis="manual"))
+    assert not validate_house(h.house)
+    assert sum(o["type"] == "door" for o in h.house["openings"]) == len(T.DOORS)
+    xs = [p[0] for w in h.house["walls"] for p in (w["start"], w["end"])]
+    assert abs((max(xs) - min(xs)) - T.W_FT * 0.3048) < 0.03 * T.W_FT * 0.3048
+
+
+def test_saved_model_output_replays_the_whole_chain_without_torch(tmp_path):
+    """Every inference saves the model's own output (.replay.npz); replaying it re-runs extraction,
+    scale, NormalizedPlan, HouseModel and overlay without torch or the checkpoint, so rule changes
+    can be measured on exactly the output real plans got."""
+    pytest.importorskip("cv2")
+    import json
+
+    import cv2
+    import numpy as np
+
+    from ghai.nn.extract import SEG
+    from ghai.nn.infer import replay
+
+    gray = np.full((256, 320), 255, np.uint8)
+    cv2.rectangle(gray, (20, 20), (300, 236), 0, 6)
+    cv2.line(gray, (160, 20), (160, 236), 0, 6)
+    lab = np.zeros((256, 320), np.uint8)
+    lab[20:237, 20:301] = SEG["room"]
+    lab[(gray < 128)] = SEG["wall"]
+    S = 320  # model output is for the image padded to a square, at the model's input size
+    sq = np.zeros((S, S), np.uint8)
+    sq[32:288, :] = lab
+    small = cv2.resize(sq, (64, 64), interpolation=cv2.INTER_NEAREST)
+    p_small = (np.eye(5, dtype=np.float32)[small] * 0.9 + 0.02).astype(np.float16)
+    meta = {"runId": "R-test", "lineage": {"licenceClass": "synthetic", "datasets": ["synthetic"]}, "imageName": "h.png", "imagePath": "h.png",
+            "imageSha256": "0" * 64, "diag": {}, "rect": None, "cx": 0, "cy": 0, "f": 1.0}
+    npz = tmp_path / "h.replay.npz"
+    np.savez_compressed(npz, p_small=p_small, gray0=gray, model_input=gray, gray=gray, meta=np.array(json.dumps(meta)))
+    res = replay(npz, tmp_path / "out", width="10m")
+    assert res["objects"].get("wall", 0) >= 4 and res["objects"].get("room") == 2
+    assert res["house"]["ok"], res["house"]
+    assert (tmp_path / "out" / "h.overlay.png").exists() and (tmp_path / "out" / "h.result.json").exists()
+
+
+def test_door_swing_needs_an_arc():
+    pytest.importorskip("cv2")
+    import cv2
+    import numpy as np
+
+    from ghai.nn.extract import door_swing
+
+    ink = np.zeros((300, 300), np.uint8)
+    cv2.ellipse(ink, (100, 150), (80, 80), 0, -90, 0, 1, 2)  # quarter arc hinged at (100,150), 80 px door
+    box = [100, 145, 180, 155]
+    assert door_swing(ink > 0, box, "h") > 0.8
+    text = np.zeros((300, 300), np.uint8)
+    cv2.putText(text, "HALL", (110, 120), cv2.FONT_HERSHEY_SIMPLEX, 1.0, 1, 3)  # a label next to a passage
+    assert door_swing(text > 0, box, "h") < 0.5
+
+
 def test_crooked_scan_is_straightened():
     pytest.importorskip("cv2")
     import cv2

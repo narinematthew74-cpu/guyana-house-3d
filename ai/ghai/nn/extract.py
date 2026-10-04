@@ -42,7 +42,97 @@ def one_hot(mask: np.ndarray, n: int = 5) -> np.ndarray:
     return np.eye(n, dtype=np.float32)[mask]
 
 
-GAP_MIN_T, GAP_MAX_T = 2.5, 8.0  # doorway width in wall thicknesses (≈0.5–1.6 m for 0.2 m walls)
+GAP_MIN_T, GAP_MAX_T = 2.5, 12.0  # doorway width in wall thicknesses (≈0.5–2.4 m for 0.2 m walls; wide = open passage)
+DOOR_MIN_T = 2.0  # a model "door" shorter than this along its wall is a fragment, not a doorway
+
+
+def door_swing(ink: np.ndarray, box, axis: str) -> float:
+    """How much of a door swing is drawn at a doorway: the best fraction of a quarter arc (radius =
+    doorway width, from either jamb, to either side; or two half-width arcs for double doors) that
+    lies on ink. Text or furniture near a doorway does not trace an arc; an open passage has none."""
+    x0, y0, x1, y1 = box
+    H, W = ink.shape
+    if axis == "h":
+        g, (a0, a1), c, th = x1 - x0, (x0, x1), (y0 + y1) / 2, y1 - y0
+    else:
+        g, (a0, a1), c, th = y1 - y0, (y0, y1), (x0 + x1) / 2, x1 - x0
+    if g < 4:
+        return 0.0
+    ang = np.radians(np.linspace(12, 78, 23))
+
+    def frac(hinge, direction, side, radius):
+        # the hinge sits on the wall's face (or its centre line, depending on the drawing)
+        return max(_arc(hinge, direction, side, radius, c + side * off) for off in (0.0, th / 2))
+
+    def _arc(hinge, direction, side, radius, cc):
+        al = hinge + direction * radius * np.cos(ang)
+        ac = cc + side * radius * np.sin(ang)
+        xs, ys = (al, ac) if axis == "h" else (ac, al)
+        xs, ys = np.round(xs).astype(int), np.round(ys).astype(int)
+        ok = (xs >= 0) & (xs < W) & (ys >= 0) & (ys < H)
+        if ok.sum() < 0.7 * len(xs):
+            return 0.0
+        return float(ink[ys[ok], xs[ok]].mean() * ok.mean())
+
+    best = 0.0
+    for side in (-1, 1):
+        for f in (0.85, 1.0, 1.15):
+            best = max(best, frac(a0, 1, side, f * g), frac(a1, -1, side, f * g))
+            best = max(best, (frac(a0, 1, side, f * g / 2) + frac(a1, -1, side, f * g / 2)) / 2)  # double door
+    return best
+
+
+def _merge_collinear(found: list, t: float) -> list:
+    """Pieces of one doorway (split by a stray wall pixel) become one: same orientation, overlapping
+    across the wall, at most ~t apart along it."""
+    out = [list(b) + [c] for b, c in found]
+    changed = True
+    while changed:
+        changed = False
+        for i in range(len(out)):
+            for j in range(i + 1, len(out)):
+                a, b = out[i], out[j]
+                ha, hb = (a[2] - a[0]) >= (a[3] - a[1]), (b[2] - b[0]) >= (b[3] - b[1])
+                if ha != hb:
+                    continue
+                if ha:
+                    across = min(a[3], b[3]) - max(a[1], b[1]) > 0.5 * min(a[3] - a[1], b[3] - b[1])
+                    along_gap = max(a[0], b[0]) - min(a[2], b[2])
+                else:
+                    across = min(a[2], b[2]) - max(a[0], b[0]) > 0.5 * min(a[2] - a[0], b[2] - b[0])
+                    along_gap = max(a[1], b[1]) - min(a[3], b[3])
+                if across and along_gap <= t:
+                    out[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]), max(a[4], b[4])]
+                    del out[j]
+                    changed = True
+                    break
+            if changed:
+                break
+    return [((o[0], o[1], o[2], o[3]), o[4]) for o in out]
+
+
+def _cut_walls(walls: list, box, axis: str) -> list:
+    """Remove the stretch of wall over an open doorway (it is a gap in the 3D house, not a wall)."""
+    x0, y0, x1, y1 = box
+    out = []
+    for w in walls:
+        wx0, wy0, wx1, wy1 = w
+        horizontal = (wx1 - wx0) >= (wy1 - wy0)
+        overlap = min(wx1, x1) > max(wx0, x0) and min(wy1, y1) > max(wy0, y0)
+        if not overlap or horizontal != (axis == "h"):
+            out.append(w)
+            continue
+        if horizontal:
+            if x0 - wx0 >= 2:
+                out.append((wx0, wy0, int(x0), wy1))
+            if wx1 - x1 >= 2:
+                out.append((int(x1), wy0, wx1, wy1))
+        else:
+            if y0 - wy0 >= 2:
+                out.append((wx0, wy0, wx1, int(y0)))
+            if wy1 - y1 >= 2:
+                out.append((wx0, int(y1), wx1, wy1))
+    return out
 
 
 def wall_gaps(walls: list, band: np.ndarray, t: float) -> list[tuple[list[int], str]]:
@@ -146,49 +236,67 @@ def extract(probs: np.ndarray, *, house_id: str, document_id: str, image_file: s
     band = np.zeros((H, W), np.uint8)
     for x0, y0, x1, y1 in walls:
         band[y0:y1, x0:x1] = 1
-        add("wall", "polygon", [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], float(p_struct[y0:y1, x0:x1].mean()))
     near_wall = cv2.dilate(band, np.ones((5, 5), np.uint8)).astype(bool)
     if wall.sum() and band.sum() < 0.5 * wall.sum():
         warnings.append("less than half of the wall pixels became axis-aligned walls (diagonal/curved walls are not extracted yet)")
+    # Uploads: the drawing tells a door (its swing arc is drawn) from an open passage (no arc).
+    swing_ink = None
+    if gray is not None:
+        swing_ink = cv2.dilate(((gray < 230) & ~cv2.dilate(band, np.ones((5, 5), np.uint8)).astype(bool)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    openings: list = []  # (box, axis, confidence)
     for label in ("door", "window"):
         c = SEG[label]
         m = (cls == c).astype(np.uint8)
         found = []
+        min_along = (DOOR_MIN_T if (label == "door" and gray is not None) else 1.5) * t
         for (x0, y0, x1, y1), conf in pp._components(m, probs[..., c], int(max(4, 0.5 * t * t))):
-            if max(x1 - x0, y1 - y0) < 1.5 * t or not near_wall[y0:y1, x0:x1].any():
+            if max(x1 - x0, y1 - y0) < min_along or not near_wall[y0:y1, x0:x1].any():
                 continue
             found.append(([x0, y0, x1, y1], conf))
-        for box, conf in pp._merge_overlapping(found):
-            add(label, "box", [[box[0], box[1]], [box[2], box[3]]], conf)
+        merged = pp._merge_overlapping(found)
+        if label == "door" and gray is not None:
+            merged = _merge_collinear(merged, t)
+        for box, conf in merged:
+            if label == "door" and swing_ink is not None:
+                axis = "h" if (box[2] - box[0]) >= (box[3] - box[1]) else "v"
+                if door_swing(swing_ink, box, axis) < 0.5:
+                    openings.append(([int(v) for v in box], axis, conf))
+                    continue
+            add(label, "box", [[int(box[0]), int(box[1])], [int(box[2]), int(box[3])]], conf)
     closures = np.zeros((H, W), np.uint8)
+    rule_walls: list = []
     if gray is not None and walls:
-        taken = [o for o in objects if o.label in ("door", "window")]
-        ink = (gray < 200) & ~cv2.dilate(band, np.ones((3, 3), np.uint8)).astype(bool)
+        taken = [tuple(v for p in o.geometry.points for v in p) for o in objects if o.label in ("door", "window")] + [tuple(b) for b, _, _ in openings]
         added = 0
         for (gx0, gy0, gx1, gy1), ax in wall_gaps(walls, band, t):
             closures[gy0:gy1, gx0:gx1] = 1
             covered = False
-            for o in taken:
-                (a0, b0), (a1, b1) = o.geometry.points
+            for a0, b0, a1, b1 in taken:
                 inter = max(0, min(a1, gx1) - max(a0, gx0)) * max(0, min(b1, gy1) - max(b0, gy0))
                 if inter > 0.3 * max(1, (gx1 - gx0) * (gy1 - gy0)):
                     covered = True
                     break
             if covered:
                 continue
-            g = (gx1 - gx0) if ax == "h" else (gy1 - gy0)
-            if ax == "h":
-                region = ink[max(0, gy0 - g) : min(H, gy1 + g), gx0:gx1]
+            box = [int(gx0), int(gy0), int(gx1), int(gy1)]
+            if door_swing(swing_ink, box, ax) >= 0.5:
+                rule_walls.append(tuple(box))  # the door hangs in a wall: the wall continues over the doorway (as in the training data)
+                add("door", "box", [[box[0], box[1]], [box[2], box[3]]], 0.5)
             else:
-                region = ink[gy0:gy1, max(0, gx0 - g) : min(W, gx1 + g)]
-            swing = int(region.sum())
-            label = "door" if swing >= 0.6 * g else "opening"
-            if label == "door":  # the door hangs in a wall: the wall continues over the doorway (as in the training data)
-                add("wall", "polygon", [[int(gx0), int(gy0)], [int(gx1), int(gy0)], [int(gx1), int(gy1)], [int(gx0), int(gy1)]], 0.5)
-            add(label, "box", [[int(gx0), int(gy0)], [int(gx1), int(gy1)]], 0.5 if label == "door" else 0.4)
+                openings.append((box, ax, 0.4))
             added += 1
         if added:
-            warnings.append(f"{added} doorway gap(s) between wall ends turned into doors/openings by rule (confidence 0.4–0.5)")
+            warnings.append(f"{added} doorway gap(s) between wall ends turned into doors (swing arc drawn) or openings by rule (confidence 0.4–0.5)")
+    for box, ax, conf in openings:
+        walls = _cut_walls(walls, box, ax)
+        add("opening", "box", [[box[0], box[1]], [box[2], box[3]]], conf)
+    n_open = sum(1 for _, _, cf in openings if cf > 0.45)
+    if n_open:
+        warnings.append(f"{n_open} model 'door'(s) without a drawn swing arc kept as open passages (no door)")
+    for x0, y0, x1, y1 in walls:
+        add("wall", "polygon", [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], float(p_struct[y0:y1, x0:x1].mean()))
+    for x0, y0, x1, y1 in rule_walls:
+        add("wall", "polygon", [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], 0.5)
     rm = cv2.morphologyEx(room.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     for o in objects:  # doors/windows and doorway gaps separate rooms
         if o.label in ("door", "opening"):

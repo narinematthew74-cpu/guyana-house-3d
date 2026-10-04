@@ -463,7 +463,13 @@ def cmd_realplan(a, root: Path) -> int:
     if a.action == "eval":
         from .nn import runs
 
-        RE.evaluate(root, runs.resolve(a.run))
+        run_dir = runs.resolve(a.run)
+        if a.replay:  # re-score from an earlier evaluation's saved model outputs (no torch needed)
+            src = Path(a.replay)
+            RE.evaluate(root, run_dir, infer=RE.replay_infer(src), out_root=src.parent.parent / "real-eval-replay",
+                        history=runs.RUNS_DIR / "real-eval-replay-history.json")  # replays never mix into the real history
+        else:
+            RE.evaluate(root, run_dir)
         return 0
     return 2
 
@@ -528,6 +534,7 @@ def register(add) -> None:
     s = add("realplan", None, "real-plan evaluation set: add / list / eval (never used for training)")
     s.add_argument("action", choices=["add", "list", "set", "eval"])
     s.add_argument("--id", help="for set: the plan to update, e.g. RP-003")
+    s.add_argument("--replay", help="for eval: an earlier evaluation folder; re-runs everything after the model from its saved outputs")
     s.add_argument("--depth", help="overall house depth, front to back, e.g. 30ft (checks the built house's proportions)")
     s.add_argument("--image")
     s.add_argument("--category")

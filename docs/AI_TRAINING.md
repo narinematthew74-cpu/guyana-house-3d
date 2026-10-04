@@ -169,8 +169,21 @@ allow this, the result carries a warning to check the depth.
 Scans and photos tilted 0.15–8° are then straightened (dominant wall angle), since the extraction works along
 the image axes. When double-line (CAD) walls are filled solid, windows are kept open: thin glass lines running
 along an exterior wall (the side facing the outside, with only the window frame between) are not filled; hatching,
-interior walls, outlines and furniture drawn against a wall are. Tuned on the GH3D test plans: clean 9/9, scan 7/9;
-photographed CAD walls are not handled well yet (blur makes glass lines look like outlines).
+interior walls, outlines and furniture drawn against a wall are (a wall's own outline runs on past a window; glass
+lines stop at the frame). Glass lines are looked for before pale grey is whitened, so blurred photo lines survive.
+Thin filled walls (usually interior ones) are thickened towards the training wall width: at the model's input they
+would otherwise be ~1 px and get missed, which let rooms leak into each other. Only shapes containing long straight
+strokes count as walls, so bold room names are never filled.
+
+**Doors and open passages.** A doorway counts as a door only when its swing arc is drawn (a quarter arc from either
+jamb; two half arcs for double doors). Without one it is an open passage: it still separates the rooms, and the wall
+is removed over it so the 3D house has a real opening. Gaps of up to 12 wall thicknesses between wall ends count
+as doorways; model door pieces shorter than 2 wall thicknesses are fragments and pieces of one doorway are merged.
+
+**Replay.** Every inference also saves the model's own output (`<plan>.replay.npz`, a few hundred KB). Rule changes
+can then be measured without torch on exactly what the model said for each real plan:
+`python -m ghai realplan eval --replay ai/runs/<run>/real-eval/<stamp>` (results go to `real-eval-replay/` and
+`real-eval-replay-history.json`, never into the real history).
 
 `--no-adapt` turns all of this off for comparison.
 
