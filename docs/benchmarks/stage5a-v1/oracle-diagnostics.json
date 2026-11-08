@@ -1,0 +1,2452 @@
+[
+  {
+    "id": "resplan-10060",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 5,
+        "groundTruth": 4,
+        "matched": 4,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8888888888888888,
+        "falsePositiveIds": [
+          "door-7"
+        ],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "door-1",
+            "truth": "o17",
+            "iou": 0.8611350000000024,
+            "centreErrorPx": 0.6294839156006575
+          },
+          {
+            "prediction": "door-4",
+            "truth": "o6",
+            "iou": 0.8491747884540897,
+            "centreErrorPx": 1.0474015466859479
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o4",
+            "iou": 0.8444139280866256,
+            "centreErrorPx": 0.7518809746229814
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o5",
+            "iou": 0.6591731378248242,
+            "centreErrorPx": 0.8229823813424095
+          }
+        ]
+      },
+      "window": {
+        "predicted": 2,
+        "groundTruth": 4,
+        "matched": 2,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o13",
+          "o14"
+        ],
+        "matches": [
+          {
+            "prediction": "window-5",
+            "truth": "o15",
+            "iou": 0.8667283215999985,
+            "centreErrorPx": 0.7419231766160114
+          },
+          {
+            "prediction": "window-6",
+            "truth": "o16",
+            "iou": 0.824514815770625,
+            "centreErrorPx": 0.9515907733894848
+          }
+        ]
+      },
+      "room": {
+        "predicted": 7,
+        "groundTruth": 6,
+        "matched": 4,
+        "precision": 0.5714285714285714,
+        "recall": 0.6666666666666666,
+        "f1": 0.6153846153846154,
+        "falsePositiveIds": [
+          "room-28",
+          "room-30",
+          "room-32"
+        ],
+        "missedIds": [
+          "o1",
+          "o20"
+        ],
+        "matches": [
+          {
+            "prediction": "room-33",
+            "truth": "o18",
+            "iou": 0.9114381795494495,
+            "centreErrorPx": 2.168971943653355
+          },
+          {
+            "prediction": "room-31",
+            "truth": "o3",
+            "iou": 0.9101106948589331,
+            "centreErrorPx": 0.5997772566372322
+          },
+          {
+            "prediction": "room-27",
+            "truth": "o21",
+            "iou": 0.7467234614977446,
+            "centreErrorPx": 30.659927745783467
+          },
+          {
+            "prediction": "room-29",
+            "truth": "o2",
+            "iou": 0.5901085415437373,
+            "centreErrorPx": 6.141773114988615
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w9",
+          "end": "end"
+        },
+        {
+          "wall": "w10",
+          "end": "end"
+        },
+        {
+          "wall": "w12",
+          "end": "end"
+        },
+        {
+          "wall": "w13",
+          "end": "start"
+        },
+        {
+          "wall": "w14",
+          "end": "end"
+        }
+      ],
+      "endpointConnectivityFraction": 0.8333333333333334,
+      "closedWallEnclosures": 2,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.15674999999999992,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "3e7fb06181e31b439709eef1d2ba41d2ecf5a3db9fbfbfb8a7ea3dde2daa8337",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8439073514602216,
+      "precision": 0.8990400903444382,
+      "recall": 0.932255986884478,
+      "missingPixels": 1157,
+      "extraPixels": 1788
+    }
+  },
+  {
+    "id": "resplan-10047",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 5,
+        "groundTruth": 5,
+        "matched": 5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "door-2",
+            "truth": "o7",
+            "iou": 0.8737248780487806,
+            "centreErrorPx": 0.4775981574503759
+          },
+          {
+            "prediction": "door-1",
+            "truth": "o18",
+            "iou": 0.8656215327973062,
+            "centreErrorPx": 0.7941190087134388
+          },
+          {
+            "prediction": "door-5",
+            "truth": "o8",
+            "iou": 0.8533569599080523,
+            "centreErrorPx": 0.8292466460589126
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o6",
+            "iou": 0.8143311810927728,
+            "centreErrorPx": 1.0830050784737404
+          },
+          {
+            "prediction": "door-4",
+            "truth": "o5",
+            "iou": 0.8088069054880506,
+            "centreErrorPx": 0.9141115905620921
+          }
+        ]
+      },
+      "window": {
+        "predicted": 3,
+        "groundTruth": 4,
+        "matched": 3,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o16"
+        ],
+        "matches": [
+          {
+            "prediction": "window-8",
+            "truth": "o17",
+            "iou": 0.792818457359587,
+            "centreErrorPx": 1.1671546598458964
+          },
+          {
+            "prediction": "window-7",
+            "truth": "o15",
+            "iou": 0.7913758457169879,
+            "centreErrorPx": 0.9410765112359155
+          },
+          {
+            "prediction": "window-6",
+            "truth": "o14",
+            "iou": 0.7910591869065925,
+            "centreErrorPx": 1.0320004844959882
+          }
+        ]
+      },
+      "room": {
+        "predicted": 8,
+        "groundTruth": 6,
+        "matched": 6,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "falsePositiveIds": [
+          "room-23",
+          "room-26"
+        ],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "room-30",
+            "truth": "o1",
+            "iou": 0.9661990643275308,
+            "centreErrorPx": 1.362942109667677
+          },
+          {
+            "prediction": "room-29",
+            "truth": "o4",
+            "iou": 0.9069948499991495,
+            "centreErrorPx": 0.2109502310973028
+          },
+          {
+            "prediction": "room-24",
+            "truth": "o2",
+            "iou": 0.8271811117512745,
+            "centreErrorPx": 0.1964688270438857
+          },
+          {
+            "prediction": "room-27",
+            "truth": "o3",
+            "iou": 0.7548909477702449,
+            "centreErrorPx": 0.12910798595932954
+          },
+          {
+            "prediction": "room-28",
+            "truth": "o19",
+            "iou": 0.7087976668394453,
+            "centreErrorPx": 23.522100779830392
+          },
+          {
+            "prediction": "room-25",
+            "truth": "o21",
+            "iou": 0.5871073911576296,
+            "centreErrorPx": 43.27509374011871
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w1",
+          "end": "start"
+        },
+        {
+          "wall": "w2",
+          "end": "end"
+        },
+        {
+          "wall": "w3",
+          "end": "end"
+        },
+        {
+          "wall": "w4",
+          "end": "end"
+        },
+        {
+          "wall": "w7",
+          "end": "start"
+        },
+        {
+          "wall": "w9",
+          "end": "start"
+        },
+        {
+          "wall": "w9",
+          "end": "end"
+        }
+      ],
+      "endpointConnectivityFraction": 0.6818181818181819,
+      "closedWallEnclosures": 2,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.3129062139871381,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "d86de26408ab04848f147084618df4e4cd4ed168042c93d1af8752af9a1f674d",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8616000410530097,
+      "precision": 0.9028337903963005,
+      "recall": 0.9496606334841629,
+      "missingPixels": 890,
+      "extraPixels": 1807
+    }
+  },
+  {
+    "id": "resplan-1257",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 7,
+        "groundTruth": 8,
+        "matched": 6,
+        "precision": 0.8571428571428571,
+        "recall": 0.75,
+        "f1": 0.8,
+        "falsePositiveIds": [
+          "door-4"
+        ],
+        "missedIds": [
+          "o8",
+          "o9"
+        ],
+        "matches": [
+          {
+            "prediction": "door-7",
+            "truth": "o14",
+            "iou": 0.8519562097726963,
+            "centreErrorPx": 0.6505766672729979
+          },
+          {
+            "prediction": "door-1",
+            "truth": "o24",
+            "iou": 0.8303050107378935,
+            "centreErrorPx": 0.9330192924050411
+          },
+          {
+            "prediction": "door-5",
+            "truth": "o11",
+            "iou": 0.8224074313899701,
+            "centreErrorPx": 0.7869243928103561
+          },
+          {
+            "prediction": "door-6",
+            "truth": "o13",
+            "iou": 0.8175743711782604,
+            "centreErrorPx": 0.8035079339994438
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o10",
+            "iou": 0.816621590909089,
+            "centreErrorPx": 0.4990490957812136
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o12",
+            "iou": 0.800141856206949,
+            "centreErrorPx": 0.7251551558115475
+          }
+        ]
+      },
+      "window": {
+        "predicted": 3,
+        "groundTruth": 3,
+        "matched": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "window-9",
+            "truth": "o22",
+            "iou": 0.8544616037660101,
+            "centreErrorPx": 0.869741340859458
+          },
+          {
+            "prediction": "window-10",
+            "truth": "o21",
+            "iou": 0.8388423762774974,
+            "centreErrorPx": 0.7050709184188714
+          },
+          {
+            "prediction": "window-8",
+            "truth": "o23",
+            "iou": 0.8170741641664511,
+            "centreErrorPx": 0.7026023057178585
+          }
+        ]
+      },
+      "room": {
+        "predicted": 12,
+        "groundTruth": 9,
+        "matched": 9,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "falsePositiveIds": [
+          "room-34",
+          "room-35",
+          "room-36"
+        ],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "room-41",
+            "truth": "o3",
+            "iou": 0.9574602917926306,
+            "centreErrorPx": 1.0972900879722496
+          },
+          {
+            "prediction": "room-39",
+            "truth": "o2",
+            "iou": 0.9015851126208265,
+            "centreErrorPx": 1.0941618024451054
+          },
+          {
+            "prediction": "room-33",
+            "truth": "o6",
+            "iou": 0.8981129051944714,
+            "centreErrorPx": 0.3737386655315474
+          },
+          {
+            "prediction": "room-30",
+            "truth": "o1",
+            "iou": 0.8979571421945342,
+            "centreErrorPx": 1.4572316581925902
+          },
+          {
+            "prediction": "room-38",
+            "truth": "o7",
+            "iou": 0.8872791828478848,
+            "centreErrorPx": 0.23307724041612618
+          },
+          {
+            "prediction": "room-37",
+            "truth": "o25",
+            "iou": 0.8349125633041989,
+            "centreErrorPx": 3.062391686462991
+          },
+          {
+            "prediction": "room-40",
+            "truth": "o5",
+            "iou": 0.8057727268191104,
+            "centreErrorPx": 0.2454884355496372
+          },
+          {
+            "prediction": "room-32",
+            "truth": "o4",
+            "iou": 0.7998569791767872,
+            "centreErrorPx": 0.02638588647231894
+          },
+          {
+            "prediction": "room-31",
+            "truth": "o27",
+            "iou": 0.6117797388690247,
+            "centreErrorPx": 46.7679175289366
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w7",
+          "end": "end"
+        },
+        {
+          "wall": "w8",
+          "end": "start"
+        },
+        {
+          "wall": "w9",
+          "end": "start"
+        },
+        {
+          "wall": "w10",
+          "end": "start"
+        }
+      ],
+      "endpointConnectivityFraction": 0.8571428571428572,
+      "closedWallEnclosures": 3,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.35184165691844543,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "cbedfd9d16f3010c9ce011946f8f452d3980077da8575ce3d09818e67782732f",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8585713352068493,
+      "precision": 0.8840511440107671,
+      "recall": 0.9675209898365003,
+      "missingPixels": 441,
+      "extraPixels": 1723
+    }
+  },
+  {
+    "id": "resplan-10182",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 7,
+        "groundTruth": 8,
+        "matched": 6,
+        "precision": 0.8571428571428571,
+        "recall": 0.75,
+        "f1": 0.8,
+        "falsePositiveIds": [
+          "door-2"
+        ],
+        "missedIds": [
+          "o8",
+          "o10"
+        ],
+        "matches": [
+          {
+            "prediction": "door-1",
+            "truth": "o32",
+            "iou": 0.8064524085538829,
+            "centreErrorPx": 0.7996405442447256
+          },
+          {
+            "prediction": "door-4",
+            "truth": "o9",
+            "iou": 0.8039364033660954,
+            "centreErrorPx": 0.6568485365744402
+          },
+          {
+            "prediction": "door-7",
+            "truth": "o14",
+            "iou": 0.7912857142857174,
+            "centreErrorPx": 0.38421998906871857
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o12",
+            "iou": 0.7813946428571403,
+            "centreErrorPx": 0.4688816481800029
+          },
+          {
+            "prediction": "door-5",
+            "truth": "o11",
+            "iou": 0.7727588285642487,
+            "centreErrorPx": 0.8892974755389891
+          },
+          {
+            "prediction": "door-6",
+            "truth": "o13",
+            "iou": 0.7708638749960074,
+            "centreErrorPx": 0.8464189270095225
+          }
+        ]
+      },
+      "window": {
+        "predicted": 6,
+        "groundTruth": 7,
+        "matched": 6,
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "f1": 0.9230769230769231,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o29"
+        ],
+        "matches": [
+          {
+            "prediction": "window-13",
+            "truth": "o30",
+            "iou": 0.8507928644431706,
+            "centreErrorPx": 0.6063208721461252
+          },
+          {
+            "prediction": "window-12",
+            "truth": "o31",
+            "iou": 0.8178931462265201,
+            "centreErrorPx": 0.7267220926874641
+          },
+          {
+            "prediction": "window-8",
+            "truth": "o25",
+            "iou": 0.7926500000000023,
+            "centreErrorPx": 0.5378196723809694
+          },
+          {
+            "prediction": "window-10",
+            "truth": "o27",
+            "iou": 0.7841241414359282,
+            "centreErrorPx": 0.6350196847342291
+          },
+          {
+            "prediction": "window-9",
+            "truth": "o26",
+            "iou": 0.7658222775591009,
+            "centreErrorPx": 0.9331264651696378
+          },
+          {
+            "prediction": "window-11",
+            "truth": "o28",
+            "iou": 0.7558142857142883,
+            "centreErrorPx": 0.49882361612097814
+          }
+        ]
+      },
+      "room": {
+        "predicted": 14,
+        "groundTruth": 9,
+        "matched": 7,
+        "precision": 0.5,
+        "recall": 0.7777777777777778,
+        "f1": 0.6086956521739131,
+        "falsePositiveIds": [
+          "room-47",
+          "room-48",
+          "room-50",
+          "room-52",
+          "room-53",
+          "room-57",
+          "room-58"
+        ],
+        "missedIds": [
+          "o3",
+          "o35"
+        ],
+        "matches": [
+          {
+            "prediction": "room-60",
+            "truth": "o1",
+            "iou": 0.9442949432748775,
+            "centreErrorPx": 1.0107330136434627
+          },
+          {
+            "prediction": "room-55",
+            "truth": "o7",
+            "iou": 0.9081729990287629,
+            "centreErrorPx": 0.20426698215816955
+          },
+          {
+            "prediction": "room-56",
+            "truth": "o5",
+            "iou": 0.9036625750459703,
+            "centreErrorPx": 0.2460865870874932
+          },
+          {
+            "prediction": "room-49",
+            "truth": "o6",
+            "iou": 0.8979665058416331,
+            "centreErrorPx": 0.6325380114586509
+          },
+          {
+            "prediction": "room-59",
+            "truth": "o4",
+            "iou": 0.811697685506742,
+            "centreErrorPx": 0.11423659658798162
+          },
+          {
+            "prediction": "room-54",
+            "truth": "o2",
+            "iou": 0.8056253569954683,
+            "centreErrorPx": 0.2729468812791294
+          },
+          {
+            "prediction": "room-51",
+            "truth": "o33",
+            "iou": 0.5224154829701457,
+            "centreErrorPx": 15.108910278691564
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w4",
+          "end": "end"
+        },
+        {
+          "wall": "w13",
+          "end": "start"
+        },
+        {
+          "wall": "w16",
+          "end": "start"
+        },
+        {
+          "wall": "w23",
+          "end": "start"
+        }
+      ],
+      "endpointConnectivityFraction": 0.92,
+      "closedWallEnclosures": 6,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.24944497749443298,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "c4265939d64a2aa9ad80aa77df01543e97cad491ecd8be7693a04faf1590f209",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8310579213385232,
+      "precision": 0.8462994734662486,
+      "recall": 0.9787889154977762,
+      "missingPixels": 310,
+      "extraPixels": 2598
+    }
+  },
+  {
+    "id": "resplan-11747",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 6,
+        "groundTruth": 6,
+        "matched": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "door-1",
+            "truth": "o16",
+            "iou": 0.8676734179787591,
+            "centreErrorPx": 0.6158327695080552
+          },
+          {
+            "prediction": "door-5",
+            "truth": "o10",
+            "iou": 0.8352037500000004,
+            "centreErrorPx": 0.4297964634568345
+          },
+          {
+            "prediction": "door-4",
+            "truth": "o6",
+            "iou": 0.8350268750000016,
+            "centreErrorPx": 0.532400225394377
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o8",
+            "iou": 0.8309953448275849,
+            "centreErrorPx": 0.5439209501389097
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o9",
+            "iou": 0.8287277210776961,
+            "centreErrorPx": 0.644980619863872
+          },
+          {
+            "prediction": "door-6",
+            "truth": "o7",
+            "iou": 0.8217501452724636,
+            "centreErrorPx": 0.8207466113240945
+          }
+        ]
+      },
+      "window": {
+        "predicted": 0,
+        "groundTruth": 1,
+        "matched": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o15"
+        ],
+        "matches": []
+      },
+      "room": {
+        "predicted": 9,
+        "groundTruth": 7,
+        "matched": 7,
+        "precision": 0.7777777777777778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "falsePositiveIds": [
+          "room-28",
+          "room-29"
+        ],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "room-26",
+            "truth": "o2",
+            "iou": 0.9401226891606793,
+            "centreErrorPx": 1.1920570456148487
+          },
+          {
+            "prediction": "room-23",
+            "truth": "o1",
+            "iou": 0.923078282537004,
+            "centreErrorPx": 1.853054512773315
+          },
+          {
+            "prediction": "room-25",
+            "truth": "o17",
+            "iou": 0.9077171681957312,
+            "centreErrorPx": 1.524933176276991
+          },
+          {
+            "prediction": "room-27",
+            "truth": "o5",
+            "iou": 0.9022972277299527,
+            "centreErrorPx": 0.19780040444855113
+          },
+          {
+            "prediction": "room-31",
+            "truth": "o4",
+            "iou": 0.8190754146743655,
+            "centreErrorPx": 0.20064583835379662
+          },
+          {
+            "prediction": "room-30",
+            "truth": "o3",
+            "iou": 0.7817874630986721,
+            "centreErrorPx": 0.0965798673620494
+          },
+          {
+            "prediction": "room-24",
+            "truth": "o19",
+            "iou": 0.7396390068816588,
+            "centreErrorPx": 25.533433855027404
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w4",
+          "end": "end"
+        },
+        {
+          "wall": "w5",
+          "end": "end"
+        },
+        {
+          "wall": "w8",
+          "end": "start"
+        },
+        {
+          "wall": "w9",
+          "end": "start"
+        },
+        {
+          "wall": "w10",
+          "end": "start"
+        },
+        {
+          "wall": "w11",
+          "end": "end"
+        }
+      ],
+      "endpointConnectivityFraction": 0.7692307692307692,
+      "closedWallEnclosures": 1,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.23879510269379015,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "bba4b8f6703b591a671afc96cff62a2e267eec2caad1db7cebb42029f98282ec",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8620650051682555,
+      "precision": 0.8983304410268685,
+      "recall": 0.9552656697422844,
+      "missingPixels": 703,
+      "extraPixels": 1699
+    }
+  },
+  {
+    "id": "resplan-11411",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 6,
+        "groundTruth": 7,
+        "matched": 5,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693,
+        "falsePositiveIds": [
+          "door-13"
+        ],
+        "missedIds": [
+          "o6",
+          "o7"
+        ],
+        "matches": [
+          {
+            "prediction": "door-1",
+            "truth": "o9",
+            "iou": 0.8863308820812231,
+            "centreErrorPx": 0.5448853090330392
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o11",
+            "iou": 0.8611215917017987,
+            "centreErrorPx": 0.5107837115648798
+          },
+          {
+            "prediction": "door-4",
+            "truth": "o31",
+            "iou": 0.8214255319148933,
+            "centreErrorPx": 0.8724820915067272
+          },
+          {
+            "prediction": "door-5",
+            "truth": "o10",
+            "iou": 0.8108311111111103,
+            "centreErrorPx": 0.7926064597263519
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o8",
+            "iou": 0.8038153846153847,
+            "centreErrorPx": 0.5660388679233394
+          }
+        ]
+      },
+      "window": {
+        "predicted": 7,
+        "groundTruth": 8,
+        "matched": 7,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333333333333333,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o26"
+        ],
+        "matches": [
+          {
+            "prediction": "window-9",
+            "truth": "o30",
+            "iou": 0.8917968837985081,
+            "centreErrorPx": 0.6068978497242928
+          },
+          {
+            "prediction": "window-11",
+            "truth": "o29",
+            "iou": 0.8327619947744556,
+            "centreErrorPx": 0.7715244649393795
+          },
+          {
+            "prediction": "window-12",
+            "truth": "o24",
+            "iou": 0.8252106544901121,
+            "centreErrorPx": 0.7225821752576045
+          },
+          {
+            "prediction": "window-8",
+            "truth": "o25",
+            "iou": 0.8206581125785326,
+            "centreErrorPx": 0.7403546447480558
+          },
+          {
+            "prediction": "window-7",
+            "truth": "o27",
+            "iou": 0.8200833333333325,
+            "centreErrorPx": 0.4671723450719321
+          },
+          {
+            "prediction": "window-10",
+            "truth": "o23",
+            "iou": 0.8119120380904267,
+            "centreErrorPx": 0.7976528066771775
+          },
+          {
+            "prediction": "window-6",
+            "truth": "o28",
+            "iou": 0.7917659259259247,
+            "centreErrorPx": 0.5492950027079978
+          }
+        ]
+      },
+      "room": {
+        "predicted": 9,
+        "groundTruth": 7,
+        "matched": 5,
+        "precision": 0.5555555555555556,
+        "recall": 0.7142857142857143,
+        "f1": 0.625,
+        "falsePositiveIds": [
+          "room-32",
+          "room-36",
+          "room-37",
+          "room-38"
+        ],
+        "missedIds": [
+          "o2",
+          "o34"
+        ],
+        "matches": [
+          {
+            "prediction": "room-35",
+            "truth": "o32",
+            "iou": 0.9279537673987699,
+            "centreErrorPx": 0.42870433168917443
+          },
+          {
+            "prediction": "room-40",
+            "truth": "o1",
+            "iou": 0.9217320838464415,
+            "centreErrorPx": 0.882130294931858
+          },
+          {
+            "prediction": "room-39",
+            "truth": "o5",
+            "iou": 0.9071957070306226,
+            "centreErrorPx": 0.22472205054247066
+          },
+          {
+            "prediction": "room-34",
+            "truth": "o4",
+            "iou": 0.8988513082814081,
+            "centreErrorPx": 1.03197458162261
+          },
+          {
+            "prediction": "room-33",
+            "truth": "o3",
+            "iou": 0.8238527794926066,
+            "centreErrorPx": 0.17804493814760158
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w4",
+          "end": "end"
+        },
+        {
+          "wall": "w6",
+          "end": "start"
+        },
+        {
+          "wall": "w7",
+          "end": "start"
+        },
+        {
+          "wall": "w8",
+          "end": "start"
+        },
+        {
+          "wall": "w9",
+          "end": "end"
+        }
+      ],
+      "endpointConnectivityFraction": 0.84375,
+      "closedWallEnclosures": 3,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.13921714868108678,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "4473c011e2bafa20fdf9457c8001c7385ea7867b3bc604a935049c78a03e46d8",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8653813820545873,
+      "precision": 0.8924917634818796,
+      "recall": 0.9660889695301258,
+      "missingPixels": 542,
+      "extraPixels": 1860
+    }
+  },
+  {
+    "id": "resplan-12165",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 4,
+        "groundTruth": 6,
+        "matched": 4,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o6",
+          "o7"
+        ],
+        "matches": [
+          {
+            "prediction": "door-4",
+            "truth": "o10",
+            "iou": 0.8431273662841239,
+            "centreErrorPx": 0.8031967380411983
+          },
+          {
+            "prediction": "door-1",
+            "truth": "o27",
+            "iou": 0.8351452083333331,
+            "centreErrorPx": 0.8520856764433982
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o8",
+            "iou": 0.8230535454643916,
+            "centreErrorPx": 0.948063816417396
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o9",
+            "iou": 0.8078693778068633,
+            "centreErrorPx": 1.0832012740022279
+          }
+        ]
+      },
+      "window": {
+        "predicted": 6,
+        "groundTruth": 7,
+        "matched": 5,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693,
+        "falsePositiveIds": [
+          "window-10"
+        ],
+        "missedIds": [
+          "o22",
+          "o26"
+        ],
+        "matches": [
+          {
+            "prediction": "window-6",
+            "truth": "o25",
+            "iou": 0.8589318855581299,
+            "centreErrorPx": 0.7808008709011578
+          },
+          {
+            "prediction": "window-8",
+            "truth": "o24",
+            "iou": 0.8567411105168601,
+            "centreErrorPx": 0.7742899973524425
+          },
+          {
+            "prediction": "window-5",
+            "truth": "o20",
+            "iou": 0.8536707569084412,
+            "centreErrorPx": 0.744731495238369
+          },
+          {
+            "prediction": "window-7",
+            "truth": "o21",
+            "iou": 0.8325664059269516,
+            "centreErrorPx": 0.7580567261096445
+          },
+          {
+            "prediction": "window-9",
+            "truth": "o23",
+            "iou": 0.8247090322580648,
+            "centreErrorPx": 0.8031967380411774
+          }
+        ]
+      },
+      "room": {
+        "predicted": 9,
+        "groundTruth": 7,
+        "matched": 7,
+        "precision": 0.7777777777777778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "falsePositiveIds": [
+          "room-31",
+          "room-32"
+        ],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "room-36",
+            "truth": "o1",
+            "iou": 0.9389100397373774,
+            "centreErrorPx": 1.300977141081939
+          },
+          {
+            "prediction": "room-29",
+            "truth": "o4",
+            "iou": 0.9199782484298822,
+            "centreErrorPx": 0.14773286702695726
+          },
+          {
+            "prediction": "room-30",
+            "truth": "o5",
+            "iou": 0.9174500265402465,
+            "centreErrorPx": 0.292617497767977
+          },
+          {
+            "prediction": "room-33",
+            "truth": "o2",
+            "iou": 0.8354276146956432,
+            "centreErrorPx": 0.34132096331752126
+          },
+          {
+            "prediction": "room-35",
+            "truth": "o3",
+            "iou": 0.8319344590233205,
+            "centreErrorPx": 0.2227666940994128
+          },
+          {
+            "prediction": "room-28",
+            "truth": "o30",
+            "iou": 0.619437230865825,
+            "centreErrorPx": 72.50342755261062
+          },
+          {
+            "prediction": "room-34",
+            "truth": "o28",
+            "iou": 0.5218692874103183,
+            "centreErrorPx": 27.033364045228538
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w3",
+          "end": "end"
+        },
+        {
+          "wall": "w5",
+          "end": "start"
+        },
+        {
+          "wall": "w8",
+          "end": "start"
+        }
+      ],
+      "endpointConnectivityFraction": 0.875,
+      "closedWallEnclosures": 3,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.2382294468660847,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "ad784e7b35ac57296afa91a70c8755c33cf415f5d5d80d6bd5956a948c1293ba",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8961269127690845,
+      "precision": 0.9017398869073511,
+      "recall": 0.9931017964071857,
+      "missingPixels": 144,
+      "extraPixels": 2259
+    }
+  },
+  {
+    "id": "resplan-11974",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 8,
+        "groundTruth": 10,
+        "matched": 6,
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6666666666666666,
+        "falsePositiveIds": [
+          "door-17",
+          "door-18"
+        ],
+        "missedIds": [
+          "o10",
+          "o13",
+          "o14",
+          "o48"
+        ],
+        "matches": [
+          {
+            "prediction": "door-4",
+            "truth": "o12",
+            "iou": 0.8438147783251263,
+            "centreErrorPx": 0.40311288741490214
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o11",
+            "iou": 0.8350230414746564,
+            "centreErrorPx": 0.5540983667184212
+          },
+          {
+            "prediction": "door-1",
+            "truth": "o15",
+            "iou": 0.8262934213668675,
+            "centreErrorPx": 0.7498333148106812
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o17",
+            "iou": 0.8212759263121825,
+            "centreErrorPx": 0.8100154319517726
+          },
+          {
+            "prediction": "door-6",
+            "truth": "o16",
+            "iou": 0.8155443670526212,
+            "centreErrorPx": 0.8892974755389128
+          },
+          {
+            "prediction": "door-5",
+            "truth": "o9",
+            "iou": 0.7641308794946801,
+            "centreErrorPx": 0.879005119439031
+          }
+        ]
+      },
+      "window": {
+        "predicted": 10,
+        "groundTruth": 13,
+        "matched": 10,
+        "precision": 1.0,
+        "recall": 0.7692307692307693,
+        "f1": 0.8695652173913043,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o36",
+          "o38",
+          "o41"
+        ],
+        "matches": [
+          {
+            "prediction": "window-16",
+            "truth": "o37",
+            "iou": 0.8438885714285729,
+            "centreErrorPx": 0.2711549372591048
+          },
+          {
+            "prediction": "window-13",
+            "truth": "o44",
+            "iou": 0.8416185983827507,
+            "centreErrorPx": 0.3558791929854873
+          },
+          {
+            "prediction": "window-10",
+            "truth": "o47",
+            "iou": 0.8415394957983189,
+            "centreErrorPx": 0.519999999999996
+          },
+          {
+            "prediction": "window-15",
+            "truth": "o40",
+            "iou": 0.8255096525096535,
+            "centreErrorPx": 0.6404880951274984
+          },
+          {
+            "prediction": "window-8",
+            "truth": "o46",
+            "iou": 0.8186788571428569,
+            "centreErrorPx": 0.7999999999999915
+          },
+          {
+            "prediction": "window-14",
+            "truth": "o43",
+            "iou": 0.810477001703579,
+            "centreErrorPx": 0.7004462863060829
+          },
+          {
+            "prediction": "window-11",
+            "truth": "o35",
+            "iou": 0.7775996678395631,
+            "centreErrorPx": 0.9700515450222374
+          },
+          {
+            "prediction": "window-12",
+            "truth": "o45",
+            "iou": 0.7622993975692158,
+            "centreErrorPx": 0.9003471552684665
+          },
+          {
+            "prediction": "window-9",
+            "truth": "o42",
+            "iou": 0.7287682085547524,
+            "centreErrorPx": 1.0444615837837026
+          },
+          {
+            "prediction": "window-7",
+            "truth": "o39",
+            "iou": 0.7199071501041749,
+            "centreErrorPx": 1.284805432740775
+          }
+        ]
+      },
+      "room": {
+        "predicted": 17,
+        "groundTruth": 10,
+        "matched": 8,
+        "precision": 0.47058823529411764,
+        "recall": 0.8,
+        "f1": 0.5925925925925926,
+        "falsePositiveIds": [
+          "room-53",
+          "room-55",
+          "room-56",
+          "room-57",
+          "room-58",
+          "room-59",
+          "room-63",
+          "room-64",
+          "room-65"
+        ],
+        "missedIds": [
+          "o4",
+          "o8"
+        ],
+        "matches": [
+          {
+            "prediction": "room-62",
+            "truth": "o2",
+            "iou": 0.9139457996174355,
+            "centreErrorPx": 0.98428490800982
+          },
+          {
+            "prediction": "room-61",
+            "truth": "o6",
+            "iou": 0.9054760371089944,
+            "centreErrorPx": 0.32633648070536764
+          },
+          {
+            "prediction": "room-68",
+            "truth": "o1",
+            "iou": 0.9054599771199935,
+            "centreErrorPx": 1.0119153686774165
+          },
+          {
+            "prediction": "room-60",
+            "truth": "o7",
+            "iou": 0.8859446764981047,
+            "centreErrorPx": 0.6458175681746454
+          },
+          {
+            "prediction": "room-52",
+            "truth": "o53",
+            "iou": 0.8656934727873945,
+            "centreErrorPx": 3.9454676736182344
+          },
+          {
+            "prediction": "room-54",
+            "truth": "o3",
+            "iou": 0.7882990592150432,
+            "centreErrorPx": 0.4819232304008651
+          },
+          {
+            "prediction": "room-66",
+            "truth": "o5",
+            "iou": 0.7618080243778564,
+            "centreErrorPx": 0.45122056690713563
+          },
+          {
+            "prediction": "room-67",
+            "truth": "o49",
+            "iou": 0.541373399934686,
+            "centreErrorPx": 19.895414723966454
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w1",
+          "end": "start"
+        },
+        {
+          "wall": "w1",
+          "end": "end"
+        },
+        {
+          "wall": "w3",
+          "end": "end"
+        },
+        {
+          "wall": "w5",
+          "end": "end"
+        },
+        {
+          "wall": "w6",
+          "end": "end"
+        },
+        {
+          "wall": "w7",
+          "end": "start"
+        },
+        {
+          "wall": "w7",
+          "end": "end"
+        },
+        {
+          "wall": "w8",
+          "end": "start"
+        },
+        {
+          "wall": "w12",
+          "end": "end"
+        },
+        {
+          "wall": "w13",
+          "end": "start"
+        },
+        {
+          "wall": "w20",
+          "end": "start"
+        },
+        {
+          "wall": "w24",
+          "end": "start"
+        },
+        {
+          "wall": "w25",
+          "end": "end"
+        }
+      ],
+      "endpointConnectivityFraction": 0.74,
+      "closedWallEnclosures": 5,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.21991238343712743,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "b0daf58715a052e7026bbc45fcaf49d70665a9704fb790cc53df517203bc1327",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8225806451612904,
+      "precision": 0.8663801786073995,
+      "recall": 0.9420998831775701,
+      "missingPixels": 793,
+      "extraPixels": 1990
+    }
+  },
+  {
+    "id": "resplan-1025",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 10,
+        "groundTruth": 10,
+        "matched": 8,
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "falsePositiveIds": [
+          "door-15",
+          "door-16"
+        ],
+        "missedIds": [
+          "o13",
+          "o14"
+        ],
+        "matches": [
+          {
+            "prediction": "door-6",
+            "truth": "o11",
+            "iou": 0.8561874999999972,
+            "centreErrorPx": 0.5453897688809215
+          },
+          {
+            "prediction": "door-7",
+            "truth": "o10",
+            "iou": 0.8073079398709976,
+            "centreErrorPx": 0.8144476655991957
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o9",
+            "iou": 0.7803927203065113,
+            "centreErrorPx": 0.5255949010406707
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o17",
+            "iou": 0.7738348604260626,
+            "centreErrorPx": 0.7317444909256678
+          },
+          {
+            "prediction": "door-4",
+            "truth": "o41",
+            "iou": 0.7704399999999983,
+            "centreErrorPx": 0.7126184112132244
+          },
+          {
+            "prediction": "door-5",
+            "truth": "o12",
+            "iou": 0.7703506019789198,
+            "centreErrorPx": 0.7363762625180229
+          },
+          {
+            "prediction": "door-1",
+            "truth": "o16",
+            "iou": 0.7572704415847448,
+            "centreErrorPx": 0.9415545655988882
+          },
+          {
+            "prediction": "door-8",
+            "truth": "o15",
+            "iou": 0.7543796296296276,
+            "centreErrorPx": 0.6091387362497719
+          }
+        ]
+      },
+      "window": {
+        "predicted": 6,
+        "groundTruth": 10,
+        "matched": 6,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "falsePositiveIds": [],
+        "missedIds": [
+          "o33",
+          "o34",
+          "o38",
+          "o40"
+        ],
+        "matches": [
+          {
+            "prediction": "window-12",
+            "truth": "o37",
+            "iou": 0.8783819694730021,
+            "centreErrorPx": 0.8347005451058807
+          },
+          {
+            "prediction": "window-11",
+            "truth": "o39",
+            "iou": 0.8772062201324924,
+            "centreErrorPx": 0.46010868281307854
+          },
+          {
+            "prediction": "window-9",
+            "truth": "o31",
+            "iou": 0.8369335227272722,
+            "centreErrorPx": 0.5930008431696875
+          },
+          {
+            "prediction": "window-14",
+            "truth": "o36",
+            "iou": 0.8140277883961519,
+            "centreErrorPx": 0.8761849119906248
+          },
+          {
+            "prediction": "window-10",
+            "truth": "o32",
+            "iou": 0.8020232368209808,
+            "centreErrorPx": 0.9519716382329997
+          },
+          {
+            "prediction": "window-13",
+            "truth": "o35",
+            "iou": 0.7871234567901209,
+            "centreErrorPx": 0.45773900860647476
+          }
+        ]
+      },
+      "room": {
+        "predicted": 12,
+        "groundTruth": 10,
+        "matched": 9,
+        "precision": 0.75,
+        "recall": 0.9,
+        "f1": 0.8181818181818182,
+        "falsePositiveIds": [
+          "room-45",
+          "room-46",
+          "room-47"
+        ],
+        "missedIds": [
+          "o8"
+        ],
+        "matches": [
+          {
+            "prediction": "room-41",
+            "truth": "o2",
+            "iou": 0.9625853081205272,
+            "centreErrorPx": 0.8190291063898786
+          },
+          {
+            "prediction": "room-51",
+            "truth": "o1",
+            "iou": 0.9586850275137764,
+            "centreErrorPx": 1.3112620452425603
+          },
+          {
+            "prediction": "room-49",
+            "truth": "o6",
+            "iou": 0.9183253411293999,
+            "centreErrorPx": 0.5711829829397849
+          },
+          {
+            "prediction": "room-42",
+            "truth": "o7",
+            "iou": 0.9058188722780369,
+            "centreErrorPx": 0.8900561780022799
+          },
+          {
+            "prediction": "room-44",
+            "truth": "o42",
+            "iou": 0.879925233327446,
+            "centreErrorPx": 2.0938878715060567
+          },
+          {
+            "prediction": "room-48",
+            "truth": "o44",
+            "iou": 0.8079646345657223,
+            "centreErrorPx": 16.157918556235447
+          },
+          {
+            "prediction": "room-43",
+            "truth": "o4",
+            "iou": 0.794088736304487,
+            "centreErrorPx": 0.8609297300012486
+          },
+          {
+            "prediction": "room-40",
+            "truth": "o3",
+            "iou": 0.7900379005658886,
+            "centreErrorPx": 0.10965856099728456
+          },
+          {
+            "prediction": "room-50",
+            "truth": "o5",
+            "iou": 0.6760220720215282,
+            "centreErrorPx": 6.090008210175065
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w4",
+          "end": "start"
+        },
+        {
+          "wall": "w6",
+          "end": "start"
+        },
+        {
+          "wall": "w7",
+          "end": "start"
+        },
+        {
+          "wall": "w9",
+          "end": "end"
+        },
+        {
+          "wall": "w12",
+          "end": "start"
+        },
+        {
+          "wall": "w14",
+          "end": "start"
+        },
+        {
+          "wall": "w19",
+          "end": "start"
+        }
+      ],
+      "endpointConnectivityFraction": 0.8157894736842105,
+      "closedWallEnclosures": 4,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.3705673007354441,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "ec20a0c5d073b29d8319144017551c1ba78df00a418f22b2337e0a841329e389",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.7905366043109586,
+      "precision": 0.8818687269838977,
+      "recall": 0.8841670889741547,
+      "missingPixels": 1600,
+      "extraPixels": 1636
+    }
+  },
+  {
+    "id": "resplan-12095",
+    "kind": "real_geometry_rendered",
+    "nativeInstances": {
+      "door": {
+        "predicted": 7,
+        "groundTruth": 6,
+        "matched": 4,
+        "precision": 0.5714285714285714,
+        "recall": 0.6666666666666666,
+        "f1": 0.6153846153846154,
+        "falsePositiveIds": [
+          "door-5",
+          "door-12",
+          "door-13"
+        ],
+        "missedIds": [
+          "o8",
+          "o9"
+        ],
+        "matches": [
+          {
+            "prediction": "door-4",
+            "truth": "o10",
+            "iou": 0.837029088951376,
+            "centreErrorPx": 1.0129782820969
+          },
+          {
+            "prediction": "door-3",
+            "truth": "o7",
+            "iou": 0.8179790122336948,
+            "centreErrorPx": 0.726722092687457
+          },
+          {
+            "prediction": "door-2",
+            "truth": "o6",
+            "iou": 0.7769647422957878,
+            "centreErrorPx": 0.8586763068817359
+          },
+          {
+            "prediction": "door-1",
+            "truth": "o26",
+            "iou": 0.7712252455437902,
+            "centreErrorPx": 1.135176197777256
+          }
+        ]
+      },
+      "window": {
+        "predicted": 6,
+        "groundTruth": 6,
+        "matched": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "window-10",
+            "truth": "o23",
+            "iou": 0.8355932203389844,
+            "centreErrorPx": 0.316227766016802
+          },
+          {
+            "prediction": "window-11",
+            "truth": "o22",
+            "iou": 0.8302300907048362,
+            "centreErrorPx": 0.5929797635669862
+          },
+          {
+            "prediction": "window-7",
+            "truth": "o20",
+            "iou": 0.8279556250000003,
+            "centreErrorPx": 0.7336552323809667
+          },
+          {
+            "prediction": "window-8",
+            "truth": "o21",
+            "iou": 0.807500000000002,
+            "centreErrorPx": 0.41173413752083843
+          },
+          {
+            "prediction": "window-9",
+            "truth": "o24",
+            "iou": 0.800828395330864,
+            "centreErrorPx": 0.7712976079309204
+          },
+          {
+            "prediction": "window-6",
+            "truth": "o25",
+            "iou": 0.7686817055403466,
+            "centreErrorPx": 0.9790812019439373
+          }
+        ]
+      },
+      "room": {
+        "predicted": 11,
+        "groundTruth": 7,
+        "matched": 7,
+        "precision": 0.6363636363636364,
+        "recall": 1.0,
+        "f1": 0.7777777777777778,
+        "falsePositiveIds": [
+          "room-39",
+          "room-40",
+          "room-41",
+          "room-43"
+        ],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "room-45",
+            "truth": "o1",
+            "iou": 0.9225958366767518,
+            "centreErrorPx": 1.321296711567872
+          },
+          {
+            "prediction": "room-42",
+            "truth": "o4",
+            "iou": 0.9026328649243074,
+            "centreErrorPx": 0.465241872578124
+          },
+          {
+            "prediction": "room-38",
+            "truth": "o5",
+            "iou": 0.8986194782410439,
+            "centreErrorPx": 0.1170469991072015
+          },
+          {
+            "prediction": "room-44",
+            "truth": "o27",
+            "iou": 0.8339560761339184,
+            "centreErrorPx": 2.370820279348766
+          },
+          {
+            "prediction": "room-46",
+            "truth": "o3",
+            "iou": 0.8075340005552184,
+            "centreErrorPx": 0.25811818998285324
+          },
+          {
+            "prediction": "room-37",
+            "truth": "o2",
+            "iou": 0.8018465056856284,
+            "centreErrorPx": 0.41012193308822653
+          },
+          {
+            "prediction": "room-36",
+            "truth": "o29",
+            "iou": 0.5304061053028916,
+            "centreErrorPx": 44.09517789290738
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w11",
+          "end": "end"
+        },
+        {
+          "wall": "w14",
+          "end": "start"
+        }
+      ],
+      "endpointConnectivityFraction": 0.9444444444444444,
+      "closedWallEnclosures": 7,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.2414772727272725,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "79920b3570b024926a4bef3ab888e53ce02e473e0eeb5a5be5d57bc5306e887d",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8678330263965623,
+      "precision": 0.8785656578211423,
+      "recall": 0.9861188616071429,
+      "missingPixels": 199,
+      "extraPixels": 1954
+    }
+  },
+  {
+    "id": "ghai-synthetic-400001",
+    "kind": "synthetic",
+    "nativeInstances": {
+      "door": {
+        "predicted": 6,
+        "groundTruth": 6,
+        "matched": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "door-1",
+            "truth": "door-17",
+            "iou": 0.8617340208658115,
+            "centreErrorPx": 0.7582216034906893
+          },
+          {
+            "prediction": "door-2",
+            "truth": "door-15",
+            "iou": 0.7919010123734539,
+            "centreErrorPx": 0.5635601121442424
+          },
+          {
+            "prediction": "door-5",
+            "truth": "door-14",
+            "iou": 0.7919010123734536,
+            "centreErrorPx": 0.6931089380465304
+          },
+          {
+            "prediction": "door-3",
+            "truth": "door-16",
+            "iou": 0.7919010123734525,
+            "centreErrorPx": 0.5249761899363206
+          },
+          {
+            "prediction": "door-6",
+            "truth": "door-13",
+            "iou": 0.7919010123734525,
+            "centreErrorPx": 0.5166236541236334
+          },
+          {
+            "prediction": "door-4",
+            "truth": "door-12",
+            "iou": 0.7756425975878907,
+            "centreErrorPx": 1.0034440691937372
+          }
+        ]
+      },
+      "window": {
+        "predicted": 9,
+        "groundTruth": 9,
+        "matched": 9,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "window-8",
+            "truth": "window-22",
+            "iou": 0.8732250782785992,
+            "centreErrorPx": 0.7359347797189582
+          },
+          {
+            "prediction": "window-9",
+            "truth": "window-25",
+            "iou": 0.8729523116126681,
+            "centreErrorPx": 0.7433034373659547
+          },
+          {
+            "prediction": "window-7",
+            "truth": "window-18",
+            "iou": 0.8724070165223089,
+            "centreErrorPx": 0.7582216034906893
+          },
+          {
+            "prediction": "window-11",
+            "truth": "window-24",
+            "iou": 0.8724070165223089,
+            "centreErrorPx": 0.7582216034906893
+          },
+          {
+            "prediction": "window-13",
+            "truth": "window-19",
+            "iou": 0.870229007633588,
+            "centreErrorPx": 0.8200609733427836
+          },
+          {
+            "prediction": "window-14",
+            "truth": "window-26",
+            "iou": 0.8672086720867221,
+            "centreErrorPx": 0.5883026432032803
+          },
+          {
+            "prediction": "window-15",
+            "truth": "window-21",
+            "iou": 0.8672086720867209,
+            "centreErrorPx": 0.5119570294468111
+          },
+          {
+            "prediction": "window-12",
+            "truth": "window-20",
+            "iou": 0.8672086720867206,
+            "centreErrorPx": 0.5423098745182945
+          },
+          {
+            "prediction": "window-10",
+            "truth": "window-23",
+            "iou": 0.8603520898585154,
+            "centreErrorPx": 0.8360023923410874
+          }
+        ]
+      },
+      "room": {
+        "predicted": 9,
+        "groundTruth": 9,
+        "matched": 9,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "room-31",
+            "truth": "room-33",
+            "iou": 1.0,
+            "centreErrorPx": 0.0
+          },
+          {
+            "prediction": "room-28",
+            "truth": "room-29",
+            "iou": 0.9848484848484849,
+            "centreErrorPx": 1.0
+          },
+          {
+            "prediction": "room-30",
+            "truth": "room-31",
+            "iou": 0.9782608695652174,
+            "centreErrorPx": 1.0
+          },
+          {
+            "prediction": "room-34",
+            "truth": "room-37",
+            "iou": 0.9782608695652174,
+            "centreErrorPx": 1.0
+          },
+          {
+            "prediction": "room-32",
+            "truth": "room-41",
+            "iou": 0.9733967582804792,
+            "centreErrorPx": 1.4142135623730951
+          },
+          {
+            "prediction": "room-29",
+            "truth": "room-39",
+            "iou": 0.97188995215311,
+            "centreErrorPx": 1.4142135623730951
+          },
+          {
+            "prediction": "room-27",
+            "truth": "room-27",
+            "iou": 0.9634387351778656,
+            "centreErrorPx": 1.4142135623730951
+          },
+          {
+            "prediction": "room-33",
+            "truth": "room-35",
+            "iou": 0.9569943289224953,
+            "centreErrorPx": 1.4142135623730951
+          },
+          {
+            "prediction": "room-35",
+            "truth": "room-43",
+            "iou": 0.9441786283891547,
+            "centreErrorPx": 0.0
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [],
+      "endpointConnectivityFraction": 1.0,
+      "closedWallEnclosures": 9,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.10769444444444452,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": true,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "8c7812a66198b7c21fe741edd2fdd1fce74fd4034c72c80a1785980fa62e7b22",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8693411851306588,
+      "precision": 0.8721384112248127,
+      "recall": 0.9963241940343477,
+      "missingPixels": 61,
+      "extraPixels": 2424
+    }
+  },
+  {
+    "id": "ghai-synthetic-400002",
+    "kind": "synthetic",
+    "nativeInstances": {
+      "door": {
+        "predicted": 7,
+        "groundTruth": 7,
+        "matched": 7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "door-1",
+            "truth": "door-17",
+            "iou": 0.8648648648648649,
+            "centreErrorPx": 0.5348831648126323
+          },
+          {
+            "prediction": "door-4",
+            "truth": "door-16",
+            "iou": 0.7919010123734525,
+            "centreErrorPx": 0.6220128616034079
+          },
+          {
+            "prediction": "door-6",
+            "truth": "door-12",
+            "iou": 0.7919010123734525,
+            "centreErrorPx": 0.5099019513592188
+          },
+          {
+            "prediction": "door-5",
+            "truth": "door-14",
+            "iou": 0.7914576820134506,
+            "centreErrorPx": 0.7142128534267572
+          },
+          {
+            "prediction": "door-7",
+            "truth": "door-13",
+            "iou": 0.7910145709660011,
+            "centreErrorPx": 0.7213875518748837
+          },
+          {
+            "prediction": "door-2",
+            "truth": "door-15",
+            "iou": 0.7808831749580761,
+            "centreErrorPx": 0.9013878188660288
+          },
+          {
+            "prediction": "door-3",
+            "truth": "door-11",
+            "iou": 0.7760781340587786,
+            "centreErrorPx": 0.9947864092356195
+          }
+        ]
+      },
+      "window": {
+        "predicted": 6,
+        "groundTruth": 6,
+        "matched": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falsePositiveIds": [],
+        "missedIds": [],
+        "matches": [
+          {
+            "prediction": "window-9",
+            "truth": "window-21",
+            "iou": 0.8707482993197279,
+            "centreErrorPx": 0.5348831648126524
+          },
+          {
+            "prediction": "window-11",
+            "truth": "window-22",
+            "iou": 0.8707482993197279,
+            "centreErrorPx": 0.5314132102234592
+          },
+          {
+            "prediction": "window-12",
+            "truth": "window-20",
+            "iou": 0.8707482993197279,
+            "centreErrorPx": 0.5192301994298831
+          },
+          {
+            "prediction": "window-13",
+            "truth": "window-19",
+            "iou": 0.8707482993197279,
+            "centreErrorPx": 0.5730619512757628
+          },
+          {
+            "prediction": "window-10",
+            "truth": "window-23",
+            "iou": 0.8556005398110665,
+            "centreErrorPx": 1.0735455276791843
+          },
+          {
+            "prediction": "window-8",
+            "truth": "window-18",
+            "iou": 0.8552667086444191,
+            "centreErrorPx": 1.082404730218716
+          }
+        ]
+      },
+      "room": {
+        "predicted": 10,
+        "groundTruth": 8,
+        "matched": 7,
+        "precision": 0.7,
+        "recall": 0.875,
+        "f1": 0.7777777777777778,
+        "falsePositiveIds": [
+          "room-31",
+          "room-33",
+          "room-34"
+        ],
+        "missedIds": [
+          "room-34"
+        ],
+        "matches": [
+          {
+            "prediction": "room-30",
+            "truth": "room-32",
+            "iou": 1.0,
+            "centreErrorPx": 0.0
+          },
+          {
+            "prediction": "room-27",
+            "truth": "room-26",
+            "iou": 0.9868421052631579,
+            "centreErrorPx": 1.0
+          },
+          {
+            "prediction": "room-29",
+            "truth": "room-30",
+            "iou": 0.9782608695652174,
+            "centreErrorPx": 1.0
+          },
+          {
+            "prediction": "room-28",
+            "truth": "room-28",
+            "iou": 0.9692199248120301,
+            "centreErrorPx": 1.4142135623730951
+          },
+          {
+            "prediction": "room-26",
+            "truth": "room-24",
+            "iou": 0.9653890160183066,
+            "centreErrorPx": 1.4142135623730951
+          },
+          {
+            "prediction": "room-35",
+            "truth": "room-38",
+            "iou": 0.9653890160183066,
+            "centreErrorPx": 1.4142135623730951
+          },
+          {
+            "prediction": "room-32",
+            "truth": "room-36",
+            "iou": 0.7236842105263158,
+            "centreErrorPx": 19.0
+          }
+        ]
+      }
+    },
+    "unavailable": {},
+    "segmentation": "ground-truth one-hot diagnostic, not AI recognition",
+    "quality": {
+      "valid": true,
+      "validationErrors": [],
+      "disconnectedEndpoints": [],
+      "endpointConnectivityFraction": 1.0,
+      "closedWallEnclosures": 6,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.10510000000000005,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": true,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "a12193da6a6c27ac9bb768ab11a0c3159e0fa45115101d02981c58d4b8e4aa6e",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+    },
+    "wallOccupancy": {
+      "iou": 0.8464741365504724,
+      "precision": 0.8486940697923356,
+      "recall": 0.9969194014837168,
+      "missingPixels": 49,
+      "extraPixels": 2827
+    }
+  }
+]

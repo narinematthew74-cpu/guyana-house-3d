@@ -29,7 +29,9 @@ def wall_thickness_px(wall: np.ndarray) -> float | None:
     m = wall.astype(np.uint8)
     if m.sum() < 20:
         return None
-    dt = cv2.distanceTransform(m, cv2.DIST_L2, 3)
+    # A uniform prediction has no internal background; OpenCV otherwise emits
+    # enormous sentinel distances and the median can overflow to infinity.
+    dt = cv2.distanceTransform(np.pad(m, 1), cv2.DIST_L2, 3)[1:-1, 1:-1]
     # local maxima of the distance transform ≈ half thickness along the wall's centre line
     mx = cv2.dilate(dt, np.ones((3, 3), np.uint8))
     ridge = dt[(dt >= mx - 1e-6) & (dt >= 1)]

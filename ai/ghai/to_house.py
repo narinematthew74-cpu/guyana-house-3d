@@ -48,6 +48,7 @@ class HouseResult:
     errors: list[str] = field(default_factory=list)
     # House (0, 0) sits at this point of the sheet, in metres (pixel × metresPerPixel).
     origin_m: tuple[float, float] = (0.0, 0.0)
+    review_frames: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _r(v: float) -> float:
@@ -62,7 +63,7 @@ def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, a
     used: list[str] = []
     lv = _convert_level(plan, level, A, warnings, used)
     house = _house_dict(plan, level, lv, A, used, name, now)
-    return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=lv["origin"])
+    return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=lv["origin"], review_frames=[_review_frame(lv, "ground")])
 
 
 def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str], used: list[str], origin: tuple[float, float] | None = None, prefix: str = "") -> dict:
@@ -190,6 +191,7 @@ def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str
     wall_order = {w["id"]: i for i, w in enumerate(walls)}
     openings.sort(key=lambda o: (wall_order[o["wall"]], o["offset"]))
     house_openings = []
+    opening_links = []
     nd = nw = 0
     for o in openings:
         if o["kind"] == "door":
@@ -209,9 +211,11 @@ def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str
         if o["kind"] == "window":
             op["sillHeight"] = _r(o["sill"])
         house_openings.append(op)
+        opening_links.append((o["src"], oid))
 
     # ── Rooms ───────────────────────────────────────────────────────────
     house_rooms = []
+    room_links = []
     level_rooms = [r for r in plan.rooms if r.sheet == sheet.id and r.level == level and r.reviewStatus != "rejected"]
     level_rooms.sort(key=lambda r: tuple(round(v, 1) for v in geo.centroid([m(p) for p in r.polygon])[::-1]))
     for i, r in enumerate(level_rooms, 1):
@@ -222,6 +226,7 @@ def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str
             continue
         room_name = r.name or (r.roomType.replace("_", " ").title() if r.roomType not in ("unknown", "other") else f"Room {i}")
         house_rooms.append({"id": f"{prefix}r{i}", "name": room_name[:60], "polygon": poly})
+        room_links.append((r.id, f"{prefix}r{i}"))
 
     return {
         "sheet": sheet,
@@ -234,7 +239,27 @@ def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str
         "wall_height": wall_height,
         "shift": shift,
         "m": m,
+        "opening_links": opening_links,
+        "room_links": room_links,
     }
+
+
+def _review_frame(lv: dict, floor_id: str) -> dict:
+    """Exact source-to-house links, without changing reconstruction geometry or ids."""
+    sheet = lv["sheet"]
+    bindings: dict[str, dict] = {}
+    def add(source, kind, target):
+        source = source.removeprefix(sheet.id + ":")
+        bindings.setdefault(source, {"walls": [], "openings": [], "rooms": []})[kind].append(target)
+    for wall in lv["walls"]:
+        add(wall["src"], "walls", wall["id"])
+    for source, target in lv["opening_links"]:
+        add(source, "openings", target)
+    for source, target in lv["room_links"]:
+        add(source, "rooms", target)
+    return {"documentId": sheet.id, "floorId": floor_id, "metresPerPixel": lv["mpp"],
+            "originM": list(lv["origin"]), "scaleStatus": sheet.scale.status,
+            "scaleBasis": sheet.scale.basis or "supplied drawing scale", "bindings": bindings}
 
 
 def _house_dict(plan: NormalizedPlan, level: str, lv: dict, A: dict, used: list[str], name: str | None, now: str | None) -> dict:
@@ -303,11 +328,8 @@ def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: 
     upper = []
     for i, level_id in enumerate(floor_levels[1:], 1):
         sheet = next(s for s in plan.sheets if s.level == level_id and s.kind == "floor_plan")
-        reg = _register(plan, ground, ground_id, sheet, level_id, A, warnings)
-        if reg is None:
-            warnings.append(f"{level_id}: could not be placed over the ground floor; left out (review: state where it sits)")
-            continue
-        lv = _convert_level(plan, level_id, A, warnings, used, origin=reg["offset"], prefix=f"{level_id.lower()}-")
+        # The elevation counts every storey below, also one that is left out (a second floor
+        # stays a second floor when the first can't be placed).
         stated = levels_by_id.get(level_id).elevationM if level_id in levels_by_id else None
         if stated is not None:
             elevation = stated
@@ -315,7 +337,14 @@ def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: 
             below = levels_by_id.get(floor_levels[i - 1])
             storey = (below.heightM if below and below.heightM else A["wallHeight"]) + FLOOR_THICKNESS_M
             elevation = round(elevation + storey, 3)
-            used.append(f"Storey height {storey:g} m: {A['wallHeight']} m walls + {FLOOR_THICKNESS_M} m floor (not in a floor plan)")
+            note = f"Storey height {storey:g} m: {A['wallHeight']} m walls + {FLOOR_THICKNESS_M} m floor (not in a floor plan)"
+            if note not in used:
+                used.append(note)
+        reg = _register(plan, ground, ground_id, sheet, level_id, A, warnings)
+        if reg is None:
+            warnings.append(f"{level_id}: could not be placed over the ground floor; left out (review: state where it sits)")
+            continue
+        lv = _convert_level(plan, level_id, A, warnings, used, origin=reg["offset"], prefix=f"{level_id.lower()}-")
         floor_id = FLOOR_IDS.get(i, f"level-{i}")
         frames[level_id] = {"level": lv, "elevation": elevation, "floor": floor_id}
         if reg["method"] != "declared":
@@ -337,7 +366,8 @@ def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: 
     elif len(frames) > 1:
         warnings.append("No stair joins the floors: none was drawn on both plans with its up direction marked (stairs are never guessed)")
     house["source"]["assumptions"] = sorted(set(used))
-    return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=ground["origin"])
+    return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=ground["origin"],
+                       review_frames=[_review_frame(f["level"], f["floor"]) for f in frames.values()])
 
 
 def _level_index(plan: NormalizedPlan):

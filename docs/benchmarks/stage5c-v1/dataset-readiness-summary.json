@@ -1,0 +1,36 @@
+{
+  "schema": "ghx.stage5c-readiness/1",
+  "passed": true,
+  "trainingScope": "one approved bounded research pilot only",
+  "researchOnly": true,
+  "commercialUse": "not_allowed",
+  "license": "CC BY-NC-SA 4.0",
+  "productionPromotionAllowed": false,
+  "convertedAnnotationsReverified": 4977,
+  "mainAnnotationsSha256": "efd80fe76b2dd39f7089595a8e27f06c92e0b1e1757f5268753d853cee8a9b1a",
+  "rejectedExamples": 23,
+  "rejectedDisposition": "All excluded; original files unchanged",
+  "partiallyUnavailableClasses": {
+    "room": 905,
+    "wall": 416,
+    "door": 31,
+    "window": 71
+  },
+  "nonProductionSourceLabels": {
+    "Railing": 15512,
+    "Column FreeShape": 827,
+    "Column Rectangle": 9802
+  },
+  "coreObjectsReverified": 285070,
+  "officialPartitionsUnchanged": true,
+  "reservedCubicasaSources": 800,
+  "knownPilotLeakageAfterExclusions": 0,
+  "duplicateExclusionsSha256": "e3624c411dfe68c2ef30efe7baad8f36091d5507f0cda66d778c556d4c715fa5",
+  "limitations": [
+    "Duplicate screening plus conservative exclusions is not certified global building-family independence.",
+    "Generic Space includes Outdoor; no room semantic/enclosure prediction.",
+    "Missing class annotations are never treated as verified negatives; use complete-core pilot sources only.",
+    "Unsupported stairs/columns/furniture labels remain source metadata, not new model output classes."
+  ],
+  "seconds": 800.5320000000065
+}

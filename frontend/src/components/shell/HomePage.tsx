@@ -13,7 +13,7 @@ const FEATURES: { title: string; text: string; status: "now" | "later"; go?: Sec
   { title: "Your lot on the map", text: "Draw your lot over the map of Guyana and place the house on it.", status: "now", go: "editor" },
   { title: "Yard & site tools", text: "Fences, gates, drain, driveway, apron, slabs and ground.", status: "now", go: "editor" },
   { title: "Local materials", text: "Roofing, paints, floors and paving sold in Guyana.", status: "now", go: "library" },
-  { title: "AI plan recognition", text: "Read PDF and image plans automatically.", status: "later", go: "assistant" },
+  { title: "AI plan recognition", text: "Import floor-plan images, review detections and preview a multi-floor house.", status: "now", go: "assistant" },
 ];
 
 export function HomePage({
@@ -63,7 +63,7 @@ export function HomePage({
             </button>
           }
         >
-          Projects are saved in this browser.
+          {services.desktop ? 'Projects are saved on this computer.' : services.account ? "Projects save privately to your account." : "Projects are saved in this browser."}
         </EmptyState>
       ) : (
         <div className={styles.list} data-testid="home-recent">

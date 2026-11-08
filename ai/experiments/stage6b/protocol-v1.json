@@ -1,0 +1,21 @@
+{
+  "schema":"ghx.stage6b-protocol/1",
+  "trainingAllowed":false,"productionIntegrationAllowed":false,"modelReplacementAllowed":false,
+  "data":"Existing 12 validation / 76 reused held-out CubiCasa5K drawings. Reserve additional previously unevaluated official-test drawings before selection if provenance and duplicate gates permit. Noncommercial research only.",
+  "blendCandidates":["sine","uniform","centre-owner"],
+  "blendPolicy":"Replay exact Stage6A float32 1024/256-overlap tile probabilities. Every pixel covered for every strategy; no crop or new model. All geometry extraction runs globally after merging.",
+  "continuityCandidates":[
+    {"id":"identity","maximumExtensionThickness":0,"minimumWallProbability":1,"minimumDarkFraction":1},
+    {"id":"strict","maximumExtensionThickness":0.5,"minimumWallProbability":0.65,"minimumDarkFraction":0.35},
+    {"id":"supported","maximumExtensionThickness":1.0,"minimumWallProbability":0.5,"minimumDarkFraction":0.2}
+  ],
+  "continuityPolicy":{"maximumExtensionSourcePixels":24,"minimumCrossingAngleDegrees":30,"maximumOpeningProbability":0.25,"darkPixelThreshold":170,"minimumSupportedLongitudinalFraction":0.9,"maximumWallVolumeGrowthFraction":0.05,"collinearToleranceMetres":1e-9,"roomPolygonsUnchanged":true,"existingOpeningWorldGeometryUnchanged":true,"manualGeometryProtectedByDefault":true},
+  "developmentSelection":"Validation only. Select tile blend by mean wall segmentation IoU, with no >0.02 absolute window/room mean IoU loss from sine; tie sine. Select continuity by highest mean wall occupancy on eligible validation masks, conditional on zero new invalid houses, exact existing-opening world preservation and no room occupancy loss. Tie identity. Identity is a legitimate outcome.",
+  "fallbackCandidates":["always-refined","validity-only","guarded-variant-comparison"],
+  "fallbackPolicy":"No ground-truth labels, IoU or source IDs are selector inputs. Frozen rules use geometry validity, fragmentation, prediction/geometry agreement and full-source predicted foreground coverage. Validation must show meaningful paired benefit without severe regression before recommending automatic selection; otherwise recommend user-controlled comparison.",
+  "promotionGates":{"wallOccupancyGainOverProduction":0.03,"wallOccupancyLossVsStage6AAllowed":0.0,"bandComponentReductionVsStage6A":0.1,"newInvalidGeometryAllowed":0,"existingOpeningGeometryLossAllowed":0,"severePerDrawingRegressionAbsoluteIoU":0.1,"unexplainedSevereRegressionsAllowed":0,"independentPreviouslyUnevaluatedCohortRequired":true,"commercialRightsRequired":true,"maximumImportPreviewSeconds":180},
+  "maximumSourcePixels":12000000,"maximumWorkerRssBytes":3221225472,"minimumAvailablePhysicalBytes":805306368,"maximumWorkerSeconds":240,"torchThreads":2,"opencvThreads":1,"concurrency":1,
+  "performance":{"sourcePolicy":"First validation drawing per source style","repetitions":1},
+  "testPolicy":"Explicit non-training stage and compatibility tests only; exclude legacy classifier-fitting fixtures and all neural training tests.",
+  "stopAfterEvaluation":true
+}

@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { HouseModel } from "@/lib/houseModel";
+import {persistentReview, type ReviewStore} from '@/lib/aiReview';
 import { type ProjectModel, validateProjectModel } from "@/lib/projectModel";
 import { cleanProjectName, createNewProject } from "@/lib/projectFactory";
 import { projectWithImportedHouse } from "@/lib/projectEdits";
-import { DRAWING_FORMATS, DRAWING_SLOTS, withFloorPlanSheet } from "@/lib/drawingPackage";
+import { DRAWING_FORMATS, DRAWING_SLOTS, withImportedFloorPlans } from "@/lib/drawingPackage";
 import { PROJECT_TYPES, type ProjectType, storeyNote } from "@/lib/levels";
 import { SAMPLE_HOUSES, sampleForProjectType } from "@/data/sampleHouses";
+import { floorsReview, houseSummary } from "@/lib/aiPlan";
+import type { DrawingSlot } from "@/lib/drawingPackage";
 import { FloorPlanImport } from "../FloorPlanImport";
 import { AiPlanImport } from "../AiPlanImport";
 import type { AppServices } from "./AppShell";
@@ -35,6 +38,9 @@ export function NewProjectPage({
   const [name, setName] = useState("");
   const [projectType, setProjectType] = useState<ProjectType>("single-storey");
   const [house, setHouse] = useState<HouseModel | null>(null);
+  const [aiReview,setAiReview] = useState<ReviewStore>();
+  // The plan files the house was read from, ground floor first (AI import), for the drawing package.
+  const [houseFiles, setHouseFiles] = useState<(string | null)[] | undefined>(undefined);
   // Which sample to start from when no plan is added; follows the project type until chosen.
   const [sampleId, setSampleId] = useState<string | null>(null);
   const sample = SAMPLE_HOUSES.find((s) => s.id === sampleId) ?? sampleForProjectType(projectType);
@@ -53,7 +59,7 @@ export function NewProjectPage({
     setBusy(true);
     setError(null);
     try {
-      let p: ProjectModel = { ...createNewProject(template, cleanProjectName(name)), brief: { projectType } };
+      let p: ProjectModel = { ...createNewProject(template, cleanProjectName(name)), brief: { projectType }, aiReview: aiReview ? persistentReview(aiReview) : undefined };
       if (!house && sample.house.id !== template.house.id) {
         const r = projectWithImportedHouse(p, structuredClone(sample.house));
         if (!r.ok) throw new Error(r.error);
@@ -62,15 +68,7 @@ export function NewProjectPage({
       if (house) {
         const r = projectWithImportedHouse(p, house);
         if (!r.ok) throw new Error(r.error);
-        p = {
-          ...r.project,
-          drawings: withFloorPlanSheet(null, {
-            level: "ground",
-            fileName: house.source?.fileName ?? null,
-            contentHash: house.source?.contentHash ?? null,
-            addedAt: house.source?.importedAt ?? new Date().toISOString(),
-          }),
-        };
+        p = { ...r.project, aiReview: aiReview ? persistentReview(aiReview) : undefined, drawings: withImportedFloorPlans(null, house, houseFiles) };
       }
       const errors = validateProjectModel(p);
       if (errors.length) throw new Error(errors[0]);
@@ -83,6 +81,7 @@ export function NewProjectPage({
   };
 
   const note = storeyNote(projectType);
+  const stairReview = house?.upperFloors?.length ? floorsReview(house, house.upperFloors.length + 1).review : [];
   const groups = [...new Set(DRAWING_SLOTS.map((s) => s.group))];
   return (
     <div className={styles.page} data-testid="page-new">
@@ -109,8 +108,9 @@ export function NewProjectPage({
       <section ref={drawingsRef} aria-label="Drawing package">
         <h2 className={styles.sectionTitle}>2 · Drawing package (optional)</h2>
         <p className={styles.muted} style={{ marginBottom: 12 }}>
-          Your plans are a set of drawings that belong together. Today the app can read an SVG ground-floor plan; the other sheets will be read by
-          the AI Plan Assistant later. Accepted now:{" "}
+          Your plans are a set of drawings that belong together. Floor plans can be read today: an SVG ground-floor plan, or pictures (photo,
+          scan or screenshot) of the ground, first and second floor plans, which the AI reads together into one house. The other sheets come
+          later. Accepted now:{" "}
           {DRAWING_FORMATS.map((f) => `${f.label}${f.supported ? "" : " (not yet)"}`).join(" · ")}.
         </p>
         {groups.map((g) => (
@@ -118,37 +118,55 @@ export function NewProjectPage({
             <p className={styles.muted} style={{ fontWeight: 650, marginBottom: 6 }}>
               {g}
             </p>
-            {DRAWING_SLOTS.filter((s) => s.group === g).map((s) => (
-              <div key={s.id} className={`${styles.slot} ${s.supported ? "" : styles.disabled}`} data-testid={`slot-${s.id}`}>
-                <div className={styles.rowMain}>
-                  <b>{s.label}</b>
-                  <span className={styles.muted}>
-                    {s.supported
-                      ? house
-                        ? `${house.source?.fileName ?? "Imported plan"} · ${house.walls.length} walls, ${house.openings.length} openings, ${house.rooms.length} rooms`
-                        : "SVG floor plan, or a photo/scan read by the AI · reviewed before it's used"
-                      : s.note}
-                  </span>
-                </div>
-                {s.supported ? (
-                  <>
-                    {house && (
-                      <button type="button" className={styles.button} onClick={() => setHouse(null)}>
-                        Remove
+            {DRAWING_SLOTS.filter((s) => s.group === g).map((s) =>
+              s.supported && s.aiOnly ? (
+                <UpperFloorSlot key={s.id} slot={s} house={house} files={houseFiles} onAdd={() => setImportingAi(true)} />
+              ) : (
+                <div key={s.id} className={`${styles.slot} ${s.supported ? "" : styles.disabled}`} data-testid={`slot-${s.id}`}>
+                  <div className={styles.rowMain}>
+                    <b>{s.label}</b>
+                    <span className={styles.muted}>
+                      {s.supported
+                        ? house
+                          ? `${houseFiles?.[0] ?? house.source?.fileName ?? "Imported plan"} · ${house.walls.length} walls, ${house.openings.length} openings, ${house.rooms.length} rooms`
+                          : "SVG floor plan, or a photo/scan read by the AI · reviewed before it's used"
+                        : s.note}
+                    </span>
+                  </div>
+                  {s.supported ? (
+                    <>
+                      {house && (
+                        <button
+                          type="button"
+                          className={styles.button}
+                          onClick={() => {
+                            setHouse(null);
+                            setHouseFiles(undefined);
+                          }}
+                        >
+                          Remove
+                        </button>
+                      )}
+                      <button type="button" className={styles.button} onClick={() => setImporting(true)} data-testid="new-add-floorplan">
+                        {house ? "Replace…" : "Add SVG plan…"}
                       </button>
-                    )}
-                    <button type="button" className={styles.button} onClick={() => setImporting(true)} data-testid="new-add-floorplan">
-                      {house ? "Replace…" : "Add SVG plan…"}
-                    </button>
-                    <button type="button" className={styles.button} onClick={() => setImportingAi(true)} data-testid="new-add-aiplan">
-                      {house ? "Replace from picture (AI)…" : "Add plan picture (AI)…"}
-                    </button>
-                  </>
-                ) : (
-                  <span className={`${styles.tag} ${styles.tagLater}`}>Not yet</span>
-                )}
+                      <button type="button" className={styles.button} onClick={() => setImportingAi(true)} data-testid="new-add-aiplan">
+                        {house ? "Replace from pictures (AI)…" : "Add plan pictures (AI)…"}
+                      </button>
+                    </>
+                  ) : (
+                    <span className={`${styles.tag} ${styles.tagLater}`}>Not yet</span>
+                  )}
+                </div>
+              ),
+            )}
+            {g === "Floor plans" && house && stairReview.length > 0 && (
+              <div className={styles.review} role="status" data-testid="new-stair-review">
+                {stairReview.map((r) => (
+                  <p key={r}>⚠ {r}</p>
+                ))}
               </div>
-            ))}
+            )}
           </div>
         ))}
         {!house && (
@@ -183,8 +201,12 @@ export function NewProjectPage({
       {importingAi && (
         <AiPlanImport
           currentHouse={template.house}
-          onApply={(h) => {
+          existingReview={aiReview}
+          onReviewChange={setAiReview}
+          onApply={(h, files, review) => {
+            setAiReview(review);
             setHouse(h);
+            setHouseFiles(files);
             setImportingAi(false);
             return null;
           }}
@@ -196,12 +218,35 @@ export function NewProjectPage({
           currentHouse={template.house}
           onApply={(h) => {
             setHouse(h);
+            setHouseFiles(undefined);
             setImporting(false);
             return null;
           }}
           onClose={() => setImporting(false)}
         />
       )}
+    </div>
+  );
+}
+
+/** An upper floor's slot: read from a picture by the AI together with the ground floor. */
+function UpperFloorSlot({ slot, house, files, onAdd }: { slot: DrawingSlot; house: HouseModel | null; files?: (string | null)[]; onAdd: () => void }) {
+  const index = (house?.upperFloors ?? []).findIndex((f) => f.id === slot.level);
+  const floor = index >= 0 ? house!.upperFloors![index] : null;
+  const sum = floor ? houseSummary(floor) : null;
+  return (
+    <div className={styles.slot} data-testid={`slot-${slot.id}`}>
+      <div className={styles.rowMain}>
+        <b>{slot.label}</b>
+        <span className={styles.muted}>
+          {floor && sum
+            ? `${files?.[index + 1] ?? "Imported plan"} · ${sum.walls} walls, ${sum.doors + sum.windows} openings, ${sum.rooms} rooms · floor at ${floor.elevation} m`
+            : "A photo/scan of this floor's plan, read by the AI together with the ground floor's"}
+        </span>
+      </div>
+      <button type="button" className={styles.button} onClick={onAdd} data-testid={`new-add-${slot.id}`}>
+        {floor ? "Replace plans (AI)…" : "Add with the ground floor (AI)…"}
+      </button>
     </div>
   );
 }

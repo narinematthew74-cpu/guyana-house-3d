@@ -1,0 +1,1510 @@
+{
+  "schemaVersion": 1,
+  "sheets": [
+    {
+      "documentId": "plan-0-L0",
+      "sourceDocument": "RP-001.png",
+      "sourceHash": "e31a1210c8244d924468cd8f297f4aff46cd51a3d45468a9b80b19f40f6583f3",
+      "sourcePage": 1,
+      "sourceView": "L0",
+      "coordinateFrame": "prepared-sheet-pixels",
+      "width": 533,
+      "height": 382,
+      "modelVersion": "R20261003-124349-commercial_compatible-quick",
+      "pipelineVersion": "ghai-review/1",
+      "objects": [
+        {
+          "id": "door-1",
+          "label": "door",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                222,
+                102
+              ],
+              [
+                228,
+                123
+              ]
+            ]
+          },
+          "attributes": {
+            "doorType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.658,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "window-2",
+          "label": "window",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                266,
+                179
+              ],
+              [
+                275,
+                184
+              ]
+            ]
+          },
+          "attributes": {
+            "windowType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.551,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "window-3",
+          "label": "window",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                420,
+                182
+              ],
+              [
+                428,
+                234
+              ]
+            ]
+          },
+          "attributes": {
+            "windowType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.774,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "window-4",
+          "label": "window",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                246,
+                204
+              ],
+              [
+                250,
+                222
+              ]
+            ]
+          },
+          "attributes": {
+            "windowType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.601,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "window-5",
+          "label": "window",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                364,
+                278
+              ],
+              [
+                399,
+                284
+              ]
+            ]
+          },
+          "attributes": {
+            "windowType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.714,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "window-6",
+          "label": "window",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                410,
+                278
+              ],
+              [
+                419,
+                282
+              ]
+            ]
+          },
+          "attributes": {
+            "windowType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.678,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "opening-7",
+          "label": "opening",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                134,
+                238
+              ],
+              [
+                149,
+                244
+              ]
+            ]
+          },
+          "attributes": {
+            "openingType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.4,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "opening-8",
+          "label": "opening",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                420,
+                284
+              ],
+              [
+                427,
+                340
+              ]
+            ]
+          },
+          "attributes": {
+            "openingType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.4,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "opening-9",
+          "label": "opening",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                326,
+                284
+              ],
+              [
+                331,
+                340
+              ]
+            ]
+          },
+          "attributes": {
+            "openingType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.4,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "opening-10",
+          "label": "opening",
+          "geometry": {
+            "type": "box",
+            "points": [
+              [
+                217,
+                244
+              ],
+              [
+                223,
+                280
+              ]
+            ]
+          },
+          "attributes": {
+            "openingType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.4,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-11",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                105,
+                49
+              ],
+              [
+                228,
+                49
+              ],
+              [
+                228,
+                55
+              ],
+              [
+                105,
+                55
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.894,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-12",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                222,
+                74
+              ],
+              [
+                427,
+                74
+              ],
+              [
+                427,
+                81
+              ],
+              [
+                222,
+                81
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.846,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-13",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                105,
+                128
+              ],
+              [
+                358,
+                128
+              ],
+              [
+                358,
+                135
+              ],
+              [
+                105,
+                135
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.891,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-14",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                371,
+                128
+              ],
+              [
+                428,
+                128
+              ],
+              [
+                428,
+                135
+              ],
+              [
+                371,
+                135
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.893,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-15",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                246,
+                178
+              ],
+              [
+                276,
+                178
+              ],
+              [
+                276,
+                184
+              ],
+              [
+                246,
+                184
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.776,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-16",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                286,
+                178
+              ],
+              [
+                333,
+                178
+              ],
+              [
+                333,
+                184
+              ],
+              [
+                286,
+                184
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.873,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-17",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                49,
+                238
+              ],
+              [
+                134,
+                238
+              ],
+              [
+                134,
+                244
+              ],
+              [
+                49,
+                244
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.872,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-18",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                149,
+                237
+              ],
+              [
+                252,
+                237
+              ],
+              [
+                252,
+                244
+              ],
+              [
+                149,
+                244
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.852,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-19",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                327,
+                278
+              ],
+              [
+                400,
+                278
+              ],
+              [
+                400,
+                283
+              ],
+              [
+                327,
+                283
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.799,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-20",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                411,
+                278
+              ],
+              [
+                464,
+                278
+              ],
+              [
+                464,
+                284
+              ],
+              [
+                411,
+                284
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.789,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-21",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                50,
+                340
+              ],
+              [
+                464,
+                340
+              ],
+              [
+                464,
+                346
+              ],
+              [
+                50,
+                346
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.914,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-22",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                104,
+                50
+              ],
+              [
+                111,
+                50
+              ],
+              [
+                111,
+                265
+              ],
+              [
+                104,
+                265
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.815,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-23",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                221,
+                50
+              ],
+              [
+                228,
+                50
+              ],
+              [
+                228,
+                136
+              ],
+              [
+                221,
+                136
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.794,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-24",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                420,
+                76
+              ],
+              [
+                427,
+                76
+              ],
+              [
+                427,
+                284
+              ],
+              [
+                420,
+                284
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.828,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-25",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                246,
+                129
+              ],
+              [
+                251,
+                129
+              ],
+              [
+                251,
+                199
+              ],
+              [
+                246,
+                199
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.805,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-26",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                326,
+                129
+              ],
+              [
+                331,
+                129
+              ],
+              [
+                331,
+                284
+              ],
+              [
+                326,
+                284
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.762,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-27",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                246,
+                205
+              ],
+              [
+                251,
+                205
+              ],
+              [
+                251,
+                245
+              ],
+              [
+                246,
+                245
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.695,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-28",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                49,
+                239
+              ],
+              [
+                56,
+                239
+              ],
+              [
+                56,
+                348
+              ],
+              [
+                49,
+                348
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.9,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-29",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                357,
+                279
+              ],
+              [
+                364,
+                279
+              ],
+              [
+                364,
+                347
+              ],
+              [
+                357,
+                347
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.908,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-30",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                455,
+                279
+              ],
+              [
+                463,
+                279
+              ],
+              [
+                463,
+                347
+              ],
+              [
+                455,
+                347
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.878,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "wall-31",
+          "label": "wall",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                217,
+                280
+              ],
+              [
+                223,
+                280
+              ],
+              [
+                223,
+                347
+              ],
+              [
+                217,
+                347
+              ]
+            ]
+          },
+          "attributes": {
+            "wallType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.859,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "room-32",
+          "label": "room",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                112,
+                56
+              ],
+              [
+                112,
+                126
+              ],
+              [
+                219,
+                126
+              ],
+              [
+                219,
+                56
+              ]
+            ]
+          },
+          "attributes": {
+            "roomType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.986,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "room-33",
+          "label": "room",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                326,
+                82
+              ],
+              [
+                312,
+                91
+              ],
+              [
+                313,
+                100
+              ],
+              [
+                308,
+                103
+              ],
+              [
+                307,
+                116
+              ],
+              [
+                327,
+                126
+              ],
+              [
+                359,
+                127
+              ],
+              [
+                358,
+                136
+              ],
+              [
+                332,
+                136
+              ],
+              [
+                332,
+                176
+              ],
+              [
+                334,
+                177
+              ],
+              [
+                332,
+                276
+              ],
+              [
+                400,
+                276
+              ],
+              [
+                400,
+                284
+              ],
+              [
+                365,
+                284
+              ],
+              [
+                365,
+                337
+              ],
+              [
+                418,
+                338
+              ],
+              [
+                418,
+                285
+              ],
+              [
+                409,
+                284
+              ],
+              [
+                410,
+                276
+              ],
+              [
+                418,
+                276
+              ],
+              [
+                418,
+                136
+              ],
+              [
+                369,
+                135
+              ],
+              [
+                370,
+                126
+              ],
+              [
+                418,
+                126
+              ],
+              [
+                418,
+                82
+              ]
+            ]
+          },
+          "attributes": {
+            "roomType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.97,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "room-34",
+          "label": "room",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                112,
+                136
+              ],
+              [
+                112,
+                236
+              ],
+              [
+                244,
+                235
+              ],
+              [
+                244,
+                204
+              ],
+              [
+                251,
+                203
+              ],
+              [
+                253,
+                244
+              ],
+              [
+                251,
+                246
+              ],
+              [
+                224,
+                245
+              ],
+              [
+                224,
+                338
+              ],
+              [
+                324,
+                338
+              ],
+              [
+                324,
+                186
+              ],
+              [
+                285,
+                185
+              ],
+              [
+                283,
+                181
+              ],
+              [
+                285,
+                176
+              ],
+              [
+                324,
+                176
+              ],
+              [
+                324,
+                136
+              ],
+              [
+                252,
+                136
+              ],
+              [
+                252,
+                171
+              ],
+              [
+                258,
+                172
+              ],
+              [
+                261,
+                176
+              ],
+              [
+                276,
+                176
+              ],
+              [
+                277,
+                184
+              ],
+              [
+                253,
+                185
+              ],
+              [
+                251,
+                200
+              ],
+              [
+                244,
+                199
+              ],
+              [
+                244,
+                136
+              ]
+            ]
+          },
+          "attributes": {
+            "roomType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.982,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "room-35",
+          "label": "room",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                439,
+                178
+              ],
+              [
+                428,
+                188
+              ],
+              [
+                428,
+                210
+              ],
+              [
+                432,
+                214
+              ],
+              [
+                433,
+                226
+              ],
+              [
+                444,
+                229
+              ],
+              [
+                452,
+                199
+              ],
+              [
+                452,
+                186
+              ],
+              [
+                445,
+                178
+              ]
+            ]
+          },
+          "attributes": {
+            "roomType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.696,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "room-36",
+          "label": "room",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                57,
+                245
+              ],
+              [
+                57,
+                289
+              ],
+              [
+                59,
+                289
+              ],
+              [
+                59,
+                282
+              ],
+              [
+                64,
+                281
+              ],
+              [
+                64,
+                272
+              ],
+              [
+                70,
+                259
+              ],
+              [
+                75,
+                255
+              ],
+              [
+                79,
+                261
+              ],
+              [
+                81,
+                283
+              ],
+              [
+                88,
+                297
+              ],
+              [
+                88,
+                303
+              ],
+              [
+                84,
+                306
+              ],
+              [
+                76,
+                324
+              ],
+              [
+                63,
+                323
+              ],
+              [
+                62,
+                327
+              ],
+              [
+                57,
+                326
+              ],
+              [
+                57,
+                331
+              ],
+              [
+                61,
+                330
+              ],
+              [
+                66,
+                335
+              ],
+              [
+                75,
+                337
+              ],
+              [
+                104,
+                337
+              ],
+              [
+                102,
+                282
+              ],
+              [
+                105,
+                276
+              ],
+              [
+                109,
+                280
+              ],
+              [
+                111,
+                338
+              ],
+              [
+                215,
+                338
+              ],
+              [
+                215,
+                245
+              ],
+              [
+                112,
+                245
+              ],
+              [
+                111,
+                266
+              ],
+              [
+                102,
+                265
+              ],
+              [
+                102,
+                245
+              ]
+            ]
+          },
+          "attributes": {
+            "roomType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.946,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "room-37",
+          "label": "room",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                332,
+                284
+              ],
+              [
+                332,
+                338
+              ],
+              [
+                355,
+                338
+              ],
+              [
+                355,
+                285
+              ]
+            ]
+          },
+          "attributes": {
+            "roomType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.943,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        },
+        {
+          "id": "room-38",
+          "label": "room",
+          "geometry": {
+            "type": "polygon",
+            "points": [
+              [
+                428,
+                285
+              ],
+              [
+                428,
+                338
+              ],
+              [
+                453,
+                338
+              ],
+              [
+                453,
+                303
+              ],
+              [
+                445,
+                297
+              ],
+              [
+                452,
+                286
+              ]
+            ]
+          },
+          "attributes": {
+            "roomType": "unknown"
+          },
+          "level": null,
+          "confidence": 0.837,
+          "reviewStatus": "unreviewed",
+          "occluded": false,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "examples": []
+}

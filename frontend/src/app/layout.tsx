@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Guyana House 3D",
-  description: "Interactive 3D house viewer driven by a HouseModel JSON.",
+  description: "Turn floor plans into an interactive 3D home. Review AI detections, choose Guyanese materials, and plan your lot and yard.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

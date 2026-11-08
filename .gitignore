@@ -32,3 +32,19 @@ private-data/
 
 # Logs
 *.log
+.verification/
+deploy/model/
+frontend/src-tauri/target/
+frontend/src-tauri/runtime/
+frontend/src-tauri/gen/
+desktop-runtime/
+
+# Local experiment checkpoints and generated run evidence (keep research configs).
+*.pt
+*.pth
+*.onnx
+ai/experiments/stage4b/pilot-*/
+ai/experiments/stage5c/C20*/
+ai/experiments/stage5e/E20*/
+# Dataset-derived visual evidence remains local; reports retain aggregate results.
+docs/benchmarks/**/examples/

@@ -1,0 +1,87 @@
+{
+  "schema": "ghx.benchmark-manifest/1",
+  "version": "stage4a-v1",
+  "dataset": {
+    "id": "resplan",
+    "name": "ResPlan",
+    "sourceUrl": "https://github.com/m-agour/ResPlan",
+    "author": "Mohamed Abouagour et al. (ResPlan authors)",
+    "license": "Data: CC BY 4.0. Code (resplan_utils): MIT.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseCheckedOn": "2026-10-01",
+    "licenseEvidence": "Repository README licence section (data CC BY 4.0, code MIT), LICENSE file (MIT, (c) 2025 Mohamed Abouagour) and TAKEDOWN.md. Re-check the downloaded README/LICENSE snapshot (saved in raw/) before release.",
+    "commercialUse": "allowed",
+    "allowedUse": [
+      "production_training",
+      "research",
+      "benchmark",
+      "geometry_validation"
+    ],
+    "attributionRequired": true,
+    "attribution": "ResPlan: A Large-Scale Vector-Graph Dataset of 17,000 Residential Floor Plans (Abouagour et al., arXiv:2508.14006), CC BY 4.0.",
+    "upstreamDataset": "Public real-estate listing pages (not redistributed)",
+    "upstreamLicense": "Not licensed by the publisher: the authors state they redistribute only derived, abstract geometry (no images, URLs, listing text, addresses or agent identities) and run a takedown process.",
+    "derivativeStatus": "derived",
+    "group": "commercial_compatible",
+    "synthetic": false,
+    "reviewFlags": [
+      "Geometry was traced from third-party real-estate listings; the CC BY 4.0 grant covers the authors' derived vector data, not the original drawings. Have this reviewed before a model trained on it ships commercially.",
+      "Takedown process (TAKEDOWN.md): plans may be removed upstream; re-sync before release."
+    ],
+    "ingested": true,
+    "adapter": "resplan",
+    "download": {
+      "method": "http",
+      "urls": [
+        "https://github.com/m-agour/ResPlan/raw/main/ResPlan.zip",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/split.json",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/README.md",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/LICENSE",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/TAKEDOWN.md"
+      ],
+      "approxSize": "one zip with ResPlan.pkl (size not stated; expected a few hundred MB)",
+      "smallestUsefulSubset": "the whole pickle is one file; 'prepare --limit' renders only a subset",
+      "instructions": "If the automatic download fails, download ResPlan.zip (and split.json) from the GitHub repository or the Kaggle mirror https://www.kaggle.com/datasets/resplan/resplan and put them in ai/datasets/public/commercial_compatible/resplan/raw/."
+    },
+    "contents": "17,000 single-floor residential plans as vector geometry (Shapely): walls, doors, front door, windows, rooms by type (living, kitchen, bedroom, bathroom, balcony, storage, stair\u2026), inner outline, wall depth; room-connectivity graphs (via_door, adjacency, via_window, direct).",
+    "canonicalSplits": "split.json: train 13,053 / val 1,632 / test 1,632, stratified by bedroom count; 683 'augmented' plans kept apart (we exclude them from validation/test and, by default, from training).",
+    "knownIssues": [
+      "About 6.9% near-duplicate plans (README) -> we fingerprint and drop validation/test plans that near-match a training plan.",
+      "Mostly South Asian residential markets; single-floor only.",
+      "Wall thickness normalised per plan.",
+      "The README says metric coordinates, but the released geometry is in another unit (room areas in the thousands, wall depth 3-5). We estimate each plan's scale from its stated floor 'area' (m2) and its 'inner' outline (median wall thickness then ~0.22 m) and mark it as an estimate.",
+      "No drawings: we render images from the vectors, so a model trained on it has never seen scans, photos or hand drafting."
+    ],
+    "privacy": "No images, addresses or listing metadata are distributed (README/TAKEDOWN).",
+    "sameImagesAs": []
+  },
+  "purpose": "Stage 4A development source exclusion. All generated captures remain in their parent evaluation group. Not a standalone Stage 2 scoring manifest.",
+  "examples": [],
+  "syntheticDiagnostics": [
+    {
+      "id": "ghai-synthetic-400001",
+      "dataset": "ghai-synthetic",
+      "sourceGroup": "400001",
+      "split": "validation",
+      "kind": "synthetic",
+      "seed": 400001,
+      "image": "../benchmarks/assets/stage4a-v1/synth-400001.png",
+      "imageSha256": "380c9622c25cdf91f4444b29b52eb570bccae3d02fbd4b317c5a3936bffbabee",
+      "license": "project-owned generated drawing"
+    },
+    {
+      "id": "ghai-synthetic-400002",
+      "dataset": "ghai-synthetic",
+      "sourceGroup": "400002",
+      "split": "validation",
+      "kind": "synthetic",
+      "seed": 400002,
+      "image": "../benchmarks/assets/stage4a-v1/synth-400002.png",
+      "imageSha256": "f564c2697a06fc34c28fa9d991c1e47665cec2a8b3c652884ff112b9b2a6b0ce",
+      "license": "project-owned generated drawing"
+    }
+  ],
+  "limitations": [
+    "ID, source-group and exact-file exclusion; cross-source near-duplicate audit remains mandatory."
+  ]
+}

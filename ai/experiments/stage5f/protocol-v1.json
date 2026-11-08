@@ -1,0 +1,33 @@
+{
+  "schema":"ghx.stage5f-protocol/1",
+  "trainingAllowed":false,
+  "productionChangesAllowed":false,
+  "data":"Existing Stage5E revision3 pools, immutable 127 training / 12 monitoring / 12 independent test / 64 legacy test",
+  "calibrationPopulation":"Only the 12 official-validation monitoring drawings. These were used for Stage5E model selection; no claim of independent calibration validation.",
+  "seed":4242,
+  "nativeMatchingIoU":0.5,
+  "diagnosticMatchingIoU":[0.25,0.75],
+  "scoreThresholds":[0.1,0.15,0.2,0.25,0.35,0.5,0.65,0.8],
+  "nmsIoU":[0.25,0.5],
+  "detectorInput":"Hash-verified Stage5E retained native detections, already suppressed at IoU0.5 and capped at300. Additional NMS is limited to0.25/0.5; previously suppressed detections cannot be recovered. No claims about higher upstream NMS thresholds.",
+  "nearDuplicateContainment":[null,0.85],
+  "shapeProfiles":[
+    {"id":"unrestricted","minimumShortPx":0,"maximumAspect":null,"maximumLongFraction":1},
+    {"id":"mild","minimumShortPx":2,"maximumAspect":30,"maximumLongFraction":0.35},
+    {"id":"strict","minimumShortPx":3,"maximumAspect":16,"maximumLongFraction":0.2}
+  ],
+  "perClassSelection":"Prefer precision >=0.5, recall >=0.05 and >=3 true matches. Among feasible configurations maximize F0.5, then F1, then precision, then fewer FP; ties retain declared grid order. If none feasible, maximize F0.5 under recall/TP floors and explicitly report precision target failure. Empty detections cannot win.",
+  "geometryProfiles":[
+    {"id":"conservative","maximumAngleDegrees":15,"minimumAspect":2,"wallDistanceExtraPx":1,"maximumWallFraction":0.35,"maximumSpanThicknessRatioDoor":12,"maximumSpanThicknessRatioWindow":24,"endpointMarginThickness":0.25,"minimumScoreSeparationRatio":1.5},
+    {"id":"moderate","maximumAngleDegrees":25,"minimumAspect":1.5,"wallDistanceExtraPx":2,"maximumWallFraction":0.5,"maximumSpanThicknessRatioDoor":18,"maximumSpanThicknessRatioWindow":36,"endpointMarginThickness":0.1,"minimumScoreSeparationRatio":1.25},
+    {"id":"strict","maximumAngleDegrees":10,"minimumAspect":3,"wallDistanceExtraPx":0.5,"maximumWallFraction":0.25,"maximumSpanThicknessRatioDoor":8,"maximumSpanThicknessRatioWindow":16,"endpointMarginThickness":0.5,"minimumScoreSeparationRatio":2}
+  ],
+  "geometrySelection":"Among profiles with validation mean wall occupancy no more than 0.0001 below baseline and no new invalid houses, maximize mean projected-opening F0.5, then mean detection F0.5, then wall occupancy. Preserve existing baseline failures in the denominator; do not fabricate a valid house. If none pass, preserve baseline geometry and report no qualifying candidate. No test-driven fallback.",
+  "sameClassAutomaticUpdateMaximumWidthRatio":1.5,
+  "sameClassAutomaticUpdateMinimumWidthRatio":0.67,
+  "baselineCorrections":"Existing openings protected by default; unlock only known automatic benchmark outputs. Explicit rejected IDs/regions remain rejected. Never create or delete walls or remove unmatched existing openings.",
+  "testPolicy":"Phase1 accesses held-out results solely for fixed Stage5E reproduction. Selection code accepts validation-only contexts and never opens held-out caches. Final evaluation requires an exclusively created, hash-sealed calibration configuration; no settings change after test evaluation.",
+  "performance":{"repetitions":2,"concurrency":1,"deadlineSecondsPerRequest":180,"maximumRequests":12,"torchThreads":2,"memoryLimitGiB":3,"sourceSelection":"First validation drawing per official style, fixed before selection"},
+  "commercialDeploymentAllowed":false,
+  "modelPromotionAllowed":false
+}

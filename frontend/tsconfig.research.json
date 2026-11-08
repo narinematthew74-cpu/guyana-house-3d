@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"tsBuildInfoFile":".next-research/research.tsbuildinfo"},
+  "include": ["next-env.d.ts","src/**/*.ts","src/**/*.tsx",".next-research/types/**/*.ts",".next-research/dev/types/**/*.ts"],
+  "exclude": ["node_modules","src-tauri/runtime","src-tauri/target","src-tauri/gen"]
+}

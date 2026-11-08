@@ -32,6 +32,19 @@ def test_house_is_valid_and_in_metres(plan):
     assert thick == [0.12, 0.2]
 
 
+def test_review_frame_links_every_generated_entity_without_changing_the_house(plan):
+    res, doc = build(plan)
+    frame = res.review_frames[0]
+    assert frame["floorId"] == "ground"
+    assert frame["metresPerPixel"] == .02
+    assert frame["originM"] == list(res.origin_m)
+    for kind in ("walls", "openings", "rooms"):
+        linked = [i for binding in frame["bindings"].values() for i in binding[kind]]
+        assert sorted(linked) == sorted(item["id"] for item in res.house[kind])
+        assert len(linked) == len(set(linked))
+    assert doc == json.loads(EXPECTED.read_text(encoding="utf-8"))
+
+
 def test_openings_use_annotated_positions_and_stated_sizes(plan):
     h = build(plan)[0].house
     win = next(o for o in h["openings"] if o["type"] == "window")

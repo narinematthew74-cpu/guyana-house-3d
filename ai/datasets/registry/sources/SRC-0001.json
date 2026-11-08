@@ -1,0 +1,17 @@
+{
+  "schema": "ghx.source/1",
+  "sourceId": "SRC-0001",
+  "sourceType": "user_provided",
+  "name": "Ldoodnauth",
+  "owner": "L.D. (house owner)",
+  "permissionStatus": "granted_verbal",
+  "permissionEvidence": null,
+  "license": "yes, i will allow u to use my plan to train the ai",
+  "commercialUseAllowed": false,
+  "trainingUseAllowed": true,
+  "redistributionAllowed": false,
+  "agreementDate": null,
+  "scope": "house plan",
+  "expires": null,
+  "notes": null
+}

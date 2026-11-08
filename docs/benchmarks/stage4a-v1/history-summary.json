@@ -1,0 +1,20 @@
+{
+  "schema": "ghx.stage4a-history-audit/1",
+  "trainingPerformed": false,
+  "classPixels": {
+    "background": 201038982,
+    "wall": 24361032,
+    "door": 2999240,
+    "window": 3867092,
+    "room": 160949654
+  },
+  "classFractions": {
+    "background": 0.5112685699462891,
+    "wall": 0.06195330810546875,
+    "door": 0.007627461751302083,
+    "window": 0.00983452351888021,
+    "room": 0.4093161366780599
+  },
+  "trainingImagesCounted": 1500,
+  "note": "Training masks only; no final test images opened. Pixel imbalance is evidence, not proof of regression causality."
+}

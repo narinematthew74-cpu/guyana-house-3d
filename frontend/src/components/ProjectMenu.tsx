@@ -22,8 +22,10 @@ export function ProjectMenu({
   onDelete,
   onExport,
   onImport,
+  desktop = false,
 }: {
   current: ProjectModel;
+  desktop?: boolean;
   projects: ProjectSummary[];
   onNew: () => void;
   onSave: () => void;
@@ -136,7 +138,7 @@ export function ProjectMenu({
             </div>
           )}
 
-          <p className={styles.menuHeading}>Saved in this browser</p>
+          <p className={styles.menuHeading}>{desktop ? 'Saved on this computer' : 'Saved in this browser'}</p>
           <ul className={styles.menuList} data-testid="project-list">
             {projects.map((s) => (
               <li key={s.id} className={s.id === current.id ? styles.menuCurrent : undefined}>
@@ -171,7 +173,7 @@ export function ProjectMenu({
               </li>
             ))}
           </ul>
-          <p className={styles.menuHint}>Projects are stored in this browser only. Export a file to keep a backup or move a project to another computer.</p>
+          <p className={styles.menuHint}>{desktop ? 'Previous saves are available in Settings. Export a project to move it to another computer.' : 'Projects are stored in this browser only. Export a file to keep a backup or move a project to another computer.'}</p>
         </div>
       )}
     </div>

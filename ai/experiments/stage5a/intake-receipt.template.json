@@ -1,0 +1,40 @@
+{
+  "dataset": "permissioned-source-id",
+  "revision": "exact-release-or-owner-delivery-version",
+  "sourceUrl": "owner-or-canonical-source-URL",
+  "license": null,
+  "approvedBy": null,
+  "approvedAt": null,
+  "permissionEvidence": "rights-receipt.txt",
+  "permissionSha256": null,
+  "purpose": "benchmark",
+  "permittedUses": ["benchmark"],
+  "commercialUse": "unresolved",
+  "sourceKind": "original-drawing",
+  "familyReviewBy": null,
+  "globalBuildingFamilies": {},
+  "format": "coco-pixel-export",
+  "coordinates": "image-pixels",
+  "annotationSemantics": "REVIEW: filled wall polygons versus CAD primitives or symbol boxes",
+  "annotations": "annotations.json",
+  "splits": {},
+  "sourceGroups": {},
+  "labelMap": {"source-wall": "wall", "source-door": "door", "source-window": "window", "source-room": "room", "unmapped-source-label": null},
+  "labelCoverage": {
+    "wall": {"coverage": "unknown", "representation": "source-primitives"},
+    "door": {"coverage": "unknown", "representation": "bounding-box"},
+    "window": {"coverage": "unknown", "representation": "bounding-box"},
+    "room": {"coverage": "unknown", "representation": "filled-polygon"}
+  },
+  "style": {
+    "region": "unknown",
+    "buildingUse": "unknown",
+    "storeys": "unknown",
+    "capture": "unknown",
+    "symbolConvention": "unknown",
+    "wallStyle": "unknown",
+    "dimensionAnnotations": "unknown",
+    "features": []
+  },
+  "note": "No authorization is granted by this template. CubiCasa requires format cubicasa5k-svg, dataset cubicasa5k, reviewed source labels, canonical split files, image/SVG pairs and matching viewport transforms."
+}

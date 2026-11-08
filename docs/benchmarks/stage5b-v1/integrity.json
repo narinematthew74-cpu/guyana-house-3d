@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "protectedFilesChecked": 218,
+  "originalCheckpointCount": 12,
+  "noNewCheckpoints": true,
+  "originalSourceFilesRehashed": 17341,
+  "originalArchiveMd5": "0ce0b203d1e3c125b51087b219bd23b9",
+  "originalArchiveSha256": "a4a3398534d6abb7db7b8c6ca8877a6edf18897dcbd20f4582b3fdd3c46632a5",
+  "originalSplitsUnchanged": true,
+  "allModelPreprocessingTransformsIdentical": true,
+  "selectedModelUnchanged": true,
+  "newExclusionLedgerUnchanged": true,
+  "sourcePreservation": true,
+  "neuralTrainingPerformed": false,
+  "all128HousesDeterministic": true,
+  "unseenEligibleTruthPixels": {
+    "wall": 371786,
+    "door": 35966,
+    "window": 95429,
+    "room": 2693866
+  },
+  "seconds": 294.36879609999596
+}

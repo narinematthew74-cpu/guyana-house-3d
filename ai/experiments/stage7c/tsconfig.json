@@ -1,0 +1,10 @@
+{
+  "extends": "../../../frontend/tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "paths": {"@/*": ["../../../frontend/src/*"], "three": ["../../../frontend/node_modules/@types/three/index.d.ts"]},
+    "plugins": []
+  },
+  "include": ["viewer.ts"],
+  "exclude": []
+}

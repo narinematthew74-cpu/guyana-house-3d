@@ -1,0 +1,1103 @@
+{
+  "schema": "ghx.stage5d-summary/1",
+  "evaluation": {
+    "schema": "ghx.stage5d-evaluation-audit/1",
+    "baselineSha256": "72c676ac64875d46062471a82a7df80a9a44ba016a488a6486b2e1432e0850dd",
+    "metricsReproduced": true,
+    "transformRoundtripMaxPx": 2.2737367544323206e-13,
+    "sensitivity": {
+      "door:axis-box:0.1": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 25,
+        "precision": 0.6097560975609756,
+        "recall": 0.03671071953010279,
+        "f1": 0.06925207756232687
+      },
+      "door:axis-box:0.25": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 24,
+        "precision": 0.5853658536585366,
+        "recall": 0.03524229074889868,
+        "f1": 0.0664819944598338
+      },
+      "door:axis-box:0.5": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 15,
+        "precision": 0.36585365853658536,
+        "recall": 0.022026431718061675,
+        "f1": 0.04155124653739612
+      },
+      "door:axis-box:0.75": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "door:confidence-filter:0.0": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 15,
+        "precision": 0.36585365853658536,
+        "recall": 0.022026431718061675,
+        "f1": 0.04155124653739612
+      },
+      "door:confidence-filter:0.5": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 15,
+        "precision": 0.36585365853658536,
+        "recall": 0.022026431718061675,
+        "f1": 0.04155124653739612
+      },
+      "door:confidence-filter:0.75": {
+        "predicted": 15,
+        "groundTruth": 681,
+        "matched": 8,
+        "precision": 0.5333333333333333,
+        "recall": 0.011747430249632892,
+        "f1": 0.022988505747126436
+      },
+      "door:confidence-filter:0.9": {
+        "predicted": 0,
+        "groundTruth": 681,
+        "matched": 0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "door:including-plain-passages": {
+        "predicted": 1389,
+        "groundTruth": 681,
+        "matched": 26,
+        "precision": 0.018718502519798418,
+        "recall": 0.0381791483113069,
+        "f1": 0.025120772946859903
+      },
+      "door:maximum-cardinality": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 15,
+        "precision": 0.36585365853658536,
+        "recall": 0.022026431718061675,
+        "f1": 0.04155124653739612
+      },
+      "door:polygon:0.1": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 25,
+        "precision": 0.6097560975609756,
+        "recall": 0.03671071953010279,
+        "f1": 0.06925207756232687
+      },
+      "door:polygon:0.25": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 23,
+        "precision": 0.5609756097560976,
+        "recall": 0.033773861967694566,
+        "f1": 0.06371191135734072
+      },
+      "door:polygon:0.5": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 15,
+        "precision": 0.36585365853658536,
+        "recall": 0.022026431718061675,
+        "f1": 0.04155124653739612
+      },
+      "door:polygon:0.75": {
+        "predicted": 41,
+        "groundTruth": 681,
+        "matched": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "window:axis-box:0.1": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 109,
+        "precision": 0.24885844748858446,
+        "recall": 0.1929203539823009,
+        "f1": 0.21734795613160518
+      },
+      "window:axis-box:0.25": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 90,
+        "precision": 0.2054794520547945,
+        "recall": 0.1592920353982301,
+        "f1": 0.1794616151545364
+      },
+      "window:axis-box:0.5": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 53,
+        "precision": 0.12100456621004566,
+        "recall": 0.09380530973451327,
+        "f1": 0.10568295114656032
+      },
+      "window:axis-box:0.75": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 19,
+        "precision": 0.04337899543378995,
+        "recall": 0.033628318584070796,
+        "f1": 0.03788634097706879
+      },
+      "window:confidence-filter:0.0": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 53,
+        "precision": 0.12100456621004566,
+        "recall": 0.09380530973451327,
+        "f1": 0.10568295114656032
+      },
+      "window:confidence-filter:0.5": {
+        "predicted": 426,
+        "groundTruth": 565,
+        "matched": 53,
+        "precision": 0.12441314553990611,
+        "recall": 0.09380530973451327,
+        "f1": 0.10696266397578204
+      },
+      "window:confidence-filter:0.75": {
+        "predicted": 175,
+        "groundTruth": 565,
+        "matched": 46,
+        "precision": 0.26285714285714284,
+        "recall": 0.08141592920353982,
+        "f1": 0.12432432432432433
+      },
+      "window:confidence-filter:0.9": {
+        "predicted": 8,
+        "groundTruth": 565,
+        "matched": 8,
+        "precision": 1.0,
+        "recall": 0.01415929203539823,
+        "f1": 0.027923211169284468
+      },
+      "window:maximum-cardinality": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 53,
+        "precision": 0.12100456621004566,
+        "recall": 0.09380530973451327,
+        "f1": 0.10568295114656032
+      },
+      "window:polygon:0.1": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 109,
+        "precision": 0.24885844748858446,
+        "recall": 0.1929203539823009,
+        "f1": 0.21734795613160518
+      },
+      "window:polygon:0.25": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 90,
+        "precision": 0.2054794520547945,
+        "recall": 0.1592920353982301,
+        "f1": 0.1794616151545364
+      },
+      "window:polygon:0.5": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 53,
+        "precision": 0.12100456621004566,
+        "recall": 0.09380530973451327,
+        "f1": 0.10568295114656032
+      },
+      "window:polygon:0.75": {
+        "predicted": 438,
+        "groundTruth": 565,
+        "matched": 19,
+        "precision": 0.04337899543378995,
+        "recall": 0.033628318584070796,
+        "f1": 0.03788634097706879
+      }
+    },
+    "protocol": "Legacy polygon greedy IoU >= .5 retained; sensitivities diagnostic only, not AP or calibration.",
+    "trainingPerformed": false,
+    "productionChanged": false,
+    "researchOnly": true
+  },
+  "dataset": {
+    "schema": "ghx.stage5d-data-export/1",
+    "convertedSha256": "efd80fe76b2dd39f7089595a8e27f06c92e0b1e1757f5268753d853cee8a9b1a",
+    "counts": {
+      "train:sources": 4180,
+      "train:native:door": 41659,
+      "train:native:window": 36698,
+      "train:eligibleSources": 4039,
+      "train:eligible:door": 40170,
+      "train:eligible:window": 35585,
+      "test:sources": 397,
+      "test:native:door": 4040,
+      "test:native:window": 3586,
+      "test:eligibleSources": 391,
+      "test:eligible:door": 3992,
+      "test:eligible:window": 3546,
+      "validation:sources": 399,
+      "validation:native:door": 3837,
+      "validation:native:window": 3363,
+      "validation:eligibleSources": 389,
+      "validation:eligible:door": 3736,
+      "validation:eligible:window": 3278
+    },
+    "reviewFlags": {
+      "loose-axis-box": 1901,
+      "narrow": 21
+    },
+    "knownDuplicateSourcesQuarantinedFromTraining": 83,
+    "reserved64ExcludedFromTrain": true,
+    "originalPartitionsUnchanged": true,
+    "license": "CC BY-NC-SA 4.0",
+    "commercialUse": "not_allowed",
+    "trainingPerformed": false,
+    "trainingAuthorized": false,
+    "researchOnly": true,
+    "limitations": [
+      "23 malformed-column sources remain rejected upstream; oversized supplement excluded.",
+      "No verified occlusion/hinge or wall association labels. Source doors denote openings, not swing rectangles.",
+      "Native records preserve partial labels; COCO includes only complete door AND window references.",
+      "Known family quarantine does not certify all unknown near duplicates. No regional independent originals."
+    ],
+    "files": {
+      "objects.jsonl": "8a689c91949f058bcea0d843360b2ca730bc22a127a7ddf6761db1866a1706b9",
+      "test.coco.json": "e9c335752d7aa25d86b451c77bb9f0269f54104349ba30c32b242ac014fa4a61",
+      "train.coco.json": "4b7797c0384afc002586db37d8b58bd0ecbe663bc6bf631469855a8637fc2873",
+      "validation.coco.json": "84e38c82148d236ed0adb9a1346ebb4265bd65c97d2ad4c06a05f74b62817f48"
+    }
+  },
+  "excludedCocoSources": 157,
+  "invalidObjectGroups": 177,
+  "cropping": {
+    "door:objects": 681,
+    "window:objects": 565,
+    "door:partly-unseen": 110,
+    "door:fully-unseen": 109,
+    "window:partly-unseen": 107,
+    "window:fully-unseen": 101
+  },
+  "sizeAt256": {
+    "door:objects": 681,
+    "window:objects": 565,
+    "door:below2px": 224,
+    "door:below1px": 12,
+    "window:below2px": 23
+  },
+  "annotationVerification": {
+    "passed": true,
+    "cocoAnnotationsIndependentlyChecked": 90307,
+    "visualSources": {
+      "colorful": [
+        "colorful/10052",
+        "colorful/10062",
+        "colorful/10106"
+      ],
+      "high_quality": [
+        "high_quality/10004",
+        "high_quality/10010",
+        "high_quality/10014"
+      ],
+      "high_quality_architectural": [
+        "high_quality_architectural/1",
+        "high_quality_architectural/10",
+        "high_quality_architectural/1000"
+      ]
+    },
+    "tiling1024Overlap256": {
+      "eligibleTrainingObjects": 75755,
+      "assignedWhole": 75707,
+      "oversizeOrNoCompleteTile": 48,
+      "maxTiles": 84,
+      "sources": 4039,
+      "tiles": 19619
+    },
+    "trainingPerformed": false,
+    "researchOnly": true,
+    "occlusionPolicy": "Unknown unless explicitly labelled; no fabricated labels or clipped boxes."
+  },
+  "performance": {
+    "rows": [
+      {
+        "sourceId": "colorful/1261",
+        "partition": "validation",
+        "modelSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+        "profile": {
+          "totalProductionSeconds": 187.33189709999715,
+          "phases": {
+            "modelInitialization": {
+              "seconds": 0.12066809998941608,
+              "calls": 1
+            },
+            "imageDecode": {
+              "seconds": 0.15149209997616708,
+              "calls": 1
+            },
+            "pageRectification": {
+              "seconds": 0.028736000007484108,
+              "calls": 1
+            },
+            "deskew": {
+              "seconds": 0.7366941999935079,
+              "calls": 1
+            },
+            "imagePreparation": {
+              "seconds": 5.583435100008501,
+              "calls": 1
+            },
+            "neuralInference": {
+              "seconds": 0.615040400007274,
+              "calls": 1
+            },
+            "geometryExtraction": {
+              "seconds": 174.88910560001386,
+              "calls": 1
+            },
+            "geometryNormalization": {
+              "seconds": 0.045979200018336996,
+              "calls": 1
+            },
+            "houseReconstruction": {
+              "seconds": 0.04392169998027384,
+              "calls": 1
+            }
+          },
+          "otherSerializationDiagnosticsSeconds": 5.116824700002326,
+          "resourcesBefore": {
+            "processCpuSeconds": 24.25,
+            "logicalCpus": 12,
+            "rssBytes": 228311040,
+            "peakRssBytes": 228311040,
+            "availablePhysicalBytes": 4652187648,
+            "totalPhysicalBytes": 16806252544
+          },
+          "resourcesAfter": {
+            "processCpuSeconds": 48.53125,
+            "logicalCpus": 12,
+            "rssBytes": 269524992,
+            "peakRssBytes": 565899264,
+            "availablePhysicalBytes": 4698521600,
+            "totalPhysicalBytes": 16806252544
+          },
+          "gpuAvailable": false,
+          "gpuMemoryBytes": null,
+          "cpuMemoryNote": "Process RSS/peak RSS includes interpreter and diagnostics; not per-phase allocations.",
+          "coldInterpreterImportIncluded": false,
+          "productionCalculationsChanged": false
+        },
+        "controls": {
+          "door": {
+            "argmaxPixel": {
+              "tp": 0,
+              "fp": 551,
+              "fn": 5667,
+              "precision": 0.0,
+              "recall": 0.0
+            },
+            "binaryChannelThresholds": {
+              "0.2": {
+                "tp": 0,
+                "fp": 1546,
+                "fn": 5667,
+                "precision": 0.0,
+                "recall": 0.0
+              },
+              "0.35": {
+                "tp": 0,
+                "fp": 848,
+                "fn": 5667,
+                "precision": 0.0,
+                "recall": 0.0
+              },
+              "0.5": {
+                "tp": 0,
+                "fp": 483,
+                "fn": 5667,
+                "precision": 0.0,
+                "recall": 0.0
+              }
+            },
+            "ungatedArgmaxComponentBoxes": {
+              "predicted": 7,
+              "groundTruth": 19,
+              "matched": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "falsePositiveIds": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "missedIds": [
+                "svg.1.0.0.19.4",
+                "svg.1.0.0.22.1",
+                "svg.1.0.0.24.1",
+                "svg.1.0.0.27.2",
+                "svg.1.0.0.27.3",
+                "svg.1.0.0.28.1",
+                "svg.1.0.0.35.1",
+                "svg.1.0.0.35.2",
+                "svg.1.0.0.36.1",
+                "svg.1.0.0.37.1",
+                "svg.1.0.0.40.1",
+                "svg.1.0.0.40.2",
+                "svg.1.0.0.44.1",
+                "svg.1.0.0.44.2",
+                "svg.1.0.0.46.1",
+                "svg.1.0.0.50.1",
+                "svg.1.1.0.10.1",
+                "svg.1.1.0.12.1",
+                "svg.1.1.0.13.1"
+              ],
+              "matches": []
+            },
+            "note": "Components before wall/swing gates; 4-reference-pixel noise floor. Not a trained detector or calibrated probability."
+          },
+          "window": {
+            "argmaxPixel": {
+              "tp": 385,
+              "fp": 4253,
+              "fn": 9082,
+              "precision": 0.08300991806813282,
+              "recall": 0.040667582127389884
+            },
+            "binaryChannelThresholds": {
+              "0.2": {
+                "tp": 516,
+                "fp": 7919,
+                "fn": 8951,
+                "precision": 0.06117368109069354,
+                "recall": 0.054505123059047214
+              },
+              "0.35": {
+                "tp": 407,
+                "fp": 5159,
+                "fn": 9060,
+                "precision": 0.07312252964426877,
+                "recall": 0.042991443963240734
+              },
+              "0.5": {
+                "tp": 336,
+                "fp": 3633,
+                "fn": 9131,
+                "precision": 0.08465608465608465,
+                "recall": 0.03549170803844935
+              }
+            },
+            "ungatedArgmaxComponentBoxes": {
+              "predicted": 27,
+              "groundTruth": 34,
+              "matched": 1,
+              "precision": 0.037037037037037035,
+              "recall": 0.029411764705882353,
+              "f1": 0.03278688524590164,
+              "falsePositiveIds": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "19",
+                "20",
+                "22",
+                "23",
+                "24",
+                "25",
+                "26",
+                "27",
+                "28"
+              ],
+              "missedIds": [
+                "svg.1.0.0.19.1",
+                "svg.1.0.0.19.2",
+                "svg.1.0.0.19.3",
+                "svg.1.0.0.20.1",
+                "svg.1.0.0.20.2",
+                "svg.1.0.0.21.1",
+                "svg.1.0.0.21.2",
+                "svg.1.0.0.21.3",
+                "svg.1.0.0.22.3",
+                "svg.1.0.0.22.4",
+                "svg.1.0.0.22.5",
+                "svg.1.0.0.25.1",
+                "svg.1.0.0.25.2",
+                "svg.1.0.0.25.3",
+                "svg.1.0.0.25.4",
+                "svg.1.0.0.25.5",
+                "svg.1.0.0.26.1",
+                "svg.1.0.0.27.1",
+                "svg.1.0.0.27.4",
+                "svg.1.0.0.27.5",
+                "svg.1.0.0.29.1",
+                "svg.1.0.0.32.1",
+                "svg.1.0.0.32.2",
+                "svg.1.0.0.32.3",
+                "svg.1.1.0.5.1",
+                "svg.1.1.0.7.1",
+                "svg.1.1.0.8.1",
+                "svg.1.1.0.8.2",
+                "svg.1.1.0.8.3",
+                "svg.1.1.0.8.4",
+                "svg.1.1.0.8.5",
+                "svg.1.1.0.8.6",
+                "svg.1.1.0.8.7"
+              ],
+              "matches": [
+                {
+                  "prediction": "21",
+                  "truth": "svg.1.0.0.22.2",
+                  "iou": 0.5032621926001521,
+                  "centreErrorPx": 2.9507079358229102
+                }
+              ]
+            },
+            "note": "Components before wall/swing gates; 4-reference-pixel noise floor. Not a trained detector or calibrated probability."
+          }
+        },
+        "inputDtype": "float32",
+        "over180SecondReference": true
+      },
+      {
+        "sourceId": "high_quality/14127",
+        "partition": "validation",
+        "modelSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+        "profile": {
+          "totalProductionSeconds": 3.4632169000105932,
+          "phases": {
+            "modelInitialization": {
+              "seconds": 0.12534080000477843,
+              "calls": 1
+            },
+            "imageDecode": {
+              "seconds": 0.03260430000955239,
+              "calls": 1
+            },
+            "pageRectification": {
+              "seconds": 0.025447399995755404,
+              "calls": 1
+            },
+            "deskew": {
+              "seconds": 0.7138387000013608,
+              "calls": 1
+            },
+            "imagePreparation": {
+              "seconds": 0.1405631999950856,
+              "calls": 1
+            },
+            "neuralInference": {
+              "seconds": 0.22517359998892061,
+              "calls": 1
+            },
+            "geometryExtraction": {
+              "seconds": 1.1827275999821723,
+              "calls": 1
+            },
+            "geometryNormalization": {
+              "seconds": 0.005790299997897819,
+              "calls": 1
+            },
+            "houseReconstruction": {
+              "seconds": 0.0034666999999899417,
+              "calls": 1
+            }
+          },
+          "otherSerializationDiagnosticsSeconds": 1.00826430003508,
+          "resourcesBefore": {
+            "processCpuSeconds": 50.078125,
+            "logicalCpus": 12,
+            "rssBytes": 395407360,
+            "peakRssBytes": 565899264,
+            "availablePhysicalBytes": 4496908288,
+            "totalPhysicalBytes": 16806252544
+          },
+          "resourcesAfter": {
+            "processCpuSeconds": 53.6875,
+            "logicalCpus": 12,
+            "rssBytes": 397496320,
+            "peakRssBytes": 565899264,
+            "availablePhysicalBytes": 4601421824,
+            "totalPhysicalBytes": 16806252544
+          },
+          "gpuAvailable": false,
+          "gpuMemoryBytes": null,
+          "cpuMemoryNote": "Process RSS/peak RSS includes interpreter and diagnostics; not per-phase allocations.",
+          "coldInterpreterImportIncluded": false,
+          "productionCalculationsChanged": false
+        },
+        "controls": {
+          "door": {
+            "argmaxPixel": {
+              "tp": 182,
+              "fp": 2576,
+              "fn": 2499,
+              "precision": 0.06598984771573604,
+              "recall": 0.06788511749347259
+            },
+            "binaryChannelThresholds": {
+              "0.2": {
+                "tp": 280,
+                "fp": 4259,
+                "fn": 2401,
+                "precision": 0.06168759638686935,
+                "recall": 0.10443864229765012
+              },
+              "0.35": {
+                "tp": 188,
+                "fp": 3067,
+                "fn": 2493,
+                "precision": 0.05775729646697389,
+                "recall": 0.0701230883998508
+              },
+              "0.5": {
+                "tp": 123,
+                "fp": 2365,
+                "fn": 2558,
+                "precision": 0.049437299035369774,
+                "recall": 0.04587840358075345
+              }
+            },
+            "ungatedArgmaxComponentBoxes": {
+              "predicted": 5,
+              "groundTruth": 3,
+              "matched": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "falsePositiveIds": [
+                "1",
+                "3",
+                "5",
+                "6",
+                "7"
+              ],
+              "missedIds": [
+                "svg.1.0.0.11.1",
+                "svg.1.0.0.13.1",
+                "svg.1.0.0.16.1"
+              ],
+              "matches": []
+            },
+            "note": "Components before wall/swing gates; 4-reference-pixel noise floor. Not a trained detector or calibrated probability."
+          },
+          "window": {
+            "argmaxPixel": {
+              "tp": 8353,
+              "fp": 2581,
+              "fn": 3706,
+              "precision": 0.7639473202853485,
+              "recall": 0.6926776681316859
+            },
+            "binaryChannelThresholds": {
+              "0.2": {
+                "tp": 9334,
+                "fp": 4647,
+                "fn": 2725,
+                "precision": 0.6676203418925685,
+                "recall": 0.7740276971556513
+              },
+              "0.35": {
+                "tp": 8790,
+                "fp": 3145,
+                "fn": 3269,
+                "precision": 0.7364893171344784,
+                "recall": 0.7289161622025043
+              },
+              "0.5": {
+                "tp": 8124,
+                "fp": 2330,
+                "fn": 3935,
+                "precision": 0.7771188061985843,
+                "recall": 0.6736877021311883
+              }
+            },
+            "ungatedArgmaxComponentBoxes": {
+              "predicted": 10,
+              "groundTruth": 4,
+              "matched": 3,
+              "precision": 0.3,
+              "recall": 0.75,
+              "f1": 0.42857142857142855,
+              "falsePositiveIds": [
+                "1",
+                "3",
+                "5",
+                "6",
+                "8",
+                "9",
+                "10"
+              ],
+              "missedIds": [
+                "svg.1.0.0.8.1"
+              ],
+              "matches": [
+                {
+                  "prediction": "2",
+                  "truth": "svg.1.0.0.12.1",
+                  "iou": 0.882201088823851,
+                  "centreErrorPx": 1.8938177584973928
+                },
+                {
+                  "prediction": "7",
+                  "truth": "svg.1.0.0.12.2",
+                  "iou": 0.8451423710254197,
+                  "centreErrorPx": 2.9427888073075334
+                },
+                {
+                  "prediction": "4",
+                  "truth": "svg.1.0.0.8.2",
+                  "iou": 0.7276043906322911,
+                  "centreErrorPx": 3.3173028405975633
+                }
+              ]
+            },
+            "note": "Components before wall/swing gates; 4-reference-pixel noise floor. Not a trained detector or calibrated probability."
+          }
+        },
+        "inputDtype": "float32",
+        "over180SecondReference": false
+      },
+      {
+        "sourceId": "high_quality_architectural/1061",
+        "partition": "validation",
+        "modelSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+        "profile": {
+          "totalProductionSeconds": 34.75135740000405,
+          "phases": {
+            "modelInitialization": {
+              "seconds": 0.07437850002315827,
+              "calls": 1
+            },
+            "imageDecode": {
+              "seconds": 0.12652800002251752,
+              "calls": 1
+            },
+            "pageRectification": {
+              "seconds": 0.01722189999418333,
+              "calls": 1
+            },
+            "deskew": {
+              "seconds": 0.7111617999908049,
+              "calls": 1
+            },
+            "imagePreparation": {
+              "seconds": 6.478400199994212,
+              "calls": 1
+            },
+            "neuralInference": {
+              "seconds": 0.9928249999938998,
+              "calls": 1
+            },
+            "geometryExtraction": {
+              "seconds": 15.979077199997846,
+              "calls": 1
+            },
+            "geometryNormalization": {
+              "seconds": 0.06522340001538396,
+              "calls": 1
+            },
+            "houseReconstruction": {
+              "seconds": 0.059590700024273247,
+              "calls": 1
+            }
+          },
+          "otherSerializationDiagnosticsSeconds": 10.246950699947774,
+          "resourcesBefore": {
+            "processCpuSeconds": 54.078125,
+            "logicalCpus": 12,
+            "rssBytes": 303992832,
+            "peakRssBytes": 565899264,
+            "availablePhysicalBytes": 4693520384,
+            "totalPhysicalBytes": 16806252544
+          },
+          "resourcesAfter": {
+            "processCpuSeconds": 79.78125,
+            "logicalCpus": 12,
+            "rssBytes": 308867072,
+            "peakRssBytes": 565899264,
+            "availablePhysicalBytes": 4793966592,
+            "totalPhysicalBytes": 16806252544
+          },
+          "gpuAvailable": false,
+          "gpuMemoryBytes": null,
+          "cpuMemoryNote": "Process RSS/peak RSS includes interpreter and diagnostics; not per-phase allocations.",
+          "coldInterpreterImportIncluded": false,
+          "productionCalculationsChanged": false
+        },
+        "controls": {
+          "door": {
+            "argmaxPixel": {
+              "tp": 22,
+              "fp": 1721,
+              "fn": 8947,
+              "precision": 0.012621916236374068,
+              "recall": 0.0024528932991414874
+            },
+            "binaryChannelThresholds": {
+              "0.2": {
+                "tp": 239,
+                "fp": 5201,
+                "fn": 8730,
+                "precision": 0.04393382352941176,
+                "recall": 0.026647340840673432
+              },
+              "0.35": {
+                "tp": 65,
+                "fp": 2446,
+                "fn": 8904,
+                "precision": 0.025886101154918358,
+                "recall": 0.0072471847474634855
+              },
+              "0.5": {
+                "tp": 11,
+                "fp": 1261,
+                "fn": 8958,
+                "precision": 0.008647798742138365,
+                "recall": 0.0012264466495707437
+              }
+            },
+            "ungatedArgmaxComponentBoxes": {
+              "predicted": 24,
+              "groundTruth": 15,
+              "matched": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "falsePositiveIds": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "19",
+                "20",
+                "21",
+                "22",
+                "23",
+                "24",
+                "25"
+              ],
+              "missedIds": [
+                "svg.2.0.0.16.1",
+                "svg.2.0.0.22.1",
+                "svg.2.0.0.30.1",
+                "svg.2.0.0.31.1",
+                "svg.2.0.0.32.1",
+                "svg.2.0.0.39.1",
+                "svg.2.0.0.43.1",
+                "svg.2.0.0.46.1",
+                "svg.2.0.0.48.1",
+                "svg.2.0.0.49.1",
+                "svg.2.0.0.51.1",
+                "svg.2.0.0.51.2",
+                "svg.2.0.0.53.1",
+                "svg.2.0.0.55.1",
+                "svg.2.0.0.90.1"
+              ],
+              "matches": []
+            },
+            "note": "Components before wall/swing gates; 4-reference-pixel noise floor. Not a trained detector or calibrated probability."
+          },
+          "window": {
+            "argmaxPixel": {
+              "tp": 708,
+              "fp": 1471,
+              "fn": 13244,
+              "precision": 0.32491968793024323,
+              "recall": 0.0507454128440367
+            },
+            "binaryChannelThresholds": {
+              "0.2": {
+                "tp": 1116,
+                "fp": 3402,
+                "fn": 12836,
+                "precision": 0.24701195219123506,
+                "recall": 0.07998853211009174
+              },
+              "0.35": {
+                "tp": 859,
+                "fp": 1962,
+                "fn": 13093,
+                "precision": 0.30450194966324,
+                "recall": 0.06156823394495413
+              },
+              "0.5": {
+                "tp": 657,
+                "fp": 1092,
+                "fn": 13295,
+                "precision": 0.37564322469982847,
+                "recall": 0.04709002293577982
+              }
+            },
+            "ungatedArgmaxComponentBoxes": {
+              "predicted": 13,
+              "groundTruth": 19,
+              "matched": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "falsePositiveIds": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12",
+                "13"
+              ],
+              "missedIds": [
+                "svg.2.0.0.16.2",
+                "svg.2.0.0.16.3",
+                "svg.2.0.0.16.4",
+                "svg.2.0.0.16.5",
+                "svg.2.0.0.17.1",
+                "svg.2.0.0.18.1",
+                "svg.2.0.0.18.2",
+                "svg.2.0.0.19.1",
+                "svg.2.0.0.22.2",
+                "svg.2.0.0.24.1",
+                "svg.2.0.0.26.1",
+                "svg.2.0.0.26.2",
+                "svg.2.0.0.27.1",
+                "svg.2.0.0.28.1",
+                "svg.2.0.0.28.2",
+                "svg.2.0.0.29.1",
+                "svg.2.0.0.30.2",
+                "svg.2.0.0.30.3",
+                "svg.2.0.0.33.1"
+              ],
+              "matches": []
+            },
+            "note": "Components before wall/swing gates; 4-reference-pixel noise floor. Not a trained detector or calibrated probability."
+          }
+        },
+        "inputDtype": "float32",
+        "over180SecondReference": false
+      }
+    ],
+    "trainingPerformed": false,
+    "productionChanged": false,
+    "httpDeadlineEnforced": false,
+    "detectorLatencyMeasured": false,
+    "hostLoadControlled": false
+  },
+  "desktop": {
+    "passed": true,
+    "runtimeIdentities": {
+      "canonical": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "buildTree": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "portable": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "installed": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      }
+    },
+    "executableSha256": {
+      "buildTree": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+      "portable": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+      "installed": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90"
+    },
+    "researchCodePackaged": false,
+    "productionChanged": false,
+    "nativeUiRerun": false,
+    "note": "Exact existing tested payload/source identities reverified; no package or serving changes in Stage5D."
+  },
+  "protectedFilesUnchanged": 219,
+  "trainingPerformed": false,
+  "productionChanged": false,
+  "tests": {
+    "pythonRegressionPassed": 95,
+    "stage5dContractsIncluded": 15,
+    "stage5dContractsFinalRerun": 15,
+    "frontendPassed": 613,
+    "backendPassed": 22,
+    "viewerFilterCombinations": 18
+  },
+  "deploymentRecommended": false,
+  "newDependenciesInstalled": false,
+  "pretrainedWeightsDownloaded": false
+}

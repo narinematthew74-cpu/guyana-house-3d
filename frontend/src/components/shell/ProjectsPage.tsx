@@ -47,7 +47,7 @@ export function ProjectsPage({ services, onOpen, onNew }: { services: AppService
     <div className={styles.page} data-testid="page-projects">
       <h1 className={styles.pageTitle}>My projects</h1>
       <p className={styles.lead}>
-        Projects are saved in this browser{services.persistent ? "" : " — but this browser is blocking storage, so they will be lost when you close it"}. Export a project to keep a copy
+        {services.desktop ? 'Projects are saved on this computer, with previous saves available in Settings' : services.account ? "Projects are saved privately in your account, with backups in this browser" : `Projects are saved in this browser${services.persistent ? "" : " — but this browser is blocking storage, so they will be lost when you close it"}`}. Export a project to keep a copy
         or move it to another computer.
       </p>
       <div className={styles.actions} style={{ marginBottom: 16 }}>

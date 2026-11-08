@@ -1,0 +1,42 @@
+{
+  "schema": "ghx.proposed-experiments/1",
+  "status": "prepared-for-review-only",
+  "trainingAuthorized": false,
+  "requires": "Explicit Stage 4B approval before any optimizer runs; separate approval for model replacement",
+  "baselineRun": "R20261003-124349-commercial_compatible-quick",
+  "baselineSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+  "shared": {
+    "seeds": [42, 1729, 3407],
+    "initialization": "identical baseline weights; optimizer state policy explicitly recorded",
+    "architecture": "unet-v1",
+    "base": 16,
+    "inputSize": 256,
+    "batch": 8,
+    "epochs": 6,
+    "optimizer": "AdamW",
+    "weightDecay": 0.0001,
+    "learningRate": 0.0001,
+    "schedule": "constant",
+    "loss": {"crossEntropy": 1, "foregroundDice": 0.5, "classWeights": "inverse-sqrt-frequency, frozen from audited training partition"},
+    "evaluation": "same immutable independent manifest and preprocessing for baseline and every candidate",
+    "selection": "critical per-class validation gates before mean-IoU tie break",
+    "splitUnit": "building-family across all sources; capture variants remain in their parent split",
+    "testPolicy": "Seal final test; choose preprocessing and hyperparameters only on development validation",
+    "rightsPolicy": "Research-restricted data and commercial lineage remain isolated; no assumption of shipping permission",
+    "dataPrerequisites": ["explicit receipt and label audit", "multi-source duplicate audit", "independent reviewer", "held-out reservation audit", "new permissioned real originals including Guyanese/Caribbean plans"],
+    "record": ["git/source checkpoint", "environment/native hashes", "data and annotations hashes", "selected pin hash", "seeds", "optimizer reset or resume", "full LR curve", "per-class metrics every epoch", "reconstruction diagnostics", "reviewed correction effort", "wall time and peak memory"]
+  },
+  "experiments": [
+    {"id":"E00", "factor":"reproducibility", "changes":{}, "question":"Can the fixed control reproduce per-class results across three seeds?"},
+    {"id":"E01", "factor":"learning-rate", "changes":{"learningRate":0.00003}, "question":"Does a lower constant rate reduce critical-class drift?"},
+    {"id":"E02", "factor":"schedule", "changes":{"schedule":"OneCycleLR","pctStart":0.15}, "question":"Does a fresh warm-up/reset cause the observed tradeoff at identical maximum LR?"},
+    {"id":"E03", "factor":"loss-weights", "changes":{"wallWeightMultiplier":1.25,"windowWeightMultiplier":1.25,"normalizeWeightMean":true}, "question":"Do critical-class weights help without door/room harm?"},
+    {"id":"E04", "factor":"loss-family", "changes":{"crossEntropy":1,"foregroundDice":0}, "question":"Is foreground Dice contributing to class tradeoffs?"},
+    {"id":"E05", "factor":"resolution", "changes":{"inputSize":384,"batch":4,"accumulateSteps":2}, "question":"Does added symbol detail improve thin windows? Record memory and effective-batch effects."},
+    {"id":"E06", "factor":"domain-mixture", "blockedOn":"approved additional real data", "changes":{"newDomainFraction":0.25,"originalReplayFraction":0.75}, "question":"Can new-domain accuracy improve while preserving original-domain walls/windows? Compare separately with new-domain-only control; research lineage isolated."},
+    {"id":"E07", "factor":"forgetting", "blockedOn":"E06 and approved implementation", "changes":{"teacherDistillation":true,"teacher":"baseline frozen","sameDataAs":"E06"}, "question":"Does fixed-teacher replay preserve critical classes versus E06 alone?"},
+    {"id":"E08", "factor":"annotation-policy", "blockedOn":"independently reviewed consistent annotations", "changes":{"useReviewedAnnotationSubset":true}, "question":"Do reviewed filled-wall and window labels explain changes? Compare identical images with documented annotation variants."},
+    {"id":"E09", "factor":"capacity", "blockedOn":"control experiments and measured compute budget", "changes":{"base":24,"initialization":"new matched architecture control required"}, "question":"Does capacity help after data, resolution and schedule factors? Cannot initialize from incompatible baseline weights."}
+  ],
+  "notExecutableTrainingConfig": "Protocol deliberately has no runner; future implementation and budget require Stage 4B approval. Each comparison changes one factor where feasible; interactions require subsequent factorial experiments."
+}

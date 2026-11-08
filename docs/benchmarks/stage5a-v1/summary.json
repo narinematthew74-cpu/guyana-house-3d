@@ -1,0 +1,680 @@
+{
+  "schema": "ghx.stage5a-benchmark/1",
+  "selectedModelSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+  "sourceResultsSha256": "0f354753ffba68911fcaf89ab380cfd76801ff33ec7aff37312a79462b606961",
+  "neuralTrainingPerformed": false,
+  "productionChanged": false,
+  "originalDrawingCount": 0,
+  "sealedFinalTestOpened": false,
+  "protocol": "Cached full-frame Stage 4B selected-model outputs; identical objects and pixels. Geometry-only review simulation.",
+  "baselineSummary": {
+    "real_geometry_rendered": {
+      "cases": 64,
+      "pixel": {
+        "wall": {
+          "iou": 0.8412,
+          "dice": 0.9138,
+          "precision": 0.9061,
+          "recall": 0.9216,
+          "gtPixels": 1003611
+        },
+        "door": {
+          "iou": 0.6701,
+          "dice": 0.8025,
+          "precision": 0.7438,
+          "recall": 0.8711,
+          "gtPixels": 127282
+        },
+        "window": {
+          "iou": 0.7248,
+          "dice": 0.8404,
+          "precision": 0.7499,
+          "recall": 0.9558,
+          "gtPixels": 161338
+        },
+        "room": {
+          "iou": 0.9437,
+          "dice": 0.9711,
+          "precision": 0.979,
+          "recall": 0.9633,
+          "gtPixels": 6579167
+        },
+        "mean": {
+          "iou": 0.795,
+          "dice": 0.882,
+          "pixelAccuracy": 0.9717
+        }
+      },
+      "nativeInstances": {
+        "door": {
+          "casesScored": 64,
+          "casesUnavailable": 0,
+          "predicted": 394,
+          "groundTruth": 450,
+          "matched": 235,
+          "precision": 0.5964467005076142,
+          "recall": 0.5222222222222223,
+          "f1": 0.556872037914692,
+          "falsePositives": 159,
+          "missed": 215,
+          "matchedCentreErrorPx": 1.9481501867624162
+        },
+        "window": {
+          "casesScored": 64,
+          "casesUnavailable": 0,
+          "predicted": 337,
+          "groundTruth": 452,
+          "matched": 257,
+          "precision": 0.7626112759643917,
+          "recall": 0.5685840707964602,
+          "f1": 0.6514575411913816,
+          "falsePositives": 80,
+          "missed": 195,
+          "matchedCentreErrorPx": 1.9547710937886886
+        },
+        "room": {
+          "casesScored": 62,
+          "casesUnavailable": 2,
+          "predicted": 613,
+          "groundTruth": 489,
+          "matched": 383,
+          "precision": 0.6247960848287113,
+          "recall": 0.7832310838445807,
+          "f1": 0.6950998185117967,
+          "falsePositives": 230,
+          "missed": 106,
+          "matchedCentreErrorPx": 7.177590973910258
+        }
+      },
+      "reconstruction": {
+        "houseValidRate": 0.984375,
+        "structuralDiagnosticPassRate": 0.015625,
+        "meanEndpointConnectivityFraction": 0.7654162423789896,
+        "meanDisconnectedEndpoints": 7.4603174603174605,
+        "invalidRoomPolygons": 0,
+        "meanClosedWallEnclosures": 2.5238095238095237,
+        "openingSupportErrors": 0,
+        "meanRoomVertexWallDistanceM": 0.39257021067334175,
+        "reconstructedWallOccupancyIoU": 0.7057881075269442,
+        "deterministicAmongValid": true,
+        "buildingFootprintIoU": null,
+        "footprintReason": "Independent compatible footprint annotations unavailable",
+        "correctSupportingWallAccuracy": null,
+        "absoluteDimensionAccuracy": null
+      },
+      "roomBoundaryMeanDistancePx": 1.7510180249810219
+    },
+    "synthetic": {
+      "cases": 2,
+      "pixel": {
+        "wall": {
+          "iou": 0.7473,
+          "dice": 0.8554,
+          "precision": 0.7922,
+          "recall": 0.9294,
+          "gtPixels": 32501
+        },
+        "door": {
+          "iou": 0.49,
+          "dice": 0.6577,
+          "precision": 0.5059,
+          "recall": 0.9399,
+          "gtPixels": 2481
+        },
+        "window": {
+          "iou": 0.6756,
+          "dice": 0.8064,
+          "precision": 0.7088,
+          "recall": 0.9352,
+          "gtPixels": 6867
+        },
+        "room": {
+          "iou": 0.7646,
+          "dice": 0.8666,
+          "precision": 0.7756,
+          "recall": 0.9819,
+          "gtPixels": 242287
+        },
+        "mean": {
+          "iou": 0.6694,
+          "dice": 0.7965,
+          "pixelAccuracy": 0.8733
+        }
+      },
+      "nativeInstances": {
+        "door": {
+          "casesScored": 2,
+          "casesUnavailable": 0,
+          "predicted": 14,
+          "groundTruth": 13,
+          "matched": 3,
+          "precision": 0.21428571428571427,
+          "recall": 0.23076923076923078,
+          "f1": 0.2222222222222222,
+          "falsePositives": 11,
+          "missed": 10,
+          "matchedCentreErrorPx": 1.9869995184473088
+        },
+        "window": {
+          "casesScored": 2,
+          "casesUnavailable": 0,
+          "predicted": 15,
+          "groundTruth": 15,
+          "matched": 14,
+          "precision": 0.9333333333333333,
+          "recall": 0.9333333333333333,
+          "f1": 0.9333333333333333,
+          "falsePositives": 1,
+          "missed": 1,
+          "matchedCentreErrorPx": 1.9888053278388165
+        },
+        "room": {
+          "casesScored": 2,
+          "casesUnavailable": 0,
+          "predicted": 25,
+          "groundTruth": 17,
+          "matched": 12,
+          "precision": 0.48,
+          "recall": 0.7058823529411765,
+          "f1": 0.5714285714285714,
+          "falsePositives": 13,
+          "missed": 5,
+          "matchedCentreErrorPx": 3.2361084397073245
+        }
+      },
+      "reconstruction": {
+        "houseValidRate": 1.0,
+        "structuralDiagnosticPassRate": 0.5,
+        "meanEndpointConnectivityFraction": 0.9375,
+        "meanDisconnectedEndpoints": 1.5,
+        "invalidRoomPolygons": 0,
+        "meanClosedWallEnclosures": 6.0,
+        "openingSupportErrors": 0,
+        "meanRoomVertexWallDistanceM": 0.7340482848363037,
+        "reconstructedWallOccupancyIoU": 0.7000739177500298,
+        "deterministicAmongValid": true,
+        "buildingFootprintIoU": null,
+        "footprintReason": "Independent compatible footprint annotations unavailable",
+        "correctSupportingWallAccuracy": null,
+        "absoluteDimensionAccuracy": null
+      },
+      "roomBoundaryMeanDistancePx": 9.558914184570312
+    }
+  },
+  "comparison": {
+    "baseline": {
+      "real_geometry_rendered": {
+        "cases": 64,
+        "pixel": {
+          "wall": {
+            "iou": 0.8412,
+            "dice": 0.9138,
+            "precision": 0.9061,
+            "recall": 0.9216,
+            "gtPixels": 1003611
+          },
+          "door": {
+            "iou": 0.6701,
+            "dice": 0.8025,
+            "precision": 0.7438,
+            "recall": 0.8711,
+            "gtPixels": 127282
+          },
+          "window": {
+            "iou": 0.7248,
+            "dice": 0.8404,
+            "precision": 0.7499,
+            "recall": 0.9558,
+            "gtPixels": 161338
+          },
+          "room": {
+            "iou": 0.9437,
+            "dice": 0.9711,
+            "precision": 0.979,
+            "recall": 0.9633,
+            "gtPixels": 6579167
+          },
+          "mean": {
+            "iou": 0.795,
+            "dice": 0.882,
+            "pixelAccuracy": 0.9717
+          }
+        },
+        "nativeInstances": {
+          "door": {
+            "casesScored": 64,
+            "casesUnavailable": 0,
+            "predicted": 394,
+            "groundTruth": 450,
+            "matched": 235,
+            "precision": 0.5964467005076142,
+            "recall": 0.5222222222222223,
+            "f1": 0.556872037914692,
+            "falsePositives": 159,
+            "missed": 215,
+            "matchedCentreErrorPx": 1.9481501867624162
+          },
+          "window": {
+            "casesScored": 64,
+            "casesUnavailable": 0,
+            "predicted": 337,
+            "groundTruth": 452,
+            "matched": 257,
+            "precision": 0.7626112759643917,
+            "recall": 0.5685840707964602,
+            "f1": 0.6514575411913816,
+            "falsePositives": 80,
+            "missed": 195,
+            "matchedCentreErrorPx": 1.9547710937886886
+          },
+          "room": {
+            "casesScored": 62,
+            "casesUnavailable": 2,
+            "predicted": 613,
+            "groundTruth": 489,
+            "matched": 383,
+            "precision": 0.6247960848287113,
+            "recall": 0.7832310838445807,
+            "f1": 0.6950998185117967,
+            "falsePositives": 230,
+            "missed": 106,
+            "matchedCentreErrorPx": 7.177590973910258
+          }
+        },
+        "reconstruction": {
+          "houseValidRate": 0.984375,
+          "structuralDiagnosticPassRate": 0.015625,
+          "meanEndpointConnectivityFraction": 0.7654162423789896,
+          "meanDisconnectedEndpoints": 7.4603174603174605,
+          "invalidRoomPolygons": 0,
+          "meanClosedWallEnclosures": 2.5238095238095237,
+          "openingSupportErrors": 0,
+          "meanRoomVertexWallDistanceM": 0.39257021067334175,
+          "reconstructedWallOccupancyIoU": 0.7057881075269442,
+          "deterministicAmongValid": true,
+          "buildingFootprintIoU": null,
+          "footprintReason": "Independent compatible footprint annotations unavailable",
+          "correctSupportingWallAccuracy": null,
+          "absoluteDimensionAccuracy": null
+        },
+        "roomBoundaryMeanDistancePx": 1.7510180249810219
+      },
+      "synthetic": {
+        "cases": 2,
+        "pixel": {
+          "wall": {
+            "iou": 0.7473,
+            "dice": 0.8554,
+            "precision": 0.7922,
+            "recall": 0.9294,
+            "gtPixels": 32501
+          },
+          "door": {
+            "iou": 0.49,
+            "dice": 0.6577,
+            "precision": 0.5059,
+            "recall": 0.9399,
+            "gtPixels": 2481
+          },
+          "window": {
+            "iou": 0.6756,
+            "dice": 0.8064,
+            "precision": 0.7088,
+            "recall": 0.9352,
+            "gtPixels": 6867
+          },
+          "room": {
+            "iou": 0.7646,
+            "dice": 0.8666,
+            "precision": 0.7756,
+            "recall": 0.9819,
+            "gtPixels": 242287
+          },
+          "mean": {
+            "iou": 0.6694,
+            "dice": 0.7965,
+            "pixelAccuracy": 0.8733
+          }
+        },
+        "nativeInstances": {
+          "door": {
+            "casesScored": 2,
+            "casesUnavailable": 0,
+            "predicted": 14,
+            "groundTruth": 13,
+            "matched": 3,
+            "precision": 0.21428571428571427,
+            "recall": 0.23076923076923078,
+            "f1": 0.2222222222222222,
+            "falsePositives": 11,
+            "missed": 10,
+            "matchedCentreErrorPx": 1.9869995184473088
+          },
+          "window": {
+            "casesScored": 2,
+            "casesUnavailable": 0,
+            "predicted": 15,
+            "groundTruth": 15,
+            "matched": 14,
+            "precision": 0.9333333333333333,
+            "recall": 0.9333333333333333,
+            "f1": 0.9333333333333333,
+            "falsePositives": 1,
+            "missed": 1,
+            "matchedCentreErrorPx": 1.9888053278388165
+          },
+          "room": {
+            "casesScored": 2,
+            "casesUnavailable": 0,
+            "predicted": 25,
+            "groundTruth": 17,
+            "matched": 12,
+            "precision": 0.48,
+            "recall": 0.7058823529411765,
+            "f1": 0.5714285714285714,
+            "falsePositives": 13,
+            "missed": 5,
+            "matchedCentreErrorPx": 3.2361084397073245
+          }
+        },
+        "reconstruction": {
+          "houseValidRate": 1.0,
+          "structuralDiagnosticPassRate": 0.5,
+          "meanEndpointConnectivityFraction": 0.9375,
+          "meanDisconnectedEndpoints": 1.5,
+          "invalidRoomPolygons": 0,
+          "meanClosedWallEnclosures": 6.0,
+          "openingSupportErrors": 0,
+          "meanRoomVertexWallDistanceM": 0.7340482848363037,
+          "reconstructedWallOccupancyIoU": 0.7000739177500298,
+          "deterministicAmongValid": true,
+          "buildingFootprintIoU": null,
+          "footprintReason": "Independent compatible footprint annotations unavailable",
+          "correctSupportingWallAccuracy": null,
+          "absoluteDimensionAccuracy": null
+        },
+        "roomBoundaryMeanDistancePx": 9.558914184570312
+      }
+    },
+    "reviewPreview": {
+      "real_geometry_rendered": {
+        "cases": 64,
+        "pixel": {
+          "wall": {
+            "iou": 0.8412,
+            "dice": 0.9138,
+            "precision": 0.9061,
+            "recall": 0.9216,
+            "gtPixels": 1003611
+          },
+          "door": {
+            "iou": 0.6701,
+            "dice": 0.8025,
+            "precision": 0.7438,
+            "recall": 0.8711,
+            "gtPixels": 127282
+          },
+          "window": {
+            "iou": 0.7248,
+            "dice": 0.8404,
+            "precision": 0.7499,
+            "recall": 0.9558,
+            "gtPixels": 161338
+          },
+          "room": {
+            "iou": 0.9437,
+            "dice": 0.9711,
+            "precision": 0.979,
+            "recall": 0.9633,
+            "gtPixels": 6579167
+          },
+          "mean": {
+            "iou": 0.795,
+            "dice": 0.882,
+            "pixelAccuracy": 0.9717
+          }
+        },
+        "nativeInstances": {
+          "door": {
+            "casesScored": 64,
+            "casesUnavailable": 0,
+            "predicted": 394,
+            "groundTruth": 450,
+            "matched": 235,
+            "precision": 0.5964467005076142,
+            "recall": 0.5222222222222223,
+            "f1": 0.556872037914692,
+            "falsePositives": 159,
+            "missed": 215,
+            "matchedCentreErrorPx": 1.9481501867624162
+          },
+          "window": {
+            "casesScored": 64,
+            "casesUnavailable": 0,
+            "predicted": 337,
+            "groundTruth": 452,
+            "matched": 257,
+            "precision": 0.7626112759643917,
+            "recall": 0.5685840707964602,
+            "f1": 0.6514575411913816,
+            "falsePositives": 80,
+            "missed": 195,
+            "matchedCentreErrorPx": 1.9547710937886886
+          },
+          "room": {
+            "casesScored": 62,
+            "casesUnavailable": 2,
+            "predicted": 613,
+            "groundTruth": 489,
+            "matched": 383,
+            "precision": 0.6247960848287113,
+            "recall": 0.7832310838445807,
+            "f1": 0.6950998185117967,
+            "falsePositives": 230,
+            "missed": 106,
+            "matchedCentreErrorPx": 7.177590973910258
+          }
+        },
+        "reconstruction": {
+          "houseValidRate": 0.984375,
+          "structuralDiagnosticPassRate": 0.015625,
+          "meanEndpointConnectivityFraction": 0.7654162423789896,
+          "meanDisconnectedEndpoints": 7.4603174603174605,
+          "invalidRoomPolygons": 0,
+          "meanClosedWallEnclosures": 2.5238095238095237,
+          "openingSupportErrors": 0,
+          "meanRoomVertexWallDistanceM": 0.39257021067334175,
+          "reconstructedWallOccupancyIoU": 0.7057881075269442,
+          "deterministicAmongValid": true,
+          "buildingFootprintIoU": null,
+          "footprintReason": "Independent compatible footprint annotations unavailable",
+          "correctSupportingWallAccuracy": null,
+          "absoluteDimensionAccuracy": null
+        },
+        "roomBoundaryMeanDistancePx": 1.7510180249810219
+      },
+      "synthetic": {
+        "cases": 2,
+        "pixel": {
+          "wall": {
+            "iou": 0.7473,
+            "dice": 0.8554,
+            "precision": 0.7922,
+            "recall": 0.9294,
+            "gtPixels": 32501
+          },
+          "door": {
+            "iou": 0.49,
+            "dice": 0.6577,
+            "precision": 0.5059,
+            "recall": 0.9399,
+            "gtPixels": 2481
+          },
+          "window": {
+            "iou": 0.6756,
+            "dice": 0.8064,
+            "precision": 0.7088,
+            "recall": 0.9352,
+            "gtPixels": 6867
+          },
+          "room": {
+            "iou": 0.7646,
+            "dice": 0.8666,
+            "precision": 0.7756,
+            "recall": 0.9819,
+            "gtPixels": 242287
+          },
+          "mean": {
+            "iou": 0.6694,
+            "dice": 0.7965,
+            "pixelAccuracy": 0.8733
+          }
+        },
+        "nativeInstances": {
+          "door": {
+            "casesScored": 2,
+            "casesUnavailable": 0,
+            "predicted": 14,
+            "groundTruth": 13,
+            "matched": 3,
+            "precision": 0.21428571428571427,
+            "recall": 0.23076923076923078,
+            "f1": 0.2222222222222222,
+            "falsePositives": 11,
+            "missed": 10,
+            "matchedCentreErrorPx": 1.9869995184473088
+          },
+          "window": {
+            "casesScored": 2,
+            "casesUnavailable": 0,
+            "predicted": 15,
+            "groundTruth": 15,
+            "matched": 14,
+            "precision": 0.9333333333333333,
+            "recall": 0.9333333333333333,
+            "f1": 0.9333333333333333,
+            "falsePositives": 1,
+            "missed": 1,
+            "matchedCentreErrorPx": 1.9888053278388165
+          },
+          "room": {
+            "casesScored": 2,
+            "casesUnavailable": 0,
+            "predicted": 25,
+            "groundTruth": 17,
+            "matched": 12,
+            "precision": 0.48,
+            "recall": 0.7058823529411765,
+            "f1": 0.5714285714285714,
+            "falsePositives": 13,
+            "missed": 5,
+            "matchedCentreErrorPx": 3.2361084397073245
+          }
+        },
+        "reconstruction": {
+          "houseValidRate": 1.0,
+          "structuralDiagnosticPassRate": 0.5,
+          "meanEndpointConnectivityFraction": 0.9375,
+          "meanDisconnectedEndpoints": 1.5,
+          "invalidRoomPolygons": 0,
+          "meanClosedWallEnclosures": 6.0,
+          "openingSupportErrors": 0,
+          "meanRoomVertexWallDistanceM": 0.7340482848363037,
+          "reconstructedWallOccupancyIoU": 0.7000739177500298,
+          "deterministicAmongValid": true,
+          "buildingFootprintIoU": null,
+          "footprintReason": "Independent compatible footprint annotations unavailable",
+          "correctSupportingWallAccuracy": null,
+          "absoluteDimensionAccuracy": null
+        },
+        "roomBoundaryMeanDistancePx": 9.558914184570312
+      }
+    }
+  },
+  "seconds": 97.31136799999513,
+  "regressions": [],
+  "eligibleForProduction": false,
+  "recommendation": "Review-only research; independent original drawings and architectural reference graphs remain unavailable.",
+  "caseCount": 66,
+  "pendingProposals": 0,
+  "simulatedAccepted": 0,
+  "actualHumanReviewed": 0,
+  "diagnosticIssueCounts": {
+    "disconnected-endpoint": 488,
+    "interior-crossing-review": 15,
+    "room-wall-boundary-review": 268,
+    "opening-support": 1
+  },
+  "oracleControl": {
+    "real_geometry_rendered": {
+      "cases": 10,
+      "validHouses": 10,
+      "meanWallOccupancyIoU": 0.8499660224919342,
+      "nativeInstances": {
+        "door": {
+          "casesScored": 10,
+          "predicted": 65,
+          "groundTruth": 70,
+          "matched": 54,
+          "f1": 0.8
+        },
+        "window": {
+          "casesScored": 10,
+          "predicted": 49,
+          "groundTruth": 63,
+          "matched": 48,
+          "f1": 0.8571428571428571
+        },
+        "room": {
+          "casesScored": 10,
+          "predicted": 108,
+          "groundTruth": 78,
+          "matched": 69,
+          "f1": 0.7419354838709677
+        }
+      }
+    },
+    "synthetic": {
+      "cases": 2,
+      "validHouses": 2,
+      "meanWallOccupancyIoU": 0.8579076608405656,
+      "nativeInstances": {
+        "door": {
+          "casesScored": 2,
+          "predicted": 13,
+          "groundTruth": 13,
+          "matched": 13,
+          "f1": 1.0
+        },
+        "window": {
+          "casesScored": 2,
+          "predicted": 15,
+          "groundTruth": 15,
+          "matched": 15,
+          "f1": 1.0
+        },
+        "room": {
+          "casesScored": 2,
+          "predicted": 19,
+          "groundTruth": 17,
+          "matched": 16,
+          "f1": 0.8888888888888888
+        }
+      }
+    }
+  },
+  "meanReasoningSeconds": 0.2391611363621478,
+  "maxReasoningSeconds": 0.758069900010014,
+  "metricUnavailable": {
+    "trueFootprintAccuracy": null,
+    "trueSupportingWallAccuracy": null,
+    "trueRoomClosureAccuracy": null,
+    "humanCorrectionSeconds": null
+  },
+  "independentOriginalDrawingCount": 0,
+  "endpointReachDiagnostics": {
+    "total": 488,
+    "outsideReach": 481,
+    "withinReach": 7
+  }
+}

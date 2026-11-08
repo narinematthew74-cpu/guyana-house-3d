@@ -11,10 +11,15 @@ import { LibraryPage } from "./LibraryPage";
 import { AssistantPage } from "./AssistantPage";
 import { SettingsPage } from "./SettingsPage";
 import styles from "./Shell.module.css";
+import { cloudClient, cloudConfigured } from "@/lib/cloudClient";
+import { CloudProjectRepository } from "@/lib/cloudProjectRepository";
+import { DesktopProjectRepository } from '@/lib/desktopClient';
 
 export type Section = "home" | "new" | "projects" | "editor" | "library" | "assistant" | "settings";
 
 export interface AppServices {
+  desktop?: boolean;
+  account?: { id: string; email: string } | null;
   repo: ProjectRepository;
   views: ViewStateStore;
   persistent: boolean;
@@ -43,11 +48,28 @@ function sectionFromHash(hash: string): Section {
  * URL hash (#home, #projects, #editor …) so the back button and reloads
  * work without a router change.
  */
-export function AppShell({ template }: { template: ProjectModel }) {
+export function AppShell({ template, desktop = false }: { template: ProjectModel; desktop?: boolean }) {
+  const [account, setAccount] = useState<AppServices["account"]>(null);
+  const [checkingAccount, setCheckingAccount] = useState(!desktop && cloudConfigured());
+  useEffect(() => {
+    if (desktop || !cloudConfigured()) return;
+    let active = true;
+    const client = cloudClient();
+    const { data: subscription } = client.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setAccount((previous) => {
+        const next = session?.user ? { id: session.user.id, email: session.user.email ?? "Account" } : null;
+        return previous?.id === next?.id && previous?.email === next?.email ? previous : next;
+      });
+      setCheckingAccount(false);
+      if (_event === "PASSWORD_RECOVERY") window.location.hash = "settings";
+    });
+    return () => { active = false; subscription.subscription.unsubscribe(); };
+  }, [desktop]);
   const services = useMemo<AppServices>(() => {
     const { store, persistent } = browserStore();
-    return { repo: new LocalProjectRepository(store), views: new ViewStateStore(store), persistent };
-  }, []);
+    return { repo: desktop ? new DesktopProjectRepository() : account ? new CloudProjectRepository(store, account.id) : new LocalProjectRepository(store), views: new ViewStateStore(store, account ? `gh3d:cloud:${account.id}` : "gh3d"), persistent, account, desktop };
+  }, [account, desktop]);
   const [section, setSection] = useState<Section>("home");
   const [newStartsWithUpload, setNewStartsWithUpload] = useState(false);
 
@@ -73,6 +95,7 @@ export function AppShell({ template }: { template: ProjectModel }) {
   );
 
   const editor = section === "editor";
+  if (checkingAccount) return <div className={styles.page} role="status">Opening your account…</div>;
   return (
     <div className={`${styles.shell} ${editor ? styles.compact : ""}`}>
       <nav className={styles.nav} aria-label="Main">
@@ -103,7 +126,7 @@ export function AppShell({ template }: { template: ProjectModel }) {
         ))}
         <div className={styles.navSpacer} />
       </nav>
-      <main className={`${styles.main} ${editor ? styles.editor : ""}`}>
+      <main key={account?.id ?? "local"} className={`${styles.main} ${editor ? styles.editor : ""}`}>
         {section === "home" && (
           <HomePage
             services={services}

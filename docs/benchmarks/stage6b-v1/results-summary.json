@@ -1,0 +1,2324 @@
+{
+  "summary": {
+    "reused76": {
+      "n": 76,
+      "modes": {
+        "A": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.32970959101270814,
+              "precision": 0.4078014732119132,
+              "recall": 0.6695686648111583,
+              "n": 69
+            },
+            "door": {
+              "iou": 0.03842481104465053,
+              "precision": 0.12868876504479046,
+              "recall": 0.052205301894675364,
+              "n": 76
+            },
+            "window": {
+              "iou": 0.12961567032839832,
+              "precision": 0.2711030473515194,
+              "recall": 0.2004751554680617,
+              "n": 75
+            },
+            "room": {
+              "iou": 0.622001561595545,
+              "precision": 0.8647369763540224,
+              "recall": 0.6955435185095016,
+              "n": 56
+            }
+          },
+          "wallOccupancyIoU": 0.3230153337554921,
+          "roomOccupancyIoU": 0.5159270285910067,
+          "valid": 76,
+          "meanBandComponents": 3.4342105263157894,
+          "meanWallCount": 36.30263157894737,
+          "meanEndpointConnectivityDiagnostic": 0.645556818742469,
+          "meanEnclosuresDiagnostic": 7.605263157894737,
+          "openingScores": {
+            "door": {
+              "n": 76,
+              "truth": 813,
+              "predicted": 44,
+              "matched": 19,
+              "precision": 0.4318181818181818,
+              "recall": 0.023370233702337023,
+              "f1": 0.044340723453908985
+            },
+            "window": {
+              "n": 75,
+              "truth": 679,
+              "predicted": 447,
+              "matched": 66,
+              "precision": 0.1476510067114094,
+              "recall": 0.09720176730486009,
+              "f1": 0.1172291296625222
+            }
+          }
+        },
+        "B": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.5270811300434506,
+              "precision": 0.6527106878082735,
+              "recall": 0.7068433242721401,
+              "n": 69
+            },
+            "door": {
+              "iou": 0.1328409791174635,
+              "precision": 0.2963862480980245,
+              "recall": 0.18456003041665855,
+              "n": 76
+            },
+            "window": {
+              "iou": 0.2783134462570403,
+              "precision": 0.37466316596814003,
+              "recall": 0.5402100160173766,
+              "n": 75
+            },
+            "room": {
+              "iou": 0.7643272434556084,
+              "precision": 0.8087758050995867,
+              "recall": 0.9308153079068944,
+              "n": 56
+            }
+          },
+          "wallOccupancyIoU": 0.4844202720923806,
+          "roomOccupancyIoU": 0.7686448034281107,
+          "valid": 76,
+          "meanBandComponents": 13.539473684210526,
+          "meanWallCount": 36.94736842105263,
+          "meanEndpointConnectivityDiagnostic": 0.009310865706816981,
+          "meanEnclosuresDiagnostic": 3.026315789473684,
+          "openingScores": {
+            "door": {
+              "n": 76,
+              "truth": 813,
+              "predicted": 145,
+              "matched": 97,
+              "precision": 0.6689655172413793,
+              "recall": 0.11931119311193111,
+              "f1": 0.20250521920668058
+            },
+            "window": {
+              "n": 75,
+              "truth": 679,
+              "predicted": 700,
+              "matched": 154,
+              "precision": 0.22,
+              "recall": 0.2268041237113402,
+              "f1": 0.2233502538071066
+            }
+          }
+        },
+        "C": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.5270811300434506,
+              "precision": 0.6527106878082735,
+              "recall": 0.7068433242721401,
+              "n": 69
+            },
+            "door": {
+              "iou": 0.1328409791174635,
+              "precision": 0.2963862480980245,
+              "recall": 0.18456003041665855,
+              "n": 76
+            },
+            "window": {
+              "iou": 0.2783134462570403,
+              "precision": 0.37466316596814003,
+              "recall": 0.5402100160173766,
+              "n": 75
+            },
+            "room": {
+              "iou": 0.7643272434556084,
+              "precision": 0.8087758050995867,
+              "recall": 0.9308153079068944,
+              "n": 56
+            }
+          },
+          "wallOccupancyIoU": 0.4844202720923806,
+          "roomOccupancyIoU": 0.7686448034281107,
+          "valid": 76,
+          "meanBandComponents": 13.539473684210526,
+          "meanWallCount": 36.94736842105263,
+          "meanEndpointConnectivityDiagnostic": 0.009310865706816981,
+          "meanEnclosuresDiagnostic": 3.026315789473684,
+          "openingScores": {
+            "door": {
+              "n": 76,
+              "truth": 813,
+              "predicted": 145,
+              "matched": 97,
+              "precision": 0.6689655172413793,
+              "recall": 0.11931119311193111,
+              "f1": 0.20250521920668058
+            },
+            "window": {
+              "n": 75,
+              "truth": 679,
+              "predicted": 700,
+              "matched": 154,
+              "precision": 0.22,
+              "recall": 0.2268041237113402,
+              "f1": 0.2233502538071066
+            }
+          }
+        },
+        "F": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.5270811300434506,
+              "precision": 0.6527106878082735,
+              "recall": 0.7068433242721401,
+              "n": 69
+            },
+            "door": {
+              "iou": 0.1328409791174635,
+              "precision": 0.2963862480980245,
+              "recall": 0.18456003041665855,
+              "n": 76
+            },
+            "window": {
+              "iou": 0.2783134462570403,
+              "precision": 0.37466316596814003,
+              "recall": 0.5402100160173766,
+              "n": 75
+            },
+            "room": {
+              "iou": 0.7643272434556084,
+              "precision": 0.8087758050995867,
+              "recall": 0.9308153079068944,
+              "n": 56
+            }
+          },
+          "wallOccupancyIoU": 0.4844202720923806,
+          "roomOccupancyIoU": 0.7686448034281107,
+          "valid": 76,
+          "meanBandComponents": 13.539473684210526,
+          "meanWallCount": 36.94736842105263,
+          "meanEndpointConnectivityDiagnostic": 0.009310865706816981,
+          "meanEnclosuresDiagnostic": 3.026315789473684,
+          "openingScores": {
+            "door": {
+              "n": 76,
+              "truth": 813,
+              "predicted": 145,
+              "matched": 97,
+              "precision": 0.6689655172413793,
+              "recall": 0.11931119311193111,
+              "f1": 0.20250521920668058
+            },
+            "window": {
+              "n": 75,
+              "truth": 679,
+              "predicted": 700,
+              "matched": 154,
+              "precision": 0.22,
+              "recall": 0.2268041237113402,
+              "f1": 0.2233502538071066
+            }
+          }
+        }
+      },
+      "paired": {
+        "B-A": {
+          "wallOccupancyIoU": {
+            "n": 69,
+            "meanDelta": 0.16140493833688854,
+            "improved": 56,
+            "unchanged": 0,
+            "regressed": 13,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.12290825249796128,
+              0.20074116270718573
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 56,
+            "meanDelta": 0.25271777483710417,
+            "improved": 50,
+            "unchanged": 0,
+            "regressed": 6,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.20159284410133682,
+              0.3090119639997259
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-A": {
+          "wallOccupancyIoU": {
+            "n": 69,
+            "meanDelta": 0.16140493833688854,
+            "improved": 56,
+            "unchanged": 0,
+            "regressed": 13,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.12290825249796128,
+              0.20074116270718573
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 56,
+            "meanDelta": 0.25271777483710417,
+            "improved": 50,
+            "unchanged": 0,
+            "regressed": 6,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.20159284410133682,
+              0.3090119639997259
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-B": {
+          "wallOccupancyIoU": {
+            "n": 69,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 69,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 56,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 56,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-A": {
+          "wallOccupancyIoU": {
+            "n": 69,
+            "meanDelta": 0.16140493833688854,
+            "improved": 56,
+            "unchanged": 0,
+            "regressed": 13,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.12290825249796128,
+              0.20074116270718573
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 56,
+            "meanDelta": 0.25271777483710417,
+            "improved": 50,
+            "unchanged": 0,
+            "regressed": 6,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.20159284410133682,
+              0.3090119639997259
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-C": {
+          "wallOccupancyIoU": {
+            "n": 69,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 69,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 56,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 56,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        }
+      },
+      "fullSourceCoverage": true,
+      "footprintAccuracy": null,
+      "trueRoomClosureAccuracy": null,
+      "trueJunctionAccuracy": null
+    },
+    "unseen12": {
+      "n": 12,
+      "modes": {
+        "A": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.40668647915056777,
+              "precision": 0.4520430922833942,
+              "recall": 0.8207585497963269,
+              "n": 12
+            },
+            "door": {
+              "iou": 0.08219137767733217,
+              "precision": 0.15815469767723775,
+              "recall": 0.12532279706574517,
+              "n": 12
+            },
+            "window": {
+              "iou": 0.14689582476012783,
+              "precision": 0.3044407204420448,
+              "recall": 0.28046682515430876,
+              "n": 12
+            },
+            "room": {
+              "iou": 0.7848874326882159,
+              "precision": 0.900729150311046,
+              "recall": 0.856425988044265,
+              "n": 12
+            }
+          },
+          "wallOccupancyIoU": 0.4138529016697925,
+          "roomOccupancyIoU": 0.6657194630604047,
+          "valid": 12,
+          "meanBandComponents": 2.75,
+          "meanWallCount": 31.416666666666668,
+          "meanEndpointConnectivityDiagnostic": 0.6468587416164563,
+          "meanEnclosuresDiagnostic": 8.0,
+          "openingScores": {
+            "door": {
+              "n": 12,
+              "truth": 78,
+              "predicted": 7,
+              "matched": 5,
+              "precision": 0.7142857142857143,
+              "recall": 0.0641025641025641,
+              "f1": 0.11764705882352941
+            },
+            "window": {
+              "n": 12,
+              "truth": 57,
+              "predicted": 43,
+              "matched": 5,
+              "precision": 0.11627906976744186,
+              "recall": 0.08771929824561403,
+              "f1": 0.1
+            }
+          }
+        },
+        "B": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.6183210597987202,
+              "precision": 0.7043684110249834,
+              "recall": 0.8131323916381032,
+              "n": 12
+            },
+            "door": {
+              "iou": 0.22239263141778934,
+              "precision": 0.4395642221240978,
+              "recall": 0.29537061627448363,
+              "n": 12
+            },
+            "window": {
+              "iou": 0.35994661681618484,
+              "precision": 0.42514908169280247,
+              "recall": 0.6516648994125213,
+              "n": 12
+            },
+            "room": {
+              "iou": 0.8134803998751815,
+              "precision": 0.8643172582281825,
+              "recall": 0.9321228730413691,
+              "n": 12
+            }
+          },
+          "wallOccupancyIoU": 0.5705080082956429,
+          "roomOccupancyIoU": 0.8153947132862346,
+          "valid": 12,
+          "meanBandComponents": 5.0,
+          "meanWallCount": 17.583333333333332,
+          "meanEndpointConnectivityDiagnostic": 0.015500992063492055,
+          "meanEnclosuresDiagnostic": 1.9166666666666667,
+          "openingScores": {
+            "door": {
+              "n": 12,
+              "truth": 78,
+              "predicted": 22,
+              "matched": 18,
+              "precision": 0.8181818181818182,
+              "recall": 0.23076923076923078,
+              "f1": 0.36
+            },
+            "window": {
+              "n": 12,
+              "truth": 57,
+              "predicted": 59,
+              "matched": 11,
+              "precision": 0.1864406779661017,
+              "recall": 0.19298245614035087,
+              "f1": 0.1896551724137931
+            }
+          }
+        },
+        "C": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.6183210597987202,
+              "precision": 0.7043684110249834,
+              "recall": 0.8131323916381032,
+              "n": 12
+            },
+            "door": {
+              "iou": 0.22239263141778934,
+              "precision": 0.4395642221240978,
+              "recall": 0.29537061627448363,
+              "n": 12
+            },
+            "window": {
+              "iou": 0.35994661681618484,
+              "precision": 0.42514908169280247,
+              "recall": 0.6516648994125213,
+              "n": 12
+            },
+            "room": {
+              "iou": 0.8134803998751815,
+              "precision": 0.8643172582281825,
+              "recall": 0.9321228730413691,
+              "n": 12
+            }
+          },
+          "wallOccupancyIoU": 0.5705080082956429,
+          "roomOccupancyIoU": 0.8153947132862346,
+          "valid": 12,
+          "meanBandComponents": 5.0,
+          "meanWallCount": 17.583333333333332,
+          "meanEndpointConnectivityDiagnostic": 0.015500992063492055,
+          "meanEnclosuresDiagnostic": 1.9166666666666667,
+          "openingScores": {
+            "door": {
+              "n": 12,
+              "truth": 78,
+              "predicted": 22,
+              "matched": 18,
+              "precision": 0.8181818181818182,
+              "recall": 0.23076923076923078,
+              "f1": 0.36
+            },
+            "window": {
+              "n": 12,
+              "truth": 57,
+              "predicted": 59,
+              "matched": 11,
+              "precision": 0.1864406779661017,
+              "recall": 0.19298245614035087,
+              "f1": 0.1896551724137931
+            }
+          }
+        },
+        "F": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.6183210597987202,
+              "precision": 0.7043684110249834,
+              "recall": 0.8131323916381032,
+              "n": 12
+            },
+            "door": {
+              "iou": 0.22239263141778934,
+              "precision": 0.4395642221240978,
+              "recall": 0.29537061627448363,
+              "n": 12
+            },
+            "window": {
+              "iou": 0.35994661681618484,
+              "precision": 0.42514908169280247,
+              "recall": 0.6516648994125213,
+              "n": 12
+            },
+            "room": {
+              "iou": 0.8134803998751815,
+              "precision": 0.8643172582281825,
+              "recall": 0.9321228730413691,
+              "n": 12
+            }
+          },
+          "wallOccupancyIoU": 0.5705080082956429,
+          "roomOccupancyIoU": 0.8153947132862346,
+          "valid": 12,
+          "meanBandComponents": 5.0,
+          "meanWallCount": 17.583333333333332,
+          "meanEndpointConnectivityDiagnostic": 0.015500992063492055,
+          "meanEnclosuresDiagnostic": 1.9166666666666667,
+          "openingScores": {
+            "door": {
+              "n": 12,
+              "truth": 78,
+              "predicted": 22,
+              "matched": 18,
+              "precision": 0.8181818181818182,
+              "recall": 0.23076923076923078,
+              "f1": 0.36
+            },
+            "window": {
+              "n": 12,
+              "truth": 57,
+              "predicted": 59,
+              "matched": 11,
+              "precision": 0.1864406779661017,
+              "recall": 0.19298245614035087,
+              "f1": 0.1896551724137931
+            }
+          }
+        }
+      },
+      "paired": {
+        "B-A": {
+          "wallOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.15665510662585036,
+            "improved": 10,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.07885688424703771,
+              0.22916314252907413
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.1496752502258298,
+            "improved": 10,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.06488581956424427,
+              0.23715127176400644
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-A": {
+          "wallOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.15665510662585036,
+            "improved": 10,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.07885688424703771,
+              0.22916314252907413
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.1496752502258298,
+            "improved": 10,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.06488581956424427,
+              0.23715127176400644
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-B": {
+          "wallOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 12,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 12,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-A": {
+          "wallOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.15665510662585036,
+            "improved": 10,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.07885688424703771,
+              0.22916314252907413
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.1496752502258298,
+            "improved": 10,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.06488581956424427,
+              0.23715127176400644
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-C": {
+          "wallOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 12,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 12,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 12,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        }
+      },
+      "fullSourceCoverage": true,
+      "footprintAccuracy": null,
+      "trueRoomClosureAccuracy": null,
+      "trueJunctionAccuracy": null
+    },
+    "all88": {
+      "n": 88,
+      "modes": {
+        "A": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.3411135744405392,
+              "precision": 0.4143557871484288,
+              "recall": 0.6919671662904424,
+              "n": 81
+            },
+            "door": {
+              "iou": 0.04439297922183439,
+              "precision": 0.1327530316147832,
+              "recall": 0.06217586941800306,
+              "n": 88
+            },
+            "window": {
+              "iou": 0.13199913990518863,
+              "precision": 0.27536716832821456,
+              "recall": 0.2115084892178889,
+              "n": 87
+            },
+            "room": {
+              "iou": 0.6507461270824869,
+              "precision": 0.8710885364640854,
+              "recall": 0.723934542545048,
+              "n": 68
+            }
+          },
+          "wallOccupancyIoU": 0.3364727512242773,
+          "roomOccupancyIoU": 0.5423609876150182,
+          "valid": 88,
+          "meanBandComponents": 3.340909090909091,
+          "meanWallCount": 35.63636363636363,
+          "meanEndpointConnectivityDiagnostic": 0.6457343536798309,
+          "meanEnclosuresDiagnostic": 7.659090909090909,
+          "openingScores": {
+            "door": {
+              "n": 88,
+              "truth": 891,
+              "predicted": 51,
+              "matched": 24,
+              "precision": 0.47058823529411764,
+              "recall": 0.026936026936026935,
+              "f1": 0.050955414012738856
+            },
+            "window": {
+              "n": 87,
+              "truth": 736,
+              "predicted": 490,
+              "matched": 71,
+              "precision": 0.14489795918367346,
+              "recall": 0.09646739130434782,
+              "f1": 0.11582381729200653
+            }
+          }
+        },
+        "B": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.5405981566738609,
+              "precision": 0.6603636838403787,
+              "recall": 0.7225898527708015,
+              "n": 81
+            },
+            "door": {
+              "iou": 0.14505256806750796,
+              "precision": 0.31591051728339814,
+              "recall": 0.1996705648518165,
+              "n": 88
+            },
+            "window": {
+              "iou": 0.28957319392037056,
+              "precision": 0.38162674055085205,
+              "recall": 0.5555831033822242,
+              "n": 87
+            },
+            "room": {
+              "iou": 0.773001329882592,
+              "precision": 0.8185772380046329,
+              "recall": 0.9310460546953311,
+              "n": 68
+            }
+          },
+          "wallOccupancyIoU": 0.49717401078916007,
+          "roomOccupancyIoU": 0.7768947875207209,
+          "valid": 88,
+          "meanBandComponents": 12.375,
+          "meanWallCount": 34.30681818181818,
+          "meanEndpointConnectivityDiagnostic": 0.010154973846363581,
+          "meanEnclosuresDiagnostic": 2.875,
+          "openingScores": {
+            "door": {
+              "n": 88,
+              "truth": 891,
+              "predicted": 167,
+              "matched": 115,
+              "precision": 0.688622754491018,
+              "recall": 0.12906846240179573,
+              "f1": 0.21739130434782608
+            },
+            "window": {
+              "n": 87,
+              "truth": 736,
+              "predicted": 759,
+              "matched": 165,
+              "precision": 0.21739130434782608,
+              "recall": 0.22418478260869565,
+              "f1": 0.22073578595317725
+            }
+          }
+        },
+        "C": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.5405981566738609,
+              "precision": 0.6603636838403787,
+              "recall": 0.7225898527708015,
+              "n": 81
+            },
+            "door": {
+              "iou": 0.14505256806750796,
+              "precision": 0.31591051728339814,
+              "recall": 0.1996705648518165,
+              "n": 88
+            },
+            "window": {
+              "iou": 0.28957319392037056,
+              "precision": 0.38162674055085205,
+              "recall": 0.5555831033822242,
+              "n": 87
+            },
+            "room": {
+              "iou": 0.773001329882592,
+              "precision": 0.8185772380046329,
+              "recall": 0.9310460546953311,
+              "n": 68
+            }
+          },
+          "wallOccupancyIoU": 0.49717401078916007,
+          "roomOccupancyIoU": 0.7768947875207209,
+          "valid": 88,
+          "meanBandComponents": 12.375,
+          "meanWallCount": 34.30681818181818,
+          "meanEndpointConnectivityDiagnostic": 0.010154973846363581,
+          "meanEnclosuresDiagnostic": 2.875,
+          "openingScores": {
+            "door": {
+              "n": 88,
+              "truth": 891,
+              "predicted": 167,
+              "matched": 115,
+              "precision": 0.688622754491018,
+              "recall": 0.12906846240179573,
+              "f1": 0.21739130434782608
+            },
+            "window": {
+              "n": 87,
+              "truth": 736,
+              "predicted": 759,
+              "matched": 165,
+              "precision": 0.21739130434782608,
+              "recall": 0.22418478260869565,
+              "f1": 0.22073578595317725
+            }
+          }
+        },
+        "F": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.5405981566738609,
+              "precision": 0.6603636838403787,
+              "recall": 0.7225898527708015,
+              "n": 81
+            },
+            "door": {
+              "iou": 0.14505256806750796,
+              "precision": 0.31591051728339814,
+              "recall": 0.1996705648518165,
+              "n": 88
+            },
+            "window": {
+              "iou": 0.28957319392037056,
+              "precision": 0.38162674055085205,
+              "recall": 0.5555831033822242,
+              "n": 87
+            },
+            "room": {
+              "iou": 0.773001329882592,
+              "precision": 0.8185772380046329,
+              "recall": 0.9310460546953311,
+              "n": 68
+            }
+          },
+          "wallOccupancyIoU": 0.49717401078916007,
+          "roomOccupancyIoU": 0.7768947875207209,
+          "valid": 88,
+          "meanBandComponents": 12.375,
+          "meanWallCount": 34.30681818181818,
+          "meanEndpointConnectivityDiagnostic": 0.010154973846363581,
+          "meanEnclosuresDiagnostic": 2.875,
+          "openingScores": {
+            "door": {
+              "n": 88,
+              "truth": 891,
+              "predicted": 167,
+              "matched": 115,
+              "precision": 0.688622754491018,
+              "recall": 0.12906846240179573,
+              "f1": 0.21739130434782608
+            },
+            "window": {
+              "n": 87,
+              "truth": 736,
+              "predicted": 759,
+              "matched": 165,
+              "precision": 0.21739130434782608,
+              "recall": 0.22418478260869565,
+              "f1": 0.22073578595317725
+            }
+          }
+        }
+      },
+      "paired": {
+        "B-A": {
+          "wallOccupancyIoU": {
+            "n": 81,
+            "meanDelta": 0.1607012595648829,
+            "improved": 66,
+            "unchanged": 0,
+            "regressed": 15,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.12632687700283207,
+              0.19512518073070703
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 68,
+            "meanDelta": 0.23453379990570275,
+            "improved": 60,
+            "unchanged": 0,
+            "regressed": 8,
+            "severeRegressionsOverPointOne": 2,
+            "pairedDrawingBootstrap95Percent": [
+              0.18312411692181124,
+              0.2821964911184163
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-A": {
+          "wallOccupancyIoU": {
+            "n": 81,
+            "meanDelta": 0.1607012595648829,
+            "improved": 66,
+            "unchanged": 0,
+            "regressed": 15,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.12632687700283207,
+              0.19512518073070703
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 68,
+            "meanDelta": 0.23453379990570275,
+            "improved": 60,
+            "unchanged": 0,
+            "regressed": 8,
+            "severeRegressionsOverPointOne": 2,
+            "pairedDrawingBootstrap95Percent": [
+              0.18312411692181124,
+              0.2821964911184163
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-B": {
+          "wallOccupancyIoU": {
+            "n": 81,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 81,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 68,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 68,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-A": {
+          "wallOccupancyIoU": {
+            "n": 81,
+            "meanDelta": 0.1607012595648829,
+            "improved": 66,
+            "unchanged": 0,
+            "regressed": 15,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.12632687700283207,
+              0.19512518073070703
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 68,
+            "meanDelta": 0.23453379990570275,
+            "improved": 60,
+            "unchanged": 0,
+            "regressed": 8,
+            "severeRegressionsOverPointOne": 2,
+            "pairedDrawingBootstrap95Percent": [
+              0.18312411692181124,
+              0.2821964911184163
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-C": {
+          "wallOccupancyIoU": {
+            "n": 81,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 81,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 68,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 68,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        }
+      },
+      "fullSourceCoverage": true,
+      "footprintAccuracy": null,
+      "trueRoomClosureAccuracy": null,
+      "trueJunctionAccuracy": null
+    },
+    "style:colorful": {
+      "n": 14,
+      "modes": {
+        "A": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.4145059553369635,
+              "precision": 0.4962306033856332,
+              "recall": 0.7220614556933314,
+              "n": 14
+            },
+            "door": {
+              "iou": 0.08725635450651226,
+              "precision": 0.20811589222651597,
+              "recall": 0.11330504631691007,
+              "n": 14
+            },
+            "window": {
+              "iou": 0.22492913797309017,
+              "precision": 0.3354151701446087,
+              "recall": 0.35029682901858167,
+              "n": 14
+            },
+            "room": {
+              "iou": 0.7036142912727614,
+              "precision": 0.9508770182620246,
+              "recall": 0.7343642140721736,
+              "n": 14
+            }
+          },
+          "wallOccupancyIoU": 0.4130919049136663,
+          "roomOccupancyIoU": 0.6034736554898091,
+          "valid": 14,
+          "meanBandComponents": 2.357142857142857,
+          "meanWallCount": 30.0,
+          "meanEndpointConnectivityDiagnostic": 0.707969272863527,
+          "meanEnclosuresDiagnostic": 8.357142857142858,
+          "openingScores": {
+            "door": {
+              "n": 14,
+              "truth": 130,
+              "predicted": 14,
+              "matched": 12,
+              "precision": 0.8571428571428571,
+              "recall": 0.09230769230769231,
+              "f1": 0.16666666666666666
+            },
+            "window": {
+              "n": 14,
+              "truth": 104,
+              "predicted": 72,
+              "matched": 15,
+              "precision": 0.20833333333333334,
+              "recall": 0.14423076923076922,
+              "f1": 0.17045454545454544
+            }
+          }
+        },
+        "B": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.6695308167521349,
+              "precision": 0.7460691299114025,
+              "recall": 0.8527131307114061,
+              "n": 14
+            },
+            "door": {
+              "iou": 0.25022780668916406,
+              "precision": 0.5440453746168651,
+              "recall": 0.30770873453408376,
+              "n": 14
+            },
+            "window": {
+              "iou": 0.39728882828095013,
+              "precision": 0.4945260661345264,
+              "recall": 0.7253201096193187,
+              "n": 14
+            },
+            "room": {
+              "iou": 0.8505744957575299,
+              "precision": 0.9043708304598395,
+              "recall": 0.9352685177913119,
+              "n": 14
+            }
+          },
+          "wallOccupancyIoU": 0.6209344176527958,
+          "roomOccupancyIoU": 0.8472215437187268,
+          "valid": 14,
+          "meanBandComponents": 6.428571428571429,
+          "meanWallCount": 24.714285714285715,
+          "meanEndpointConnectivityDiagnostic": 0.0019432773109243628,
+          "meanEnclosuresDiagnostic": 3.5,
+          "openingScores": {
+            "door": {
+              "n": 14,
+              "truth": 130,
+              "predicted": 42,
+              "matched": 34,
+              "precision": 0.8095238095238095,
+              "recall": 0.26153846153846155,
+              "f1": 0.3953488372093023
+            },
+            "window": {
+              "n": 14,
+              "truth": 104,
+              "predicted": 72,
+              "matched": 15,
+              "precision": 0.20833333333333334,
+              "recall": 0.14423076923076922,
+              "f1": 0.17045454545454544
+            }
+          }
+        },
+        "C": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.6695308167521349,
+              "precision": 0.7460691299114025,
+              "recall": 0.8527131307114061,
+              "n": 14
+            },
+            "door": {
+              "iou": 0.25022780668916406,
+              "precision": 0.5440453746168651,
+              "recall": 0.30770873453408376,
+              "n": 14
+            },
+            "window": {
+              "iou": 0.39728882828095013,
+              "precision": 0.4945260661345264,
+              "recall": 0.7253201096193187,
+              "n": 14
+            },
+            "room": {
+              "iou": 0.8505744957575299,
+              "precision": 0.9043708304598395,
+              "recall": 0.9352685177913119,
+              "n": 14
+            }
+          },
+          "wallOccupancyIoU": 0.6209344176527958,
+          "roomOccupancyIoU": 0.8472215437187268,
+          "valid": 14,
+          "meanBandComponents": 6.428571428571429,
+          "meanWallCount": 24.714285714285715,
+          "meanEndpointConnectivityDiagnostic": 0.0019432773109243628,
+          "meanEnclosuresDiagnostic": 3.5,
+          "openingScores": {
+            "door": {
+              "n": 14,
+              "truth": 130,
+              "predicted": 42,
+              "matched": 34,
+              "precision": 0.8095238095238095,
+              "recall": 0.26153846153846155,
+              "f1": 0.3953488372093023
+            },
+            "window": {
+              "n": 14,
+              "truth": 104,
+              "predicted": 72,
+              "matched": 15,
+              "precision": 0.20833333333333334,
+              "recall": 0.14423076923076922,
+              "f1": 0.17045454545454544
+            }
+          }
+        },
+        "F": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.6695308167521349,
+              "precision": 0.7460691299114025,
+              "recall": 0.8527131307114061,
+              "n": 14
+            },
+            "door": {
+              "iou": 0.25022780668916406,
+              "precision": 0.5440453746168651,
+              "recall": 0.30770873453408376,
+              "n": 14
+            },
+            "window": {
+              "iou": 0.39728882828095013,
+              "precision": 0.4945260661345264,
+              "recall": 0.7253201096193187,
+              "n": 14
+            },
+            "room": {
+              "iou": 0.8505744957575299,
+              "precision": 0.9043708304598395,
+              "recall": 0.9352685177913119,
+              "n": 14
+            }
+          },
+          "wallOccupancyIoU": 0.6209344176527958,
+          "roomOccupancyIoU": 0.8472215437187268,
+          "valid": 14,
+          "meanBandComponents": 6.428571428571429,
+          "meanWallCount": 24.714285714285715,
+          "meanEndpointConnectivityDiagnostic": 0.0019432773109243628,
+          "meanEnclosuresDiagnostic": 3.5,
+          "openingScores": {
+            "door": {
+              "n": 14,
+              "truth": 130,
+              "predicted": 42,
+              "matched": 34,
+              "precision": 0.8095238095238095,
+              "recall": 0.26153846153846155,
+              "f1": 0.3953488372093023
+            },
+            "window": {
+              "n": 14,
+              "truth": 104,
+              "predicted": 72,
+              "matched": 15,
+              "precision": 0.20833333333333334,
+              "recall": 0.14423076923076922,
+              "f1": 0.17045454545454544
+            }
+          }
+        }
+      },
+      "paired": {
+        "B-A": {
+          "wallOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.20784251273912943,
+            "improved": 14,
+            "unchanged": 0,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.13822176477472306,
+              0.277786245950559
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.24374788822891752,
+            "improved": 12,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.1411203624990343,
+              0.3527052713665979
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-A": {
+          "wallOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.20784251273912943,
+            "improved": 14,
+            "unchanged": 0,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.13822176477472306,
+              0.277786245950559
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.24374788822891752,
+            "improved": 12,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.1411203624990343,
+              0.3527052713665979
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-B": {
+          "wallOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 14,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 14,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-A": {
+          "wallOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.20784251273912943,
+            "improved": 14,
+            "unchanged": 0,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.13822176477472306,
+              0.277786245950559
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.24374788822891752,
+            "improved": 12,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.1411203624990343,
+              0.3527052713665979
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-C": {
+          "wallOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 14,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 14,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 14,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        }
+      },
+      "fullSourceCoverage": true,
+      "footprintAccuracy": null,
+      "trueRoomClosureAccuracy": null,
+      "trueJunctionAccuracy": null
+    },
+    "style:high_quality": {
+      "n": 21,
+      "modes": {
+        "A": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.4142569834798279,
+              "precision": 0.5111592345216616,
+              "recall": 0.7527146079859189,
+              "n": 20
+            },
+            "door": {
+              "iou": 0.05394220228495559,
+              "precision": 0.21448196514471096,
+              "recall": 0.06618030282403432,
+              "n": 21
+            },
+            "window": {
+              "iou": 0.19554566691387545,
+              "precision": 0.40070434330654514,
+              "recall": 0.3031303411241141,
+              "n": 21
+            },
+            "room": {
+              "iou": 0.7176066413523025,
+              "precision": 0.9389967249333051,
+              "recall": 0.7548501507330372,
+              "n": 19
+            }
+          },
+          "wallOccupancyIoU": 0.3962916850894459,
+          "roomOccupancyIoU": 0.6113036824034195,
+          "valid": 21,
+          "meanBandComponents": 2.761904761904762,
+          "meanWallCount": 29.61904761904762,
+          "meanEndpointConnectivityDiagnostic": 0.6754340057334478,
+          "meanEnclosuresDiagnostic": 9.285714285714286,
+          "openingScores": {
+            "door": {
+              "n": 21,
+              "truth": 180,
+              "predicted": 7,
+              "matched": 5,
+              "precision": 0.7142857142857143,
+              "recall": 0.027777777777777776,
+              "f1": 0.053475935828877004
+            },
+            "window": {
+              "n": 21,
+              "truth": 126,
+              "predicted": 80,
+              "matched": 22,
+              "precision": 0.275,
+              "recall": 0.1746031746031746,
+              "f1": 0.21359223300970873
+            }
+          }
+        },
+        "B": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.7001904020040323,
+              "precision": 0.7909984181166066,
+              "recall": 0.8588904412153893,
+              "n": 20
+            },
+            "door": {
+              "iou": 0.23379914159299492,
+              "precision": 0.5238557855203283,
+              "recall": 0.2891375729287963,
+              "n": 21
+            },
+            "window": {
+              "iou": 0.42263263099429627,
+              "precision": 0.5740963208357355,
+              "recall": 0.6272812626014022,
+              "n": 21
+            },
+            "room": {
+              "iou": 0.8442382806429736,
+              "precision": 0.8683575073057359,
+              "recall": 0.9690192732393423,
+              "n": 19
+            }
+          },
+          "wallOccupancyIoU": 0.648674736693047,
+          "roomOccupancyIoU": 0.845926652311722,
+          "valid": 21,
+          "meanBandComponents": 4.714285714285714,
+          "meanWallCount": 22.047619047619047,
+          "meanEndpointConnectivityDiagnostic": 0.012605206016832963,
+          "meanEnclosuresDiagnostic": 3.5714285714285716,
+          "openingScores": {
+            "door": {
+              "n": 21,
+              "truth": 180,
+              "predicted": 36,
+              "matched": 33,
+              "precision": 0.9166666666666666,
+              "recall": 0.18333333333333332,
+              "f1": 0.3055555555555556
+            },
+            "window": {
+              "n": 21,
+              "truth": 126,
+              "predicted": 151,
+              "matched": 45,
+              "precision": 0.2980132450331126,
+              "recall": 0.35714285714285715,
+              "f1": 0.3249097472924188
+            }
+          }
+        },
+        "C": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.7001904020040323,
+              "precision": 0.7909984181166066,
+              "recall": 0.8588904412153893,
+              "n": 20
+            },
+            "door": {
+              "iou": 0.23379914159299492,
+              "precision": 0.5238557855203283,
+              "recall": 0.2891375729287963,
+              "n": 21
+            },
+            "window": {
+              "iou": 0.42263263099429627,
+              "precision": 0.5740963208357355,
+              "recall": 0.6272812626014022,
+              "n": 21
+            },
+            "room": {
+              "iou": 0.8442382806429736,
+              "precision": 0.8683575073057359,
+              "recall": 0.9690192732393423,
+              "n": 19
+            }
+          },
+          "wallOccupancyIoU": 0.648674736693047,
+          "roomOccupancyIoU": 0.845926652311722,
+          "valid": 21,
+          "meanBandComponents": 4.714285714285714,
+          "meanWallCount": 22.047619047619047,
+          "meanEndpointConnectivityDiagnostic": 0.012605206016832963,
+          "meanEnclosuresDiagnostic": 3.5714285714285716,
+          "openingScores": {
+            "door": {
+              "n": 21,
+              "truth": 180,
+              "predicted": 36,
+              "matched": 33,
+              "precision": 0.9166666666666666,
+              "recall": 0.18333333333333332,
+              "f1": 0.3055555555555556
+            },
+            "window": {
+              "n": 21,
+              "truth": 126,
+              "predicted": 151,
+              "matched": 45,
+              "precision": 0.2980132450331126,
+              "recall": 0.35714285714285715,
+              "f1": 0.3249097472924188
+            }
+          }
+        },
+        "F": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.7001904020040323,
+              "precision": 0.7909984181166066,
+              "recall": 0.8588904412153893,
+              "n": 20
+            },
+            "door": {
+              "iou": 0.23379914159299492,
+              "precision": 0.5238557855203283,
+              "recall": 0.2891375729287963,
+              "n": 21
+            },
+            "window": {
+              "iou": 0.42263263099429627,
+              "precision": 0.5740963208357355,
+              "recall": 0.6272812626014022,
+              "n": 21
+            },
+            "room": {
+              "iou": 0.8442382806429736,
+              "precision": 0.8683575073057359,
+              "recall": 0.9690192732393423,
+              "n": 19
+            }
+          },
+          "wallOccupancyIoU": 0.648674736693047,
+          "roomOccupancyIoU": 0.845926652311722,
+          "valid": 21,
+          "meanBandComponents": 4.714285714285714,
+          "meanWallCount": 22.047619047619047,
+          "meanEndpointConnectivityDiagnostic": 0.012605206016832963,
+          "meanEnclosuresDiagnostic": 3.5714285714285716,
+          "openingScores": {
+            "door": {
+              "n": 21,
+              "truth": 180,
+              "predicted": 36,
+              "matched": 33,
+              "precision": 0.9166666666666666,
+              "recall": 0.18333333333333332,
+              "f1": 0.3055555555555556
+            },
+            "window": {
+              "n": 21,
+              "truth": 126,
+              "predicted": 151,
+              "matched": 45,
+              "precision": 0.2980132450331126,
+              "recall": 0.35714285714285715,
+              "f1": 0.3249097472924188
+            }
+          }
+        }
+      },
+      "paired": {
+        "B-A": {
+          "wallOccupancyIoU": {
+            "n": 20,
+            "meanDelta": 0.2523830516036012,
+            "improved": 18,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.18167090166628796,
+              0.3217183404500026
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 19,
+            "meanDelta": 0.23462296990830256,
+            "improved": 16,
+            "unchanged": 0,
+            "regressed": 3,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.1362864169307477,
+              0.3326622655740606
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-A": {
+          "wallOccupancyIoU": {
+            "n": 20,
+            "meanDelta": 0.2523830516036012,
+            "improved": 18,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.18167090166628796,
+              0.3217183404500026
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 19,
+            "meanDelta": 0.23462296990830256,
+            "improved": 16,
+            "unchanged": 0,
+            "regressed": 3,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.1362864169307477,
+              0.3326622655740606
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-B": {
+          "wallOccupancyIoU": {
+            "n": 20,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 20,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 19,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 19,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-A": {
+          "wallOccupancyIoU": {
+            "n": 20,
+            "meanDelta": 0.2523830516036012,
+            "improved": 18,
+            "unchanged": 0,
+            "regressed": 2,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.18167090166628796,
+              0.3217183404500026
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 19,
+            "meanDelta": 0.23462296990830256,
+            "improved": 16,
+            "unchanged": 0,
+            "regressed": 3,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.1362864169307477,
+              0.3326622655740606
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-C": {
+          "wallOccupancyIoU": {
+            "n": 20,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 20,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 19,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 19,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        }
+      },
+      "fullSourceCoverage": true,
+      "footprintAccuracy": null,
+      "trueRoomClosureAccuracy": null,
+      "trueJunctionAccuracy": null
+    },
+    "style:high_quality_architectural": {
+      "n": 53,
+      "modes": {
+        "A": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.28812715926318355,
+              "precision": 0.34877458768490727,
+              "recall": 0.6571529346829963,
+              "n": 47
+            },
+            "door": {
+              "iou": 0.02928692378200353,
+              "precision": 0.0820047538947301,
+              "recall": 0.047083386812128446,
+              "n": 53
+            },
+            "window": {
+              "iou": 0.08131650451801466,
+              "precision": 0.2109937928475197,
+              "recall": 0.1371412652324961,
+              "n": 52
+            },
+            "room": {
+              "iou": 0.5933031536599057,
+              "precision": 0.8023086985759047,
+              "recall": 0.7029799152035754,
+              "n": 35
+            }
+          },
+          "wallOccupancyIoU": 0.2881951591188556,
+          "roomOccupancyIoU": 0.48048988615139815,
+          "valid": 53,
+          "meanBandComponents": 3.830188679245283,
+          "meanWallCount": 39.509433962264154,
+          "meanEndpointConnectivityDiagnostic": 0.6175271544025158,
+          "meanEnclosuresDiagnostic": 6.830188679245283,
+          "openingScores": {
+            "door": {
+              "n": 53,
+              "truth": 581,
+              "predicted": 30,
+              "matched": 7,
+              "precision": 0.23333333333333334,
+              "recall": 0.012048192771084338,
+              "f1": 0.022913256955810146
+            },
+            "window": {
+              "n": 52,
+              "truth": 506,
+              "predicted": 338,
+              "matched": 34,
+              "precision": 0.10059171597633136,
+              "recall": 0.06719367588932806,
+              "f1": 0.08056872037914692
+            }
+          }
+        },
+        "B": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.4342810897015361,
+              "precision": 0.5792451534038063,
+              "recall": 0.6258294770248392,
+              "n": 47
+            },
+            "door": {
+              "iou": 0.08210669288376433,
+              "precision": 0.17325507132784973,
+              "recall": 0.13568298852788596,
+              "n": 53
+            },
+            "window": {
+              "iou": 0.20683728892805225,
+              "precision": 0.27350266854789074,
+              "recall": 0.4809296527875693,
+              "n": 52
+            },
+            "room": {
+              "iou": 0.7033005759769807,
+              "precision": 0.7572362262590943,
+              "recall": 0.908743036533047,
+              "n": 35
+            }
+          },
+          "wallOccupancyIoU": 0.3958408147430191,
+          "roomOccupancyIoU": 0.711289644154975,
+          "valid": 53,
+          "meanBandComponents": 16.9811320754717,
+          "meanWallCount": 41.698113207547166,
+          "meanEndpointConnectivityDiagnostic": 0.01135325452402947,
+          "meanEnclosuresDiagnostic": 2.4339622641509435,
+          "openingScores": {
+            "door": {
+              "n": 53,
+              "truth": 581,
+              "predicted": 89,
+              "matched": 48,
+              "precision": 0.5393258426966292,
+              "recall": 0.08261617900172118,
+              "f1": 0.14328358208955225
+            },
+            "window": {
+              "n": 52,
+              "truth": 506,
+              "predicted": 536,
+              "matched": 105,
+              "precision": 0.1958955223880597,
+              "recall": 0.2075098814229249,
+              "f1": 0.20153550863723607
+            }
+          }
+        },
+        "C": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.4342810897015361,
+              "precision": 0.5792451534038063,
+              "recall": 0.6258294770248392,
+              "n": 47
+            },
+            "door": {
+              "iou": 0.08210669288376433,
+              "precision": 0.17325507132784973,
+              "recall": 0.13568298852788596,
+              "n": 53
+            },
+            "window": {
+              "iou": 0.20683728892805225,
+              "precision": 0.27350266854789074,
+              "recall": 0.4809296527875693,
+              "n": 52
+            },
+            "room": {
+              "iou": 0.7033005759769807,
+              "precision": 0.7572362262590943,
+              "recall": 0.908743036533047,
+              "n": 35
+            }
+          },
+          "wallOccupancyIoU": 0.3958408147430191,
+          "roomOccupancyIoU": 0.711289644154975,
+          "valid": 53,
+          "meanBandComponents": 16.9811320754717,
+          "meanWallCount": 41.698113207547166,
+          "meanEndpointConnectivityDiagnostic": 0.01135325452402947,
+          "meanEnclosuresDiagnostic": 2.4339622641509435,
+          "openingScores": {
+            "door": {
+              "n": 53,
+              "truth": 581,
+              "predicted": 89,
+              "matched": 48,
+              "precision": 0.5393258426966292,
+              "recall": 0.08261617900172118,
+              "f1": 0.14328358208955225
+            },
+            "window": {
+              "n": 52,
+              "truth": 506,
+              "predicted": 536,
+              "matched": 105,
+              "precision": 0.1958955223880597,
+              "recall": 0.2075098814229249,
+              "f1": 0.20153550863723607
+            }
+          }
+        },
+        "F": {
+          "recognitionMeanPerDrawing": {
+            "wall": {
+              "iou": 0.4342810897015361,
+              "precision": 0.5792451534038063,
+              "recall": 0.6258294770248392,
+              "n": 47
+            },
+            "door": {
+              "iou": 0.08210669288376433,
+              "precision": 0.17325507132784973,
+              "recall": 0.13568298852788596,
+              "n": 53
+            },
+            "window": {
+              "iou": 0.20683728892805225,
+              "precision": 0.27350266854789074,
+              "recall": 0.4809296527875693,
+              "n": 52
+            },
+            "room": {
+              "iou": 0.7033005759769807,
+              "precision": 0.7572362262590943,
+              "recall": 0.908743036533047,
+              "n": 35
+            }
+          },
+          "wallOccupancyIoU": 0.3958408147430191,
+          "roomOccupancyIoU": 0.711289644154975,
+          "valid": 53,
+          "meanBandComponents": 16.9811320754717,
+          "meanWallCount": 41.698113207547166,
+          "meanEndpointConnectivityDiagnostic": 0.01135325452402947,
+          "meanEnclosuresDiagnostic": 2.4339622641509435,
+          "openingScores": {
+            "door": {
+              "n": 53,
+              "truth": 581,
+              "predicted": 89,
+              "matched": 48,
+              "precision": 0.5393258426966292,
+              "recall": 0.08261617900172118,
+              "f1": 0.14328358208955225
+            },
+            "window": {
+              "n": 52,
+              "truth": 506,
+              "predicted": 536,
+              "matched": 105,
+              "precision": 0.1958955223880597,
+              "recall": 0.2075098814229249,
+              "f1": 0.20153550863723607
+            }
+          }
+        }
+      },
+      "paired": {
+        "B-A": {
+          "wallOccupancyIoU": {
+            "n": 47,
+            "meanDelta": 0.10764565562416342,
+            "improved": 34,
+            "unchanged": 0,
+            "regressed": 13,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.06634154376531992,
+              0.14817353732769312
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 35,
+            "meanDelta": 0.23079975800357702,
+            "improved": 32,
+            "unchanged": 0,
+            "regressed": 3,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.1685092851372887,
+              0.2948205560591511
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-A": {
+          "wallOccupancyIoU": {
+            "n": 47,
+            "meanDelta": 0.10764565562416342,
+            "improved": 34,
+            "unchanged": 0,
+            "regressed": 13,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.06634154376531992,
+              0.14817353732769312
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 35,
+            "meanDelta": 0.23079975800357702,
+            "improved": 32,
+            "unchanged": 0,
+            "regressed": 3,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.1685092851372887,
+              0.2948205560591511
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "C-B": {
+          "wallOccupancyIoU": {
+            "n": 47,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 47,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 35,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 35,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-A": {
+          "wallOccupancyIoU": {
+            "n": 47,
+            "meanDelta": 0.10764565562416342,
+            "improved": 34,
+            "unchanged": 0,
+            "regressed": 13,
+            "severeRegressionsOverPointOne": 4,
+            "pairedDrawingBootstrap95Percent": [
+              0.06634154376531992,
+              0.14817353732769312
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 35,
+            "meanDelta": 0.23079975800357702,
+            "improved": 32,
+            "unchanged": 0,
+            "regressed": 3,
+            "severeRegressionsOverPointOne": 1,
+            "pairedDrawingBootstrap95Percent": [
+              0.1685092851372887,
+              0.2948205560591511
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        },
+        "F-C": {
+          "wallOccupancyIoU": {
+            "n": 47,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 47,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          },
+          "roomOccupancyIoU": {
+            "n": 35,
+            "meanDelta": 0.0,
+            "improved": 0,
+            "unchanged": 35,
+            "regressed": 0,
+            "severeRegressionsOverPointOne": 0,
+            "pairedDrawingBootstrap95Percent": [
+              0.0,
+              0.0
+            ],
+            "bootstrapSeed": 6002,
+            "bootstrapReplicates": 2000
+          }
+        }
+      },
+      "fullSourceCoverage": true,
+      "footprintAccuracy": null,
+      "trueRoomClosureAccuracy": null,
+      "trueJunctionAccuracy": null
+    }
+  },
+  "promotionGates": {
+    "wallOccupancyGainOverProduction": true,
+    "noMeanLossVsStage6A": true,
+    "tenPercentFragmentationReduction": false,
+    "noNewInvalidHouses": true,
+    "existingOpeningsPreserved": true,
+    "unseenOfficialTestCohortEvaluated": true,
+    "unseenEvidenceOfIncrementalImprovementOver6A": false,
+    "acceptableControlledPreviewTime": true,
+    "commercialRightsForResearchAssets": false,
+    "severeRegressionsResolved": false
+  },
+  "openingWorldGeometryPreservedDrawings": 88,
+  "changedDrawings": 0,
+  "fallbackReliability": {
+    "components": {
+      "n": 81,
+      "pearsonCorrelationWithWallOccupancyIoU": -0.6532850681852005,
+      "notCalibratedConfidence": true
+    },
+    "walls": {
+      "n": 81,
+      "pearsonCorrelationWithWallOccupancyIoU": -0.5099260074086877,
+      "notCalibratedConfidence": true
+    },
+    "centrelineContacts": {
+      "n": 81,
+      "pearsonCorrelationWithWallOccupancyIoU": -0.20212358595486363,
+      "notCalibratedConfidence": true
+    }
+  },
+  "deploymentRecommended": false,
+  "trainingRuns": 0,
+  "productionChanged": false
+}

@@ -1,0 +1,67 @@
+{
+  "passed": true,
+  "realOriginalDrawingsUsed": 0,
+  "downloadsPerformed": false,
+  "results": [
+    {
+      "format": "coco-pixel-export",
+      "schema": "ghx.stage5a-dataset-readiness/1",
+      "passed": true,
+      "sourceKind": "synthetic-contract-fixture",
+      "examples": 1,
+      "trainingAuthorized": false,
+      "sourceUnchanged": true,
+      "independentRealOriginalCount": 0,
+      "originalDrawingCount": 0,
+      "independenceReviewRequired": true,
+      "crossSourceAudit": {
+        "schema": "ghx.stage4a-cross-source-audit/1",
+        "passed": true,
+        "errors": [],
+        "examples": 1,
+        "possibleDuplicates": [],
+        "trainingAuthorized": false,
+        "limitations": [
+          "Perceptual hashes are screening signals, not proof that distinct-looking plans are independent.",
+          "Manual building-family grouping across datasets remains required."
+        ]
+      },
+      "limitations": [
+        "A receipt records reviewed assertions; it cannot independently prove rights.",
+        "Exact/rotated perceptual hashes are screening, not proof of building independence.",
+        "Canonical test data stays test; every staged partition remains training-disabled.",
+        "Native CAD curves, RLE and arbitrary SVG paths require a reviewed converter."
+      ]
+    },
+    {
+      "format": "cubicasa5k-svg",
+      "schema": "ghx.stage5a-dataset-readiness/1",
+      "passed": true,
+      "sourceKind": "synthetic-contract-fixture",
+      "examples": 1,
+      "trainingAuthorized": false,
+      "sourceUnchanged": true,
+      "independentRealOriginalCount": 0,
+      "originalDrawingCount": 0,
+      "independenceReviewRequired": true,
+      "crossSourceAudit": {
+        "schema": "ghx.stage4a-cross-source-audit/1",
+        "passed": true,
+        "errors": [],
+        "examples": 1,
+        "possibleDuplicates": [],
+        "trainingAuthorized": false,
+        "limitations": [
+          "Perceptual hashes are screening signals, not proof that distinct-looking plans are independent.",
+          "Manual building-family grouping across datasets remains required."
+        ]
+      },
+      "limitations": [
+        "A receipt records reviewed assertions; it cannot independently prove rights.",
+        "Exact/rotated perceptual hashes are screening, not proof of building independence.",
+        "Canonical test data stays test; every staged partition remains training-disabled.",
+        "Native CAD curves, RLE and arbitrary SVG paths require a reviewed converter."
+      ]
+    }
+  ]
+}

@@ -23,10 +23,15 @@ import {
   parseProjectText,
   serializeProjectDocument,
 } from "@/lib/projectDocument";
-import { withFloorPlanSheet } from "@/lib/drawingPackage";
+import { withImportedFloorPlans } from "@/lib/drawingPackage";
 import { HouseViewer } from "./HouseViewer";
 import { FloorPlanImport } from "./FloorPlanImport";
 import { AiPlanImport } from "./AiPlanImport";
+import { AiDetectionReview } from './AiDetectionReview';
+import { FeedbackContribution } from './FeedbackContribution';
+import {persistentReview, type ReviewStore} from '@/lib/aiReview';
+import { registerDesktopFlush } from '@/lib/desktopClient';
+import { SymbolLibraryEditor } from './SymbolLibraryEditor';
 import { MapView } from "./MapView";
 import { ProjectMenu } from "./ProjectMenu";
 import styles from "./ProjectWorkspace.module.css";
@@ -54,7 +59,7 @@ export function ProjectWorkspace({
 }: {
   template: ProjectModel;
   /** Storage shared with the app shell; created here when absent. */
-  services?: { repo: ProjectRepository; views: ViewStateStore; persistent: boolean };
+  services?: { repo: ProjectRepository; views: ViewStateStore; persistent: boolean; account?: {id:string;email:string}|null; desktop?: boolean };
 }) {
   const own = useMemo(() => {
     if (shared) return null;
@@ -165,7 +170,7 @@ export function ProjectWorkspace({
         show(p);
         setProjects(await repo.list());
       }
-    })();
+    })().catch((e: unknown) => { if (!cancelled) setIssue(describe(e, "Your projects could not be opened. Try again from My Projects.")); });
     return () => {
       cancelled = true;
     };
@@ -179,6 +184,16 @@ export function ProjectWorkspace({
   }, [project, saveNow]);
 
   // Don't lose the last edit when the page is closed or reloaded.
+  useEffect(() => {
+    if (!shared?.desktop) return;
+    return registerDesktopFlush(async () => {
+      if (latest.current && dirty.current) {
+        await repo.save(latest.current);
+        dirty.current = false;
+      }
+    });
+  }, [shared?.desktop, repo]);
+
   useEffect(() => {
     const flush = () => {
       if (latest.current && dirty.current) void repo.save(latest.current); // localStorage writes synchronously
@@ -201,6 +216,7 @@ export function ProjectWorkspace({
       return;
     }
     dirty.current = true;
+    latest.current = next;
     setStatus("unsaved");
     setProject(next);
   }, []);
@@ -223,19 +239,18 @@ export function ProjectWorkspace({
     return null;
   };
   /** Replace the house with a reviewed import; returns an error message, or null when applied. */
-  const applyImportedHouse = (house: HouseModel): string | null => {
+  const saveReview = (store: ReviewStore) => change({...project, aiReview: persistentReview(store)});
+  const applyCorrection = (house:HouseModel, review:ReviewStore):string|null => {
+    const next={...project,house,aiReview:persistentReview(review)};
+    const errors=validateProjectModel(next);
+    if(errors.length)return `The correction remains saved, but the house update needs attention: ${errors.slice(0,3).join('; ')}`;
+    change(next);setView('3d');return null;
+  };
+  const applyImportedHouse = (house: HouseModel, files?: (string | null)[], review?: ReviewStore): string | null => {
     const r = projectWithImportedHouse(project, house);
     if (!r.ok) return r.error;
-    // Record the sheet in the project's drawing package (metadata only).
-    change({
-      ...r.project,
-      drawings: withFloorPlanSheet(r.project.drawings, {
-        level: "ground",
-        fileName: house.source?.fileName ?? null,
-        contentHash: house.source?.contentHash ?? null,
-        addedAt: house.source?.importedAt ?? new Date().toISOString(),
-      }),
-    });
+    // Record the floor-plan sheets in the project's drawing package (metadata only).
+    change({ ...r.project, aiDraft:undefined, aiReview: review ? persistentReview(review) : project.aiReview, drawings: withImportedFloorPlans(r.project.drawings, house, files) });
     setView("3d");
     return null;
   };
@@ -372,6 +387,7 @@ export function ProjectWorkspace({
           Import plan with AI
         </button>
         <ProjectMenu
+          desktop={shared?.desktop}
           current={project}
           projects={projects}
           onNew={() => void startNew()}
@@ -419,7 +435,9 @@ export function ProjectWorkspace({
       )}
 
       {importingPlan && <FloorPlanImport currentHouse={project.house} onApply={applyImportedHouse} onClose={() => setImportingPlan(false)} />}
-      {importingAiPlan && <AiPlanImport currentHouse={project.house} onApply={applyImportedHouse} onClose={() => setImportingAiPlan(false)} />}
+      {project.aiReview && <details><summary>Floor-plan corrections, AI feedback and training examples</summary><AiDetectionReview store={project.aiReview} house={project.house} materials={project.finishes?.materials} library={project.symbolLibrary} onApplyCorrection={applyCorrection} onChange={saveReview}/><FeedbackContribution key={project.id} projectId={project.id} store={project.aiReview} accountId={shared?.account?.id} beforeSubmit={()=>repo.save(latest.current??project)}/></details>}
+      <SymbolLibraryEditor library={project.symbolLibrary} onChange={symbolLibrary=>change({...project,symbolLibrary})}/>
+      {importingAiPlan && <AiPlanImport currentHouse={project.house} existingReview={project.aiReview} initialDraft={project.aiDraft} onDraftChange={draft=>change({...project,aiDraft:{...draft,review:persistentReview(draft.review)}})} onApply={applyImportedHouse} onClose={() => setImportingAiPlan(false)} />}
 
       <div className={styles.views}>
         <div id="view-map" role="tabpanel" className={view === "map" ? styles.view : styles.hidden} aria-hidden={view !== "map"}>
@@ -452,4 +470,3 @@ function describe(e: unknown, fallback: string): Issue {
   if (e instanceof ProjectLoadError) return { message: `${fallback} ${e.message}`, details: e.details };
   return { message: `${fallback} ${e instanceof Error ? e.message : ""}`.trim(), details: [] };
 }
-

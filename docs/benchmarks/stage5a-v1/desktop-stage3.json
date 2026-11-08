@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "checks": [
+    "Native Tauri/WebView2 launch using packaged Node and Python",
+    "Unauthenticated and cross-origin local-service requests refused",
+    "Export, browser-project migration and disk project creation",
+    "Offline image import, real packaged CPU inference, review and 3D application",
+    "3D WebGL rendering and material editing (WebGL 2.0 (OpenGL ES 3.0 Chromium))",
+    "Direct correction, stable 3D updates, undo/redo, invalid-geometry recovery, pointer drawing and original-image export",
+    "Native WM_CLOSE waits for pending edits and stops the private service",
+    "Correction geometry, history and exact original drawing bytes survive native close/reopen",
+    "App restart restores project, materials, last-project setting and prepared drawing bytes",
+    "Previous project version restored through Settings",
+    "Selected model unchanged; no uncaught page errors; external browser requests blocked"
+  ],
+  "blocked": [],
+  "data": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\.verification\\stage5a\\desktop-stage3\\native-data-tv6I00",
+  "executable": "desktop-runtime/stage3/guyana-house-3d.exe"
+}

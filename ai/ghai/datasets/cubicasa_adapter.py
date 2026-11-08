@@ -45,19 +45,16 @@ def _points(s: str) -> list[list[float]]:
     return pts
 
 
-def parse_svg(svg_text: str, sid: str) -> list[TrainingObject]:
+def parse_svg(svg_text: str, sid: str, image_size=None) -> list[TrainingObject]:
+    from .svg_frame import polygons
+    if '<!DOCTYPE' in svg_text.upper() or '<!ENTITY' in svg_text.upper():
+        raise ValueError('SVG external entities are not allowed')
     root = ET.fromstring(svg_text)
     objs: list[TrainingObject] = []
-    for g in root.iter():
-        if _local(g.tag) != "g":
-            continue
+    for g, pts in polygons(root, image_size, ID_CLASSES):
+        if g is None:
+            raise ValueError('Annotation polygon has no source category group')
         gid, gcls = g.get("id") or "", (g.get("class") or "").strip()
-        poly = next((c for c in g if _local(c.tag) == "polygon"), None)
-        if poly is None:
-            continue
-        pts = _points(poly.get("points", ""))
-        if len(pts) < 3:
-            continue
         attrs: dict = {}
         if gid in ID_CLASSES:
             cls, label = ID_CLASSES[gid], gid
@@ -80,7 +77,12 @@ def read_splits(base: Path) -> dict[str, str]:
         if p.exists():
             for line in p.read_text(encoding="utf-8").splitlines():
                 if line.strip():
-                    out[line.strip().strip("/")] = s
+                    sid=line.strip().strip('/')
+                    if '..' in Path(sid).parts or Path(sid).is_absolute() or ':' in sid or '\\' in sid:
+                        raise ValueError('Unsafe source split path')
+                    if sid in out:
+                        raise ValueError('Source ID duplicated across canonical split files')
+                    out[sid] = s
     return out
 
 
@@ -106,7 +108,7 @@ def adapt(raw: Path, limit_per_split: dict[str, int] | None = None) -> Iterable[
             continue
         with Image.open(png) as im:
             w, h = im.size
-        objs = parse_svg(svg.read_text(encoding="utf-8"), sid)
+        objs = parse_svg(svg.read_text(encoding="utf-8"), sid, (w,h))
         counts[split] = counts.get(split, 0) + 1
         yield TrainingExample(exampleId=f"cubicasa5k-{sid.replace('/', '-')}", dataset=DATASET, datasetGroup="research_only", sourceId=sid, documentKind="floor_plan",
                               level="L0", split=split, splitSource="canonical", frame="image", units="px", unitsBasis="SVG coordinates = F1_scaled.png pixels; real-world scale unknown",

@@ -192,7 +192,9 @@ def evaluate_run(run_dir: Path, *, root: Path, split: str = "validation", final:
     model, ck = load_checkpoint(run_dir / "model.pt", device)
     cfg = ck["config"]
     reg = R.load()
-    datasets = [reg.get(i) for i in rec["lineage"]["datasets"]]
+    # Ancestor datasets affect licences, but metrics describe the current run's data.
+    dataset_ids = [item["dataset"] for item in rec.get("datasets", [])] or rec["lineage"]["datasets"]
+    datasets = [reg.get(i) for i in dataset_ids]
     limit = max_examples if max_examples is not None else (cfg.get("valLimit") if split == "validation" else None)
     rows, _ = collect(root, datasets, split, limit, rec["config"]["seed"])
     if not rows:
@@ -223,7 +225,7 @@ def evaluate_run(run_dir: Path, *, root: Path, split: str = "validation", final:
         if (k + 1) % 200 == 0:
             log(f"  evaluated {k + 1}/{len(rows)} ({time.time() - t0:.0f} s)")
     summary = agg.summary()
-    rep = {"runId": rec["runId"], "split": split, "datasets": rec["lineage"]["datasets"], "licenceClass": rec["lineage"]["licenceClass"], "arch": cfg["arch"],
+    rep = {"runId": rec["runId"], "split": split, "datasets": dataset_ids, "licenceClass": rec["lineage"]["licenceClass"], "arch": cfg["arch"],
            "inputSize": cfg["inputSize"], "at": runs.now(), "seconds": round(time.time() - t0, 1), "summary": summary,
            "visualizations": str(vis_dir), "perExample": agg.per_example}
     (run_dir / f"eval-{split}.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")

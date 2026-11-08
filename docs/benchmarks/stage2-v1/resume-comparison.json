@@ -1,0 +1,416 @@
+{
+ "purpose": "Exploratory validation comparison of terminal snapshots, not a model selection decision",
+ "exampleIds": [
+  "resplan-9706",
+  "resplan-1802",
+  "resplan-9271",
+  "resplan-14154",
+  "resplan-2563",
+  "resplan-4345",
+  "resplan-12675",
+  "resplan-13435",
+  "resplan-9137",
+  "resplan-8952",
+  "resplan-8978",
+  "resplan-1257",
+  "resplan-10771",
+  "resplan-3518",
+  "resplan-12513",
+  "resplan-13694",
+  "resplan-9320",
+  "resplan-15659",
+  "resplan-12942",
+  "resplan-3646",
+  "resplan-2219",
+  "resplan-2707",
+  "resplan-16927",
+  "resplan-8738",
+  "resplan-6164",
+  "resplan-5156",
+  "resplan-5905",
+  "resplan-945",
+  "resplan-5328",
+  "resplan-6034",
+  "resplan-16883",
+  "resplan-4310",
+  "resplan-12585",
+  "resplan-10047",
+  "resplan-6416",
+  "resplan-3050",
+  "resplan-8709",
+  "resplan-1043",
+  "resplan-1529",
+  "resplan-9613",
+  "resplan-6937",
+  "resplan-11282",
+  "resplan-15351",
+  "resplan-2899",
+  "resplan-6316",
+  "resplan-3688",
+  "resplan-3026",
+  "resplan-9434",
+  "resplan-3451",
+  "resplan-8543",
+  "resplan-10497",
+  "resplan-15319",
+  "resplan-16804",
+  "resplan-13202",
+  "resplan-2751",
+  "resplan-7992",
+  "resplan-7197",
+  "resplan-12165",
+  "resplan-1817",
+  "resplan-16041"
+ ],
+ "manifestSha256": "e73824c826950ec393ca1a20bffc049ada6fde77e1e553533962a6396fd9ee0e",
+ "models": [
+  {
+   "runId": "R20261003-124349-commercial_compatible-quick",
+   "checkpoint": "last.pt",
+   "epoch": 6,
+   "sha256": "3b10984940bbea051c5f709575f023743aa40aafce19cbaaeb71ade8cc485465",
+   "summary": {
+    "examples": 60,
+    "pixel": {
+     "wall": {
+      "iou": 0.7907,
+      "dice": 0.8831,
+      "precision": 0.8482,
+      "recall": 0.9211,
+      "gtPixels": 1009141
+     },
+     "door": {
+      "iou": 0.6802,
+      "dice": 0.8097,
+      "precision": 0.7184,
+      "recall": 0.9275,
+      "gtPixels": 125164
+     },
+     "window": {
+      "iou": 0.6961,
+      "dice": 0.8208,
+      "precision": 0.7322,
+      "recall": 0.9338,
+      "gtPixels": 163159
+     },
+     "room": {
+      "iou": 0.9419,
+      "dice": 0.9701,
+      "precision": 0.9766,
+      "recall": 0.9637,
+      "gtPixels": 6926300
+     },
+     "mean": {
+      "iou": 0.7772,
+      "dice": 0.8709,
+      "pixelAccuracy": 0.9661
+     }
+    },
+    "nativeInstances": {
+     "door": {
+      "predicted": 420,
+      "groundTruth": 443,
+      "matched": 270,
+      "falsePositives": 150,
+      "missed": 173,
+      "precision": 0.6428571428571429,
+      "recall": 0.6094808126410836,
+      "f1": 0.6257242178447276,
+      "matchedCentreErrorPx": 1.988781518877912
+     },
+     "window": {
+      "predicted": 351,
+      "groundTruth": 448,
+      "matched": 298,
+      "falsePositives": 53,
+      "missed": 150,
+      "precision": 0.8490028490028491,
+      "recall": 0.6651785714285714,
+      "f1": 0.7459324155193993,
+      "matchedCentreErrorPx": 2.0285797153802374
+     },
+     "room": {
+      "predicted": 439,
+      "groundTruth": 492,
+      "matched": 410,
+      "falsePositives": 29,
+      "missed": 82,
+      "precision": 0.9339407744874715,
+      "recall": 0.8333333333333334,
+      "f1": 0.8807733619763695,
+      "matchedCentreErrorPx": 6.4451224456850715
+     }
+    },
+    "diagnostics": {
+     "wallBoundaryMeanDistancePx": 1.0610002120335897,
+     "roomBoundaryMeanDistancePx": 1.9721287171045938,
+     "wallWidthProxyAbsErrorPx": 0.823453442255656,
+     "reconstructedWallOccupancyIoU": 0.6784864317088358,
+     "houseValidRate": 1.0,
+     "lowConfidenceForegroundFraction": 0.05562255063203304
+    }
+   }
+  },
+  {
+   "runId": "R20261009-103214-commercial_compatible-quick",
+   "checkpoint": "last.pt",
+   "epoch": 5,
+   "sha256": "9cb5583bbeb4b404e67f8cbfd1a1b3c569bb516acdbd8c675abfada8401246bc",
+   "summary": {
+    "examples": 60,
+    "pixel": {
+     "wall": {
+      "iou": 0.8421,
+      "dice": 0.9143,
+      "precision": 0.8703,
+      "recall": 0.963,
+      "gtPixels": 1009141
+     },
+     "door": {
+      "iou": 0.7245,
+      "dice": 0.8402,
+      "precision": 0.7552,
+      "recall": 0.9468,
+      "gtPixels": 125164
+     },
+     "window": {
+      "iou": 0.7146,
+      "dice": 0.8335,
+      "precision": 0.7257,
+      "recall": 0.979,
+      "gtPixels": 163159
+     },
+     "room": {
+      "iou": 0.9505,
+      "dice": 0.9746,
+      "precision": 0.9854,
+      "recall": 0.9641,
+      "gtPixels": 6926300
+     },
+     "mean": {
+      "iou": 0.8079,
+      "dice": 0.8907,
+      "pixelAccuracy": 0.9721
+     }
+    },
+    "nativeInstances": {
+     "door": {
+      "predicted": 421,
+      "groundTruth": 443,
+      "matched": 304,
+      "falsePositives": 117,
+      "missed": 139,
+      "precision": 0.7220902612826603,
+      "recall": 0.6862302483069977,
+      "f1": 0.7037037037037037,
+      "matchedCentreErrorPx": 1.6035316476805035
+     },
+     "window": {
+      "predicted": 366,
+      "groundTruth": 448,
+      "matched": 283,
+      "falsePositives": 83,
+      "missed": 165,
+      "precision": 0.773224043715847,
+      "recall": 0.6316964285714286,
+      "f1": 0.6953316953316954,
+      "matchedCentreErrorPx": 1.9516736103530243
+     },
+     "room": {
+      "predicted": 434,
+      "groundTruth": 492,
+      "matched": 406,
+      "falsePositives": 28,
+      "missed": 86,
+      "precision": 0.9354838709677419,
+      "recall": 0.8252032520325203,
+      "f1": 0.8768898488120951,
+      "matchedCentreErrorPx": 6.154265011817239
+     }
+    },
+    "diagnostics": {
+     "wallBoundaryMeanDistancePx": 0.8347485293944676,
+     "roomBoundaryMeanDistancePx": 1.6910147378842035,
+     "wallWidthProxyAbsErrorPx": 0.7958334445953369,
+     "reconstructedWallOccupancyIoU": 0.7251702719996153,
+     "houseValidRate": 1.0,
+     "lowConfidenceForegroundFraction": 0.053114480077596164
+    }
+   }
+  },
+  {
+   "runId": "R20261003-124349-commercial_compatible-quick",
+   "checkpoint": "model.pt",
+   "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+   "summary": {
+    "examples": 60,
+    "pixel": {
+     "wall": {
+      "iou": 0.8386,
+      "dice": 0.9122,
+      "precision": 0.9058,
+      "recall": 0.9187,
+      "gtPixels": 1009141
+     },
+     "door": {
+      "iou": 0.6853,
+      "dice": 0.8133,
+      "precision": 0.7461,
+      "recall": 0.8937,
+      "gtPixels": 125164
+     },
+     "window": {
+      "iou": 0.6965,
+      "dice": 0.8211,
+      "precision": 0.7208,
+      "recall": 0.9538,
+      "gtPixels": 163159
+     },
+     "room": {
+      "iou": 0.945,
+      "dice": 0.9717,
+      "precision": 0.9767,
+      "recall": 0.9668,
+      "gtPixels": 6926300
+     },
+     "mean": {
+      "iou": 0.7913,
+      "dice": 0.8796,
+      "pixelAccuracy": 0.9688
+     }
+    },
+    "nativeInstances": {
+     "door": {
+      "predicted": 410,
+      "groundTruth": 443,
+      "matched": 294,
+      "falsePositives": 116,
+      "missed": 149,
+      "precision": 0.7170731707317073,
+      "recall": 0.6636568848758465,
+      "f1": 0.6893317702227433,
+      "matchedCentreErrorPx": 1.8580412295839377
+     },
+     "window": {
+      "predicted": 362,
+      "groundTruth": 448,
+      "matched": 265,
+      "falsePositives": 97,
+      "missed": 183,
+      "precision": 0.7320441988950276,
+      "recall": 0.5915178571428571,
+      "f1": 0.654320987654321,
+      "matchedCentreErrorPx": 2.048520729797231
+     },
+     "room": {
+      "predicted": 414,
+      "groundTruth": 492,
+      "matched": 383,
+      "falsePositives": 31,
+      "missed": 109,
+      "precision": 0.9251207729468599,
+      "recall": 0.7784552845528455,
+      "f1": 0.8454746136865342,
+      "matchedCentreErrorPx": 8.023954374525683
+     }
+    },
+    "diagnostics": {
+     "wallBoundaryMeanDistancePx": 0.7707078392306964,
+     "roomBoundaryMeanDistancePx": 1.7959805915753047,
+     "wallWidthProxyAbsErrorPx": 0.4913100560506185,
+     "reconstructedWallOccupancyIoU": 0.7121801070060723,
+     "houseValidRate": 1.0,
+     "lowConfidenceForegroundFraction": 0.05479905953937134
+    }
+   }
+  },
+  {
+   "runId": "R20261009-103214-commercial_compatible-quick",
+   "checkpoint": "model.pt",
+   "sha256": "8be3a006baf36a6a92f57224eaba04d0d898a1b63f6a4eb98df144535eb0fb8f",
+   "summary": {
+    "examples": 60,
+    "pixel": {
+     "wall": {
+      "iou": 0.8026,
+      "dice": 0.8905,
+      "precision": 0.8653,
+      "recall": 0.9173,
+      "gtPixels": 1009141
+     },
+     "door": {
+      "iou": 0.7253,
+      "dice": 0.8408,
+      "precision": 0.7826,
+      "recall": 0.9083,
+      "gtPixels": 125164
+     },
+     "window": {
+      "iou": 0.6817,
+      "dice": 0.8108,
+      "precision": 0.7018,
+      "recall": 0.9598,
+      "gtPixels": 163159
+     },
+     "room": {
+      "iou": 0.9464,
+      "dice": 0.9724,
+      "precision": 0.9796,
+      "recall": 0.9654,
+      "gtPixels": 6926300
+     },
+     "mean": {
+      "iou": 0.789,
+      "dice": 0.8786,
+      "pixelAccuracy": 0.9687
+     }
+    },
+    "nativeInstances": {
+     "door": {
+      "predicted": 415,
+      "groundTruth": 443,
+      "matched": 326,
+      "falsePositives": 89,
+      "missed": 117,
+      "precision": 0.7855421686746988,
+      "recall": 0.7358916478555305,
+      "f1": 0.7599067599067599,
+      "matchedCentreErrorPx": 1.7667471813868463
+     },
+     "window": {
+      "predicted": 354,
+      "groundTruth": 448,
+      "matched": 265,
+      "falsePositives": 89,
+      "missed": 183,
+      "precision": 0.748587570621469,
+      "recall": 0.5915178571428571,
+      "f1": 0.6608478802992519,
+      "matchedCentreErrorPx": 2.065825675690272
+     },
+     "room": {
+      "predicted": 423,
+      "groundTruth": 492,
+      "matched": 397,
+      "falsePositives": 26,
+      "missed": 95,
+      "precision": 0.9385342789598109,
+      "recall": 0.806910569105691,
+      "f1": 0.8677595628415301,
+      "matchedCentreErrorPx": 6.883132440915477
+     }
+    },
+    "diagnostics": {
+     "wallBoundaryMeanDistancePx": 1.0472802340984344,
+     "roomBoundaryMeanDistancePx": 1.8339381804068884,
+     "wallWidthProxyAbsErrorPx": 0.7321667512257893,
+     "reconstructedWallOccupancyIoU": 0.6866615181168633,
+     "houseValidRate": 1.0,
+     "lowConfidenceForegroundFraction": 0.05066785854062529
+    }
+   }
+  }
+ ],
+ "failures": [],
+ "selectedModelUnchanged": true
+}

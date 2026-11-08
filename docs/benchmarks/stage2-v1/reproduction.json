@@ -1,0 +1,43 @@
+{
+ "passed": true,
+ "checked": [
+  {
+   "model": "R20261003-124349-commercial_compatible-quick",
+   "id": "resplan-10047",
+   "exactInspectionSha256": "84a80c509af30c7238dcb8782d585ba69584d062533cfab1886a728701477852"
+  },
+  {
+   "model": "R20261003-124349-commercial_compatible-quick",
+   "id": "resplan-2563",
+   "exactInspectionSha256": "2ff79aaee3e1f787f588713a393aba9ed6aff8da221a016ae5f24a89d1789418"
+  },
+  {
+   "model": "R20261003-124349-commercial_compatible-quick",
+   "id": "resplan-9948",
+   "exactInspectionSha256": "a9b5aa4a3903ddb38812eb88d760a41286b3e0bab28c9e96e7a8119921270c6a"
+  },
+  {
+   "model": "R20261009-103214-commercial_compatible-quick",
+   "id": "resplan-10047",
+   "exactInspectionSha256": "025c020897d0e212fabc7877fe33ec426b451ade0bfe7e538287547498b24081"
+  },
+  {
+   "model": "R20261009-103214-commercial_compatible-quick",
+   "id": "resplan-2563",
+   "exactInspectionSha256": "1761e4978163e16649afa0e605d3fc5cc976485aaae26d65429bda2161f650b8"
+  },
+  {
+   "model": "R20261009-103214-commercial_compatible-quick",
+   "id": "resplan-9948",
+   "exactInspectionSha256": "fce9be3b86171865d7fdef26eed2a4fa5781fc12b446136084b24f80ac2f04a4"
+  }
+ ],
+ "selectedModelUnchanged": true,
+ "displaySources": {
+  "ghai/benchmark/viewer.py": {
+   "recorded": "76d2b3df9c0d80cfb2d9980980250fceb8a62544aa89256fb2a6cf4e9fd4de76",
+   "current": "949139a24918dba71cf2232bf149dde9f3a40bc46bcf55c0ffb6a4a5689e2772"
+  }
+ },
+ "scope": "Exact repeated inspection metrics, matches, confidence and HouseModel for spread-out examples; not a second full-dataset evaluation"
+}

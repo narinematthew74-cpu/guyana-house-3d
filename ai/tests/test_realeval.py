@@ -121,7 +121,7 @@ def test_plan_to_house_command_for_the_website(tmp_path, monkeypatch):
     run_dir = tmp_path / "R1"
     run_dir.mkdir()
     (run_dir / "run.json").write_text(json.dumps({"runId": "R1", "lineage": {"licenceClass": "commercial_compatible", "datasets": ["resplan"]}}))
-    monkeypatch.setattr(runs, "resolve", lambda r: run_dir)
+    monkeypatch.setattr(runs, "resolve_inference", lambda r: run_dir)
     house = {"id": "ai-x", "walls": []}
 
     def fake_run(img, rd, out, *, width=None, **kw):

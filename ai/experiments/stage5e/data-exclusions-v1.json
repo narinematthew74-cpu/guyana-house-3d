@@ -1,0 +1,12 @@
+{
+  "schema": "ghx.stage5e-reviewed-exclusions/1",
+  "manualSourceQuarantine": [
+    {
+      "sourceId": "colorful/9018",
+      "reason": "Visual tile review found a likely unlabelled window in a communal stair region; source annotation coverage is uncertain. Exclude the whole source rather than invent a negative or alter original labels."
+    }
+  ],
+  "automaticSourceQuarantine": "All source-instance pairs at polygon IoU >= 0.98, including same-class duplicates and contradictory door/window labels, pending semantic review.",
+  "sourceImagesOrAnnotationsChanged": false,
+  "trainingPerformedDuringReview": false
+}

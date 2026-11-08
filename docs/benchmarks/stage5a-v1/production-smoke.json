@@ -1,0 +1,430 @@
+{
+  "schema": "ghx.stage5a-production-smoke/1",
+  "modelSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+  "cases": [
+    {
+      "id": "resplan-10060",
+      "kind": "real_geometry_rendered",
+      "seconds": 1.9400819999864325,
+      "productionHouse": {
+        "ok": true,
+        "errors": [],
+        "walls": 7,
+        "openings": 1,
+        "rooms": 3,
+        "warnings": 7,
+        "footprintM": [
+          5.07,
+          7.36
+        ],
+        "wallThicknessMedianM": 0.221
+      },
+      "inputPreparation": {
+        "paperLevelBefore": 255.0,
+        "cropTo": "building (largest connected wall drawing)",
+        "crop": [
+          278,
+          133,
+          496,
+          444
+        ],
+        "heavyStrokePx": 9.55,
+        "fitScale": 0.8232,
+        "targetWallPxAtInput": 4.0
+      },
+      "originalImageUnchanged": true,
+      "proposals": 0,
+      "simulatedAccepted": 0,
+      "reasoningSeconds": 0.046475499984808266,
+      "baseline": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "start"
+          },
+          {
+            "wall": "w2",
+            "end": "start"
+          },
+          {
+            "wall": "w4",
+            "end": "start"
+          },
+          {
+            "wall": "w7",
+            "end": "start"
+          }
+        ],
+        "endpointConnectivityFraction": 0.7142857142857143,
+        "closedWallEnclosures": 0,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.48270644317873673,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "9107357df1c93873489d595fb859733790eb1848b3649ef87edd716ca801f249",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "preview": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "start"
+          },
+          {
+            "wall": "w2",
+            "end": "start"
+          },
+          {
+            "wall": "w4",
+            "end": "start"
+          },
+          {
+            "wall": "w7",
+            "end": "start"
+          }
+        ],
+        "endpointConnectivityFraction": 0.7142857142857143,
+        "closedWallEnclosures": 0,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.48270644317873673,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "9107357df1c93873489d595fb859733790eb1848b3649ef87edd716ca801f249",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "rejected": []
+    },
+    {
+      "id": "resplan-10047",
+      "kind": "real_geometry_rendered",
+      "seconds": 2.4294041999964975,
+      "productionHouse": {
+        "ok": true,
+        "errors": [],
+        "walls": 7,
+        "openings": 2,
+        "rooms": 3,
+        "warnings": 7,
+        "footprintM": [
+          5.28,
+          4.76
+        ],
+        "wallThicknessMedianM": 0.243
+      },
+      "inputPreparation": {
+        "paperLevelBefore": 255.0,
+        "cropTo": "building (largest connected wall drawing)",
+        "crop": [
+          258,
+          143,
+          494,
+          360
+        ],
+        "heavyStrokePx": 9.55,
+        "fitScale": 1.0847,
+        "targetWallPxAtInput": 4.0
+      },
+      "originalImageUnchanged": true,
+      "proposals": 0,
+      "simulatedAccepted": 0,
+      "reasoningSeconds": 0.04972999999881722,
+      "baseline": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "start"
+          },
+          {
+            "wall": "w2",
+            "end": "start"
+          },
+          {
+            "wall": "w5",
+            "end": "start"
+          },
+          {
+            "wall": "w6",
+            "end": "start"
+          }
+        ],
+        "endpointConnectivityFraction": 0.7142857142857143,
+        "closedWallEnclosures": 0,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.4353362718959801,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "73d94145fa50b536339462839b7c49e924981e1ff269552a76269e143e0962f2",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "preview": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "start"
+          },
+          {
+            "wall": "w2",
+            "end": "start"
+          },
+          {
+            "wall": "w5",
+            "end": "start"
+          },
+          {
+            "wall": "w6",
+            "end": "start"
+          }
+        ],
+        "endpointConnectivityFraction": 0.7142857142857143,
+        "closedWallEnclosures": 0,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.4353362718959801,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "73d94145fa50b536339462839b7c49e924981e1ff269552a76269e143e0962f2",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "rejected": []
+    },
+    {
+      "id": "ghai-synthetic-400001",
+      "kind": "synthetic",
+      "seconds": 3.9920559999882244,
+      "productionHouse": {
+        "ok": true,
+        "errors": [],
+        "walls": 11,
+        "openings": 12,
+        "rooms": 9,
+        "warnings": 11,
+        "footprintM": [
+          8.49,
+          10.86
+        ],
+        "wallThicknessMedianM": 0.175
+      },
+      "inputPreparation": {
+        "paperLevelBefore": 255.0,
+        "cropTo": "building (largest connected wall drawing)",
+        "crop": [
+          79,
+          136,
+          444,
+          584
+        ],
+        "heavyStrokePx": 5.73,
+        "fitScale": 0.5714,
+        "targetWallPxAtInput": 4.0
+      },
+      "originalImageUnchanged": true,
+      "proposals": 0,
+      "simulatedAccepted": 0,
+      "reasoningSeconds": 0.14001529998495243,
+      "baseline": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "start"
+          },
+          {
+            "wall": "w2",
+            "end": "start"
+          },
+          {
+            "wall": "w3",
+            "end": "start"
+          },
+          {
+            "wall": "w4",
+            "end": "end"
+          }
+        ],
+        "endpointConnectivityFraction": 0.8181818181818181,
+        "closedWallEnclosures": 6,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.12599049026098363,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "34d9578cfbfe2ec448b66d7436d81d09d8949da68d4cf3fa31adb620b4e1af12",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "preview": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "start"
+          },
+          {
+            "wall": "w2",
+            "end": "start"
+          },
+          {
+            "wall": "w3",
+            "end": "start"
+          },
+          {
+            "wall": "w4",
+            "end": "end"
+          }
+        ],
+        "endpointConnectivityFraction": 0.8181818181818181,
+        "closedWallEnclosures": 6,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.12599049026098363,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "34d9578cfbfe2ec448b66d7436d81d09d8949da68d4cf3fa31adb620b4e1af12",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "rejected": []
+    },
+    {
+      "id": "ghai-synthetic-400002",
+      "kind": "synthetic",
+      "seconds": 3.8913208000012673,
+      "productionHouse": {
+        "ok": true,
+        "errors": [],
+        "walls": 8,
+        "openings": 6,
+        "rooms": 7,
+        "warnings": 8,
+        "footprintM": [
+          7.84,
+          7.56
+        ],
+        "wallThicknessMedianM": 0.175
+      },
+      "inputPreparation": {
+        "paperLevelBefore": 255.0,
+        "cropTo": "building (largest connected wall drawing)",
+        "crop": [
+          81,
+          81,
+          406,
+          393
+        ],
+        "heavyStrokePx": 5.73,
+        "fitScale": 0.7877,
+        "targetWallPxAtInput": 4.0
+      },
+      "originalImageUnchanged": true,
+      "proposals": 0,
+      "simulatedAccepted": 0,
+      "reasoningSeconds": 0.10741709999274462,
+      "baseline": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "end"
+          },
+          {
+            "wall": "w2",
+            "end": "end"
+          },
+          {
+            "wall": "w5",
+            "end": "end"
+          },
+          {
+            "wall": "w6",
+            "end": "end"
+          },
+          {
+            "wall": "w8",
+            "end": "end"
+          }
+        ],
+        "endpointConnectivityFraction": 0.6875,
+        "closedWallEnclosures": 4,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.34398909124126026,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "0dae41934006dff9be97d65a5f2aeaed739e8e67dfe68a27d5e707f1e5903004",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "preview": {
+        "valid": true,
+        "validationErrors": [],
+        "disconnectedEndpoints": [
+          {
+            "wall": "w1",
+            "end": "end"
+          },
+          {
+            "wall": "w2",
+            "end": "end"
+          },
+          {
+            "wall": "w5",
+            "end": "end"
+          },
+          {
+            "wall": "w6",
+            "end": "end"
+          },
+          {
+            "wall": "w8",
+            "end": "end"
+          }
+        ],
+        "endpointConnectivityFraction": 0.6875,
+        "closedWallEnclosures": 4,
+        "invalidRoomIds": [],
+        "roomVertexWallDistanceMeanM": 0.34398909124126026,
+        "openingSupportErrors": [],
+        "structuralDiagnosticsPassed": false,
+        "footprintIoU": null,
+        "footprintBasis": "ground truth unavailable",
+        "geometrySha256": "0dae41934006dff9be97d65a5f2aeaed739e8e67dfe68a27d5e707f1e5903004",
+        "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+      },
+      "rejected": []
+    }
+  ],
+  "trainingPerformed": false,
+  "productionPreprocessingChanged": false,
+  "metricsAreDiagnostics": true,
+  "segmentationAccuracy": null,
+  "groundTruthFootprintIoU": null,
+  "seconds": 13.303553699981421,
+  "processCpuSeconds": 19.875,
+  "resourcesAtEnd": {
+    "processCpuSeconds": 30.109375,
+    "logicalCpus": 12,
+    "rssBytes": 266743808,
+    "peakRssBytes": 321314816,
+    "availablePhysicalBytes": 4447051776,
+    "totalPhysicalBytes": 16806252544
+  },
+  "selectedModelUnchanged": true
+}

@@ -1,44 +1,61 @@
 # guyana-house-3d
 
+## Windows desktop development
+
+Stage 1 is implemented and tested. Run **`Open App.cmd`** to launch the built Windows app. The generated installer is in `frontend/src-tauri/target/release/bundle/nsis/`.
+
+The current priority is a reliable local Windows app for architectural floor-plan recognition and editable 3D reconstruction. Stage 1 adds a Tauri shell, a private local inference service, bundled CPU Python/PyTorch, disk projects and images, preferences, and previous-save recovery. See [desktop setup](docs/DESKTOP.md) and [Stage 1 verification](docs/DESKTOP_STAGE1_STATUS.md). The browser workflow remains available. Public hosting work below is historical and is not the current delivery target.
+
+
+Stage 2 adds reproducible recognition benchmarks and an offline error inspector. Run **`AI Benchmark.cmd`**, or use **B** in **`AI Dataset Tools.cmd`**. See the [Stage 2 benchmark report](docs/AI_STAGE2_BENCHMARK_REPORT.md) for measured results and coverage gaps, and the [benchmark guide](ai/benchmarks/README.md) for reproduction. The selected serving model is unchanged.
+
+Stage 3 adds geometric floor-plan correction with undo/redo, validation, and a local 3D preview. Open **Floor-plan corrections, AI feedback and training examples**, correct detections, then **Preview corrected 3D** and **Apply 3D update**. Import reviews can be saved before replacing the current house. Corrections never trigger inference or training. See the [Stage 3 correction report](docs/AI_STAGE3_CORRECTION_REPORT.md) for verification and limitations. Restart through **`Open App.cmd`** to use the newest prepared desktop build; older installers retain their original bundled version.
+
 Turn floor plans into an interactive 3D house you can orbit and walk through in the browser.
 
-**Current status: Phase 1 (product / UI foundation)**: app shell, hover → edit inspector and drawing-package structure, on top of the 3D viewer, yard tools, map lot drawing and SVG floor-plan import.
+**Earlier browser status: local 3D app, multi-floor AI import and human review; public deployment in preparation.** Accounts and cloud projects have an optional implementation, but no hosting account is connected and the app has not been published. See [`docs/PUBLIC_DEPLOYMENT.md`](docs/PUBLIC_DEPLOYMENT.md) for the deployment setup and outstanding verification.
+
+The latest public-data fine-tuning run is complete and remains experimental after mixed image-test results. See [the model comparison](docs/AI_MODEL_COMPARISON.md) and [completion status](docs/COMPLETION_STATUS.md) for the selection decision, verification and remaining launch requirements.
 
 ### What works today
 
 - A 3D viewer (orbit + walk mode) for the project's house, with a large catalogue of materials based on what is
   sold in Guyana, and yard & site tools: ground treatment, fences (including chain-link on concrete posts),
-  gates, drain, driveway, concrete apron and yard slabs, and paths. New projects start from a built-in sample house
-  (a bungalow, a two-storey house, or a raised house on columns with an open bottom house).
-- **Multi-storey houses**: upper floors with their own walls, doors, windows and rooms; floor slabs with stairwells;
-  straight stairs inside or outside the walls (solid concrete steps, handrails on open sides); columns; guard rails on
-  open upper-floor edges (galleries, landings, stairwells). The level menu cuts the house away above a floor to look
-  into it, and in walk mode you climb the stairs. Format: `upperFloors`, `stairs`, `columns` in the HouseModel
-  ([`frontend/src/lib/houseModel.ts`](frontend/src/lib/houseModel.ts), [`frontend/src/lib/storeys.ts`](frontend/src/lib/storeys.ts)).
+  gates, drain, driveway, concrete apron and yard slabs, and paths. New projects start from a built-in sample house.
 - **Import floor plan (SVG)**: walls, doors, windows, rooms and dimensions are read from an SVG whose layers or
   groups name them. The importer uses fixed rules; it never guesses. The scale comes from the file or its
   dimensions, or you calibrate it. You review the result before it replaces the house. Details:
   [`docs/FLOOR_PLAN_IMPORT.md`](docs/FLOOR_PLAN_IMPORT.md).
+- **Import plans with AI (pictures):** a photo, scan or screenshot of the ground-floor plan, and optionally the
+  first- and second-floor plans, is read by the local AI (walls, doors, windows, rooms) into **one** editable
+  house with all its floors. You give each plan's overall width for the scale. Upper floors are lined up over the
+  ground floor by fixed rules, and a stair is only built where both drawings settle it (the AI does not recognise
+  stairs yet); otherwise the review says *Stair connection could not be confirmed. Review required.* Everything is
+  reviewed before it replaces the house.
+- **Multi-storey houses:** upper floors, straight stairs you can walk up in walk mode, guard rails, columns
+  (raised "bottom houses"), and a level selector that cuts the house away above a floor. Two-storey and raised
+  sample houses are available for new projects.
 - A Guyana map (OpenStreetMap tiles, place search) for putting the house on a lot. The lots available are:
   **test** parcels (made up), **demo** DEMO-001, and **your own GeoJSON file** (shown as unverified).
   The house can be moved and rotated; every position is checked so the outer walls stay fully inside the
   lot (at least 1 cm from the lot line) and off any excluded area (hole) in the parcel.
 - Optional coarse elevation (a public SRTM-class DEM) and neighbouring buildings/roads from OpenStreetMap.
 - Projects are saved in this browser automatically and can be exported/imported as `.project.json` files.
+- AI detections can be selected, moved, resized, added, removed and reclassified over the source drawing. Preview and explicitly apply valid corrections to the house without another inference. Original predictions, drawings and correction history are preserved; training remains separate. See [Stage 3](docs/AI_STAGE3_CORRECTION_REPORT.md).
+- Optional, consent-based correction contributions have a private cloud queue and independent offline curation gate. See [the feedback learning workflow](docs/AI_FEEDBACK_LEARNING.md). Corrections do not automatically enter training.
+- When Supabase is configured, Settings provides accounts and projects use cloud saving, owner isolation, revision conflict checks and browser backups. This integration still needs live service verification before public release.
 - Geometric checks only: the app does **not** check setbacks, zoning, permits or ownership.
 
-### Not implemented (future work — nothing below exists yet)
+### Remaining work and limitations
 
 - **Official parcel data.** No public government parcel source exists; the "Official" provider is a
   server-side connection point that reports "not connected" unless an operator configures a licensed source.
-- Floor-plan import other than SVG (PDF, DXF, images, scans), and any AI/computer-vision/OCR recognition;
-  unmarked SVGs (no wall/door/window layer names) are not interpreted.
-- Editing the house layout by hand (walls, openings, rooms, floors, stairs), and entering heights or the roof
-  for an imported house (these are listed assumptions). Plan import builds the ground floor only (upper-floor
-  import is next). Stairs are straight flights (no L/U-shaped or winding stairs yet); roofs cover the top floor's
-  walls only (no roof over a gallery or a lower floor that sticks out).
+- Reading PDF or DXF plans, elevations, sections, roof, site, fence and drainage sheets; reading text on plans
+  (OCR: room names, dimensions); recognising stairs in pictures. Unmarked SVGs (no wall/door/window layer names)
+  are not interpreted.
+- Unsupported drawing structures (stairs, columns and roof information) still require their existing 3D tools; automatic recognition and correction reconstruction for these classes are pending. L-shaped or spiral stairs remain unsupported. Legacy reviews without drawing registration require explicit scale and object links before correction reconstruction.
 - Survey-grade terrain; solar simulation; trees/planting; furniture.
-- Accounts, cloud storage, sharing, authentication, payments, marketplace, cost estimates, permits or any
+- Public hosting and live account/storage verification. Sharing, payments, marketplace, cost estimates, permits or any
   regulatory checks.
 - The FastAPI backend only serves the sample house/project (legacy/demo endpoints); see
   [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -265,8 +282,7 @@ Infrastructure for teaching the app to read real (scanned, photographed, hand-dr
   text…, with `unknown` everywhere), a house-level dataset registry with rights rules enforced in code, CVAT
   (self-hosted, MIT) import/export, annotation validator, preprocessing that never edits originals, and a
   deterministic NormalizedPlan → HouseModel bridge whose output the app opens like any project.
-- Multi-storey plans are represented (levels, stairs connecting levels); the HouseModel now has upper floors and stairs too,
-  but the AI → HouseModel bridge still converts one level (the ground floor) at a time.
+- Multi-storey plans are represented (levels, stairs connecting levels) even though the HouseModel is single-storey.
 - A baseline wall/door/window/room detector, trained and evaluated on **synthetic** drawings only, with overlays and an
   honest report (`ai/evaluation/reports/`). **Real plans ingested: 0** — collecting them (with written permission) is
   the next milestone.
@@ -308,9 +324,6 @@ Infrastructure for teaching the app to read real (scanned, photographed, hand-dr
 - **No leakage:** canonical splits kept, near-duplicates removed from validation/test, duplicate-aware group splits,
   selection on validation, test set only in logged final reports. [`docs/AI_TRAINING.md`](docs/AI_TRAINING.md)
 - Public-data scores are not Guyanese accuracy; the Guyanese fine-tune appears once accepted real plans exist.
-- **Import plan with AI** (website): pick a photo, scan or screenshot of a plan and type the house's width (e.g.
-  `40ft`). The AI proposes walls, doors, windows and rooms. After review it becomes the project's 3D house, which you can
-  edit. It runs the local model, so do "Train AI.cmd" option 1 once first.
 
 ## Map & land selection
 
@@ -573,7 +586,7 @@ Open http://localhost:3000.
 | Mode  | Controls |
 | ----- | -------- |
 | Orbit | Left-drag rotate · right-drag pan · scroll zoom |
-| Walk  | W/A/S/D or arrow keys move · ←/→ turn · move the mouse to look (the mouse is captured; drag where it can't be) · Shift run · walk onto a stair to climb it · Esc frees the mouse, Esc again back to orbit |
+| Walk  | W/A/S/D or arrow keys move · ←/→ turn · drag to look · Shift run · Esc back to orbit |
 
 "Show roof" in the side panel hides the roof, gable ends and ceilings so you can see the room layout from above, with room labels.
 
@@ -618,6 +631,10 @@ Endpoints:
 - Interactive docs: http://localhost:8000/docs
 
 Run the tests with `pytest` from the `backend/` folder.
+
+## Stage 4A AI preparation
+
+Environment diagnostics, permission-gated dataset staging, offline preprocessing comparisons and proposed training gates are documented in [the Stage 4A report](docs/AI_STAGE4A_PREPARATION_REPORT.md) and [setup guide](docs/AI_STAGE4A_SETUP.md). `AI Dataset Tools.cmd` offers **P** for environment checks and **G** for preparation commands. Stage 4B training and model replacement require separate explicit approval.
 
 ## The HouseModel format
 
@@ -672,5 +689,5 @@ backend (`/api/projects/{id}`) both combine it with the house file. Types: `fron
 ## Not yet included
 
 See "Not implemented" at the top: AI floor-plan recognition, PDF/DXF/image import, official (government) parcel
-data, survey-grade terrain, solar simulation, trees and planting, accounts, authentication,
+data, survey-grade terrain, solar simulation, trees and planting, multiple floors, accounts, authentication,
 payments and marketplace features are intentionally out of scope for now.

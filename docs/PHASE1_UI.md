@@ -1,4 +1,6 @@
-# Phase 1 — Product / UI foundation
+# Phase 1 — Product / UI foundation (historical milestone)
+
+This document describes the original UI milestone. Current image AI import, multi-storey support and annotation review are described in the root README and AI review documentation. Optional account/cloud integration is described in `PUBLIC_DEPLOYMENT.md`.
 
 Phase 1 puts a simple application shell around the existing viewer, and builds the structure that the future AI
 and the full object editor will plug into. **No AI is implemented.** Every screen shows only what really works;

@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-finish-close"
+description = "Close this application window after its pending local saves complete."
+commands.allow = ["finish_close"]

@@ -1,0 +1,21 @@
+{
+  "schema": "ghx.stage5e-evaluation-gates/1",
+  "frozenBeforeTraining": true,
+  "primaryMode": "native-resolution overlapping tiles, side 1024, overlap 256",
+  "secondaryMode": "whole-frame fit within 1024, exact rounded-axis inverse transform",
+  "scoreSelection": "One global cutoff selected using only 12 monitoring drawings; use the same cutoff for both test modes",
+  "nativeMatching": "Existing source-polygon greedy one-to-one IoU >= 0.5",
+  "standardAP": "pycocotools 2.0.11 bbox AP50:95 and APsmall in original source pixels, per-category eligible images only",
+  "usefulRecognitionForResearchFusion": {
+    "trainedCheckpointRequired": true,
+    "bothLegacyDoorAndWindowF1AbsoluteGain": 0.02,
+    "bothIndependentClassF1Improvement": true,
+    "independentMinimumTrueMatchesPerClass": 3,
+    "minimumPrecisionEachClassEachCohort": 0.1
+  },
+  "uncertainty": "1000 paired drawing bootstrap resamples, seed 4242; unknown building-family dependence remains a limitation",
+  "noTestDrivenModelOrThresholdSwitching": true,
+  "commercialDeploymentAllowed": false,
+  "productionPromotionAllowed": false,
+  "extraTrainingRunsAllowed": false
+}

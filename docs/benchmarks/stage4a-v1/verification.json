@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checkedAt": "2026-10-24T00:02:07.664613+00:00",
+  "pinsUnchanged": {
+    "ai\\runs\\R20261003-124349-commercial_compatible-quick\\last.pt": true,
+    "ai\\runs\\R20261003-124349-commercial_compatible-quick\\model.pt": true,
+    "ai\\runs\\R20261009-103214-commercial_compatible-quick\\last.pt": true,
+    "ai\\runs\\R20261009-103214-commercial_compatible-quick\\model.pt": true,
+    "ai\\runs\\active-model.json": true,
+    "desktop-runtime\\stage3\\stage3.json": true
+  },
+  "noAdditionalRunCheckpoints": true,
+  "developmentPackagesUnchanged": true,
+  "sourceCheckpoint": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d-removed-files\\checkpoints\\post-stage4a-20261023-200206.zip",
+  "sourceCheckpointSha256": "06dbaaaab5e2c9daa2d4f5208e7a78b004b9d26ec6484bf0565f53b2be4200fd",
+  "benchmarkCases": 352,
+  "benchmarkExecutionFailures": 0,
+  "trainingPerformed": false,
+  "selectedModelChanged": false
+}

@@ -501,6 +501,8 @@ def load_gray(path) -> np.ndarray:
     from PIL import Image, ImageOps
 
     with Image.open(path) as im:
+        if im.width * im.height > 32_000_000:
+            raise ValueError("The plan exceeds 32 megapixels. Resize the drawing before importing it.")
         im = ImageOps.exif_transpose(im)
         if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
             bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
@@ -639,6 +641,7 @@ def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: s
                            "wallThicknessMedianM": th[len(th) // 2] if th else None}
         if not errs:
             result["houseModel"] = h.house
+            result["reconstructionFrames"] = h.review_frames
             result["houseWarnings"] = h.warnings
             doc = project_document(h.house, f"ai-{stem}", f"AI draft — {stem}")
             (out_dir / f"{stem}.project.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
@@ -650,6 +653,13 @@ def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: s
     seen = np.full(gray0.shape, 255, np.uint8)
     seen[cy : cy + model_input.shape[0], cx : cx + model_input.shape[1]] = model_input[: gray0.shape[0] - cy, : gray0.shape[1] - cx]
     pred_rgb = viz.draw_objects(viz.colorize(gray0, full, 0.4), ann, max(1, int(max(gray0.shape) / 800)))
+    # Review coordinates use this prepared sheet, including rectification/deskew.
+    # Never overlay these coordinates on the untransformed upload.
+    viz.save(out_dir / f"{stem}.review-sheet.png", np.repeat(gray0[..., None], 3, 2))
+    result["review"] = {"annotation": ann.model_dump(by_alias=True, exclude_none=False),
+                        "reconstruction": next(iter(result.get("reconstructionFrames", [])), None),
+                        "image": str(out_dir / f"{stem}.review-sheet.png"),
+                        "coordinateFrame": "prepared-sheet-pixels", "pipelineVersion": "ghai-review/1"}
     sep = np.full((gray0.shape[0], 6, 3), 200, np.uint8)
     viz.save(out_dir / f"{stem}.overlay.png", np.concatenate([np.repeat(gray0[..., None], 3, 2), sep, np.repeat(seen[..., None], 3, 2), sep, pred_rgb], 1))
     result["files"]["overlay"] = str(out_dir / f"{stem}.overlay.png")

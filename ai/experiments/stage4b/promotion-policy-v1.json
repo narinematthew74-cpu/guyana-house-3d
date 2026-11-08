@@ -1,0 +1,19 @@
+{
+  "schema":"ghx.stage4b-review-policy/1",
+  "clientDate":"2026-10-25",
+  "status":"Fixed before inspecting candidate evaluation results",
+  "maxWallWindowIoUDrop":0.005,
+  "maxDoorRoomIoUDrop":0.01,
+  "maxCriticalPrecisionRecallDrop":0.01,
+  "maxNativeInstanceF1Drop":0.01,
+  "maxHouseValidityRateDrop":0.01,
+  "maxConnectivityFractionDrop":0.01,
+  "maxReconstructedWallIoUDrop":0.01,
+  "maxOpeningCentreErrorIncreasePx":1.0,
+  "minIndependentRealHouses":20,
+  "minGuyaneseCaribbeanHouses":10,
+  "minSeeds":3,
+  "promotionAllowed":false,
+  "requirements":["No critical per-category regression","Independent real-original evaluation","Reproducible improvements","Reviewed leakage/rights audit","Compatible footprint/support-wall ground truth where required","Explicit model replacement approval"],
+  "interpretation":"Internal development checks do not constitute promotion eligibility. Missing evidence blocks recommendation even when raster scores improve."
+}

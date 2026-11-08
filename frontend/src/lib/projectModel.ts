@@ -37,10 +37,16 @@ import { type TerrainSpec, validateTerrainSpec } from "./terrain";
 import type { MaterialSelection } from "./materials";
 import type { YardOptions } from "./yardPresets";
 import { type DrawingPackage, validateDrawingPackage } from "./drawingPackage";
+import { type ReviewStore, validateReviewStore } from "./aiReview";
+import {lookupSymbol, type SymbolLibrary, validateSymbolLibrary} from "./symbolLibrary";
 import { PROJECT_TYPES, type ProjectType } from "./levels";
 import { type Surroundings, validateSurroundings } from "./surroundings";
 
 export interface ProjectModel {
+  aiReview?: ReviewStore;
+  /** Recognition/correction draft; separate from the house currently applied to the project. */
+  aiDraft?: {house:HouseModel|null;review:ReviewStore;files:(string|null)[]};
+  symbolLibrary?: SymbolLibrary;
   schemaVersion: 1;
   id: string;
   name: string;
@@ -336,6 +342,14 @@ export function validateProjectModel(project: ProjectModel): string[] {
   errors.push(...validateSiteModel(project.site, project.house).map((e) => `site: ${e}`));
   if (project.brief && !PROJECT_TYPES.some((t) => t.id === project.brief!.projectType)) errors.push("brief.projectType is not a known project type");
   if (project.drawings) errors.push(...validateDrawingPackage(project.drawings));
+  if (project.aiReview) errors.push(...validateReviewStore(project.aiReview));
+  if(project.aiDraft){
+    if(!Array.isArray(project.aiDraft.files)||project.aiDraft.files.some(f=>f!==null&&typeof f!=='string'))errors.push('Invalid recognition draft files');
+    errors.push(...validateReviewStore(project.aiDraft.review));
+    if(project.aiDraft.house)errors.push(...validateHouseModel(project.aiDraft.house));
+  }
+  if (project.symbolLibrary) errors.push(...validateSymbolLibrary(project.symbolLibrary));
+  if (project.aiReview?.examples.some(e=>e.symbolId!==null && (!project.symbolLibrary || !lookupSymbol(project.symbolLibrary,e.symbolId,e.symbolVersion??undefined)))) errors.push('Review references an unknown symbol version');
   return errors;
 }
 

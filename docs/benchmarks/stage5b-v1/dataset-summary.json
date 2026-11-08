@@ -1,0 +1,1883 @@
+{
+  "schema": "ghx.stage5b-cubicasa-validation/1",
+  "passed": true,
+  "sourceUnchanged": true,
+  "archiveSha256": "a4a3398534d6abb7db7b8c6ca8877a6edf18897dcbd20f4582b3fdd3c46632a5",
+  "raw": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\ai\\datasets\\public\\research_only\\cubicasa5k\\raw-stage5b-v1",
+  "base": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\ai\\datasets\\public\\research_only\\cubicasa5k\\raw-stage5b-v1\\cubicasa5k",
+  "license": "CC BY-NC-SA 4.0",
+  "datasetGroup": "research_only",
+  "commercialUse": "not_allowed",
+  "trainingAuthorized": false,
+  "officialSplitCounts": {
+    "train": 4200,
+    "validation": 400,
+    "test": 400
+  },
+  "officialSplitHashes": {
+    "train.txt": "80904159dfc4a732db9d8f77dbdd6374f74789986d9b3d4a4040b84268dc61e6",
+    "val.txt": "0a3b54194a383930d61f48d2f157c8e866de2b7d9aa7a01ce21571eccf6eb7c3",
+    "test.txt": "3997ee6378007f10e945b2621921127477530abe8f8c053f43e327a365f5ce5a"
+  },
+  "sourceFolders": 5000,
+  "convertedExamples": 4976,
+  "validatedScaledImages": 4999,
+  "validatedAllImages": 12340,
+  "samplesWithErrors": 24,
+  "classEligibleCounts": {
+    "wall": 4560,
+    "door": 4945,
+    "window": 4905,
+    "room": 4071
+  },
+  "sourceCategoryCounts": {
+    "Model v1-1": 4976,
+    "Floor": 6134,
+    "Floorplan Floor-1": 4976,
+    "Space Outdoor": 4622,
+    "Dimension": 60997,
+    "Visual": 60997,
+    "DimensionMark": 243988,
+    "SpaceDimensionsLabel": 60997,
+    "TextLabel NameLabel": 60997,
+    "TextLabel DimensionMeasureLabel": 60997,
+    "Space Undefined": 10926,
+    "Wall External": 51036,
+    "Window Regular": 43716,
+    "Glass": 43765,
+    "Panel": 43765,
+    "Door Swing Opposite": 2973,
+    "Threshold": 49595,
+    "Panel Right Negative": 12554,
+    "PanelArea": 51306,
+    "Panel Left Positive": 12149,
+    "Wall": 79677,
+    "Door Swing Beside": 42723,
+    "Panel Right Positive": 11549,
+    "Railing": 15512,
+    "FixedFurniture ShowerScreen": 4109,
+    "BoundaryPolygon": 140802,
+    "InnerPolygon": 26409,
+    "FixedFurniture ElectricalAppliance Refrigerator": 4588,
+    "electricitySign": 18926,
+    "Doors": 4615,
+    "Direction": 112505,
+    "Name": 118268,
+    "FixedFurniture Closet": 31654,
+    "FixedFurniture SaunaBenchLow": 2156,
+    "Bench": 10808,
+    "FixedFurniture SaunaBenchHigh": 2615,
+    "FixedFurniture ElectricalAppliance SaunaStove": 3001,
+    "FixedFurniture BaseCabinet": 17224,
+    "FixedFurniture Sink": 7846,
+    "OuterDrain": 13081,
+    "InnerDrain": 13081,
+    "Faucet": 13081,
+    "FixedFurniture WallCabinet": 9454,
+    "FixedFurniture Jacuzzi": 63,
+    "Tub": 460,
+    "FixedFurniture Shower": 6011,
+    "Indicator": 6011,
+    "FixedFurniture Toilet": 6934,
+    "FixedFurniture DoubleSink": 2315,
+    "InnerPolygonLeft": 3263,
+    "InnerPolygonRight": 3263,
+    "FixedFurniture ElectricalAppliance IntegratedStove": 4605,
+    "OuterCircle": 4887,
+    "FixedFurniture CoatRack": 254,
+    "Bar": 254,
+    "FixedFurnitureSet": 10888,
+    "Door None Beside": 2327,
+    "Space Outdoor Terrace": 977,
+    "Space Outdoor Porch": 519,
+    "Space Dining": 951,
+    "Space Room": 1794,
+    "Space Kitchen": 3823,
+    "Space Entry Lobby": 3748,
+    "Space UserDefined": 1829,
+    "Space Bath Shower": 2389,
+    "Space Bath": 4725,
+    "Space TechnicalRoom": 342,
+    "Space Closet WalkIn": 2681,
+    "Panel Left Negative": 14062,
+    "Door Zfold Beside": 337,
+    "Panel Right Center": 290,
+    "Column FreeShape": 827,
+    "Column Rectangle": 9802,
+    "FixedFurniture CoatCloset": 12117,
+    "Hanger": 12117,
+    "FixedFurniture RoundSink": 1828,
+    "FixedFurniture ElectricalAppliance SpaceForAppliance2": 2560,
+    "FixedFurniture SaunaBenchMid": 3048,
+    "FixedFurniture Misc": 1763,
+    "FixedFurniture DoubleSinkRight": 948,
+    "FixedFurniture ElectricalAppliance": 3043,
+    "Stairs": 4576,
+    "Flight": 5424,
+    "WalkinLine": 8022,
+    "Steps": 8022,
+    "Floorplan Floor-2": 996,
+    "Space Entry": 442,
+    "Space Room HighCeiling": 4,
+    "Space Outdoor Balcony": 1167,
+    "SelectionControls": 8666,
+    "rotateControl": 8666,
+    "ResizeNControl": 8668,
+    "ResizeNEControl": 8666,
+    "ResizeEControl": 8668,
+    "ResizeSEControl": 8666,
+    "ResizeSControl": 8668,
+    "ResizeSWControl": 8666,
+    "ResizeWControl": 8668,
+    "ResizeNWControl": 8666,
+    "removeControl": 8666,
+    "copyPasteControl": 8666,
+    "translateControl": 8668,
+    "FloorsCompose": 1002,
+    "ComposeElement": 2141,
+    "TextLabel": 2141,
+    "Space LivingRoom": 3940,
+    "Space Bedroom": 7944,
+    "Space Utility Laundry": 1000,
+    "Space Storage": 1692,
+    "FixedFurniture Housing": 2936,
+    "Space Kitchen Kitchenette": 461,
+    "FixedFurniture ElectricalAppliance SpaceForAppliance": 837,
+    "Space Outdoor Balcony Glazed": 114,
+    "FixedFurniture ShowerCab": 244,
+    "FixedFurniture ElectricalAppliance WashingMachine": 2252,
+    "Handle": 4548,
+    "FixedFurniture ElectricalAppliance Dishwasher": 1798,
+    "Space Outdoor Terrace Covered": 44,
+    "Space DraughtLobby": 1657,
+    "FixedFurniture BaseCabinetRound": 37,
+    "FixedFurniture CornerSink": 33,
+    "Winding": 2325,
+    "FixedFurniture ElectricalAppliance SaunaStoveRound": 146,
+    "InnerCircle": 209,
+    "Space DressingRoom": 342,
+    "Space Garage": 411,
+    "Door RollUp Beside": 291,
+    "Panel Center Negative": 199,
+    "Floorplan Basement-1": 49,
+    "Space Office": 132,
+    "FixedFurniture Fireplace": 1228,
+    "Lines": 1882,
+    "FireBox": 1882,
+    "FixedFurniture ElectricalAppliance DoubleRefrigerator": 27,
+    "FixedFurniture Bathtub": 391,
+    "Column Circle": 1169,
+    "Space CarPort": 278,
+    "FixedFurniture PlaceForFireplace": 74,
+    "Space Outdoor Veranda Glazed": 21,
+    "Space Outdoor Patio Glazed": 31,
+    "Space Outdoor Terrace Covered Open": 9,
+    "Door Slide Beside": 829,
+    "Door ParallelSlide Beside": 107,
+    "Panel Center Positive": 198,
+    "FixedFurniture FireplaceRound": 71,
+    "OverlayPolygon": 967,
+    "FixedFurniture Chimney": 778,
+    "Pipe": 778,
+    "Space Den Fireplace": 304,
+    "Space TechnicalRoom Boiler": 127,
+    "Space Room Cold": 36,
+    "FixedFurniture ElectricalAppliance Heater": 253,
+    "heaterSign": 309,
+    "Space Alcove": 164,
+    "FixedFurniture ShowerScreenRoundRight": 51,
+    "FixedFurniture ShowerScreenRoundLeft": 49,
+    "FixedFurniture FireplaceCorner": 475,
+    "FixedFurniture ClosetTriangle": 47,
+    "FixedFurniture ElectricalAppliance TumbleDryer": 491,
+    "Space Hall": 96,
+    "Floorplan Floor-3": 109,
+    "Space Sauna": 133,
+    "FixedFurniture ElectricalAppliance IntegratedStoveSmall": 77,
+    "FixedFurniture WaterTap": 68,
+    "Tap": 68,
+    "Space Kitchen Open": 163,
+    "Space Outdoor CoveredArea": 157,
+    "Space Outdoor Garden": 55,
+    "Space Hall Corridor": 73,
+    "Panel Left Center": 305,
+    "Space Storage Fuel": 7,
+    "FixedFurniture ElectricalAppliance HighHeater": 56,
+    "Space Elevator": 5,
+    "Space RecreationRoom": 84,
+    "FixedFurniture ElectricalAppliance GEARound": 108,
+    "Landing": 133,
+    "FixedFurniture WoodStove": 141,
+    "Space Attic": 93,
+    "Space Storage Shed": 7,
+    "FixedFurniture PlaceForFireplaceRound": 4,
+    "FixedFurniture ElectricalAppliance Stove": 63,
+    "FixedFurniture ElectricalAppliance Fan": 66,
+    "Window Sauna": 48,
+    "FixedFurniture BaseCabinetTriangle": 27,
+    "Space SwimmingPool": 6,
+    "Space Kitchen Scullery": 80,
+    "RoundedWinding": 114,
+    "Space Basement": 51,
+    "FixedFurniture SaunaBench": 2989,
+    "FixedFurniture ElectricalAppliance SaunaStove Round": 71,
+    "Space Storage Cold": 29,
+    "Space Bar": 1,
+    "Space Outdoor Veranda": 44,
+    "Space Elevated": 100,
+    "FixedFurniture SaunaStove": 1,
+    "FixedFurniture WashingMachine": 1,
+    "FixedFurniture IntegratedStove": 1,
+    "FixedFurniture Dishwasher": 1,
+    "FixedFurniture GeneralAppliance": 1,
+    "Space RetailSpace": 7,
+    "FixedFurniture CounterTop": 34,
+    "FixedFurniture SideSink": 111,
+    "InnerPolygonTop": 111,
+    "InnerPolygonBottom": 111,
+    "Space Storage Oil": 48,
+    "Space Outdoor Balcony Covered": 3,
+    "Space Library": 40,
+    "FixedFurniture PlaceForFireplaceCorner": 30,
+    "Space Outdoor Terrace Roof": 5,
+    "Space Outdoor Patio": 19,
+    "Space Storage Bike": 1,
+    "WallPropertyControl": 2,
+    "wallNormalFlipControl": 2,
+    "wallDepthControl": 2,
+    "Space Bedroom Guest": 3,
+    "BoundaryPath": 14,
+    "Door Fold Beside": 8,
+    "FixedFurniture ShowerPlatform": 20,
+    "Space Storage Wood": 9,
+    "Space Outdoor Pergola": 11,
+    "Floorplan Floor-4": 3,
+    "Space Utility Drying": 10,
+    "Space Library Archive": 2,
+    "FixedFurniture GasStove": 5,
+    "BurnerArea": 5,
+    "Burner": 5,
+    "FixedFurniture ClosetRound": 10,
+    "FixedFurniture BathtubRound": 6,
+    "FixedFurniture Urinal": 6,
+    "BoundarPolygon": 3,
+    "Space Garbage": 3,
+    "Window Full": 1,
+    "Space OpenToBelow": 3,
+    "Space ExerciseRoom Gym": 2,
+    "Space Outdoor Kitchen": 1,
+    "Floorplan Basement-2": 1
+  },
+  "semanticGroupCounts": {
+    "Space Outdoor": 4622,
+    "Space Undefined": 10926,
+    "Wall External": 51036,
+    "Window Regular": 43716,
+    "Door Swing Opposite": 2973,
+    "Wall": 79677,
+    "Door Swing Beside": 42723,
+    "Railing": 15512,
+    "FixedFurniture ShowerScreen": 4109,
+    "FixedFurniture ElectricalAppliance Refrigerator": 4588,
+    "FixedFurniture Closet": 31654,
+    "FixedFurniture SaunaBenchLow": 2156,
+    "FixedFurniture SaunaBenchHigh": 2615,
+    "FixedFurniture ElectricalAppliance SaunaStove": 3001,
+    "FixedFurniture BaseCabinet": 17224,
+    "FixedFurniture Sink": 7846,
+    "FixedFurniture WallCabinet": 9454,
+    "FixedFurniture Jacuzzi": 63,
+    "FixedFurniture Shower": 6011,
+    "FixedFurniture Toilet": 6934,
+    "FixedFurniture DoubleSink": 2315,
+    "FixedFurniture ElectricalAppliance IntegratedStove": 4605,
+    "FixedFurniture CoatRack": 254,
+    "Door None Beside": 2327,
+    "Space Outdoor Terrace": 977,
+    "Space Outdoor Porch": 519,
+    "Space Dining": 951,
+    "Space Room": 1794,
+    "Space Kitchen": 3823,
+    "Space Entry Lobby": 3748,
+    "Space UserDefined": 1829,
+    "Space Bath Shower": 2389,
+    "Space Bath": 4725,
+    "Space TechnicalRoom": 342,
+    "Space Closet WalkIn": 2681,
+    "Door Zfold Beside": 337,
+    "Column FreeShape": 827,
+    "Column Rectangle": 9802,
+    "FixedFurniture CoatCloset": 12117,
+    "FixedFurniture RoundSink": 1828,
+    "FixedFurniture ElectricalAppliance SpaceForAppliance2": 2560,
+    "FixedFurniture SaunaBenchMid": 3048,
+    "FixedFurniture Misc": 1763,
+    "FixedFurniture DoubleSinkRight": 948,
+    "FixedFurniture ElectricalAppliance": 3043,
+    "Stairs": 4576,
+    "Space Entry": 442,
+    "Space Room HighCeiling": 4,
+    "Space Outdoor Balcony": 1167,
+    "Space LivingRoom": 3940,
+    "Space Bedroom": 7944,
+    "Space Utility Laundry": 1000,
+    "Space Storage": 1692,
+    "FixedFurniture Housing": 2936,
+    "Space Kitchen Kitchenette": 461,
+    "FixedFurniture ElectricalAppliance SpaceForAppliance": 837,
+    "Space Outdoor Balcony Glazed": 114,
+    "FixedFurniture ShowerCab": 244,
+    "FixedFurniture ElectricalAppliance WashingMachine": 2252,
+    "FixedFurniture ElectricalAppliance Dishwasher": 1798,
+    "Space Outdoor Terrace Covered": 44,
+    "Space DraughtLobby": 1657,
+    "FixedFurniture BaseCabinetRound": 37,
+    "FixedFurniture CornerSink": 33,
+    "FixedFurniture ElectricalAppliance SaunaStoveRound": 146,
+    "Space DressingRoom": 342,
+    "Space Garage": 411,
+    "Door RollUp Beside": 291,
+    "Space Office": 132,
+    "FixedFurniture Fireplace": 1228,
+    "FixedFurniture ElectricalAppliance DoubleRefrigerator": 27,
+    "FixedFurniture Bathtub": 391,
+    "Column Circle": 1169,
+    "Space CarPort": 278,
+    "FixedFurniture PlaceForFireplace": 74,
+    "Space Outdoor Veranda Glazed": 21,
+    "Space Outdoor Patio Glazed": 31,
+    "Space Outdoor Terrace Covered Open": 9,
+    "Door Slide Beside": 829,
+    "Door ParallelSlide Beside": 107,
+    "FixedFurniture FireplaceRound": 71,
+    "FixedFurniture Chimney": 778,
+    "Space Den Fireplace": 304,
+    "Space TechnicalRoom Boiler": 127,
+    "Space Room Cold": 36,
+    "FixedFurniture ElectricalAppliance Heater": 253,
+    "Space Alcove": 164,
+    "FixedFurniture ShowerScreenRoundRight": 51,
+    "FixedFurniture ShowerScreenRoundLeft": 49,
+    "FixedFurniture FireplaceCorner": 475,
+    "FixedFurniture ClosetTriangle": 47,
+    "FixedFurniture ElectricalAppliance TumbleDryer": 491,
+    "Space Hall": 96,
+    "Space Sauna": 133,
+    "FixedFurniture ElectricalAppliance IntegratedStoveSmall": 77,
+    "FixedFurniture WaterTap": 68,
+    "Space Kitchen Open": 163,
+    "Space Outdoor CoveredArea": 157,
+    "Space Outdoor Garden": 55,
+    "Space Hall Corridor": 73,
+    "Space Storage Fuel": 7,
+    "FixedFurniture ElectricalAppliance HighHeater": 56,
+    "Space Elevator": 5,
+    "Space RecreationRoom": 84,
+    "FixedFurniture ElectricalAppliance GEARound": 108,
+    "FixedFurniture WoodStove": 141,
+    "Space Attic": 93,
+    "Space Storage Shed": 7,
+    "FixedFurniture PlaceForFireplaceRound": 4,
+    "FixedFurniture ElectricalAppliance Stove": 63,
+    "FixedFurniture ElectricalAppliance Fan": 66,
+    "Window Sauna": 48,
+    "FixedFurniture BaseCabinetTriangle": 27,
+    "Space SwimmingPool": 6,
+    "Space Kitchen Scullery": 80,
+    "Space Basement": 51,
+    "FixedFurniture SaunaBench": 2989,
+    "FixedFurniture ElectricalAppliance SaunaStove Round": 71,
+    "Space Storage Cold": 29,
+    "Space Bar": 1,
+    "Space Outdoor Veranda": 44,
+    "Space Elevated": 100,
+    "FixedFurniture SaunaStove": 1,
+    "FixedFurniture WashingMachine": 1,
+    "FixedFurniture IntegratedStove": 1,
+    "FixedFurniture Dishwasher": 1,
+    "FixedFurniture GeneralAppliance": 1,
+    "Space RetailSpace": 7,
+    "FixedFurniture CounterTop": 34,
+    "FixedFurniture SideSink": 111,
+    "Space Storage Oil": 48,
+    "Space Outdoor Balcony Covered": 3,
+    "Space Library": 40,
+    "FixedFurniture PlaceForFireplaceCorner": 30,
+    "Space Outdoor Terrace Roof": 5,
+    "Space Outdoor Patio": 19,
+    "Space Storage Bike": 1,
+    "Space Bedroom Guest": 3,
+    "Door Fold Beside": 8,
+    "FixedFurniture ShowerPlatform": 20,
+    "Space Storage Wood": 9,
+    "Space Outdoor Pergola": 11,
+    "Space Utility Drying": 10,
+    "Space Library Archive": 2,
+    "FixedFurniture GasStove": 5,
+    "FixedFurniture ClosetRound": 10,
+    "FixedFurniture BathtubRound": 6,
+    "FixedFurniture Urinal": 6,
+    "Space Garbage": 3,
+    "Window Full": 1,
+    "Space OpenToBelow": 3,
+    "Space ExerciseRoom Gym": 2,
+    "Space Outdoor Kitchen": 1
+  },
+  "convertedGroupCounts": {
+    "Space Outdoor": 4622,
+    "Space Undefined": 10926,
+    "Wall External": 51036,
+    "Window Regular": 43716,
+    "Door Swing Opposite": 2973,
+    "Wall": 79677,
+    "Door Swing Beside": 42723,
+    "Railing": 15512,
+    "Door None Beside": 2327,
+    "Space Outdoor Terrace": 977,
+    "Space Outdoor Porch": 519,
+    "Space Dining": 951,
+    "Space Room": 1794,
+    "Space Kitchen": 3823,
+    "Space Entry Lobby": 3748,
+    "Space UserDefined": 1829,
+    "Space Bath Shower": 2389,
+    "Space Bath": 4725,
+    "Space TechnicalRoom": 342,
+    "Space Closet WalkIn": 2681,
+    "Door Zfold Beside": 337,
+    "Column FreeShape": 827,
+    "Column Rectangle": 9802,
+    "Space Entry": 442,
+    "Space Room HighCeiling": 4,
+    "Space Outdoor Balcony": 1167,
+    "Space LivingRoom": 3940,
+    "Space Bedroom": 7944,
+    "Space Utility Laundry": 1000,
+    "Space Storage": 1692,
+    "Space Kitchen Kitchenette": 461,
+    "Space Outdoor Balcony Glazed": 114,
+    "Space Outdoor Terrace Covered": 44,
+    "Space DraughtLobby": 1657,
+    "Space DressingRoom": 342,
+    "Space Garage": 411,
+    "Door RollUp Beside": 291,
+    "Space Office": 132,
+    "Space CarPort": 278,
+    "Space Outdoor Veranda Glazed": 21,
+    "Space Outdoor Patio Glazed": 31,
+    "Space Outdoor Terrace Covered Open": 9,
+    "Door Slide Beside": 829,
+    "Door ParallelSlide Beside": 107,
+    "Space Den Fireplace": 304,
+    "Space TechnicalRoom Boiler": 127,
+    "Space Room Cold": 36,
+    "Space Alcove": 164,
+    "Space Hall": 96,
+    "Space Sauna": 133,
+    "Space Kitchen Open": 163,
+    "Space Outdoor CoveredArea": 157,
+    "Space Outdoor Garden": 55,
+    "Space Hall Corridor": 73,
+    "Space Storage Fuel": 7,
+    "Space Elevator": 5,
+    "Space RecreationRoom": 84,
+    "Space Attic": 93,
+    "Space Storage Shed": 7,
+    "Window Sauna": 48,
+    "Space SwimmingPool": 6,
+    "Space Kitchen Scullery": 80,
+    "Space Basement": 51,
+    "Space Storage Cold": 29,
+    "Space Bar": 1,
+    "Space Outdoor Veranda": 44,
+    "Space Elevated": 100,
+    "Space RetailSpace": 7,
+    "Space Storage Oil": 48,
+    "Space Outdoor Balcony Covered": 3,
+    "Space Library": 40,
+    "Space Outdoor Terrace Roof": 5,
+    "Space Outdoor Patio": 19,
+    "Space Storage Bike": 1,
+    "Space Bedroom Guest": 3,
+    "Door Fold Beside": 8,
+    "Space Storage Wood": 9,
+    "Space Outdoor Pergola": 11,
+    "Space Utility Drying": 10,
+    "Space Library Archive": 2,
+    "Space Garbage": 3,
+    "Window Full": 1,
+    "Space OpenToBelow": 3,
+    "Space ExerciseRoom Gym": 2,
+    "Space Outdoor Kitchen": 1
+  },
+  "possibleDuplicates": [
+    {
+      "a": "high_quality/10423",
+      "b": "high_quality/11095",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/13727",
+      "b": "high_quality/1523",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/1506",
+      "b": "high_quality/1742",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/14469",
+      "b": "high_quality/2193",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/3750",
+      "b": "high_quality/4011",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/2110",
+      "b": "high_quality/470",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "colorful/6296",
+      "b": "high_quality/5836",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/4634",
+      "b": "high_quality/6683",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/717",
+      "b": "high_quality/743",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality/7008",
+      "b": "high_quality/8590",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/10672",
+      "b": "high_quality_architectural/10750",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/10394",
+      "b": "high_quality_architectural/11430",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/11347",
+      "b": "high_quality_architectural/11684",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/10646",
+      "b": "high_quality_architectural/11716",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/11816",
+      "b": "high_quality_architectural/11826",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1186",
+      "b": "high_quality_architectural/1216",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/12546",
+      "b": "high_quality_architectural/12549",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/12578",
+      "b": "high_quality_architectural/12584",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/11786",
+      "b": "high_quality_architectural/13554",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/14752",
+      "b": "high_quality_architectural/14753",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/14752",
+      "b": "high_quality_architectural/14763",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/14753",
+      "b": "high_quality_architectural/14763",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/10209",
+      "b": "high_quality_architectural/1828",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1840",
+      "b": "high_quality_architectural/1846",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1843",
+      "b": "high_quality_architectural/1846",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1840",
+      "b": "high_quality_architectural/1849",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1829",
+      "b": "high_quality_architectural/1855",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1844",
+      "b": "high_quality_architectural/1859",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/13483",
+      "b": "high_quality_architectural/3153",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/2172",
+      "b": "high_quality_architectural/3947",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/11345",
+      "b": "high_quality_architectural/4501",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/4528",
+      "b": "high_quality_architectural/4529",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/4724",
+      "b": "high_quality_architectural/4973",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/4914",
+      "b": "high_quality_architectural/5046",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/194",
+      "b": "high_quality_architectural/575",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1584",
+      "b": "high_quality_architectural/6081",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/1860",
+      "b": "high_quality_architectural/642",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": true,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/716",
+      "b": "high_quality_architectural/752",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "colorful/5977",
+      "b": "high_quality_architectural/8354",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/8619",
+      "b": "high_quality_architectural/8639",
+      "exact": true,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/9100",
+      "b": "high_quality_architectural/9101",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/11487",
+      "b": "high_quality_architectural/9493",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/7578",
+      "b": "high_quality_architectural/951",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    },
+    {
+      "a": "high_quality_architectural/9524",
+      "b": "high_quality_architectural/9650",
+      "exact": false,
+      "nearImage": true,
+      "crossPartition": false,
+      "requiresFamilyReview": true
+    }
+  ],
+  "duplicateMethod": "Exact bytes and four-rotation image pHash Hamming <=6; review screen only",
+  "selectedClassEligibleCounts": {
+    "wall": 57,
+    "door": 64,
+    "window": 63,
+    "room": 51
+  },
+  "selectedCrossPartitionRisks": [
+    "high_quality/1506"
+  ],
+  "seconds": 1130.4025560000155,
+  "examplesSha256": "efd80fe76b2dd39f7089595a8e27f06c92e0b1e1757f5268753d853cee8a9b1a",
+  "sourceInventorySha256": "f5d724afc61c63108d984c197eb56ac45bb85fdd2946e90978831dd189694423",
+  "limitations": [
+    "Official splits are not independently verified building-family boundaries.",
+    "Some semantic groups have no direct polygons; original SVG and categories remain available.",
+    "Invalid/out-of-frame classes are unavailable for metrics, never silently repaired.",
+    "No physical scale, native wall graph or independently annotated exterior footprint is assumed."
+  ],
+  "mainAuditValidatedScaledImages": 4999,
+  "totalValidatedScaledImages": 5000,
+  "totalValidatedImageVariants": 12342,
+  "totalConvertedWithSeparateLargeSupplement": 4977,
+  "conversionRejections": [
+    {
+      "id": "colorful/11400",
+      "split": "test",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 892,
+          "height": 1240,
+          "sha256": "89a67a2cce1c797584ebbee81ae916a091d6c7a18292efcaa4685c74e6eae708"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1327,
+          "height": 1845,
+          "sha256": "f55add9805fd87ca52f3c497cf250144dbcc5773f286f31ef77514688a1a7b71",
+          "rotatedPhashes": [
+            "3546649d62bd41ec",
+            "ea6952046ab4b796",
+            "70e831a7373714c6",
+            "aec1032e3f1ec23c"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 892,
+          "height": 1240,
+          "sha256": "89a67a2cce1c797584ebbee81ae916a091d6c7a18292efcaa4685c74e6eae708"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 1327,
+          "height": 1845,
+          "sha256": "f55add9805fd87ca52f3c497cf250144dbcc5773f286f31ef77514688a1a7b71"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "colorful/355",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 2730,
+          "height": 2048,
+          "sha256": "8665064d302a0f84898de43f1d51df492fbb7251f0cd613d4ca65ab1c7fffaaa"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2056,
+          "height": 1542,
+          "sha256": "4e7d513f9c126ea0d551f9a692b33642490a0a3053c7ffb18ccd322701f03d24",
+          "rotatedPhashes": [
+            "735de285ad3f1240",
+            "c7e143c2b35c50dc",
+            "26e5b70ff88501e8",
+            "924b066ce6f60c76"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 2730,
+          "height": 2048,
+          "sha256": "8665064d302a0f84898de43f1d51df492fbb7251f0cd613d4ca65ab1c7fffaaa"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 2056,
+          "height": 1542,
+          "sha256": "4e7d513f9c126ea0d551f9a692b33642490a0a3053c7ffb18ccd322701f03d24"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality/3160",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 755,
+          "height": 755,
+          "sha256": "2a6f56cd5c17a542084ae771e23ae820f433ac97b0f0e82ccdc5e1653fd2ecc9"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1053,
+          "height": 1053,
+          "sha256": "b0c173245683f3f702140ef32bebc7da9342e3d2eb2c8bfd80299b4354f5a689",
+          "rotatedPhashes": [
+            "3cb9787d18dca122",
+            "b1b40cfc0394fe52",
+            "29132dd70d76f488",
+            "64165956463e2bf8"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality/6310",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 1175,
+          "height": 1275,
+          "sha256": "f2cf3e24ba6896e69ea96ea41a3cf945b064757ace4abff6475f9bf53f43171f"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1076,
+          "height": 1168,
+          "sha256": "d8368a929f2724c7d5de8447234c5fa7d358b09663c7f2e38beae71ac37710e8",
+          "rotatedPhashes": [
+            "861e6699637419f4",
+            "2a2dd2d7a9e5031a",
+            "c3b4333336544c5e",
+            "3987877db84f40b0"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality/9485",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 1043,
+          "height": 507,
+          "sha256": "95d98366d55831a348dd3f95da7ecdf3df553dc5ed412d2b37ddd19ebbbfd5f8"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2907,
+          "height": 1413,
+          "sha256": "76471329751b7ca2f9495982cd0291122f6d28bcf1ed4f74b5dbc5f9370c9104",
+          "rotatedPhashes": [
+            "0d371b2b9cfd4282",
+            "f007a3ec43cc8cf4",
+            "4a9d4e81e9579728",
+            "85acd6461666595e"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 1043,
+          "height": 507,
+          "sha256": "95d98366d55831a348dd3f95da7ecdf3df553dc5ed412d2b37ddd19ebbbfd5f8"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 2907,
+          "height": 1413,
+          "sha256": "76471329751b7ca2f9495982cd0291122f6d28bcf1ed4f74b5dbc5f9370c9104"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/11280",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 297,
+          "height": 438,
+          "sha256": "6fac085142b111f47a1baeee57ea7401053a6fee80b4dfc385b950ab80a9ab78"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1440,
+          "height": 2124,
+          "sha256": "d263a9603fd2eb339cdd2cb9df22993d9b8c7141fd780150e3fce29c4b9c0cf0",
+          "rotatedPhashes": [
+            "648798b4e647b8d4",
+            "840d6133ddddb344",
+            "2125c91e92cde47e",
+            "d12730998877e6e4"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/11846",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 3177,
+          "height": 4744,
+          "sha256": "bb083ce28cf3c20b406b432cefec32e1f445c50bef63dfed3d701f1c83a3ca7e"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1345,
+          "height": 2008,
+          "sha256": "a4d3cf82150c8fd326892f9e67d486c59765a40bc49940b4acd53e61a18716c4",
+          "rotatedPhashes": [
+            "b00356b8d287797c",
+            "432b6cbb6c259346",
+            "eda98312872d2cd6",
+            "36813911b98fc6ec"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/13810",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 745,
+          "height": 531,
+          "sha256": "ca61b3250a51f4947b704b80c4e46531ee29cb48839630ca7feb8caa9c5bcb7b"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2139,
+          "height": 1525,
+          "sha256": "b92c8abbf40405a6c8a587551393d182fb0f208fdde6f0baae4d121bd8a1fd5b",
+          "rotatedPhashes": [
+            "969869b3164de316",
+            "2526cdd99b8d6416",
+            "c1323c1943e7b2bc",
+            "789c9873ce25319c"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/14487",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 561,
+          "height": 418,
+          "sha256": "92f5864967148dc1898a2781ea5dba4e404e7d1cf459de4a5aa3b9b737019ac2"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1267,
+          "height": 944,
+          "sha256": "df7050e3cc661ce7196ed8e7fd59a017e46d64541942fff2b31eff1e595dbfaf",
+          "rotatedPhashes": [
+            "6f116299250e8df6",
+            "e8a1565169875ada",
+            "3abb37337024985c",
+            "b94903fb3c250f70"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/14705",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 564,
+          "height": 568,
+          "sha256": "74fc24feea9af4faf2b9d13fb5e61ef19b57e82ce78d6a2d1278287a6d5bcb2c"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1188,
+          "height": 1196,
+          "sha256": "07f0e3a501b350b4ab0a37075c5b39c4b658ad6f6e94cacf2e937ee917d48b73",
+          "rotatedPhashes": [
+            "f49c46d9c967a1a0",
+            "24bc78d0a7a4db16",
+            "a13613739ccdf40a",
+            "71162d7ab20e8eb4"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/14847",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 1164,
+          "height": 762,
+          "sha256": "c70406d7e21aa79d077b70993a444d54d247c18c2caccac2817bf9f85e066f56"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 3161,
+          "height": 2069,
+          "sha256": "405f7b998357e8cd07212e1785c74b16e4940190198308eb853b4d3d23970cb8",
+          "rotatedPhashes": [
+            "15f2c807cc3f33c8",
+            "966d19c6929ca996",
+            "6050bdad99d56662",
+            "c3c34c4c87367c3c"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 1164,
+          "height": 762,
+          "sha256": "c70406d7e21aa79d077b70993a444d54d247c18c2caccac2817bf9f85e066f56"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 3161,
+          "height": 2069,
+          "sha256": "405f7b998357e8cd07212e1785c74b16e4940190198308eb853b4d3d23970cb8"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/1507",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 579,
+          "height": 596,
+          "sha256": "a41f5f02f5a55f079a68ef660e5a857ca16779c6bb2e3ee836880c2bc8491e91"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1801,
+          "height": 1854,
+          "sha256": "129a08ef036e6fdb7d8eef3d4a6cdfe5f5f94d77b59acb0d4956efbadc1226cf",
+          "rotatedPhashes": [
+            "37184e331ea5b0dc",
+            "f82169db92ad0794",
+            "62b41b994b0fa476",
+            "ad893c71c347523c"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/1784",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 594,
+          "height": 706,
+          "sha256": "420ff9e84e17c9031c034bb2da9bea44f9b81ee0b0ff2b2bdca8640aadbf6f7a"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2022,
+          "height": 2404,
+          "sha256": "aed480fa7788948d4dc4adfa539de61e619c6d21272f4bb183f706a6a7a90fbc",
+          "rotatedPhashes": [
+            "259648ce9b52e95c",
+            "85377d4dc4d1a28a",
+            "703c1964ce783cf4",
+            "d09d28e7915bf620"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 594,
+          "height": 706,
+          "sha256": "420ff9e84e17c9031c034bb2da9bea44f9b81ee0b0ff2b2bdca8640aadbf6f7a"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 2022,
+          "height": 2404,
+          "sha256": "aed480fa7788948d4dc4adfa539de61e619c6d21272f4bb183f706a6a7a90fbc"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/4813",
+      "split": "test",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 1413,
+          "height": 899,
+          "sha256": "13da0d97c08f4b54998990c0d59127879cfcaa517ff8b1f04a157a1199365b07"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 3308,
+          "height": 2105,
+          "sha256": "b2f4bfdd350e08cf7462a7b1c272c440197cdce80f6ad705f50eeac35846c865",
+          "rotatedPhashes": [
+            "4219fd112dad1bcc",
+            "d0a1d372802d797e",
+            "13b3a8bb78054e66",
+            "8f0f86d8c5872cd4"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 1413,
+          "height": 899,
+          "sha256": "13da0d97c08f4b54998990c0d59127879cfcaa517ff8b1f04a157a1199365b07"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 3308,
+          "height": 2105,
+          "sha256": "b2f4bfdd350e08cf7462a7b1c272c440197cdce80f6ad705f50eeac35846c865"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/5063",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 1376,
+          "height": 614,
+          "sha256": "16f44903245bbf196349528cb3aac69dab0d0c97789afeb3a2c7352ceb6869ad"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2679,
+          "height": 1196,
+          "sha256": "8248c56b898c7a9742f00a2f8e49990e596665a7d25ca767bad847a081f95be1",
+          "rotatedPhashes": [
+            "0e4b49b135b39b4c",
+            "8963c31e1c89397e",
+            "4be59c1b60198ee6",
+            "9cc9b63449636cd4"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 1376,
+          "height": 614,
+          "sha256": "16f44903245bbf196349528cb3aac69dab0d0c97789afeb3a2c7352ceb6869ad"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 2679,
+          "height": 1196,
+          "sha256": "8248c56b898c7a9742f00a2f8e49990e596665a7d25ca767bad847a081f95be1"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/5507",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 3161,
+          "height": 1449,
+          "sha256": "0e34fa273f445acd4266dae04a7b8f1a63b36f77fc824311bca443025e358404"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2864,
+          "height": 1313,
+          "sha256": "a1016f3781b3bcd363ed26b63d65867e4223d09f587edc3c0462bcdb7744d79d",
+          "rotatedPhashes": [
+            "494d27a2c1cd3e3a",
+            "43dccc433866ccec",
+            "9ce7f20894676b90",
+            "166699a96dcc9946"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 3161,
+          "height": 1449,
+          "sha256": "0e34fa273f445acd4266dae04a7b8f1a63b36f77fc824311bca443025e358404"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 2864,
+          "height": 1313,
+          "sha256": "a1016f3781b3bcd363ed26b63d65867e4223d09f587edc3c0462bcdb7744d79d"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/5881",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 480,
+          "height": 603,
+          "sha256": "96d75b094813735f2976af2426a44c38ce0b5ff654edf0cb53d343b8b9b4d168"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1424,
+          "height": 1788,
+          "sha256": "87e89a49ae997c23ca9550c620af5f88bd37c0a544a1610975592fd78de1224b",
+          "rotatedPhashes": [
+            "1ae936814cb7c19e",
+            "a84a9ba5342d5ad6",
+            "4f436b2b191d9c34",
+            "fde08e0f41870f1c"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/6143",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 1364,
+          "height": 1200,
+          "sha256": "3c40e9ad8738bb670038278d3f91616509d30f6947fb5e54ea9c890645272f92"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2901,
+          "height": 2552,
+          "sha256": "1fc55197716f28fd2a8fa695796d17a0387791b408fa959f05abba9d7ec6f2ce",
+          "rotatedPhashes": [
+            "f3fc0c032c0bd0fc",
+            "38c336e790696b94",
+            "a65649a939b18d56",
+            "6961614d45c33e3e"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 1364,
+          "height": 1200,
+          "sha256": "3c40e9ad8738bb670038278d3f91616509d30f6947fb5e54ea9c890645272f92"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 2901,
+          "height": 2552,
+          "sha256": "1fc55197716f28fd2a8fa695796d17a0387791b408fa959f05abba9d7ec6f2ce"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/6303",
+      "split": "test",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 453,
+          "height": 592,
+          "sha256": "7098e7ab794540f29f3a0a2c348189e946ede3fc2b7367daeef1cb074d3831c8"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 909,
+          "height": 1187,
+          "sha256": "dc9125e6ca62a96369f40e88f15bb009dc2d9520f0895d30ecc1181d93bad46e",
+          "rotatedPhashes": [
+            "b4b5d631063e7348",
+            "1f032996faecd142",
+            "e11f139a539626e2",
+            "6a897c5caf4684e8"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/6306",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 395,
+          "height": 509,
+          "sha256": "5940355eb0737942dfef8ddcf36e9eab84d8e28cd21f38f0e721c5ab6eec2008"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1467,
+          "height": 1890,
+          "sha256": "dfd96fee86021e5c99e22b4553c7feb125fbebdf1af857a0e6aa33ceef2644e2",
+          "rotatedPhashes": [
+            "1e0f1f18bc9d23c8",
+            "f201f5bc02ec1d66",
+            "4ba54ab2a9375662",
+            "a7aba096574e48cc"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 395,
+          "height": 509,
+          "sha256": "5940355eb0737942dfef8ddcf36e9eab84d8e28cd21f38f0e721c5ab6eec2008"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 1467,
+          "height": 1890,
+          "sha256": "dfd96fee86021e5c99e22b4553c7feb125fbebdf1af857a0e6aa33ceef2644e2"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/7679",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 739,
+          "height": 637,
+          "sha256": "b86627d16e7502f336c97d015a4565f4f30e8d3718c502749deea0dceab6a277"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1463,
+          "height": 1261,
+          "sha256": "536f7e5b666156d09122acea9c6d12e4089b2711ddae450527c158d99d931eb3",
+          "rotatedPhashes": [
+            "2749f52e0e645996",
+            "de66492321ad66e2",
+            "7ae3a0845bce2c3c",
+            "8bcc1e89f417334c"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/7819",
+      "split": "train",
+      "errors": [
+        "SVG conversion: ValueError: Malformed source polygon coordinates"
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 941,
+          "height": 471,
+          "sha256": "2fefef54433cd4a9498ad89451f83b4498aa7721912525ddeee662a724b77cbe"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 2810,
+          "height": 1407,
+          "sha256": "180a52f02426e250a0967062bc03a73b3b1c8ab52f908fdc7f6c1c3d930d3c7c",
+          "rotatedPhashes": [
+            "3d5cf77c58118a28",
+            "c5704efc24f0dd24",
+            "68f6a2160dabdb82",
+            "98da3b56715a888e"
+          ]
+        },
+        "F2_original.png": {
+          "valid": true,
+          "width": 941,
+          "height": 471,
+          "sha256": "2fefef54433cd4a9498ad89451f83b4498aa7721912525ddeee662a724b77cbe"
+        },
+        "F2_scaled.png": {
+          "valid": true,
+          "width": 2810,
+          "height": 1407,
+          "sha256": "180a52f02426e250a0967062bc03a73b3b1c8ab52f908fdc7f6c1c3d930d3c7c"
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    },
+    {
+      "id": "high_quality_architectural/9436",
+      "split": "validation",
+      "errors": [
+        "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+      ],
+      "images": {
+        "F1_original.png": {
+          "valid": true,
+          "width": 968,
+          "height": 929,
+          "sha256": "e981201e06b9943764aab7f8ca9e88cdf63b2d8343d270593cb742559fd917ba"
+        },
+        "F1_scaled.png": {
+          "valid": true,
+          "width": 1459,
+          "height": 1400,
+          "sha256": "3ca806fc7482e4da19d7fb7e60a33bb5f14a240ac777eb9f6aeb9a2febcdb299",
+          "rotatedPhashes": [
+            "52e33ca55255ad92",
+            "accc8dad91343656",
+            "0641690f07f7f878",
+            "f966d807809c637c"
+          ]
+        }
+      },
+      "annotationValid": false,
+      "classEligible": {
+        "wall": false,
+        "door": false,
+        "window": false,
+        "room": false
+      },
+      "trainingAuthorized": false
+    }
+  ],
+  "supplementalLargeSource": {
+    "passed": true,
+    "sourceId": "high_quality_architectural/13044",
+    "images": [
+      {
+        "file": "F1_scaled.png",
+        "valid": true,
+        "dimensions": [
+          14304,
+          6316
+        ],
+        "fullPixelDecode": true,
+        "sha256": "6ce3d70c7d0fb5ba16a467d0f9a74253b5b2f4ef12118e205b62bd9e817bbde0"
+      },
+      {
+        "file": "F2_scaled.png",
+        "valid": true,
+        "dimensions": [
+          14304,
+          6316
+        ],
+        "fullPixelDecode": true,
+        "sha256": "6ce3d70c7d0fb5ba16a467d0f9a74253b5b2f4ef12118e205b62bd9e817bbde0"
+      }
+    ],
+    "annotationConverted": true,
+    "classIssues": {
+      "wall": [],
+      "door": [],
+      "window": [],
+      "room": [
+        {
+          "path": "svg.2.1.0.0",
+          "error": "Invalid/empty polygon; no automatic ring repair"
+        }
+      ]
+    },
+    "sourceUnchanged": true,
+    "researchOnly": true,
+    "trainingAuthorized": false,
+    "modelInferenceRun": false,
+    "notPartOfBoundedEvaluation": true,
+    "seconds": 2.509991600003559,
+    "resourcesAtEnd": {
+      "processCpuSeconds": 3.84375,
+      "logicalCpus": 12,
+      "rssBytes": 429608960,
+      "peakRssBytes": 429608960,
+      "availablePhysicalBytes": 4158365696,
+      "totalPhysicalBytes": 16806252544
+    },
+    "note": "Supplement to immutable main audit; two size-guard exclusions are valid large images, not corrupt files."
+  },
+  "categoryCountScope": "Main audit only: excludes rejected conversions and separately converted large sample"
+}

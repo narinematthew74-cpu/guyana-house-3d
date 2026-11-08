@@ -48,6 +48,20 @@ The same steps from a terminal in `ai/`:
 
 ## Training profiles
 
+### Fine-tuning and serving selection
+
+Training can initialize from an existing U-Net checkpoint with `--initialize-from path/to/model.pt` and a lower `--lr`. Architecture width and class ordering must match. Dataset licence lineage and review flags from the parent are retained, and the parent checkpoint hash is recorded. Optimizer and scheduler start fresh; this is weight initialization, not exact training resume.
+
+CPU training uses at most four compute threads by default; `--threads` overrides it. Training does not change the serving checkpoint. Inference uses `ai/runs/active-model.json`, verifying its SHA-256, or an explicit `--run`/`GHAI_MODEL_RUN` override. Evaluation continues to default to the newest run.
+
+After validation and real-plan comparison, select a completed local checkpoint with:
+
+```sh
+python -m ghai select-model --run R...
+```
+
+Selection is distinct from commercial release approval. The previous model remains in its own run folder for rollback. `ai/tools/package_serving_model.py` packages the selection and its provenance for the deployment image.
+
 | `--dataset` | Reads | Model licence class |
 |---|---|---|
 | `commercial_compatible` (**default**) | commercial-licence public datasets (ResPlan) | commercial_compatible (+ ResPlan review flag) |
@@ -254,6 +268,10 @@ junk, so trust the usable rate. Fill in what you know about a plan with
 `python -m ghai realplan set --id RP-003 --depth 30ft --windows 9`. Results are appended to `ai/runs/real-eval-history.json`,
 and each report lists what changed since the previous one. A model or pipeline change is accepted only if this rate
 and the ResPlan regression set do not get worse.
+
+## Community correction batches
+
+Private, consented correction intake and independent curation now have a verified full-mask training path. Use [AI_FEEDBACK_LEARNING.md](AI_FEEDBACK_LEARNING.md) for operator commands and release gates. `--feedback-batch` requires `--feedback-intakes` for current permission/withdrawal checks, and `--size 512` or larger to preserve checked pixel targets. Community data joins the public replay training split; public validation/test data stay separate. No feedback is trained or checkpoint promoted automatically.
 
 ## Multi-document plans
 

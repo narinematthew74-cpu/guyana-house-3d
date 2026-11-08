@@ -1,0 +1,20 @@
+{
+  "schema": "ghx.stage5c-evaluation-gates/1",
+  "frozenBeforePilot": true,
+  "wallWindowPixelIoUMaxDrop": 0.005,
+  "wallWindowPrecisionRecallMaxDrop": 0.01,
+  "roomPixelIoUMaxDrop": 0.01,
+  "nativeInstanceF1MaxDrop": 0.01,
+  "wallConnectivityDiagnosticMaxDrop": 0.01,
+  "reconstructedWallIoUMaxDrop": 0.01,
+  "newInvalidHouseAllowed": false,
+  "exploratoryMeaningfulDoorWindowF1Gain": 0.02,
+  "inferenceDeadlineReferenceSeconds": 180,
+  "sourcesAndStylesMustBeReportedSeparately": true,
+  "syntheticMetricsCannotOverrideRealMetrics": true,
+  "missingReferencesAreUnavailableNotNegatives": true,
+  "multipleSeedReproducibilityEstablishedByOnePilot": false,
+  "commercialDeploymentEligible": false,
+  "commercialRights": "CubiCasa5K noncommercial research restriction; no commercial permission obtained",
+  "automaticPromotionAllowed": false
+}

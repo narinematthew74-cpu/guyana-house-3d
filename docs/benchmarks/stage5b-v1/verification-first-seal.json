@@ -1,0 +1,245 @@
+{
+  "schema": "ghx.stage5b-verification/1",
+  "completedUtc": "2026-10-25T18:39:25.143598+00:00",
+  "passed": true,
+  "neuralTrainingPerformed": false,
+  "productionModelChanged": false,
+  "productionPreprocessingChanged": false,
+  "experimentalRecognitionComponentsDeployed": false,
+  "integrity": {
+    "passed": true,
+    "protectedFilesChecked": 218,
+    "originalCheckpointCount": 12,
+    "noNewCheckpoints": true,
+    "originalSourceFilesRehashed": 17341,
+    "originalArchiveMd5": "0ce0b203d1e3c125b51087b219bd23b9",
+    "originalArchiveSha256": "a4a3398534d6abb7db7b8c6ca8877a6edf18897dcbd20f4582b3fdd3c46632a5",
+    "originalSplitsUnchanged": true,
+    "allModelPreprocessingTransformsIdentical": true,
+    "selectedModelUnchanged": true,
+    "newExclusionLedgerUnchanged": true,
+    "sourcePreservation": true,
+    "neuralTrainingPerformed": false,
+    "all128HousesDeterministic": true,
+    "unseenEligibleTruthPixels": {
+      "wall": 371786,
+      "door": 35966,
+      "window": 95429,
+      "room": 2693866
+    },
+    "seconds": 294.36879609999596
+  },
+  "desktopIdentities": {
+    "passed": true,
+    "runtimeIdentities": {
+      "canonical": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "release": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "portable": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "installed": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      }
+    },
+    "executableSha256": {
+      "release": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+      "portable": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+      "installed": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90"
+    },
+    "modelUnchanged": true,
+    "runtimeCacheNote": "Next route-response cache and Python bytecode are mutable generated caches; compiled routes and production sources remain checked."
+  },
+  "nativeTests": {
+    "native-debug": {
+      "passed": true,
+      "checks": 11,
+      "inferenceSeconds": null
+    },
+    "native-release": {
+      "passed": true,
+      "checks": 11,
+      "inferenceSeconds": null
+    },
+    "native-portable-retest": {
+      "passed": true,
+      "checks": 11,
+      "inferenceSeconds": null
+    },
+    "native-portable-fresh": {
+      "passed": true,
+      "checks": 11,
+      "inferenceSeconds": 147.993
+    },
+    "native-installed": {
+      "passed": true,
+      "checks": 11,
+      "inferenceSeconds": 103.952
+    }
+  },
+  "tests": {
+    "frontend": {
+      "passed": 613,
+      "files": 40
+    },
+    "frontendTypecheck": "passed",
+    "frontendLint": "passed",
+    "backend": {
+      "passed": 22
+    },
+    "safePython": {
+      "passed": 456,
+      "skipped": 1
+    },
+    "finalFocusedPython": {
+      "passed": 117,
+      "stage5bContracts": 35,
+      "overlapsSafeSelection": true
+    },
+    "offlineResearchViewer": "passed"
+  },
+  "logs": {
+    "acquisition-ranges.log": "c443a6139598268cb46af63e6420782903e87170cec5cc661eed2da33285f9bc",
+    "acquisition.log": "be14e204cf39c2391c442387ebeae06639d758f08297e34e6f016ac3d662396c",
+    "backend.log": "f5fda26abda1b2d5a194622514ca4939c3792297dc1e19277f917df6a7889553",
+    "contracts-final-v3.log": "9b1f2b0403835d723fb3baae63d81e715834901469cabcc11833cce4484f32fa",
+    "contracts-final.log": "c8a466860c1ccfb5af53705fcc49ee72b614a6eaf955028de1eb04c4202e7d54",
+    "contracts-v1.log": "2eea2ac75a16f110da0368757eb64196eda23e512758500676af2083aae6d3a6",
+    "contracts-v2.log": "3ec484b0b454905b26fb545d7cf4f972ee76f46b7fa9eeba8c7d16a89e19689e",
+    "contracts-v3.log": "a05b22e289adb42fc52bb02f05a5a500c233d4fc7e9b48d2e77798aa6b8b9330",
+    "contracts-v4.log": "1d833b7fd96653898d62dc0ac98a1c103f897f248a3e6fa73b0eaaa7b8953183",
+    "desktop-build.log": "72af60882a96c39d156dabe0f85c69f77b26c1e9af189f20703f8e937b3d542b",
+    "desktop-debug-build-v2.log": "5d9b46f35ec085ba1776239d346c3531f47bcff1cd20da3a826030aa4045a58c",
+    "desktop-debug-build.log": "295c23a747ea698daa2e167fddc3bd140df7a9d3d841b164aa77e15cdd521e72",
+    "evaluation-collection.log": "e953474ee673c78e4a73b472ac555c4358641d75030c2cf687107944b42c0b70",
+    "evidence-final-v2.log": "7b3c5bc869461b82f8cecdc2eb0c3b50706bc0fea8667d8825c042dfeaa580cf",
+    "evidence-final.log": "ee7701deaea6e22efddd179a7cb284efc300cf42a3ffe2bbfb25595ae3729e7a",
+    "finalize.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frontend-tests.log": "e8c78fed8fd840a6ad41e3f3b6ab6dae4fe15be9e3eda6686cd7e3a72ae0c7e6",
+    "installed-setup.log": "4bcc64856c161f40a1627147bfefd85e77801ec6f5b8d9fd5d3acc618c6e76d1",
+    "installer-rebuild.log": "76909c8154ee63362040969911c4b2ee85bd868a960fbea7126dbdab722b0f30",
+    "large-source-v1.log": "b58a286d7b429c7629f9282214efe5b8f2cb71c0640f3cb433b4b9575e0a0f08",
+    "large-source-v2.log": "29579d9bfc54215f816fab89091283eaf6afd86a6abd39339f7316852a34ca80",
+    "lint.log": "1fab52d0ac089f94c4f67e4832298abdbb06382ba5033aefa09d34d1a6711727",
+    "native-debug.log": "059569cdff5a714634dad1a03ab8b064106c8bd2565e2745737b69975e4bd7f1",
+    "native-installed.log": "d53e3829b3d874ff552dd0da1321759d41ae827d6e782cdcf73b841258e1bc91",
+    "native-portable-fresh.log": "47b7d13a7f2315c6ff7035d2374c687fd3e7e8f634d675667661b9c94acccdb3",
+    "native-portable-retest.log": "8c4e5e7e8c866c80780221021d14134f19d2d230afdd2490c8ccb4c25ccd18ab",
+    "native-portable.log": "7543e06f058517d1532d91d6ffadf4f7b3b1e0a74bb9757a31bdd2353e181a12",
+    "native-release.log": "da1b22d19a4d78be1f7c32d908505aaa5ba97fa2744e43546faaeaf84008f51a",
+    "packaged-identities-final-v2.log": "773adfa969361664c7710366db5ebad87fcad5bad55a5f78ecc8b2cbf368239d",
+    "packaged-identities-final.log": "0d0e76143fcd7549cd720c107f7fda699276b67e2067c3a0456f960d68a1863c",
+    "portable-build.log": "c40bf28027558d02a9f7acf1eed834a9fb48ef4fc41ab97af87049d82c5e4283",
+    "portable-extraction-v2.log": "b6e28a7be85864950f8259c3031419bad06e7fee3eee5deaac54895f29c49255",
+    "portable-extraction-v3.log": "031bdcecd7a3cd412d0e36313d4f4cf61c9ee6a18a44dac9639a698985fe0d60",
+    "portable-extraction.log": "6594e71e38af613142a1ef1e640671352d2602fd2c35b06509700eaeae2aec44",
+    "portable-import-probe.log": "a641c0cfc5f4374a68d6a6960a2847d8403472faededcd23a544cc684878e2b1",
+    "python-regression.log": "2431a36bc5ea565628ee68a3d30d2b705316d65b5970196cf90321bfd7bb051a",
+    "python-stage5b-final-v2.log": "ccca1528d7692bef635b2051a95265c4e1cbddf14579e2ec8dfbd81ea17d1c00",
+    "python-stage5b-final.log": "1417bf9f1e3b2f1b841b260f9b8f3e509922162935d135227a1cbb6a7353b636",
+    "real-candidate-v1.log": "bf3adab741cee4abfd7d6483b7985b6b691b26670e463c8af47aad83b98194d2",
+    "real-evaluation-v1.log": "ecf68755073e88ca5cb5573e2b4b0e7b385225d66584533b6adc0a6e31baa307",
+    "research-preparation-v1.log": "fd73cf8ab882fd8af63769776062067e39ab234c2a380c049ade7cafae48c21b",
+    "runtime-sync.log": "601736a5fa4f200a48e880ea3d10f7e6a98d77c6c4703b84e30b35338d1ec218",
+    "schema-probe.log": "70b4ee2837ed8dcb84da164537e2ddfef00ff4aadedd8c12805fb889c90e8fc9",
+    "source-inspection-v1.log": "0cfd77981cce21b6e51636123c8dc901c56b7d1efc400af017cb3fcc4145cec6",
+    "typecheck.log": "678b887d67744a5bef6ec991cc409304b1ee7b57a68bf9c7a4af86cdfa7b66f7",
+    "validation-v1.log": "9ee24caf5c61a6c97d1cd7d29d9deb17a05bf498c208ea4680c2897450fa70b8",
+    "validation-v2.log": "37b397aa621f0c227e24c4c20c617fd28130dcea5784cdc1e39c4dd5f4a51a22",
+    "viewer-test.log": "0792d4602740c057e41062f806b39f0bc684352a50aa278d5b45eb469cab736b"
+  },
+  "userData": {
+    "unchanged": true,
+    "defaultDataFilesInitiallyPresent": 0,
+    "testDataIsolated": true
+  },
+  "preStageCheckpoint": {
+    "file": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d-removed-files\\checkpoints\\pre-stage5b-20261025-123003.zip",
+    "sha256": "ad4a32d0d4e223c1ea2640f692c0a9a95a39f49f13c34e79daf0d71a64b40fc1"
+  },
+  "postStageSourceCheckpoint": {
+    "file": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d-removed-files\\checkpoints\\post-stage5b-20261025-143733.zip",
+    "sha256": "5f6017a7d8d97de20b877fec98defe2c0cf38cf63830d1a0549fc138155696b0",
+    "files": 610,
+    "note": "Full current source tree including prior user edits; excludes data/binaries and final self-referencing verification manifest."
+  },
+  "internalResearchEvidence": {
+    "file": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d-removed-files\\checkpoints\\stage5b-NONCOMMERCIAL-RESEARCH-evidence-20261025-143733.zip",
+    "sha256": "9cf4a9a1e389deb96c24ea642a8e6e6049ac338219bb0069dbd8dd0b13a3c4aa",
+    "noncommercialResearchOnly": true
+  },
+  "portable": {
+    "file": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\.verification\\stage5b\\GuyanaHouse-3D-stage5b-Windows-x64-portable.zip",
+    "sha256": "7621e7bbb134c3eb6e79e49b62b3476c5649d01258bae7fedda41233a194a955"
+  },
+  "installed": {
+    "passed": true,
+    "scope": "currentUser",
+    "shortcutsRequested": false,
+    "directory": "C:\\Users\\Matthew Narine\\AppData\\Local\\Programs\\GuyanaHouse 3D",
+    "installerSha256": "e4b9e441ba2d850cc539a26a4dee2cc7e8badda9987dce118a1fbc71bb8ba570",
+    "autoLaunchRequested": false,
+    "executable": "C:\\Users\\Matthew Narine\\AppData\\Local\\Programs\\GuyanaHouse 3D\\guyana-house-3d.exe"
+  },
+  "retainedFailures": [
+    "Initial debug Cargo cwd fixed",
+    "First NSIS attempt hit Windows executable lock; successful bundle/install retained",
+    "Long-path ordinary extraction replaced with containment-checked extended-path extraction",
+    "Initial portable inference exceeded existing 180s bound under load; direct probe, complete retest, fresh-path and installed workflows passed; exact latency cause remains unproven",
+    "Next generated favicon cache initially rejected by identity; narrow cache exception and stale-code regression test added",
+    "Global pytest temp cleanup access denied; isolated workspace-temp final run passed",
+    "Evidence collector per-case key corrected; full source-integrity collection reran successfully"
+  ],
+  "limitations": [
+    "23 malformed source conversions rejected",
+    "Partial/unavailable class annotations retained",
+    "Cross-partition/source building-family independence needs review",
+    "No measured scale, native wall graph or independent footprint truth",
+    "No permissioned Guyanese/Caribbean originals or regional accuracy claim",
+    "Research-only source rights prohibit commercial promotion under project policy",
+    "180-second inference limit can still be reached under load",
+    "Unsigned installer and Tauri bundle-type warning; no updater plugin"
+  ],
+  "trainingProposal": "ai/experiments/stage5b/research-pilot-proposal.json",
+  "trainingReady": false,
+  "explicitNewTrainingApprovalRequired": true
+}

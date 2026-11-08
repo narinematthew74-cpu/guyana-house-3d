@@ -1,0 +1,14 @@
+{
+  "schema":"ghx.stage4a-source-readiness/1",
+  "checkedOn":"2026-10-23",
+  "restrictedDownloadsPerformed":false,
+  "sources":[
+    {"id":"resplan","local":true,"license":"CC BY 4.0 derived vector data; original listing drawings excluded","status":"Existing adapter, prepared geometry renders and frozen development benchmark reused","review":"Existing upstream takedown and commercial-release review flags remain; no original drawing rights inferred","source":"https://github.com/m-agour/ResPlan"},
+    {"id":"ghai-synthetic","local":true,"license":"Project-owned generated examples","status":"Kept separate from real-derived geometry renders; capture variants are not independent houses"},
+    {"id":"cubicasa5k","local":false,"license":"Repository LICENSE says CC BY-NC 4.0; existing registry records CC BY-NC-SA 4.0 for Zenodo archive","status":"Conditional local SVG-polygon staging; affine/viewBox support and strict unsupported-geometry checks; official archive not ingested or validated","source":"https://github.com/CubiCasa/CubiCasa5k","licenseEvidence":"https://raw.githubusercontent.com/CubiCasa/CubiCasa5k/master/LICENSE","archiveEvidence":"https://zenodo.org/records/2613548","review":"Exact archive/version license and permission evidence required; Zenodo record was not independently accessible in this review. Preserve possible share-alike obligations; isolate research lineage."},
+    {"id":"floorplancad","local":false,"license":"CC BY-NC 4.0 annotations/site; authors disclaim ownership of underlying drawings","status":"Conditional reviewed COCO pixel-export staging, no native SVG-curve parser and no full official archive validation","source":"https://floorplancad.github.io/","review":"Review underlying drawing rights, annotation primitive versus filled-band semantics, canonical version-specific splits and cropped-building family groups before ingestion"},
+    {"id":"floorplancad-hf-mirror","local":false,"source":"https://huggingface.co/datasets/guruprasad-hegde/FloorPlanCAD","status":"Quarantined pending rights and split reconciliation; no data downloaded","review":"Card header says CC BY-SA 4.0, body says noncommercial, title identifies test split while viewer calls it train. All 5308 mirror samples must remain evaluation-only/unassigned until canonical provenance is reconciled. FiftyOne normalized boxes and masks are not directly supported COCO filled-wall annotations."},
+    {"id":"guyanese-caribbean-permissioned-originals","local":false,"license":"No permissioned original drawing collection available","status":"Required cohort before meaningful independent regional release claims or future promotion; no substitute accuracy invented"}
+  ],
+  "otherSources":"Reviewed local COCO exports with explicit mappings and permission receipts are supported. Additional public sources require individual rights and format review; no automatic downloads."
+}

@@ -55,6 +55,9 @@ def collect(root: Path, datasets, split: str, limit: int | None, seed: int = 0):
                 continue
             img = base / e.image.file if not Path(e.image.file).is_absolute() else Path(e.image.file)
             rows.append((img, base / "masks" / f"{e.exampleId}.png", e))
+    if split == "train":
+        from ..benchmark.manifest import assert_training_disjoint
+        assert_training_disjoint(rows)
     if limit and len(rows) > limit:
         rows.sort(key=lambda r: hashlib.sha1(f"{seed}:{r[2].exampleId}".encode()).hexdigest())
         rows = rows[:limit]
@@ -74,6 +77,32 @@ def class_weights(rows, n: int):
     freq = counts / counts.sum()
     w = 1.0 / np.sqrt(np.maximum(freq, 1e-4))
     return w / w.mean()
+
+
+def guard_feedback_leakage(root: Path, datasets, feedback_rows):
+    """Compare full-mask layout fingerprints with held-out metadata, never test pixels."""
+    from ..datasets.checks import FingerprintIndex
+    from ..datasets.prepare import load_prepared
+
+    held_out = []
+    for dataset in datasets:
+        _, examples = load_prepared(root, dataset)
+        for example in examples:
+            if example.split not in ("validation", "test") or example.documentKind != "floor_plan":
+                continue
+            fp = example.metadata.get("fingerprint")
+            if not fp:
+                raise ValueError("Held-out fingerprint metadata is required before adding community feedback")
+            held_out.append((example.exampleId, fp))
+    index = FingerprintIndex(held_out)
+    for _, _, example in feedback_rows:
+        fp = example.metadata.get("fingerprint")
+        if not fp:
+            raise ValueError("Feedback drawing lacks a verified full-mask fingerprint")
+        if index.near(fp):
+            raise ValueError("Community feedback layout overlaps a held-out public evaluation house; exclude it from training")
+    from ..benchmark.manifest import assert_training_disjoint
+    assert_training_disjoint(feedback_rows)
 
 
 def dice_loss(logits, target, n: int):
@@ -105,7 +134,8 @@ def run_validation(model, loader, device, n: int):
 
 def train(*, root: Path, profile: str, only: list[str] | None, preset: str = "quick", overrides: dict | None = None, seed: int = 0,
           max_minutes: float | None = None, workers: int | None = None, run_tag: str | None = None, runs_dir: Path | None = None,
-          evaluate_after: bool = True) -> Path:
+          evaluate_after: bool = True, initialize_from: Path | None = None, threads: int | None = None,
+          feedback_batch: Path | None = None, feedback_intakes: Path | None = None) -> Path:
     try:
         import numpy as np
         import torch
@@ -116,14 +146,57 @@ def train(*, root: Path, profile: str, only: list[str] | None, preset: str = "qu
     from ..datasets import registry as R
     from . import runs
     from .data import SegDataset
-    from .model import ARCH, build, n_params, save_checkpoint
+    from .model import ARCH, build, n_params, save_checkpoint, load_checkpoint
 
     cfg = {**PRESETS[preset], **{k: v for k, v in (overrides or {}).items() if v is not None}}
+    if any(cfg[key] <= 0 for key in ("size", "base", "epochs", "batch", "lr", "patience")) or cfg["size"] % 16:
+        raise ValueError("Training sizes must be positive; input size must be a multiple of 16")
+    if threads is not None and threads <= 0 or workers is not None and workers < 0 or max_minutes is not None and max_minutes <= 0:
+        raise ValueError("Threads and training time must be positive; workers must be nonnegative")
     reg = R.load()
     datasets = R.datasets_for(reg, profile, only)
     if not datasets:
         raise SystemExit(f"profile '{profile}' has no ingested datasets")
     lineage = R.lineage(datasets)
+    feedback_rows, feedback_record = [], None
+    if bool(feedback_batch) != bool(feedback_intakes):
+        raise ValueError("Feedback training requires both a verified batch and a current intake export")
+    if feedback_batch:
+        import json
+        from ..feedback_batch import load_batch
+
+        feedback_rows, feedback_record = load_batch(feedback_batch, json.loads(feedback_intakes.read_text(encoding="utf-8")))
+        if not feedback_rows:
+            raise ValueError("Feedback batch contains no eligible training drawings")
+        if cfg["size"] < feedback_record.get("imageSize", 512):
+            raise ValueError("Community training input size must preserve full-mask resolution; use --size 512 or larger")
+        guard_feedback_leakage(root, datasets, feedback_rows)
+        feedback_lineage = feedback_record["lineage"]
+        for key in ("datasets", "researchOnlyBecause", "reviewFlags"):
+            lineage[key] = list(dict.fromkeys([*lineage[key], *feedback_lineage.get(key, [])]))
+        for key in ("licences", "attribution"):
+            lineage[key] = {**lineage[key], **feedback_lineage.get(key, {})}
+        lineage["reviewFlags"] = list(dict.fromkeys([*lineage["reviewFlags"], "Community feedback requires independent real-plan benchmark evaluation before release"]))
+    parent = None
+    initialized_model = None
+    if initialize_from:
+        import hashlib
+
+        initialized_model, checkpoint = load_checkpoint(initialize_from)
+        parent_lineage = checkpoint.get("lineage")
+        if not isinstance(parent_lineage, dict):
+            raise ValueError("Initialization checkpoint must record its dataset licence lineage")
+        if parent_lineage.get("licenceClass") != "commercial_compatible" and profile != "research_only":
+            raise ValueError("A commercial model cannot initialize from research-only or unknown data")
+        from ..datasets.example import SEG_CLASSES
+
+        if checkpoint["config"]["classes"] != list(SEG_CLASSES) or checkpoint["config"]["base"] != cfg["base"]:
+            raise ValueError("Initialization checkpoint classes and base width must match the new model")
+        for key in ("datasets", "researchOnlyBecause", "reviewFlags"):
+            lineage[key] = list(dict.fromkeys([*lineage[key], *parent_lineage.get(key, [])]))
+        for key in ("licences", "attribution"):
+            lineage[key] = {**parent_lineage.get(key, {}), **lineage[key]}
+        parent = {"runId": checkpoint.get("runId"), "sha256": hashlib.sha256(initialize_from.read_bytes()).hexdigest(), "epoch": checkpoint.get("epoch")}
     run_id = runs.new_run_id(run_tag or f"{profile}-{preset}")
     run_dir = (runs_dir or runs.RUNS_DIR) / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -134,24 +207,32 @@ def train(*, root: Path, profile: str, only: list[str] | None, preset: str = "qu
         log(f"review flag: {f}")
 
     train_rows, records = collect(root, datasets, "train", cfg["trainLimit"], seed)
+    public_train_count = len(train_rows)
+    if feedback_record and not public_train_count:
+        raise ValueError("Community training requires existing public replay drawings")
+    train_rows.extend(feedback_rows)
     val_rows, _ = collect(root, datasets, "validation", cfg["valLimit"], seed)
     if not train_rows or not val_rows:
         raise SystemExit(f"no prepared training/validation examples (train {len(train_rows)}, validation {len(val_rows)}): run 'python -m ghai datasets prepare <dataset>' first")
     test_count = sum((r.get("bySplit") or {}).get("test", 0) for r in records)
     log(f"examples: train {len(train_rows)}, validation {len(val_rows)} (test {test_count} held out, not loaded)")
+    if feedback_record:
+        log(f"community feedback: {len(feedback_rows)} independently annotated drawings added to {public_train_count} replay drawings; public validation unchanged")
 
     torch.manual_seed(seed)
     np.random.seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if device.type == "cpu":
-        torch.set_num_threads(max(1, os.cpu_count() or 1))
+        torch.set_num_threads(max(1, threads if threads is not None else min(4, os.cpu_count() or 1)))
     from ..datasets.example import SEG_CLASSES
 
     n = len(SEG_CLASSES)
     config = {"arch": ARCH, "base": cfg["base"], "classes": list(SEG_CLASSES), "inputSize": cfg["size"], "preset": preset, **{k: cfg[k] for k in ("epochs", "batch", "lr", "trainLimit", "valLimit", "patience")},
               "seed": seed, "loss": "cross-entropy (class weights 1/sqrt(freq)) + 0.5 x soft dice (foreground classes)", "optimizer": "AdamW wd=1e-4, one-cycle LR",
               "augmentation": "rot90/mirror, zoom-crop 0.8-1, ink weight, contrast/brightness, blur, noise, downsample", "selection": "best validation mean IoU (foreground)"}
-    model = build(config).to(device)
+    model = (initialized_model or build(config)).to(device)
+    if parent:
+        log(f"initialized weights from {parent['runId']} ({parent['sha256']}); optimizer and schedule start fresh")
     log(f"model {ARCH} base {cfg['base']}: {n_params(model) / 1e6:.2f} M parameters; device {device}")
     w = torch.tensor(class_weights(train_rows, n), dtype=torch.float32, device=device)
     log("class weights: " + ", ".join(f"{c} {v:.2f}" for c, v in zip(SEG_CLASSES, w.tolist())))
@@ -174,9 +255,13 @@ def train(*, root: Path, profile: str, only: list[str] | None, preset: str = "qu
         "lineage": lineage, "shippable": lineage["licenceClass"] == "commercial_compatible" and not lineage["reviewFlags"],
         "datasets": [{k: r.get(k) for k in ("dataset", "group", "license", "preparedAt", "prepareVersion", "examplesSha256", "sourceVersions", "bySplit", "nearDuplicatesRemovedFromEval", "imageSize", "limits")} for r in records],
         "counts": {"train": len(train_rows), "validation": len(val_rows), "testHeldOut": test_count},
-        "config": config, "parameters": n_params(model), "git": runs.git_info(), "hardware": runs.hardware(torch), "history": [],
+        "config": config, "parameters": n_params(model), "git": runs.git_info(), "hardware": runs.hardware(torch), "history": [], "initializedFrom": parent,
         "note": "Scores measure the public datasets listed under 'datasets' (vector plans rendered as drawings, unless a dataset says otherwise). They are not accuracy on Guyanese plans.",
     }
+    if feedback_record:
+        rec["feedbackBatch"] = feedback_record
+        rec["counts"]["communityTrain"] = len(feedback_rows)
+        rec["counts"]["publicTrain"] = public_train_count
     runs.write(run_dir, rec)
     t0 = time.time()
     best, best_epoch, stale = -1.0, -1, 0

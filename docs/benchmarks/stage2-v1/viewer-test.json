@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "remoteRequests": [],
+  "errors": [],
+  "checks": [
+    "local file launch",
+    "four loaded image panels",
+    "3D orbit changes rendered canvas",
+    "model and example navigation",
+    "error sorting",
+    "synthetic labels and missing GT notice"
+  ]
+}

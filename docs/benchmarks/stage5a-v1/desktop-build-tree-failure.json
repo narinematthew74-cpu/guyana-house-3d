@@ -1,0 +1,14 @@
+{
+  "passed": false,
+  "checks": [
+    "Native Tauri/WebView2 launch using packaged Node and Python",
+    "Unauthenticated and cross-origin local-service requests refused",
+    "Export, browser-project migration and disk project creation",
+    "Offline image import, real packaged CPU inference, review and 3D application",
+    "3D WebGL rendering and material editing (WebGL 2.0 (OpenGL ES 3.0 Chromium))"
+  ],
+  "errors": [],
+  "error": "AssertionError [ERR_ASSERTION]: Exact drawing frame must be returned by inference",
+  "data": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\.verification\\stage5a\\desktop\\native-data-qjyyLS",
+  "executable": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\frontend\\src-tauri\\target\\release\\guyana-house-3d.exe"
+}

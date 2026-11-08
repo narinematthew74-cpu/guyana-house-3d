@@ -1,0 +1,22 @@
+.review { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--foreground); }
+.contribution { padding: 16px; border-top: 1px solid var(--border); background: var(--panel); }
+.contribution label { display: flex; gap: 8px; margin: 12px 0; align-items: start; }
+.contribution button { font: inherit; padding: 8px 12px; margin: 6px; cursor: pointer; }
+.contribution button:disabled { opacity: .5; cursor: default; }
+.review label { display: inline-flex; align-items: center; gap: 6px; margin: 6px 12px 6px 0; }
+.review button, .review select, .review input, .review textarea { font: inherit; color: inherit; background: var(--background); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; }
+.review button { margin: 4px; cursor: pointer; }
+.review button:disabled { opacity: .5; cursor: default; }
+.review button:focus-visible, .review svg [role=button]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.inspector { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-top: 1px solid var(--border); }
+.inspector label { display: grid; gap: 5px; }
+.inspector textarea { width: 100%; box-sizing: border-box; font-family: monospace; }
+.inspector dl { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr; gap: 6px; margin: 0; }
+.inspector dd { margin: 0; overflow-wrap: anywhere; }
+.inspector pre { overflow: auto; }
+.toolbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; }
+.canvas { display:block; width:100%; height:auto; max-height:580px; background:#eee; touch-action:none; border:1px solid #8d9ba6; }
+.legend { font-size:.9rem; color:var(--muted); }
+.inspector fieldset { display:flex; flex-wrap:wrap; gap:8px; }
+.inspector input[type=number] { max-width:125px; }
+.review > details { margin:12px 0; }

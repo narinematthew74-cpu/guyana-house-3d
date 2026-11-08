@@ -1,0 +1,774 @@
+{
+  "schema": "ghx.stage4a-preprocessing/1",
+  "productionChanged": false,
+  "trainingPerformed": false,
+  "models": {
+    "R20261003-124349-commercial_compatible-quick": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+    "R20261009-103214-commercial_compatible-quick": "8be3a006baf36a6a92f57224eaba04d0d898a1b63f6a4eb98df144535eb0fb8f"
+  },
+  "selectedModel": "R20261003-124349-commercial_compatible-quick",
+  "sources": [
+    {
+      "id": "resplan-10060",
+      "group": "10060",
+      "kind": "real_geometry_rendered",
+      "imageSha256": "319d80cadd8865de41103d42ef4c91b87e7f7774a37c8e342015591f6e5d56d6",
+      "scaleBasis": "estimated: plan's stated area 61.3 m\u00b2 / inner outline area -> 0.0431 m per unit (wall 0.22 m)"
+    },
+    {
+      "id": "resplan-10047",
+      "group": "10047",
+      "kind": "real_geometry_rendered",
+      "imageSha256": "f58300506dfb24d73da7b90522a838f50ab2d1d7075a7eab65a59e76ea032e0b",
+      "scaleBasis": "estimated: plan's stated area 60.4 m\u00b2 / inner outline area -> 0.0426 m per unit (wall 0.22 m)"
+    },
+    {
+      "id": "ghai-synthetic-400001",
+      "group": "400001",
+      "kind": "synthetic",
+      "imageSha256": "77d7561e265d24acd0dce45d16d0f86189be9021fa57adeaf9a449ad275d816f",
+      "scaleBasis": "generator scale"
+    },
+    {
+      "id": "ghai-synthetic-400002",
+      "group": "400002",
+      "kind": "synthetic",
+      "imageSha256": "85fa86c6ac30fa0521e211031860ab12441686503cd8d6702162e4fef04c2618",
+      "scaleBasis": "generator scale"
+    }
+  ],
+  "captures": [
+    "clean",
+    "low_resolution",
+    "high_resolution",
+    "thin_ink",
+    "thick_ink",
+    "scan",
+    "jpeg_noise",
+    "rotated",
+    "photo",
+    "labels",
+    "color"
+  ],
+  "methods": [
+    "production",
+    "identity",
+    "clahe",
+    "rectify_deskew_flatten"
+  ],
+  "errors": [],
+  "limitations": [
+    "Small development sample; no real scans/photos or Guyanese originals.",
+    "Generated capture variants are correlated and are not additional houses.",
+    "Pixel labels remain registered under geometric transforms; ink-style labels retain original physical band semantics.",
+    "Structural checks use inherited estimated or generator scale; not dimensional accuracy.",
+    "Full independent footprint and measured user correction time unavailable."
+  ],
+  "aggregates": [
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "production",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.5508,
+          "dice": 0.7103,
+          "precision": 0.9407,
+          "recall": 0.5706,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.3469,
+          "dice": 0.5151,
+          "precision": 0.8285,
+          "recall": 0.3737,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.3456,
+          "dice": 0.5137,
+          "precision": 0.8083,
+          "recall": 0.3765,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.5584,
+          "dice": 0.7167,
+          "precision": 0.9795,
+          "recall": 0.5651,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.4504,
+          "dice": 0.6139,
+          "pixelAccuracy": 0.7998
+        }
+      },
+      "validReconstructionFraction": 0.9545454545454546,
+      "meanDisconnectedEndpoints": 4.619047619047619,
+      "seconds": 83.0279999999766
+    },
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "identity",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.8484,
+          "dice": 0.918,
+          "precision": 0.9199,
+          "recall": 0.9161,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.7002,
+          "dice": 0.8236,
+          "precision": 0.764,
+          "recall": 0.8933,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.7672,
+          "dice": 0.8683,
+          "precision": 0.8156,
+          "recall": 0.9283,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.9511,
+          "dice": 0.975,
+          "precision": 0.9861,
+          "recall": 0.964,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.8167,
+          "dice": 0.8962,
+          "pixelAccuracy": 0.9755
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 7.545454545454546,
+      "seconds": 222.84400000004098
+    },
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "clahe",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.848,
+          "dice": 0.9177,
+          "precision": 0.9173,
+          "recall": 0.9182,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.6908,
+          "dice": 0.8172,
+          "precision": 0.7519,
+          "recall": 0.8948,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.7506,
+          "dice": 0.8575,
+          "precision": 0.7969,
+          "recall": 0.9281,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.9579,
+          "dice": 0.9785,
+          "precision": 0.9866,
+          "recall": 0.9706,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.8118,
+          "dice": 0.8927,
+          "pixelAccuracy": 0.978
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 8.363636363636363,
+      "seconds": 193.6409999999887
+    },
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "rectify_deskew_flatten",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.8479,
+          "dice": 0.9177,
+          "precision": 0.9187,
+          "recall": 0.9167,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.6948,
+          "dice": 0.8199,
+          "precision": 0.7639,
+          "recall": 0.8847,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.7658,
+          "dice": 0.8674,
+          "precision": 0.8169,
+          "recall": 0.9245,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.949,
+          "dice": 0.9738,
+          "precision": 0.9852,
+          "recall": 0.9626,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.8144,
+          "dice": 0.8947,
+          "pixelAccuracy": 0.9747
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 6.954545454545454,
+      "seconds": 245.04700000000594
+    },
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "production",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.6703,
+          "dice": 0.8026,
+          "precision": 0.8416,
+          "recall": 0.767,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.5068,
+          "dice": 0.6727,
+          "precision": 0.6674,
+          "recall": 0.678,
+          "gtPixels": 33228
+        },
+        "window": {
+          "iou": 0.6247,
+          "dice": 0.769,
+          "precision": 0.9084,
+          "recall": 0.6667,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.8453,
+          "dice": 0.9162,
+          "precision": 0.9832,
+          "recall": 0.8577,
+          "gtPixels": 3236327
+        },
+        "mean": {
+          "iou": 0.6618,
+          "dice": 0.7901,
+          "pixelAccuracy": 0.9251
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 5.590909090909091,
+      "seconds": 142.42199999999139
+    },
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "identity",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.706,
+          "dice": 0.8277,
+          "precision": 0.7513,
+          "recall": 0.9214,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.4571,
+          "dice": 0.6274,
+          "precision": 0.4773,
+          "recall": 0.9153,
+          "gtPixels": 33227
+        },
+        "window": {
+          "iou": 0.6045,
+          "dice": 0.7535,
+          "precision": 0.6664,
+          "recall": 0.8668,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.7579,
+          "dice": 0.8623,
+          "precision": 0.7704,
+          "recall": 0.9791,
+          "gtPixels": 3236325
+        },
+        "mean": {
+          "iou": 0.6314,
+          "dice": 0.7677,
+          "pixelAccuracy": 0.8725
+        }
+      },
+      "validReconstructionFraction": 0.8636363636363636,
+      "meanDisconnectedEndpoints": 5.947368421052632,
+      "seconds": 188.7510000000184
+    },
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "clahe",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.69,
+          "dice": 0.8165,
+          "precision": 0.7299,
+          "recall": 0.9265,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.4509,
+          "dice": 0.6215,
+          "precision": 0.471,
+          "recall": 0.9135,
+          "gtPixels": 33227
+        },
+        "window": {
+          "iou": 0.5881,
+          "dice": 0.7406,
+          "precision": 0.652,
+          "recall": 0.8572,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.7673,
+          "dice": 0.8683,
+          "precision": 0.7811,
+          "recall": 0.9775,
+          "gtPixels": 3236325
+        },
+        "mean": {
+          "iou": 0.6241,
+          "dice": 0.7617,
+          "pixelAccuracy": 0.8768
+        }
+      },
+      "validReconstructionFraction": 0.9090909090909091,
+      "meanDisconnectedEndpoints": 9.3,
+      "seconds": 221.07899999997608
+    },
+    {
+      "model": "R20261003-124349-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "rectify_deskew_flatten",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.7169,
+          "dice": 0.8351,
+          "precision": 0.7616,
+          "recall": 0.9242,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.4719,
+          "dice": 0.6412,
+          "precision": 0.4917,
+          "recall": 0.9215,
+          "gtPixels": 33228
+        },
+        "window": {
+          "iou": 0.6339,
+          "dice": 0.7759,
+          "precision": 0.6958,
+          "recall": 0.8769,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.7644,
+          "dice": 0.8665,
+          "precision": 0.7774,
+          "recall": 0.9786,
+          "gtPixels": 3236327
+        },
+        "mean": {
+          "iou": 0.6468,
+          "dice": 0.7797,
+          "pixelAccuracy": 0.8801
+        }
+      },
+      "validReconstructionFraction": 0.9545454545454546,
+      "meanDisconnectedEndpoints": 4.333333333333333,
+      "seconds": 221.99899999998888
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "production",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.543,
+          "dice": 0.7038,
+          "precision": 0.9159,
+          "recall": 0.5715,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.3891,
+          "dice": 0.5602,
+          "precision": 0.8651,
+          "recall": 0.4142,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.3468,
+          "dice": 0.515,
+          "precision": 0.8232,
+          "recall": 0.3747,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.5606,
+          "dice": 0.7185,
+          "precision": 0.9723,
+          "recall": 0.5698,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.4599,
+          "dice": 0.6244,
+          "pixelAccuracy": 0.7999
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 4.318181818181818,
+      "seconds": 131.48500000000058
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "identity",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.7941,
+          "dice": 0.8852,
+          "precision": 0.858,
+          "recall": 0.9142,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.7126,
+          "dice": 0.8322,
+          "precision": 0.7558,
+          "recall": 0.9258,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.7468,
+          "dice": 0.855,
+          "precision": 0.8005,
+          "recall": 0.9176,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.9625,
+          "dice": 0.9809,
+          "precision": 0.9871,
+          "recall": 0.9748,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.804,
+          "dice": 0.8883,
+          "pixelAccuracy": 0.9787
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 7.590909090909091,
+      "seconds": 273.6220000000103
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "clahe",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.7768,
+          "dice": 0.8744,
+          "precision": 0.837,
+          "recall": 0.9152,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.7379,
+          "dice": 0.8492,
+          "precision": 0.7841,
+          "recall": 0.9261,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.7275,
+          "dice": 0.8423,
+          "precision": 0.7787,
+          "recall": 0.9171,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.9569,
+          "dice": 0.978,
+          "precision": 0.9845,
+          "recall": 0.9715,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.7998,
+          "dice": 0.886,
+          "pixelAccuracy": 0.9768
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 8.090909090909092,
+      "seconds": 329.3279999999868
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "real_geometry_rendered",
+      "method": "rectify_deskew_flatten",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.8097,
+          "dice": 0.8948,
+          "precision": 0.8756,
+          "recall": 0.915,
+          "gtPixels": 464720
+        },
+        "door": {
+          "iou": 0.779,
+          "dice": 0.8758,
+          "precision": 0.8387,
+          "recall": 0.9163,
+          "gtPixels": 54962
+        },
+        "window": {
+          "iou": 0.7467,
+          "dice": 0.855,
+          "precision": 0.8013,
+          "recall": 0.9164,
+          "gtPixels": 58218
+        },
+        "room": {
+          "iou": 0.9637,
+          "dice": 0.9815,
+          "precision": 0.9864,
+          "recall": 0.9767,
+          "gtPixels": 2730296
+        },
+        "mean": {
+          "iou": 0.8248,
+          "dice": 0.9018,
+          "pixelAccuracy": 0.98
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 6.7727272727272725,
+      "seconds": 353.0940000000046
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "production",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.6539,
+          "dice": 0.7907,
+          "precision": 0.8108,
+          "recall": 0.7716,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.5581,
+          "dice": 0.7164,
+          "precision": 0.6908,
+          "recall": 0.744,
+          "gtPixels": 33228
+        },
+        "window": {
+          "iou": 0.6243,
+          "dice": 0.7687,
+          "precision": 0.9104,
+          "recall": 0.6651,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.8449,
+          "dice": 0.9159,
+          "precision": 0.9852,
+          "recall": 0.8558,
+          "gtPixels": 3236327
+        },
+        "mean": {
+          "iou": 0.6703,
+          "dice": 0.7979,
+          "pixelAccuracy": 0.9243
+        }
+      },
+      "validReconstructionFraction": 1.0,
+      "meanDisconnectedEndpoints": 5.636363636363637,
+      "seconds": 19673.686999999976
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "identity",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.6924,
+          "dice": 0.8182,
+          "precision": 0.712,
+          "recall": 0.9616,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.471,
+          "dice": 0.6404,
+          "precision": 0.4916,
+          "recall": 0.9182,
+          "gtPixels": 33227
+        },
+        "window": {
+          "iou": 0.6021,
+          "dice": 0.7516,
+          "precision": 0.6513,
+          "recall": 0.8885,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.6722,
+          "dice": 0.804,
+          "precision": 0.6837,
+          "recall": 0.9756,
+          "gtPixels": 3236325
+        },
+        "mean": {
+          "iou": 0.6094,
+          "dice": 0.7536,
+          "pixelAccuracy": 0.8113
+        }
+      },
+      "validReconstructionFraction": 0.8636363636363636,
+      "meanDisconnectedEndpoints": 5.2105263157894735,
+      "seconds": 90.2820000000138
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "clahe",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.6728,
+          "dice": 0.8044,
+          "precision": 0.6905,
+          "recall": 0.9634,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.4596,
+          "dice": 0.6297,
+          "precision": 0.4775,
+          "recall": 0.9246,
+          "gtPixels": 33227
+        },
+        "window": {
+          "iou": 0.6094,
+          "dice": 0.7573,
+          "precision": 0.6603,
+          "recall": 0.8878,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.677,
+          "dice": 0.8074,
+          "precision": 0.6894,
+          "recall": 0.9741,
+          "gtPixels": 3236325
+        },
+        "mean": {
+          "iou": 0.6047,
+          "dice": 0.7497,
+          "pixelAccuracy": 0.8137
+        }
+      },
+      "validReconstructionFraction": 0.8636363636363636,
+      "meanDisconnectedEndpoints": 9.421052631578947,
+      "seconds": 93.71999999999389
+    },
+    {
+      "model": "R20261009-103214-commercial_compatible-quick",
+      "kind": "synthetic",
+      "method": "rectify_deskew_flatten",
+      "cases": 22,
+      "pixel": {
+        "wall": {
+          "iou": 0.7011,
+          "dice": 0.8243,
+          "precision": 0.7202,
+          "recall": 0.9634,
+          "gtPixels": 434152
+        },
+        "door": {
+          "iou": 0.4841,
+          "dice": 0.6524,
+          "precision": 0.5035,
+          "recall": 0.9263,
+          "gtPixels": 33228
+        },
+        "window": {
+          "iou": 0.6166,
+          "dice": 0.7629,
+          "precision": 0.6623,
+          "recall": 0.8994,
+          "gtPixels": 91620
+        },
+        "room": {
+          "iou": 0.6833,
+          "dice": 0.8118,
+          "precision": 0.6956,
+          "recall": 0.9747,
+          "gtPixels": 3236327
+        },
+        "mean": {
+          "iou": 0.6213,
+          "dice": 0.7629,
+          "pixelAccuracy": 0.8242
+        }
+      },
+      "validReconstructionFraction": 0.9545454545454546,
+      "meanDisconnectedEndpoints": 3.619047619047619,
+      "seconds": 123.09200000001874
+    }
+  ],
+  "seconds": 22603.11
+}

@@ -1,14 +1,16 @@
 /**
  * The drawing package: a project's plans are a set of related sheets
  * (floor plans per level, elevations, sections, roof, site, fence, drainage),
- * not one isolated floor plan. A future AI step will read the package as a
- * whole; today only an SVG ground-floor plan can be read (by the
- * deterministic importer in lib/floorplan), so the package records which
- * sheets were used and nothing else.
+ * not one isolated floor plan. Floor plans can be read today: an SVG
+ * ground-floor plan by the deterministic importer (lib/floorplan), and
+ * pictures of the ground, first and second floor plans by the AI import,
+ * which builds one house with all of them. The other sheets come later; the
+ * package records which sheets were used and nothing else.
  *
  * Only metadata is stored in the ProjectModel (file name, format, hash,
  * what the sheet was used for) — never the file contents.
  */
+import type { HouseModel } from "./houseModel";
 import type { LevelId } from "./levels";
 
 export type DrawingCategory = "floor-plan" | "elevation" | "section" | "roof-plan" | "site-plan" | "fence-plan" | "drainage-plan" | "other";
@@ -43,14 +45,16 @@ export interface DrawingSlot {
   supported: boolean;
   /** Shown when unsupported. */
   note?: string;
+  /** Upper floors are read only from pictures by the AI, together with the ground floor. */
+  aiOnly?: boolean;
 }
 
 const LATER = "Not supported yet — planned for the AI Plan Assistant.";
 
 export const DRAWING_SLOTS: DrawingSlot[] = [
   { id: "floor-ground", category: "floor-plan", level: "ground", label: "Ground floor plan", group: "Floor plans", supported: true },
-  { id: "floor-first", category: "floor-plan", level: "first", label: "First floor plan", group: "Floor plans", supported: false, note: "Upper floors are not supported yet." },
-  { id: "floor-second", category: "floor-plan", level: "second", label: "Second floor plan", group: "Floor plans", supported: false, note: "Upper floors are not supported yet." },
+  { id: "floor-first", category: "floor-plan", level: "first", label: "First floor plan", group: "Floor plans", supported: true, aiOnly: true },
+  { id: "floor-second", category: "floor-plan", level: "second", label: "Second floor plan", group: "Floor plans", supported: true, aiOnly: true },
   { id: "elevations", category: "elevation", level: null, label: "Elevations", group: "Elevations & sections", supported: false, note: LATER },
   { id: "sections", category: "section", level: null, label: "Sections", group: "Elevations & sections", supported: false, note: LATER },
   { id: "roof", category: "roof-plan", level: null, label: "Roof plan", group: "Roof & site", supported: false, note: LATER },
@@ -64,8 +68,8 @@ export const DRAWING_SLOTS: DrawingSlot[] = [
 export const DRAWING_FORMATS: { format: DrawingFormat; label: string; supported: boolean; note: string }[] = [
   { format: "svg", label: "SVG", supported: true, note: "Floor plans with named wall / door / window layers." },
   { format: "pdf", label: "PDF", supported: false, note: "Not supported yet." },
-  { format: "png", label: "PNG", supported: false, note: "Not supported yet (needs plan recognition)." },
-  { format: "jpg", label: "JPG", supported: false, note: "Not supported yet (needs plan recognition)." },
+  { format: "png", label: "PNG", supported: true, note: "Floor plan pictures, read by the AI (check the result)." },
+  { format: "jpg", label: "JPG", supported: true, note: "Floor plan photos and scans, read by the AI (check the result)." },
 ];
 
 export const DRAWING_CATEGORIES: readonly DrawingCategory[] = ["floor-plan", "elevation", "section", "roof-plan", "site-plan", "fence-plan", "drainage-plan", "other"];
@@ -104,6 +108,31 @@ export function withFloorPlanSheet(
       },
     ],
   };
+}
+
+/**
+ * The package after a house was imported: one floor-plan sheet per floor the house now has
+ * (ground floor, then upper floors in order), replacing every earlier floor-plan sheet — the
+ * house was replaced as a whole. `files` are the plan files in the same order, when known
+ * (the AI import sends pictures; the house itself only knows the ground floor's file name).
+ */
+export function withImportedFloorPlans(pkg: DrawingPackage | null | undefined, house: HouseModel, files?: (string | null)[]): DrawingPackage {
+  const addedAt = house.source?.importedAt ?? new Date().toISOString();
+  const levels: LevelId[] = ["ground", ...(house.upperFloors ?? []).map((f) => (f.id === "first" || f.id === "second" ? f.id : "additional") as LevelId)];
+  const sheets = levels.map((level, i): DrawingSheet => {
+    const fileName = files?.[i] ?? (i === 0 ? (house.source?.fileName ?? null) : null);
+    return {
+      id: `sheet-floor-${level}${level === "additional" ? `-${i}` : ""}`,
+      category: "floor-plan",
+      level,
+      fileName,
+      format: (fileName && drawingFormatOf(fileName)) || (house.source?.kind === "normalized-plan" ? "png" : "svg"),
+      addedAt,
+      contentHash: i === 0 ? (house.source?.contentHash ?? null) : null,
+      usedFor: "house",
+    };
+  });
+  return { sheets: [...(pkg?.sheets ?? []).filter((s) => s.category !== "floor-plan"), ...sheets] };
 }
 
 export function validateDrawingPackage(pkg: unknown): string[] {

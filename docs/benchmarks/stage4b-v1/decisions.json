@@ -1,0 +1,117 @@
+[
+  {
+    "runId": "B20261025-uniform-s42-2414e67a",
+    "developmentChecksPassed": false,
+    "developmentFailures": [
+      "wall pixel precision regression/missing metric",
+      "room native-instance F1 regression/incomparable coverage",
+      "synthetic: wall pixel IoU regression/missing metric",
+      "synthetic: window pixel IoU regression/missing metric",
+      "synthetic: room pixel IoU regression/missing metric",
+      "synthetic: wall pixel precision regression/missing metric",
+      "synthetic: window pixel precision regression/missing metric",
+      "synthetic: window pixel recall regression/missing metric",
+      "synthetic: door native-instance F1 regression/incomparable coverage",
+      "synthetic: window native-instance F1 regression/incomparable coverage",
+      "synthetic: Reconstruction regression/missing: meanEndpointConnectivityFraction",
+      "synthetic: Reconstruction regression/missing: reconstructedWallOccupancyIoU",
+      "large_room_count: wall pixel precision regression/missing metric",
+      "large_room_count: room native-instance F1 regression/incomparable coverage",
+      "small_room_count: room native-instance F1 regression/incomparable coverage"
+    ],
+    "promotionRecommended": false,
+    "promotionAllowed": false,
+    "blockedBy": [
+      "No independent real-original or Guyanese/Caribbean cohort",
+      "Cross-seed reproducibility not established; conditional repeat cancelled after time stop",
+      "Missing independently reviewed footprint/support-wall truth",
+      "Explicit replacement approval not provided"
+    ]
+  },
+  {
+    "runId": "B20261025-balanced-sampling-s42-5d1d152b",
+    "developmentChecksPassed": false,
+    "developmentFailures": [
+      "wall pixel precision regression/missing metric",
+      "room native-instance F1 regression/incomparable coverage",
+      "synthetic: wall pixel IoU regression/missing metric",
+      "synthetic: door pixel IoU regression/missing metric",
+      "synthetic: room pixel IoU regression/missing metric",
+      "synthetic: wall pixel precision regression/missing metric",
+      "synthetic: window pixel recall regression/missing metric",
+      "synthetic: door native-instance F1 regression/incomparable coverage",
+      "synthetic: window native-instance F1 regression/incomparable coverage",
+      "synthetic: Reconstruction regression/missing: meanEndpointConnectivityFraction",
+      "synthetic: Reconstruction regression/missing: reconstructedWallOccupancyIoU",
+      "large_room_count: wall pixel precision regression/missing metric",
+      "large_room_count: room native-instance F1 regression/incomparable coverage",
+      "small_room_count: room native-instance F1 regression/incomparable coverage"
+    ],
+    "promotionRecommended": false,
+    "promotionAllowed": false,
+    "blockedBy": [
+      "No independent real-original or Guyanese/Caribbean cohort",
+      "Cross-seed reproducibility not established; conditional repeat cancelled after time stop",
+      "Missing independently reviewed footprint/support-wall truth",
+      "Explicit replacement approval not provided"
+    ]
+  },
+  {
+    "runId": "B20261025-critical-loss-s42-fc96beda",
+    "developmentChecksPassed": false,
+    "developmentFailures": [
+      "wall pixel precision regression/missing metric",
+      "room native-instance F1 regression/incomparable coverage",
+      "synthetic: wall pixel IoU regression/missing metric",
+      "synthetic: door pixel IoU regression/missing metric",
+      "synthetic: window pixel IoU regression/missing metric",
+      "synthetic: room pixel IoU regression/missing metric",
+      "synthetic: wall pixel precision regression/missing metric",
+      "synthetic: window pixel recall regression/missing metric",
+      "synthetic: door native-instance F1 regression/incomparable coverage",
+      "synthetic: window native-instance F1 regression/incomparable coverage",
+      "synthetic: Reconstruction regression/missing: houseValidRate",
+      "synthetic: Reconstruction regression/missing: meanEndpointConnectivityFraction",
+      "synthetic: Reconstruction regression/missing: reconstructedWallOccupancyIoU",
+      "large_room_count: wall pixel precision regression/missing metric",
+      "large_room_count: room native-instance F1 regression/incomparable coverage",
+      "small_room_count: room native-instance F1 regression/incomparable coverage"
+    ],
+    "promotionRecommended": false,
+    "promotionAllowed": false,
+    "blockedBy": [
+      "No independent real-original or Guyanese/Caribbean cohort",
+      "Cross-seed reproducibility not established; conditional repeat cancelled after time stop",
+      "Missing independently reviewed footprint/support-wall truth",
+      "Explicit replacement approval not provided"
+    ]
+  },
+  {
+    "runId": "B20261025-uniform-s42-2414e67a-epoch1-reference",
+    "developmentChecksPassed": false,
+    "developmentFailures": [
+      "room native-instance F1 regression/incomparable coverage",
+      "synthetic: wall pixel IoU regression/missing metric",
+      "synthetic: door pixel IoU regression/missing metric",
+      "synthetic: room pixel IoU regression/missing metric",
+      "synthetic: wall pixel precision regression/missing metric",
+      "synthetic: window pixel recall regression/missing metric",
+      "synthetic: door native-instance F1 regression/incomparable coverage",
+      "synthetic: window native-instance F1 regression/incomparable coverage",
+      "synthetic: room native-instance F1 regression/incomparable coverage",
+      "synthetic: Reconstruction regression/missing: meanEndpointConnectivityFraction",
+      "synthetic: Reconstruction regression/missing: reconstructedWallOccupancyIoU",
+      "large_room_count: wall pixel precision regression/missing metric",
+      "large_room_count: room native-instance F1 regression/incomparable coverage",
+      "small_room_count: room native-instance F1 regression/incomparable coverage"
+    ],
+    "promotionRecommended": false,
+    "promotionAllowed": false,
+    "blockedBy": [
+      "No independent real-original or Guyanese/Caribbean cohort",
+      "Cross-seed reproducibility not established; conditional repeat cancelled after time stop",
+      "Missing independently reviewed footprint/support-wall truth",
+      "Explicit replacement approval not provided"
+    ]
+  }
+]

@@ -1,0 +1,455 @@
+[
+  {
+    "sourceId": "colorful/11400",
+    "split": "test",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "a47117315c4e1036e01477ce785af49d0eed0d95a26cb4c3d24a97665908cd36",
+    "faults": [
+      {
+        "xmlPath": "svg.1.1.0.13.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "colorful/355",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "637fc77a82f18d9995964216448cf27d0c0c3f708e58cebb79fa24f4f4ff5b29",
+    "faults": [
+      {
+        "xmlPath": "svg.1.1.0.32.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality/3160",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "8f653205993b3301f45b81cfb84ac24043d7ad4b82130ad372c2bad1a1fd244a",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.23.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      },
+      {
+        "xmlPath": "svg.1.0.0.24.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      },
+      {
+        "xmlPath": "svg.1.0.0.25.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality/6310",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "506aa277e321d6da28d550acd047f9d3f5fedd587974089682f1380dfe8db91d",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.16.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality/9485",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "544d688fa9860f21dce3f236a7b2ba9a5240fe9de2cf0e69949a89805e5a1fe7",
+    "faults": [
+      {
+        "xmlPath": "svg.1.1.0.27.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/11280",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "533db74487cc8b5ab905dae9674bc8d4942e1f65215a844688a38fa53f2eef20",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.33.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/11846",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "47a4b578fc50c61a409b7fa25e50cdb6a126e3f8cc4244c9cd95019b9d35c99a",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.41.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/13810",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "60b8f9a36f44df5cb6f1791db74c9ed1f06ca2bf1f4f73245bad94d1507dbeaa",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.103.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/14487",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "8f791f12b0a5ad0242513d3b41e9b5436841a893dd444a058e03695a331707df",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.46.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/14705",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "25b74aeb347e0ad013499c8867e99c4786a1afd2ebb3d31502233af980973292",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.58.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/14847",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "849a4bfb34381831f7e39931cff8b84780f7395005966b9eeb4a40806aaed3c2",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.47.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/1507",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "7a6c29ffff9f01d27e54f0c3ce6d12727c360435dfaa7fedb8ecc9dfa106cf5f",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.20.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/1784",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "3c39c3baf7faec4f1abf70b27f0cc4d15b57c0a511bf3d6bebc3234b67f6aad6",
+    "faults": [
+      {
+        "xmlPath": "svg.1.1.0.44.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/4813",
+    "split": "test",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "370820d21f436746120b9515628032446cc38c483baa0f5765163b0fac7ba614",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.64.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/5063",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "e3aa4acaabf27b1e17c0651c2bef5063a3511ad1d73f72a56e4cb92b650d1cee",
+    "faults": [
+      {
+        "xmlPath": "svg.1.1.0.36.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/5507",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "7b729a3b28f7f61e2f6ee729951a8a625e5fafda15d19c6955215bffb0b70133",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.29.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/5881",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "9693200a05895ce5ad2a83514695eaffb16264c45f4da91061649a8145bb0593",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.59.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/6143",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "34c3df92d9ae15bdbf2d5e12d6af2336dd33835c51854b9327e91d973ad5da88",
+    "faults": [
+      {
+        "xmlPath": "svg.1.1.0.35.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/6303",
+    "split": "test",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "639d38d1856cfec51fd1b3bcd61accef8837bece5d4bee50e2d24d12682b097b",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.47.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/6306",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "df774640370e29cdf1f461b200bdc54a58f227aad33b62ae9b2cda8563fbc426",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.38.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/7679",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "21b79863096a3fda9eda6850996432ace27df476e210a8f0aa1fa7affdbd88d2",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.74.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/7819",
+    "split": "train",
+    "originalErrors": [
+      "SVG conversion: ValueError: Malformed source polygon coordinates"
+    ],
+    "annotationSha256": "8611eac444d38dcef3c27c2c518aff303a14ea43795f7ebfd1b63e5c7d7f9d5b",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.34.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 4,
+        "verticesAfterClosingPointRemoval": 1,
+        "uniqueVertices": 1,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  },
+  {
+    "sourceId": "high_quality_architectural/9436",
+    "split": "validation",
+    "originalErrors": [
+      "SVG conversion: ValueError: A linearring requires at least 4 coordinates."
+    ],
+    "annotationSha256": "20ce9f3b9475dba30f14125cd8bfe8a9e633470da46d35eec7611db947cf564e",
+    "faults": [
+      {
+        "xmlPath": "svg.1.0.0.62.0",
+        "sourceLabel": "Column FreeShape",
+        "coordinateValues": 6,
+        "verticesAfterClosingPointRemoval": 2,
+        "uniqueVertices": 2,
+        "reason": "Malformed coordinate list or fewer than three polygon vertices; excluded, never repaired"
+      }
+    ],
+    "disposition": "quarantined; no pilot use"
+  }
+]

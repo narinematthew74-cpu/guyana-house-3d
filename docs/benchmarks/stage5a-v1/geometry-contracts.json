@@ -1,0 +1,1471 @@
+{
+  "schema": "ghx.stage5a-owned-geometry-contracts/1",
+  "passed": true,
+  "cases": [
+    {
+      "case": "supported-endpoint-gap",
+      "proposals": 1,
+      "original": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              3.94,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "preview": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              4.0,
+              0.0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "bundle": {
+        "schema": "ghx.geometry-proposals/1",
+        "baseSha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+        "policy": {
+          "maxEndpointMoveM": 0.08,
+          "minInkFraction": 0.85,
+          "connectedToleranceM": 0.025,
+          "ambiguityMarginM": 0.01,
+          "maxDirectionChangeDeg": 2.0,
+          "openingSearchM": 0.15
+        },
+        "evidenceSha256": "e7b5fb9e35a512bad359f60704e646edcd1f19f3e7221580707875c0d922107e",
+        "scaleStatus": "known",
+        "proposals": [
+          {
+            "type": "extend-existing-endpoint",
+            "objects": [
+              "0",
+              "1"
+            ],
+            "updates": [
+              {
+                "collection": "walls",
+                "id": "0",
+                "before": {
+                  "id": "0",
+                  "start": [
+                    0,
+                    0
+                  ],
+                  "end": [
+                    3.94,
+                    0
+                  ],
+                  "thickness": 0.2,
+                  "exterior": true
+                },
+                "after": {
+                  "id": "0",
+                  "start": [
+                    0,
+                    0
+                  ],
+                  "end": [
+                    4.0,
+                    0.0
+                  ],
+                  "thickness": 0.2,
+                  "exterior": true
+                }
+              }
+            ],
+            "evidence": {
+              "inkFraction": 1.0,
+              "moveM": 0.06000000000000005,
+              "kind": "heuristic-original-image",
+              "calibratedProbability": null
+            },
+            "id": "proposal-cdf4c0a1881690d1",
+            "status": "pending-review"
+          }
+        ],
+        "withheld": [],
+        "diagnostics": {
+          "quality": {
+            "valid": true,
+            "validationErrors": [],
+            "disconnectedEndpoints": [
+              {
+                "wall": "0",
+                "end": "end"
+              },
+              {
+                "wall": "1",
+                "end": "start"
+              }
+            ],
+            "endpointConnectivityFraction": 0.75,
+            "closedWallEnclosures": 0,
+            "invalidRoomIds": [],
+            "roomVertexWallDistanceMeanM": 0.0,
+            "openingSupportErrors": [],
+            "structuralDiagnosticsPassed": false,
+            "footprintIoU": null,
+            "footprintBasis": "ground truth unavailable",
+            "geometrySha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+            "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+          },
+          "issues": [
+            {
+              "type": "disconnected-endpoint",
+              "objects": [
+                "0"
+              ],
+              "end": "end"
+            },
+            {
+              "type": "disconnected-endpoint",
+              "objects": [
+                "1"
+              ],
+              "end": "start"
+            }
+          ],
+          "roomClosureAccuracy": null,
+          "correctSupportingWallAccuracy": null,
+          "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+        },
+        "trainingAuthorized": false,
+        "productionApplied": false,
+        "confidenceNote": "Ink fractions and proximity are heuristic evidence, not model confidence."
+      },
+      "history": {
+        "baseSha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+        "previewSha256": "b34b29b987233fb6480588300bc094653768c57378f802bf2d7e54e06db7233b",
+        "selectedProposalIds": [
+          "proposal-cdf4c0a1881690d1"
+        ],
+        "reviewer": "automated-contract-not-human-review",
+        "timestamp": "2026-10-25",
+        "status": "preview-only",
+        "trainingAuthorized": false,
+        "productionApplied": false
+      },
+      "baseline": {
+        "quality": {
+          "valid": true,
+          "validationErrors": [],
+          "disconnectedEndpoints": [
+            {
+              "wall": "0",
+              "end": "end"
+            },
+            {
+              "wall": "1",
+              "end": "start"
+            }
+          ],
+          "endpointConnectivityFraction": 0.75,
+          "closedWallEnclosures": 0,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [],
+          "structuralDiagnosticsPassed": false,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [
+          {
+            "type": "disconnected-endpoint",
+            "objects": [
+              "0"
+            ],
+            "end": "end"
+          },
+          {
+            "type": "disconnected-endpoint",
+            "objects": [
+              "1"
+            ],
+            "end": "start"
+          }
+        ],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      },
+      "after": {
+        "quality": {
+          "valid": true,
+          "validationErrors": [],
+          "disconnectedEndpoints": [],
+          "endpointConnectivityFraction": 1.0,
+          "closedWallEnclosures": 1,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [],
+          "structuralDiagnosticsPassed": true,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "b34b29b987233fb6480588300bc094653768c57378f802bf2d7e54e06db7233b",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      },
+      "explicitFixtureFootprintIoU": {
+        "before": 0.0,
+        "after": 1.0
+      }
+    },
+    {
+      "case": "unsupported-gap",
+      "proposals": 0,
+      "original": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              3.94,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "preview": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              3.94,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "bundle": {
+        "schema": "ghx.geometry-proposals/1",
+        "baseSha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+        "policy": {
+          "maxEndpointMoveM": 0.08,
+          "minInkFraction": 0.85,
+          "connectedToleranceM": 0.025,
+          "ambiguityMarginM": 0.01,
+          "maxDirectionChangeDeg": 2.0,
+          "openingSearchM": 0.15
+        },
+        "evidenceSha256": "419860c541a989fd13e5c9c995a06b1f5763c88c3f5ec3868a78e4d0365a9361",
+        "scaleStatus": "known",
+        "proposals": [],
+        "withheld": [
+          {
+            "wall": "0",
+            "end": "end",
+            "reason": "Insufficient original-image ink evidence"
+          }
+        ],
+        "diagnostics": {
+          "quality": {
+            "valid": true,
+            "validationErrors": [],
+            "disconnectedEndpoints": [
+              {
+                "wall": "0",
+                "end": "end"
+              },
+              {
+                "wall": "1",
+                "end": "start"
+              }
+            ],
+            "endpointConnectivityFraction": 0.75,
+            "closedWallEnclosures": 0,
+            "invalidRoomIds": [],
+            "roomVertexWallDistanceMeanM": 0.0,
+            "openingSupportErrors": [],
+            "structuralDiagnosticsPassed": false,
+            "footprintIoU": null,
+            "footprintBasis": "ground truth unavailable",
+            "geometrySha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+            "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+          },
+          "issues": [
+            {
+              "type": "disconnected-endpoint",
+              "objects": [
+                "0"
+              ],
+              "end": "end"
+            },
+            {
+              "type": "disconnected-endpoint",
+              "objects": [
+                "1"
+              ],
+              "end": "start"
+            }
+          ],
+          "roomClosureAccuracy": null,
+          "correctSupportingWallAccuracy": null,
+          "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+        },
+        "trainingAuthorized": false,
+        "productionApplied": false,
+        "confidenceNote": "Ink fractions and proximity are heuristic evidence, not model confidence."
+      },
+      "history": {
+        "baseSha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+        "previewSha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+        "selectedProposalIds": [],
+        "reviewer": "automated-contract-not-human-review",
+        "timestamp": "2026-10-25",
+        "status": "preview-only",
+        "trainingAuthorized": false,
+        "productionApplied": false
+      },
+      "baseline": {
+        "quality": {
+          "valid": true,
+          "validationErrors": [],
+          "disconnectedEndpoints": [
+            {
+              "wall": "0",
+              "end": "end"
+            },
+            {
+              "wall": "1",
+              "end": "start"
+            }
+          ],
+          "endpointConnectivityFraction": 0.75,
+          "closedWallEnclosures": 0,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [],
+          "structuralDiagnosticsPassed": false,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [
+          {
+            "type": "disconnected-endpoint",
+            "objects": [
+              "0"
+            ],
+            "end": "end"
+          },
+          {
+            "type": "disconnected-endpoint",
+            "objects": [
+              "1"
+            ],
+            "end": "start"
+          }
+        ],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      },
+      "after": {
+        "quality": {
+          "valid": true,
+          "validationErrors": [],
+          "disconnectedEndpoints": [
+            {
+              "wall": "0",
+              "end": "end"
+            },
+            {
+              "wall": "1",
+              "end": "start"
+            }
+          ],
+          "endpointConnectivityFraction": 0.75,
+          "closedWallEnclosures": 0,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [],
+          "structuralDiagnosticsPassed": false,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "ac96a015d67866c1038a1a457037702537e092c14c59433f46291d1ceb89961e",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [
+          {
+            "type": "disconnected-endpoint",
+            "objects": [
+              "0"
+            ],
+            "end": "end"
+          },
+          {
+            "type": "disconnected-endpoint",
+            "objects": [
+              "1"
+            ],
+            "end": "start"
+          }
+        ],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      },
+      "explicitFixtureFootprintIoU": {
+        "before": 0.0,
+        "after": 0.0
+      }
+    },
+    {
+      "case": "orphan-opening",
+      "proposals": 1,
+      "original": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              4,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [
+          {
+            "id": "d",
+            "wallId": "missing",
+            "type": "door",
+            "offset": 2.0,
+            "width": 0.8,
+            "height": 2.0
+          }
+        ],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "preview": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              4,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [
+          {
+            "id": "d",
+            "wallId": "0",
+            "type": "door",
+            "offset": 2.0,
+            "width": 0.8,
+            "height": 2.0
+          }
+        ],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "bundle": {
+        "schema": "ghx.geometry-proposals/1",
+        "baseSha256": "710d814b13892feb139980f27bb4a9df0ca315812fc927eca7561c0288e02ae0",
+        "policy": {
+          "maxEndpointMoveM": 0.08,
+          "minInkFraction": 0.85,
+          "connectedToleranceM": 0.025,
+          "ambiguityMarginM": 0.01,
+          "maxDirectionChangeDeg": 2.0,
+          "openingSearchM": 0.15
+        },
+        "evidenceSha256": "e7b5fb9e35a512bad359f60704e646edcd1f19f3e7221580707875c0d922107e",
+        "scaleStatus": "known",
+        "proposals": [
+          {
+            "type": "associate-existing-opening",
+            "objects": [
+              "d",
+              "0"
+            ],
+            "updates": [
+              {
+                "collection": "openings",
+                "id": "d",
+                "before": {
+                  "id": "d",
+                  "wallId": "missing",
+                  "type": "door",
+                  "offset": 2.0,
+                  "width": 0.8,
+                  "height": 2.0
+                },
+                "after": {
+                  "id": "d",
+                  "wallId": "0",
+                  "type": "door",
+                  "offset": 2.0,
+                  "width": 0.8,
+                  "height": 2.0
+                }
+              }
+            ],
+            "evidence": {
+              "kind": "source-detection-anchor",
+              "distanceM": 0.0,
+              "sourceObjectId": "owned-door-annotation",
+              "calibratedProbability": null
+            },
+            "id": "proposal-dd24e0a63a449dba",
+            "status": "pending-review"
+          }
+        ],
+        "withheld": [],
+        "diagnostics": {
+          "quality": {
+            "valid": false,
+            "validationErrors": [
+              "Opening d references unknown wall"
+            ],
+            "disconnectedEndpoints": [],
+            "endpointConnectivityFraction": 1.0,
+            "closedWallEnclosures": 1,
+            "invalidRoomIds": [],
+            "roomVertexWallDistanceMeanM": 0.0,
+            "openingSupportErrors": [
+              {
+                "id": "d",
+                "error": "orphan"
+              }
+            ],
+            "structuralDiagnosticsPassed": false,
+            "footprintIoU": null,
+            "footprintBasis": "ground truth unavailable",
+            "geometrySha256": "710d814b13892feb139980f27bb4a9df0ca315812fc927eca7561c0288e02ae0",
+            "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+          },
+          "issues": [
+            {
+              "type": "opening-support",
+              "objects": [
+                "d"
+              ],
+              "reason": "orphan"
+            }
+          ],
+          "roomClosureAccuracy": null,
+          "correctSupportingWallAccuracy": null,
+          "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+        },
+        "trainingAuthorized": false,
+        "productionApplied": false,
+        "confidenceNote": "Ink fractions and proximity are heuristic evidence, not model confidence."
+      },
+      "history": {
+        "baseSha256": "710d814b13892feb139980f27bb4a9df0ca315812fc927eca7561c0288e02ae0",
+        "previewSha256": "08dc40bd3d1c013bac17353ce1c594032f397dc79bbc301047d2e465f1c3d10c",
+        "selectedProposalIds": [
+          "proposal-dd24e0a63a449dba"
+        ],
+        "reviewer": "automated-contract-not-human-review",
+        "timestamp": "2026-10-25",
+        "status": "preview-only",
+        "trainingAuthorized": false,
+        "productionApplied": false
+      },
+      "baseline": {
+        "quality": {
+          "valid": false,
+          "validationErrors": [
+            "Opening d references unknown wall"
+          ],
+          "disconnectedEndpoints": [],
+          "endpointConnectivityFraction": 1.0,
+          "closedWallEnclosures": 1,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [
+            {
+              "id": "d",
+              "error": "orphan"
+            }
+          ],
+          "structuralDiagnosticsPassed": false,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "710d814b13892feb139980f27bb4a9df0ca315812fc927eca7561c0288e02ae0",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [
+          {
+            "type": "opening-support",
+            "objects": [
+              "d"
+            ],
+            "reason": "orphan"
+          }
+        ],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      },
+      "after": {
+        "quality": {
+          "valid": true,
+          "validationErrors": [],
+          "disconnectedEndpoints": [],
+          "endpointConnectivityFraction": 1.0,
+          "closedWallEnclosures": 1,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [],
+          "structuralDiagnosticsPassed": true,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "08dc40bd3d1c013bac17353ce1c594032f397dc79bbc301047d2e465f1c3d10c",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      }
+    },
+    {
+      "case": "ambiguous-opening",
+      "proposals": 0,
+      "original": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              4,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "ambiguous",
+            "start": [
+              0,
+              0.01
+            ],
+            "end": [
+              4,
+              0.01
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [
+          {
+            "id": "d",
+            "wallId": "missing",
+            "type": "door",
+            "offset": 2.0,
+            "width": 0.8,
+            "height": 2.0
+          }
+        ],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "preview": {
+        "schemaVersion": 1,
+        "defaults": {
+          "wallHeight": 3.0,
+          "wallThickness": 0.2
+        },
+        "walls": [
+          {
+            "id": "0",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              4,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "1",
+            "start": [
+              4,
+              0
+            ],
+            "end": [
+              4,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "2",
+            "start": [
+              4,
+              3
+            ],
+            "end": [
+              0,
+              3
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "3",
+            "start": [
+              0,
+              3
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          },
+          {
+            "id": "ambiguous",
+            "start": [
+              0,
+              0.01
+            ],
+            "end": [
+              4,
+              0.01
+            ],
+            "thickness": 0.2,
+            "exterior": true
+          }
+        ],
+        "openings": [
+          {
+            "id": "d",
+            "wallId": "missing",
+            "type": "door",
+            "offset": 2.0,
+            "width": 0.8,
+            "height": 2.0
+          }
+        ],
+        "rooms": [
+          {
+            "id": "room",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "roof": {
+          "pitchDeg": 25,
+          "overhang": 0.3
+        }
+      },
+      "bundle": {
+        "schema": "ghx.geometry-proposals/1",
+        "baseSha256": "f5ab3a29cec9956c9e792072e3e20bb0a770be12f7c78631cf173823e635c99b",
+        "policy": {
+          "maxEndpointMoveM": 0.08,
+          "minInkFraction": 0.85,
+          "connectedToleranceM": 0.025,
+          "ambiguityMarginM": 0.01,
+          "maxDirectionChangeDeg": 2.0,
+          "openingSearchM": 0.15
+        },
+        "evidenceSha256": "e7b5fb9e35a512bad359f60704e646edcd1f19f3e7221580707875c0d922107e",
+        "scaleStatus": "known",
+        "proposals": [],
+        "withheld": [
+          {
+            "opening": "d",
+            "reason": "Ambiguous source-anchor association"
+          }
+        ],
+        "diagnostics": {
+          "quality": {
+            "valid": false,
+            "validationErrors": [
+              "Opening d references unknown wall"
+            ],
+            "disconnectedEndpoints": [],
+            "endpointConnectivityFraction": 1.0,
+            "closedWallEnclosures": 2,
+            "invalidRoomIds": [],
+            "roomVertexWallDistanceMeanM": 0.0,
+            "openingSupportErrors": [
+              {
+                "id": "d",
+                "error": "orphan"
+              }
+            ],
+            "structuralDiagnosticsPassed": false,
+            "footprintIoU": null,
+            "footprintBasis": "ground truth unavailable",
+            "geometrySha256": "f5ab3a29cec9956c9e792072e3e20bb0a770be12f7c78631cf173823e635c99b",
+            "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+          },
+          "issues": [
+            {
+              "type": "opening-support",
+              "objects": [
+                "d"
+              ],
+              "reason": "orphan"
+            }
+          ],
+          "roomClosureAccuracy": null,
+          "correctSupportingWallAccuracy": null,
+          "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+        },
+        "trainingAuthorized": false,
+        "productionApplied": false,
+        "confidenceNote": "Ink fractions and proximity are heuristic evidence, not model confidence."
+      },
+      "history": {
+        "baseSha256": "f5ab3a29cec9956c9e792072e3e20bb0a770be12f7c78631cf173823e635c99b",
+        "previewSha256": "f5ab3a29cec9956c9e792072e3e20bb0a770be12f7c78631cf173823e635c99b",
+        "selectedProposalIds": [],
+        "reviewer": "automated-contract-not-human-review",
+        "timestamp": "2026-10-25",
+        "status": "preview-only",
+        "trainingAuthorized": false,
+        "productionApplied": false
+      },
+      "baseline": {
+        "quality": {
+          "valid": false,
+          "validationErrors": [
+            "Opening d references unknown wall"
+          ],
+          "disconnectedEndpoints": [],
+          "endpointConnectivityFraction": 1.0,
+          "closedWallEnclosures": 2,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [
+            {
+              "id": "d",
+              "error": "orphan"
+            }
+          ],
+          "structuralDiagnosticsPassed": false,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "f5ab3a29cec9956c9e792072e3e20bb0a770be12f7c78631cf173823e635c99b",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [
+          {
+            "type": "opening-support",
+            "objects": [
+              "d"
+            ],
+            "reason": "orphan"
+          }
+        ],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      },
+      "after": {
+        "quality": {
+          "valid": false,
+          "validationErrors": [
+            "Opening d references unknown wall"
+          ],
+          "disconnectedEndpoints": [],
+          "endpointConnectivityFraction": 1.0,
+          "closedWallEnclosures": 2,
+          "invalidRoomIds": [],
+          "roomVertexWallDistanceMeanM": 0.0,
+          "openingSupportErrors": [
+            {
+              "id": "d",
+              "error": "orphan"
+            }
+          ],
+          "structuralDiagnosticsPassed": false,
+          "footprintIoU": null,
+          "footprintBasis": "ground truth unavailable",
+          "geometrySha256": "f5ab3a29cec9956c9e792072e3e20bb0a770be12f7c78631cf173823e635c99b",
+          "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval."
+        },
+        "issues": [
+          {
+            "type": "opening-support",
+            "objects": [
+              "d"
+            ],
+            "reason": "orphan"
+          }
+        ],
+        "roomClosureAccuracy": null,
+        "correctSupportingWallAccuracy": null,
+        "interpretation": "Topology and proximity diagnostics, not ground-truth accuracy."
+      }
+    }
+  ],
+  "recognitionInferenceUsed": false,
+  "realOriginalDrawings": 0,
+  "interpretation": "Deliberately injected geometry defects and explicit fixture references; not evidence of real-world recognition improvement."
+}

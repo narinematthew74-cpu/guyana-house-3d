@@ -1,0 +1,4339 @@
+{
+  "schema": "ghx.stage5b-partition-proposal/1",
+  "trainingAuthorized": false,
+  "readyForTraining": false,
+  "researchOnly": true,
+  "license": "CC BY-NC-SA 4.0",
+  "commercialUse": "not_allowed",
+  "monitorSelection": "First 32 eligible official validation IDs by SHA256(stage5b-monitor:sourceId); metadata only, no model metrics",
+  "cubicasaTraining": [
+    {
+      "sourceId": "colorful/1680",
+      "partition": "train",
+      "imageSha256": "9f67356712930e6a831f819f05985065e16d2da0f6ec4daf1ea3b71d2ba36507",
+      "annotationSha256": "efe99206e9670980e2a79959a5e102e42d52d503df547de17099a3db62fb5ac8"
+    },
+    {
+      "sourceId": "colorful/3639",
+      "partition": "train",
+      "imageSha256": "348daa652ea5c958bea382e376c9dd0039d125c131e88ee61e7a3b59b9b9126f",
+      "annotationSha256": "551e8a403cca592f4c164cb0229283937be6ae436adb807c9e1c3517726ce17f"
+    },
+    {
+      "sourceId": "colorful/8235",
+      "partition": "train",
+      "imageSha256": "014c493027a77352f9205f8bce27f65ff2fb93e7f94fc56ba571350a8c4f9958",
+      "annotationSha256": "35f5fdfb2f52d3a67cccccf046ecebe787462e1b2da2becfe8d0d82f284e6ef6"
+    },
+    {
+      "sourceId": "colorful/9769",
+      "partition": "train",
+      "imageSha256": "03892df60e12ae36464709f29bd72e9c52ff29d06563461386c225ec273935a9",
+      "annotationSha256": "05170152afd52e6903979ea17e4b9c4037f622e01588f0314bbfa5f516615216"
+    },
+    {
+      "sourceId": "colorful/11031",
+      "partition": "train",
+      "imageSha256": "d02876d719eef389b105f4e2c8fd1f28765a4492d102c3335920e899283431f6",
+      "annotationSha256": "b9f2b8e13ea30d04a9e7399522bc82d9ba435d587627cafdc5d051f2e84550d8"
+    },
+    {
+      "sourceId": "colorful/4058",
+      "partition": "train",
+      "imageSha256": "b4f28c9fd484cbdcb79fb9af11bbb68214929c1d3b6af26040d9a959140c33b4",
+      "annotationSha256": "effa85a9d883ddc6dfce0ca72491f65196b3afa9a719d93bf756eaab88b65e6c"
+    },
+    {
+      "sourceId": "colorful/8356",
+      "partition": "train",
+      "imageSha256": "fd212a258697fd62bbd011049b2144297f308ad70be56838175f7124e0060602",
+      "annotationSha256": "3911320f21e13fd55c82bb757db6fa1d21a319061fe43fe37c46b7b310a0c307"
+    },
+    {
+      "sourceId": "colorful/1953",
+      "partition": "train",
+      "imageSha256": "529dbb889d3ffd8bdf83829eb4ba0f0077f7a9425326cbf4f6d9180a0b04b752",
+      "annotationSha256": "80ddd9addefa56df9328c739fa60251f1f8bff2f7721e08da2db4a7abf62036d"
+    },
+    {
+      "sourceId": "colorful/11196",
+      "partition": "train",
+      "imageSha256": "73a625c05f107ac5a464cf9dd4818ad8b52f07dac224d5430aec8f673b9287a4",
+      "annotationSha256": "1276f78d393dfb7dcd0f841fa53f0c7cb24444be4becccdd240ee9e5f7e7ff65"
+    },
+    {
+      "sourceId": "colorful/158",
+      "partition": "train",
+      "imageSha256": "418b6f4fa155eff7b6e616ab711ee4842d287d7f0adc3d44c3582c38f2339eea",
+      "annotationSha256": "5038cd4d4149a936124a85fd17e0c1fa283fa843663d83f42b3ea31a4cdf5f76"
+    },
+    {
+      "sourceId": "colorful/413",
+      "partition": "train",
+      "imageSha256": "564b9c0ef626018a653a6afa53f4bf2b004d511a8d4edee77c4384f6a2b97832",
+      "annotationSha256": "d4ec57fc4b3e936187684152903e8c35b5ed6e79be2ce2b93f2268ef8526d21b"
+    },
+    {
+      "sourceId": "colorful/476",
+      "partition": "train",
+      "imageSha256": "29aecbe5a29816ccbd2e80831bdd2baa2c5a4fa77ada0ec951726187c3a61d86",
+      "annotationSha256": "b0c537a0f66321ff227379a0a883f03ebf6125e124c244e61c197228fe96749b"
+    },
+    {
+      "sourceId": "colorful/6360",
+      "partition": "train",
+      "imageSha256": "a787ee559f0f7bd2fbf0817aadb460344705fa1fe2f39b230ed0bfbe0a4c679d",
+      "annotationSha256": "a635ee30013bb9eb801a53badfdf7340cdfebc3b08b38ef61fed3baeb43a6dc6"
+    },
+    {
+      "sourceId": "colorful/6343",
+      "partition": "train",
+      "imageSha256": "8481ade032210bcdb8940bba8d98cf97ffbf92f63362645137c286344e6d6b0f",
+      "annotationSha256": "ffa8d7621ebacc0017f1562f3768886a3312f6e944ff24c86635719e3da1df06"
+    },
+    {
+      "sourceId": "colorful/268",
+      "partition": "train",
+      "imageSha256": "52de987c9bfa0b62dadecabcea79069cdfea8305ee0df7884ae7aa6b1132c29c",
+      "annotationSha256": "d6ace297747e35b1d740d73e7404db879e4da8ba15e78e21d012b8e51e06bdbf"
+    },
+    {
+      "sourceId": "colorful/10106",
+      "partition": "train",
+      "imageSha256": "c79b292ef9aa1c25e9f38980f37e3294c36571777fa3039f5138922f14f1f158",
+      "annotationSha256": "b353e178c6cf6bacf36315df67823ffac62c1784a4bae1e43ebcafe179695d6f"
+    },
+    {
+      "sourceId": "high_quality/12896",
+      "partition": "train",
+      "imageSha256": "bbacf2a1fbc9fb70c27472ad29a1211c2545549babda4848d2c7c7de44b8d3ab",
+      "annotationSha256": "aa17b53ee22814cca268a53cac7ed0c204f1dfdc82183b89e6459451ea642457"
+    },
+    {
+      "sourceId": "high_quality/2134",
+      "partition": "train",
+      "imageSha256": "95a950dda1ad6f8d9d0c63e0189df712c3a1451a10f3dc1dc77d35ae2d6d9a25",
+      "annotationSha256": "d7284f3d233c187a0a8804a093edf4ed07e295ba85f4e10e334ddea82378eb8a"
+    },
+    {
+      "sourceId": "high_quality/9590",
+      "partition": "train",
+      "imageSha256": "e0d08ef0bbc8a5ea74406a918bc7f6b54d347efcd92bf26938e3fc874d936cd0",
+      "annotationSha256": "4658f9e9faa845e8ce2757d334c7c98468f0cf874dbe2a1ad30ae2fea6a987d3"
+    },
+    {
+      "sourceId": "high_quality/397",
+      "partition": "train",
+      "imageSha256": "3667c2fd51c52e62c81b4c3382330ac0d08ff532a46a7e1f6a73a25cadf2f486",
+      "annotationSha256": "3fe6e941dca51a1f2c9615e8746b5767c0ffbf1ff4b8044c2593f575da831c44"
+    },
+    {
+      "sourceId": "high_quality/7621",
+      "partition": "train",
+      "imageSha256": "f4616a62ca30052b290a9563bf64030353b5391401c22757f8c8f6b13b3d9a87",
+      "annotationSha256": "003ec56812ef495c6980578de7b80c27470d5b1c836be5eeb8000899532c907e"
+    },
+    {
+      "sourceId": "high_quality/14707",
+      "partition": "train",
+      "imageSha256": "b6f71ca623749d994c3e97e60db01383d7abeba39b9e958cb24aa62f8409408f",
+      "annotationSha256": "013b372793095e62bdbccd2a5f298425a5f7d44855d1b132316ce9d647a32adf"
+    },
+    {
+      "sourceId": "high_quality/7073",
+      "partition": "train",
+      "imageSha256": "06ae8e3ba019b5f0d02e7840e3815378c05774649f6b09a7da0cabe8dabd5f93",
+      "annotationSha256": "607114430d6f26b1e32717b3318afd3f48531d5f0af3487a7ce65992f38caf46"
+    },
+    {
+      "sourceId": "high_quality/14556",
+      "partition": "train",
+      "imageSha256": "eb1060dbea9394c7158fb7b6c98c819fd16a0c2e842dcf5259f1a9491a314962",
+      "annotationSha256": "baab90eea272932d420f2889c2cfaa0e8ffa82a0fde09a0ad5e5479fd06709ce"
+    },
+    {
+      "sourceId": "high_quality/5519",
+      "partition": "train",
+      "imageSha256": "1cc2e7b9d67eebf4e23d7a01c3042ee513e3b19dfb3fe422909484336daffa10",
+      "annotationSha256": "678bbe6ce4b4852d384ffeccf28486b5bf561fe4c7372117dff5f4226ed70c37"
+    },
+    {
+      "sourceId": "high_quality/10083",
+      "partition": "train",
+      "imageSha256": "88a97bb46ef2e0a2c95bbd784ada8eae9340fba82e03d12aad0b7a3d6fdac928",
+      "annotationSha256": "1a74f89ca067b489ef5dfbc74de3ad15b7853fbe85256b62e66f0bc594da7bf4"
+    },
+    {
+      "sourceId": "high_quality/2059",
+      "partition": "train",
+      "imageSha256": "b9ef954b35d4084b8fc622895719583b09fd4c24fc04d36ba5ef1dcbe3373f52",
+      "annotationSha256": "c116e54c980867f5d8ae3dab2855b10ac2840a7662c8920a181e1806e66a6a74"
+    },
+    {
+      "sourceId": "high_quality/8369",
+      "partition": "train",
+      "imageSha256": "e096e36f8fcf2fc598ba78c94f58d49fcadfc7c2e08c0681a49f939a95122c14",
+      "annotationSha256": "2c338ca1227107152e39a651797b2336c3ecefae95da91e4c6fcb29fc938bae4"
+    },
+    {
+      "sourceId": "high_quality/12793",
+      "partition": "train",
+      "imageSha256": "5d23d1d2543709f1437a1eba4d9745765c42df002ff416bb4a48779d46fa85c9",
+      "annotationSha256": "36173e06e712bf00e0a49351ac4ca49615d682823b44af711f9e645668480fb8"
+    },
+    {
+      "sourceId": "high_quality/11107",
+      "partition": "train",
+      "imageSha256": "2eec4327714d0c44356282c530f32d3d8a2e6f7963fe7ec38d685384df772a1d",
+      "annotationSha256": "7b889c8bcfdb571553767e99a8e7513a66dc7bbe971ecc6e74cbc92fb958e6d7"
+    },
+    {
+      "sourceId": "high_quality/7501",
+      "partition": "train",
+      "imageSha256": "478da986e6ef7b22f2a121ce1cdcbbc4377c8ba15d3c6d95a2087e0f5b924b9f",
+      "annotationSha256": "e1de7f4efc7d020d38f8f50f401c3729927ec16a14d4664ed3d3193ca140cffa"
+    },
+    {
+      "sourceId": "high_quality/20050",
+      "partition": "train",
+      "imageSha256": "2a19e2dc715ab7d3a34108bbd02486697c99ab962d1756ed00786e40d1e5c978",
+      "annotationSha256": "8cc6eb2ff52b63adf200df22d5debc0c1d344def9948669f920824bb19786896"
+    },
+    {
+      "sourceId": "high_quality_architectural/3734",
+      "partition": "train",
+      "imageSha256": "bb3a840798337fc433f11cc35f596f7fb687d9d88967f4185efb85bef29804eb",
+      "annotationSha256": "c208aac3e67ba73e3816ee0df358c35df6503ba54823bca089fd526c9cd95f8c"
+    },
+    {
+      "sourceId": "high_quality_architectural/11533",
+      "partition": "train",
+      "imageSha256": "d0552ae24f199ff55c0eba8541171ddb7c62c8d048fe2ca8237922dd5e4145d4",
+      "annotationSha256": "f1c706182742ebfa26d53a3e83a0dc8a6159590579ca2ef23488aca0621b0bd0"
+    },
+    {
+      "sourceId": "high_quality_architectural/12283",
+      "partition": "train",
+      "imageSha256": "64a56d73b1264b2c3f0e5d4e734a17340296a5e38b9f68f36a9fa39ace943bbf",
+      "annotationSha256": "d02113e2f226aa662a705eaddff45c27f11168157837d5aee1a72dbf858ec1ef"
+    },
+    {
+      "sourceId": "high_quality_architectural/12216",
+      "partition": "train",
+      "imageSha256": "36bcad3fe6f1f4d0c1c061fc67a847d3ed8c8cf52f43d3f5dd91f1f5a72712f2",
+      "annotationSha256": "d00fa4dcf9b50192b31d3068b6fdff5b94e683962035c13aab0a2889c81322d6"
+    },
+    {
+      "sourceId": "high_quality_architectural/7067",
+      "partition": "train",
+      "imageSha256": "167cb863ae13d6ab7c3a240960483bbd81f5fc6243b7f7b73f1fed48bd36b78d",
+      "annotationSha256": "697bae10ca2edb1eb87ab1d062239eff3369f4bad0dafed88705f33acb4a466e"
+    },
+    {
+      "sourceId": "high_quality_architectural/11022",
+      "partition": "train",
+      "imageSha256": "f89019ef7d957bca9cd708789b5ffea4e60b379068603eb34a9e1a51063552c1",
+      "annotationSha256": "5b7caf4ef4f2f2604b483207d3e520f86dcc25dd386c8cf5f48ed4b798b699e3"
+    },
+    {
+      "sourceId": "high_quality_architectural/10180",
+      "partition": "train",
+      "imageSha256": "e2a147eb46d4db0e7a9ba8f88f41b5e1241e6f5474ae6fc4f91ebfedc2aa26d8",
+      "annotationSha256": "f770077e418bac98b04be3e42c4bad7e2dde86ebf104f8ccc5001838a5aa2cce"
+    },
+    {
+      "sourceId": "high_quality_architectural/10712",
+      "partition": "train",
+      "imageSha256": "bfcfa3fff106c6d2d3e15c1ee0ed1d48e42ce98c23c5128bf334048cdbbd6807",
+      "annotationSha256": "b37397484dedaab9fb20939180ce598a395a888f3d0d1381375ed36147a59672"
+    },
+    {
+      "sourceId": "high_quality_architectural/10288",
+      "partition": "train",
+      "imageSha256": "57a14b389bf9f70bd7eb359bd95cdea46fd47941eb9ccef3f16b2c300e3282f1",
+      "annotationSha256": "cec3eda01b5c0c3905a811af084addfa1379c43511ecc066b0985fdad0d34916"
+    },
+    {
+      "sourceId": "high_quality_architectural/9309",
+      "partition": "train",
+      "imageSha256": "7735e792d4ad62d729663e84cbe451f9fccf5449e9852d66ee55a2f5e358ea5f",
+      "annotationSha256": "a9cd6fef4fd0033b6375ec76b912fd7e0f51fcf75eb50565006ad3ab19f9c593"
+    },
+    {
+      "sourceId": "high_quality_architectural/11743",
+      "partition": "train",
+      "imageSha256": "c872c84f3f71ba86f13a901b858d46781a51c79b5e80098d2f89ef0b9a071a99",
+      "annotationSha256": "09335561b88d3d4b5741a53a32f4a62f206c29be3c73cec4f5e2f8689d1bdbbf"
+    },
+    {
+      "sourceId": "high_quality_architectural/11339",
+      "partition": "train",
+      "imageSha256": "49709cfe4e8961cd5d902a919061e7bb95972a5ffd052eec996b16cdc24d15dc",
+      "annotationSha256": "f4893a4ba4d77001427dbc4da06f9e7212e6f665439439e20c3a3c150251d5a5"
+    },
+    {
+      "sourceId": "high_quality_architectural/12800",
+      "partition": "train",
+      "imageSha256": "50c411ea224bca08da48048a9461752d516e37e31e9b8d61d79c4ba965ee540e",
+      "annotationSha256": "f9d28fc32b8bf2372395aa4466e8ca2c6556668ca8462d847e7163313215a29d"
+    },
+    {
+      "sourceId": "high_quality_architectural/12672",
+      "partition": "train",
+      "imageSha256": "1040a284558a85096331e8888be1b40c4072c4cb8b5c1af2c6d692bac0c40cb9",
+      "annotationSha256": "fff7d182d3569899b5fed3626692ca2b62c5326f12e9da34d541acf4996178e7"
+    },
+    {
+      "sourceId": "high_quality_architectural/20112",
+      "partition": "train",
+      "imageSha256": "2198931f59ff8d7938d7ef1197a0a1740955815ec9c8c3bd38bf538ccbc7644a",
+      "annotationSha256": "67e1e7c323eaddb16ccef029f4697adc02fc63603105d3d7208ca30115957a59"
+    },
+    {
+      "sourceId": "high_quality_architectural/11110",
+      "partition": "train",
+      "imageSha256": "bd6668142b5a4340ed53fc84f30057c8308ce570b6b0d112a980d10077b89b67",
+      "annotationSha256": "ed460c7864419c885b4700506ecc95e8c4ff3b9e56197357ba4debcccb83507b"
+    }
+  ],
+  "cubicasaMonitoring": [
+    {
+      "sourceId": "high_quality/14127",
+      "partition": "validation",
+      "imageSha256": "39bd0b4a28445dda743dce8f2a9d2052a58586f1f282aeb55b162d0530a4dcd9",
+      "annotationSha256": "2b98fa35cee6625f8ffd5ddb569aa49dd57a080c85ac7ec6257036d88e5de499"
+    },
+    {
+      "sourceId": "colorful/14660",
+      "partition": "validation",
+      "imageSha256": "ebae3539ef4403d28497aa6dfa45e467e38d8c308969db08decccdf20f9d352a",
+      "annotationSha256": "7252ce5da3a6001f8cf0d0da17e470bd7898d2af0cadeb230b22395a9d04d1c3"
+    },
+    {
+      "sourceId": "colorful/14599",
+      "partition": "validation",
+      "imageSha256": "c33485229c7b6da0f74c4b3f4f42de5a4f7dd1ee44a6406f161ff816dbd971a7",
+      "annotationSha256": "855ee20f2f36fa9844b8687ca1fb7ece5588e502cc2c62e309bdcf4f430c2361"
+    },
+    {
+      "sourceId": "high_quality_architectural/7880",
+      "partition": "validation",
+      "imageSha256": "a170a6ae0f6b92cf4dfc8ef13ab3046542d38d19f1c2a9fda2e9125c99307eb1",
+      "annotationSha256": "febcc1a1cf966eb1a4d89ca1a4cc3a703f2adc8d56c3afae00d85cce1667fc62"
+    },
+    {
+      "sourceId": "high_quality_architectural/3691",
+      "partition": "validation",
+      "imageSha256": "d2eb85cd94f9abd8055bba8b063775e265a610fd64891098d0df51934144c9f3",
+      "annotationSha256": "dabc6710de7a1471aa9769aafb3076fa776e28ee95fa0265f39a9fee57bad668"
+    },
+    {
+      "sourceId": "high_quality_architectural/9905",
+      "partition": "validation",
+      "imageSha256": "594469af5b276e7c7171981565773a29cbc53a3d4a70b91f9db3ead87e23615b",
+      "annotationSha256": "c394cd7d36efa4f7f072fca60dfdf438df628d24cf4582284496f0cf8314596d"
+    },
+    {
+      "sourceId": "high_quality_architectural/1696",
+      "partition": "validation",
+      "imageSha256": "5e2e57d0b0e15e2b498e12c679e53b5f3e5b441aab22228e1813be497d0662d6",
+      "annotationSha256": "4149b368c4e1596c60076e36043031f6c78a5e452999c8c8d78c51dbd3b114ea"
+    },
+    {
+      "sourceId": "high_quality_architectural/1376",
+      "partition": "validation",
+      "imageSha256": "282231b10784f986ab4519cbc8e5727b506d3c57efc68854b98ae858ddc0d9cb",
+      "annotationSha256": "fc7c36d9c7748c9d20e5f0773b740d7e7f50c67077e64a0acf1a911a0fa2948e"
+    },
+    {
+      "sourceId": "high_quality_architectural/1061",
+      "partition": "validation",
+      "imageSha256": "a407cace71abc8508d31e5390918a747e9b8c902b4d0cfccd31c1aaf2e378294",
+      "annotationSha256": "fdecc0b2659e69b342816af30ce6d475f019e440a7eff71ba2afc497dcf4b597"
+    },
+    {
+      "sourceId": "high_quality_architectural/6644",
+      "partition": "validation",
+      "imageSha256": "9ee61d49104021e82ecab491812c267e262e79f183296346c562f4fd0c5c432b",
+      "annotationSha256": "587ba3bbc97b7f029b4febb1d3d929300d49bc98924be389ad1caa12f1447912"
+    },
+    {
+      "sourceId": "high_quality/8151",
+      "partition": "validation",
+      "imageSha256": "2efabed18f5e0fa9c7e4f354861a39afe3281184450516e7df944000ab59b07a",
+      "annotationSha256": "ff7d30eea39cc62173f87206d00cae74bc80ed941ba2ac460be5448c9ff9b699"
+    },
+    {
+      "sourceId": "high_quality_architectural/242",
+      "partition": "validation",
+      "imageSha256": "83468d39dc4978361bbd23d85a6049fc54293df30bd0b1544aa55d559d8b4aef",
+      "annotationSha256": "383fbfac4d144372f2b13b8cac1fb44ab4ee13bbcd08b06de82b9eb3ec2b7621"
+    },
+    {
+      "sourceId": "high_quality_architectural/9639",
+      "partition": "validation",
+      "imageSha256": "1303db0ce6f8f92102747353238f7a7ec5317c90abe5cf9cca6add169c29dea3",
+      "annotationSha256": "16908bbf51805eb428d9950180e6c5d3d1416d193d6b131e16d417a586902f02"
+    },
+    {
+      "sourceId": "high_quality/6632",
+      "partition": "validation",
+      "imageSha256": "b7c4f86a411a785da7ddd676f3553650445fc3c3db4ce637500308e1fdc1b97b",
+      "annotationSha256": "1d895c13b901381daeabaae692964a91c7d1a3fe147514ff3564af6ca0303c52"
+    },
+    {
+      "sourceId": "high_quality_architectural/1107",
+      "partition": "validation",
+      "imageSha256": "ce7e3e5d7a088e35749a38a5e18ed2c0013056040339d5806f87ccdc95bfc1f5",
+      "annotationSha256": "21d343ba10492ae80eacd7ee5e8acb01eddcb33f22a99cf459443a5e1e296e37"
+    },
+    {
+      "sourceId": "high_quality_architectural/333",
+      "partition": "validation",
+      "imageSha256": "ac6be65c391069f75307a9b90c66240a0e94c9e75cadfd161ca14001bd6a88cc",
+      "annotationSha256": "050597e8128d6b39425620bd8f196c7a9bde3a50bab841eaa643a90dcdd151d7"
+    },
+    {
+      "sourceId": "high_quality_architectural/4850",
+      "partition": "validation",
+      "imageSha256": "fe625347d8f722913939ad5063044fdf5cef0a48d491c54b09c5bc39aa9d3726",
+      "annotationSha256": "41e1a4bc553dd0864d073d8d9f9593861efb5e2a3e5eddab84fe683b55ee6ea8"
+    },
+    {
+      "sourceId": "high_quality_architectural/282",
+      "partition": "validation",
+      "imageSha256": "fd43ed58952f725b122e37649d27f4860c2061ac0b9b96013e52f4e336c91560",
+      "annotationSha256": "8febc55627475af0205434513bbba2e5be0877b55ad350752a5cde375b2292a6"
+    },
+    {
+      "sourceId": "high_quality/8781",
+      "partition": "validation",
+      "imageSha256": "3db9cff1ae07229d83433df0b99ea8f6df938cd6fdfd4fbac8ce8825f1bf3c19",
+      "annotationSha256": "6ad6b19494857c9764071a51ea9f41dba1aadb4bca44f7014a659113e554e921"
+    },
+    {
+      "sourceId": "colorful/1697",
+      "partition": "validation",
+      "imageSha256": "0c693fa34d88f044563d22b6ac31b2b9ccf4c406395190ce4a3fa2817adb4c51",
+      "annotationSha256": "b8d6a80a0dc61b69e6448205fceb4cca26906157b24ebbb3eb856caf4c63f075"
+    },
+    {
+      "sourceId": "colorful/14936",
+      "partition": "validation",
+      "imageSha256": "6f314502fa58e74f0cb7fb97ee23dcaf23ee3783917cadd10d5d448509ded357",
+      "annotationSha256": "47daca0a6a6ed83e69e08e355f7a3f9d81481b617d84e8402eca76c72e9cec9d"
+    },
+    {
+      "sourceId": "high_quality_architectural/1883",
+      "partition": "validation",
+      "imageSha256": "60e183144f7e99d59452eeee81907dc58ff14030e8afeee473e9fa09883edfc2",
+      "annotationSha256": "1fd9478a1a5d90beb5143b725a5d2b26a81f0254fd4ca20dbb1609da6f57e7be"
+    },
+    {
+      "sourceId": "high_quality_architectural/1361",
+      "partition": "validation",
+      "imageSha256": "dadde100f75a3bec382b634201e8462a4b33c243db95afaf840356291c8a49df",
+      "annotationSha256": "e313b438ed07045d814e7fa5723ab4e9a0acc808d67ef1ec3a3a6b875e9d359d"
+    },
+    {
+      "sourceId": "high_quality_architectural/4706",
+      "partition": "validation",
+      "imageSha256": "5980b58d6f09c5309b520a6c4799ec17d266069b1991b6b5a99facc239f1c57f",
+      "annotationSha256": "5f9da60247c584963827065cea378d6cf90be131af520b4e811b4bae8cd02076"
+    },
+    {
+      "sourceId": "high_quality/9939",
+      "partition": "validation",
+      "imageSha256": "21d0ebf446e88c3c0682ddb350af3c70f4e7defe45aa6e735fe06c54f68f7d01",
+      "annotationSha256": "bf6bf8f4bf75d953dc5cf332b757fe83f014c37ebd66c489e4b44cb059a3681c"
+    },
+    {
+      "sourceId": "high_quality_architectural/4820",
+      "partition": "validation",
+      "imageSha256": "0b219e13f8b74ced33ee2ba3eb1b461fa9f9cf9d6adb001b2256e7f09a8a8c31",
+      "annotationSha256": "a9e3d2c7dd14956c9756a76b647e6fff310c307092859737b783b55317d67f05"
+    },
+    {
+      "sourceId": "colorful/1261",
+      "partition": "validation",
+      "imageSha256": "d73d15175de14bc28c3cad942cdb0ecffb06eb5ccc9d0396a65f1985eb616850",
+      "annotationSha256": "4635ca81993983faecfbef1c2ed3c4d313f6ef542314e8c46ab49acdb022c729"
+    },
+    {
+      "sourceId": "high_quality_architectural/4524",
+      "partition": "validation",
+      "imageSha256": "c21cc22b188738fdcd2cb32c922007446decf1fa928217481fd0114e1e57abf3",
+      "annotationSha256": "d8793340469b67214b3c7003ab6c370e563cb7042874651a246667640bb705d6"
+    },
+    {
+      "sourceId": "high_quality_architectural/2148",
+      "partition": "validation",
+      "imageSha256": "ac95a98b6abad9399c4cca8468b8f461d23c703eccac31f4ca4eaf81d4f35021",
+      "annotationSha256": "708aa54ab2d9f72f70dc9b26c7123dd6579cc9250ddb297d6ead8e9069c72ae0"
+    },
+    {
+      "sourceId": "high_quality_architectural/6290",
+      "partition": "validation",
+      "imageSha256": "d6395e402695e002f3736ca2acff2fa11172779462ad83ca3918027d14018e24",
+      "annotationSha256": "5c74551f5b71af5ab71632b9b538cb933e49ade796f5db416da8c8fb16c8c42f"
+    },
+    {
+      "sourceId": "high_quality_architectural/9296",
+      "partition": "validation",
+      "imageSha256": "0d9e4278a9a533a330ecf7e4f37efd4da0b27711ff6f934358440ef878903d9b",
+      "annotationSha256": "47fcabb3d80659487d677910b856529b884a1369d0d2e18fdaf00e9f1f7a6c71"
+    },
+    {
+      "sourceId": "high_quality_architectural/6347",
+      "partition": "validation",
+      "imageSha256": "ce5433f756bf39d222682175cc159a27a37121b4dc8cffa913d287512e054900",
+      "annotationSha256": "54172ba06884c7f2c5f9e11d31ee8940a3416d6d67d41185826897f8d43f227a"
+    }
+  ],
+  "cubicasaEvaluation": [
+    {
+      "sourceId": "high_quality_architectural/1590",
+      "partition": "test",
+      "imageSha256": "55c9c71e482addf305d1ebedabc808ef6e9518afaaf0a4ce6c6e34f0bf7d78c0",
+      "annotationSha256": "56b1cabba9e250a0fdde358032556532ab139d64bfc8bcfe549480fee93664fb"
+    },
+    {
+      "sourceId": "high_quality_architectural/5064",
+      "partition": "test",
+      "imageSha256": "7c4628f36a7d1ce51eccf75836ad80081d552afac851b7caaf224b3b1eacc3da",
+      "annotationSha256": "d75214259d2b251998dd009d226abcee2f0d3f0d82d724398dcec4abd691cbcd"
+    },
+    {
+      "sourceId": "high_quality_architectural/4553",
+      "partition": "test",
+      "imageSha256": "303b844338c9a8c220ea6dd9261545e8690e7aeb36b4225f442e3cb19136b26d",
+      "annotationSha256": "0771373437e036ea65d982ddbb331f33eb02b7f54a4f957243b4c05c0cf6aa99"
+    },
+    {
+      "sourceId": "high_quality_architectural/6269",
+      "partition": "test",
+      "imageSha256": "7bf7d2dabe8200af84ef587b11ad2528271319953042df44556bcd3858a3a523",
+      "annotationSha256": "33ca70b9dd9345bab7a607397b70840bcfc2d4195c2083c28bc0db514916571e"
+    },
+    {
+      "sourceId": "high_quality/20198",
+      "partition": "test",
+      "imageSha256": "43f36e6f806d735ca35266b880dfb934d7e01f9641fbe088bb47960ffe3122da",
+      "annotationSha256": "e6a98fcc0ede819d78de64a514329e272f29efe2a8e175b48558f5d827a524d3"
+    },
+    {
+      "sourceId": "high_quality_architectural/1191",
+      "partition": "test",
+      "imageSha256": "aedd3b9f1fc8f69024c9e4690d77b3edf158ffc8cfadfc1ec44b7e2c561534e8",
+      "annotationSha256": "6a548e1daff8178ef70373a74eafa697a7117033668ab77ab4ba2a023750ff55"
+    },
+    {
+      "sourceId": "high_quality_architectural/416",
+      "partition": "test",
+      "imageSha256": "15ddd872ef93dbea9cc49ffc2a11e5b631f15e3b0d5fc77575be2621f72745cf",
+      "annotationSha256": "9ef9e25aac687f16f81939c6c197ddce9d88f4dba33bf71a620aa8963f69135e"
+    },
+    {
+      "sourceId": "high_quality_architectural/4589",
+      "partition": "test",
+      "imageSha256": "b18a839d9a97c9d754c087064badfa2c75e43712091647b50f392a2489975fb1",
+      "annotationSha256": "89f8ea45c43ba0c89b6791afffe5bf11389c23e38d936cf8e3d1b162224498cf"
+    },
+    {
+      "sourceId": "high_quality_architectural/479",
+      "partition": "test",
+      "imageSha256": "d9cd7ab28d35c4c822eae6f2774a4547ca5456512e59b18aa9a5429bf44062fd",
+      "annotationSha256": "1d89e83206706c4ed1d9b8b92d0f4208cc9a6a6eb013dfe7c94e06948d63e384"
+    },
+    {
+      "sourceId": "high_quality/20197",
+      "partition": "test",
+      "imageSha256": "4ab27103a7188079db1acb20d03b2f2f10c32a64d6ffe1d953a3d6672f0db6ad",
+      "annotationSha256": "985a36c931397b9d20ca15bda785ab2bcd422a733a556d0c6e34c8460faecf3a"
+    },
+    {
+      "sourceId": "high_quality_architectural/1772",
+      "partition": "test",
+      "imageSha256": "9fa269d094a1116d302d160f9e3f3821722a902517ef882f8a72938e024162db",
+      "annotationSha256": "1b85755c2adf3c88fbaf1bfdcdcc85a658f58c46d795d8c12de75377ecee2263"
+    },
+    {
+      "sourceId": "high_quality/19",
+      "partition": "test",
+      "imageSha256": "5d14304f289501f4616f714fe8e3ad81fe877b5b3dd318dccae8cbb8320f92b5",
+      "annotationSha256": "24e4741518cb1827affea0d1bfc5941e8ab50c81c275467537fe269c2f161e53"
+    },
+    {
+      "sourceId": "high_quality_architectural/774",
+      "partition": "test",
+      "imageSha256": "b6371d8fb50a0a226ae60432f4e5e9552110c361feb40d19f68e903cd2982dc9",
+      "annotationSha256": "4ffcce875b5d644b0a3c51754c198d66aac00a70734249d488bd8143740d8b6a"
+    },
+    {
+      "sourceId": "high_quality_architectural/3660",
+      "partition": "test",
+      "imageSha256": "01c2b14de4de10b4b042e105302cd25e164c2ee69bbc5c57e21f38e570a50aae",
+      "annotationSha256": "8ed9d845694564f3497c8537aa512dbd212a17a0d430776dec91146fcb08737c"
+    },
+    {
+      "sourceId": "high_quality_architectural/1945",
+      "partition": "test",
+      "imageSha256": "db2c5b2e4bdc21e7e2f8ca4e81abe2696a47cd8139021eb3b7718ef9543e84c1",
+      "annotationSha256": "b39403ce3c2a62db5769fdfbe280f6bf3c9eed26584f3216f8a9819086ee2a6e"
+    },
+    {
+      "sourceId": "high_quality_architectural/6549",
+      "partition": "test",
+      "imageSha256": "457864405cb641175589fc77811ed087af9bc4d4293fbefa477e43bf7d365d0c",
+      "annotationSha256": "b449cc8cfbe566f72c59949702172629409052bbdb9c10c44da952b1916dc50e"
+    },
+    {
+      "sourceId": "high_quality_architectural/2085",
+      "partition": "test",
+      "imageSha256": "8a8ea12950f3e6fb8143f8c2ab63b0a92ec8a83dceb0d6e078e0975cde6be707",
+      "annotationSha256": "8b874bb6296a3c82bda4eef1fd86d0a0af39029a1218a1c11f496a5c46f1a6ec"
+    },
+    {
+      "sourceId": "high_quality/5774",
+      "partition": "test",
+      "imageSha256": "287f3cd1b51221bed3e9952d0cf9899903209e2c15364ca008d9f6752a007b1d",
+      "annotationSha256": "d411ca53ec7e54745a2172b2db9ba89aa27563515b502cad30df7fc9989e33f4"
+    },
+    {
+      "sourceId": "colorful/3598",
+      "partition": "test",
+      "imageSha256": "3dee2ceec2d2046412fb8bc9f06202cd63a5656faaa86100cedbca2bd59c7227",
+      "annotationSha256": "1d333366fd7e623ff991eca89b54fac499e91ba0594294c97b2c6a98c2deea8c"
+    },
+    {
+      "sourceId": "high_quality_architectural/6152",
+      "partition": "test",
+      "imageSha256": "4a74cd274cd19853d8e38ddd001c02ed077f26a7519c4b6f31082912bd1aaa69",
+      "annotationSha256": "455dcd5c8ee5522d717ab83dcfaf92583cf4c0eb4cbd08679b1cc294b128bb73"
+    },
+    {
+      "sourceId": "colorful/11664",
+      "partition": "test",
+      "imageSha256": "785b3f39cd22be884ad8ac88b5d20fe6c0874b509ca0e5c9d4d213781a267015",
+      "annotationSha256": "f22a41eff72cd40b3213aa4f40af9449eda07233b14457d9d28c1b108deb9aed"
+    },
+    {
+      "sourceId": "high_quality/1506",
+      "partition": "test",
+      "imageSha256": "f482d97b98a5a1e8ee1e36770b616984b9bd97f5ba0ea0d5226e70a8fce70c7f",
+      "annotationSha256": "986195712f99553f4e9ee77a8b8c09acf13b895a5b6977dbaffe50b067e1f805"
+    },
+    {
+      "sourceId": "high_quality_architectural/8573",
+      "partition": "test",
+      "imageSha256": "3ad861db761009bd15ed9ec781ed3e4ee5843238ceb2f72812fb5140b0b404c8",
+      "annotationSha256": "99752a5bd616244989657026cb31ae98f58ec5f5dda4e5b1bfae0c5fdc7d6f42"
+    },
+    {
+      "sourceId": "high_quality/3954",
+      "partition": "test",
+      "imageSha256": "6df102ff13f21b03e7a507968da60b3edbef2a9654d4811d156b71d3fe2e4a03",
+      "annotationSha256": "fc1d59c7b52ad2ffffa2be1536fee1ae35be5ccf4bcd52927cfe9032a080ed78"
+    },
+    {
+      "sourceId": "high_quality_architectural/6402",
+      "partition": "test",
+      "imageSha256": "29197209cb5a22b531919dfee9e1cb09fe56e404e573c94ceb40be8925d8eeb8",
+      "annotationSha256": "a0bfeb5cd86022d38dade94ee7504c60562953886e002b738a8f7c6c305d1dbc"
+    },
+    {
+      "sourceId": "high_quality_architectural/875",
+      "partition": "test",
+      "imageSha256": "c5b8d12b207657441963044da0c1fe175f1996fa1677e86ef40cf0850c031cb8",
+      "annotationSha256": "66d21553ac52b582aeee0b76f973967a43e0fd0582e67999b21cbfdcf4ce5396"
+    },
+    {
+      "sourceId": "high_quality/9671",
+      "partition": "test",
+      "imageSha256": "8ca4672f324adb3feff83768d50a976020606fc6b7b42c72093dd416b4bc971e",
+      "annotationSha256": "daa60c10c66fb8cc0c95e83b8db8dfbfc51fa893a0f386dc1bb1e932e785bb94"
+    },
+    {
+      "sourceId": "high_quality/488",
+      "partition": "test",
+      "imageSha256": "66627989e3a273b85ef362f2cab239d3711a30eb67f5c9723448e91a6dd36ad1",
+      "annotationSha256": "b8a32df9f1dc0860757f23ad861223f8139bea58b949557a6905e02f6afd8e2b"
+    },
+    {
+      "sourceId": "high_quality_architectural/7715",
+      "partition": "test",
+      "imageSha256": "ed2c994e2fbed579508659c9df5bd4322df7a90352e9af61c4665ee79b3f0fa8",
+      "annotationSha256": "3ef7f4de3ab4091e7be748b217f75c81d77e658dc3d904f4cc128ccb63537a42"
+    },
+    {
+      "sourceId": "high_quality_architectural/5023",
+      "partition": "test",
+      "imageSha256": "7bcf152f1178ab3ea02bc169e52672d775f76dbbbe3d3424b48e9b4f59a1f0b1",
+      "annotationSha256": "8ac7854f4d8687ccd6bb6275ca992e69114aceedebbddee3657d924ec01ca12f"
+    },
+    {
+      "sourceId": "high_quality_architectural/3608",
+      "partition": "test",
+      "imageSha256": "f90e6bc51b9f1c3394801810efbdd7e8e8b12f394e9b13aa3617c507b8a03e2f",
+      "annotationSha256": "2ab1647e85609b282e2ce69ad4c08b3731cf450f14e5d2c1fe3e50d2e45acfc3"
+    },
+    {
+      "sourceId": "high_quality/3676",
+      "partition": "test",
+      "imageSha256": "ee05ff08d77e139a575976e75f7a159e4b3afa48412b5b0d7280e8a08f316985",
+      "annotationSha256": "61cff67289e5b92f84d5e317b6321f8f27822d8409f8e13a1dc6c0fbb872b5cd"
+    },
+    {
+      "sourceId": "high_quality_architectural/6378",
+      "partition": "test",
+      "imageSha256": "84734adf020a21d1792c34e699be89fc2f03d1dd94175ecd263f7a5e59fb289b",
+      "annotationSha256": "5b5801f05e759b8c5dcd3ed01539c3e08aa6144a7060ae102a475b6fde848862"
+    },
+    {
+      "sourceId": "high_quality_architectural/4847",
+      "partition": "test",
+      "imageSha256": "437c7112e7908b5b2c8111d44613aa77e557f96de62dc60c8d831e975170d1a7",
+      "annotationSha256": "11a3a2fd131b1aeb17ca9c7fac360e7648adf0bc1e0c795ef3f252ff25c9adb5"
+    },
+    {
+      "sourceId": "high_quality_architectural/5886",
+      "partition": "test",
+      "imageSha256": "07e41d88fa09bfaf0ddde96635806066569a01cbd39d43a39c304461a8028a86",
+      "annotationSha256": "31e3b55a2588749935771f0fb5645587418aa8cafb24416046be9396c25ab36d"
+    },
+    {
+      "sourceId": "high_quality_architectural/5765",
+      "partition": "test",
+      "imageSha256": "12a8693e3473184a3ddc34609bb349d97c43d1b93a60010e40fc4fc881d9eb29",
+      "annotationSha256": "957589f973d0d35ae254793ee7a0872f8744dcfb34f54a4047940c447c0f9715"
+    },
+    {
+      "sourceId": "colorful/11573",
+      "partition": "test",
+      "imageSha256": "8f5e7b2f2322f7fa50826b5de985a8b7fc105b6f622e987b3a4bf11da4466eec",
+      "annotationSha256": "e3540834d830c02a8fa81646a1a7472db693547372f7212b9ff67b4a7190e371"
+    },
+    {
+      "sourceId": "high_quality_architectural/1284",
+      "partition": "test",
+      "imageSha256": "57b3c2389e06a9e4ead9df00033a61775492eae5af66c45356f9111d6a2f6ebb",
+      "annotationSha256": "012c82740ca4bf3fc9524d132895d288e019f5cf6f626ee941e79083b814443a"
+    },
+    {
+      "sourceId": "high_quality_architectural/9093",
+      "partition": "test",
+      "imageSha256": "898f2b233581f470121137c87b54310263990a66a2c6b5cd4957e39c5488a06e",
+      "annotationSha256": "25bcd39aabe614e62ecddde737a9723d1590cb1f1bedf9ca7f31b1df04d8829e"
+    },
+    {
+      "sourceId": "high_quality_architectural/2539",
+      "partition": "test",
+      "imageSha256": "13fe690094ea4ec4ec9110983817237c465c6c8c53674668f5dba2740b87f095",
+      "annotationSha256": "6c955e30747e3bbd03ebcbebaaf49dfa8540d037a8d39f3b85bb0b6ab50502a1"
+    },
+    {
+      "sourceId": "high_quality/4767",
+      "partition": "test",
+      "imageSha256": "efc85eb636bc52863efcc08397e618517447d74e418294ba61dab183725e51aa",
+      "annotationSha256": "41859be043c7c45c7c7526ddff287ed7d227ded5f2ba31bd4ce516de2746aec5"
+    },
+    {
+      "sourceId": "high_quality_architectural/3860",
+      "partition": "test",
+      "imageSha256": "c6988660467d63155d4edfbe421f7c0956d2222a40f50bdbfde7b4a8ef9dc924",
+      "annotationSha256": "f386f7f4900269fecc71eede76e5337b3a10b7d27e432277bed0f4ec2cd0f3bc"
+    },
+    {
+      "sourceId": "colorful/12139",
+      "partition": "test",
+      "imageSha256": "415491b093b8d75bd5005ac99568f502914a69c9abc5e100c5e145ced63ab3bb",
+      "annotationSha256": "3ed8b5a1068413b558a61274f8ccfd60efd8a786af6988e332dc6d7923348d46"
+    },
+    {
+      "sourceId": "high_quality/3162",
+      "partition": "test",
+      "imageSha256": "d7eef0323f2513ea766b31415be0fa300956de0e3558e7952d312a4475b768ff",
+      "annotationSha256": "c4fa5d286c41457ef90df487c3cf16e67e8bf6f23ddde837d4f124615621477a"
+    },
+    {
+      "sourceId": "high_quality_architectural/9886",
+      "partition": "test",
+      "imageSha256": "073b6b488dcf417584730aa4cea6050dc4e4f427af9ff325c7790cbc0dcf62dd",
+      "annotationSha256": "79f73e103533c7ed75b94ba3e2d9d0ed8b0e6b498ec08c8116202909db7bb911"
+    },
+    {
+      "sourceId": "high_quality_architectural/7061",
+      "partition": "test",
+      "imageSha256": "05f58754dbaceac1e60146275e30f44fe1cefdb7268626dc869ed5ce5ee547d1",
+      "annotationSha256": "d2523ff3d36a8043031e0ad922eb4dcb9d690583cacda6a98ced62128cc8993a"
+    },
+    {
+      "sourceId": "high_quality_architectural/6355",
+      "partition": "test",
+      "imageSha256": "63cd70c68a4dafbdd8b2abeed73ac38d0fded3fb8a831c73a8f1a712601c4ce1",
+      "annotationSha256": "0bb983e98ab8770bcde1f47b8e4725e2b01ea10ca902eec0dad15cd01a00a0ab"
+    },
+    {
+      "sourceId": "high_quality_architectural/9384",
+      "partition": "test",
+      "imageSha256": "afff465b87f06afdcd92ad4fbf947b844491067861ee5006cfa0597734edc1fc",
+      "annotationSha256": "b85415f4f3b1c8fbf9f94a917bb591933bbefe2e9312a289be3a589d119e3a1d"
+    },
+    {
+      "sourceId": "high_quality_architectural/1921",
+      "partition": "test",
+      "imageSha256": "f0d7e9af4fb4231f912c2011cbc63a258cac3d6ed950bc495dbcee0f27e4a70c",
+      "annotationSha256": "d59b93d84652deaccdfccbe36b59608571f50a666d45f53d893e588d20deffbd"
+    },
+    {
+      "sourceId": "colorful/11565",
+      "partition": "test",
+      "imageSha256": "2e3bb64c3d1fd9fb0f06f0be460175e6c42b673ea9f286b5c4d2a1ac2e377c2d",
+      "annotationSha256": "90019262dc47934785abe8b78c3db5179ab639af4adcbab9ca381faf3afa71bc"
+    },
+    {
+      "sourceId": "high_quality_architectural/6726",
+      "partition": "test",
+      "imageSha256": "480df3826a906fc40932276eee421f6443c44159dd6dac0520864a500b1f15f8",
+      "annotationSha256": "1b1c9e4c48ef64e2b2759f00ba1d38d714be5640f275209619765f6ec13bc8f1"
+    },
+    {
+      "sourceId": "high_quality_architectural/199",
+      "partition": "test",
+      "imageSha256": "0442dabab337b17bfa2a56ea285f234dc1a607ec89235900014c0a9f0c5ca175",
+      "annotationSha256": "a86a7cf702a51f35eee9210e17de9cd9fc053f575ad2240cf6689b5186e17aaf"
+    },
+    {
+      "sourceId": "colorful/13438",
+      "partition": "test",
+      "imageSha256": "26287782bef2973fab96f3b954c19e5f045f54400296c7b812b7b50ebc12c80c",
+      "annotationSha256": "05348cc5a69f421d1228b5c949f1976b7a0a79f8ec715a211387ea21b29612d7"
+    },
+    {
+      "sourceId": "high_quality_architectural/20003",
+      "partition": "test",
+      "imageSha256": "94cc2ba248e0d5f536e1ab67d48960c8414269804b85addf7b5a17ffbc009c80",
+      "annotationSha256": "c9891afb2b19621c9b596aa860d879000dde4561f9ab2fe3641d1a3ff0956f0f"
+    },
+    {
+      "sourceId": "high_quality_architectural/9185",
+      "partition": "test",
+      "imageSha256": "f915c172dba642294ec74bf9309e42fb1c08a98203a82cde50303e1c93709a90",
+      "annotationSha256": "a276de44fe6a6254dd8f74db9a70be8996a6fd35717fc2a6183ed18c56aeeb6d"
+    },
+    {
+      "sourceId": "high_quality_architectural/5642",
+      "partition": "test",
+      "imageSha256": "549e9ae10ac9adb76e576d525e9753b05d3e88a52e99e90c58014e63488bf735",
+      "annotationSha256": "9b922bf38e474298809027523793ace320e9b5cb7838d7360f5bb101e43a984b"
+    },
+    {
+      "sourceId": "high_quality_architectural/5039",
+      "partition": "test",
+      "imageSha256": "6ea0d1cbe6298c8c16d38ca73526eccab4fa1dea269f6933647c201329711ccd",
+      "annotationSha256": "abad319ba1820a43b7e41657b700327c7db185e3c51fdf2c8eb48cf67532f053"
+    },
+    {
+      "sourceId": "high_quality_architectural/5760",
+      "partition": "test",
+      "imageSha256": "81c846f273f32e2f48472787bee7893ef66591302c1f9f681676473b7db41319",
+      "annotationSha256": "83660c2dbf1df38da43b9ca83697be04364c6797fa78d3310984b4c21830597e"
+    },
+    {
+      "sourceId": "high_quality_architectural/1778",
+      "partition": "test",
+      "imageSha256": "a564d4afd361aa67eaa558d9b6f2d502a9ba30a0ff8e34a0e90cc114022ed0c4",
+      "annotationSha256": "2691f960c1f435a5da6e24f1999f32b2ab19fdcece01c814033fe792e6a66c42"
+    },
+    {
+      "sourceId": "high_quality_architectural/1165",
+      "partition": "test",
+      "imageSha256": "d36cffc059b8b4cda9c0ddd7f4236b8adf71bf5076da56d3a5023e2d64d7a4fd",
+      "annotationSha256": "e471f1ec2a3fd5077855bf6a5a44b83040d13703c9c0b5897bf7893e7d51078d"
+    },
+    {
+      "sourceId": "high_quality_architectural/1814",
+      "partition": "test",
+      "imageSha256": "85b564ef115a721538ef48a16bfdab17949260b6548162f558304ef69f44190c",
+      "annotationSha256": "aff762635752baf13ee688a977520a957d7dd113cdcf39088053268ad7a3e7c5"
+    },
+    {
+      "sourceId": "high_quality/6058",
+      "partition": "test",
+      "imageSha256": "1f722ee8b7c76365247482ece83a5cb97d240446cef4785cd4b693347fbd29c5",
+      "annotationSha256": "9806826b53ff4a0257d9b9b2f6edbca605f53d047944d047b2cf3fabeb91d12e"
+    },
+    {
+      "sourceId": "high_quality_architectural/7974",
+      "partition": "test",
+      "imageSha256": "a8b5ceefcf0d145958b17f9422afe130fb769a828adc0fdce47b13dc7a413b7c",
+      "annotationSha256": "8cdb6b549de63e2c0e278dbc86d990713cc1eb9d78b45e7a6a7b49b913fdd867"
+    },
+    {
+      "sourceId": "high_quality/7790",
+      "partition": "test",
+      "imageSha256": "6b072c33b773c63217d191d4a1b815422c15b01490fbdb2ab53a70a14a888d43",
+      "annotationSha256": "3bbd850b62a70629b2e81ec3bfedfb41c2877a84646e21d555e798a6b88040f9"
+    }
+  ],
+  "resplanTraining": [
+    {
+      "id": "resplan-6329",
+      "sourceGroup": "6329",
+      "image": "images/resplan-6329.png",
+      "mask": "masks/resplan-6329.png",
+      "imageSha256": "a066866655cb7a7c812a415578ba8d2ab9d7cbad9a1dec81bd9d7248da6ddf96",
+      "maskSha256": "63efd6c1cdb102ece768c1c171930858484b3b0142b693d2a5ef1cfe52b10624",
+      "pixelCounts": [
+        93800,
+        19083,
+        2641,
+        4207,
+        142413
+      ],
+      "fingerprint": {
+        "phash": "b566f1aa1e121ba6",
+        "dhash": "de96ceb4b6d29252",
+        "phashVariants": [
+          "b19bf15118364f4d",
+          "e0ccee035bf84f0c",
+          "e411a4fb4d9c0af5",
+          "e033a4fc4b0746f3",
+          "b160f1ae1ac95fa2",
+          "b599b1551ead1259",
+          "e4eea40c6f6b2a1a"
+        ],
+        "rooms": 10,
+        "roomShare": 0.846,
+        "aspect": 1.069,
+        "roomFractions": [
+          0.2905,
+          0.1683,
+          0.1573,
+          0.1166,
+          0.0562,
+          0.0525,
+          0.0501,
+          0.0378,
+          0.0358,
+          0.0348
+        ]
+      }
+    },
+    {
+      "id": "resplan-736",
+      "sourceGroup": "736",
+      "image": "images/resplan-736.png",
+      "mask": "masks/resplan-736.png",
+      "imageSha256": "fe088b5ea3a0adcf4167dcc5a6f39b55f64f9d9b289cdc437cd46b2f44d7edbd",
+      "maskSha256": "eb28e4bb6d28a04d36058f4998978c9553a443ddcadf837a965f25f4137ba05a",
+      "pixelCounts": [
+        165678,
+        10944,
+        1335,
+        2822,
+        81365
+      ],
+      "fingerprint": {
+        "phash": "b6bc266705af070d",
+        "dhash": "acbd9996b4896bec",
+        "phashVariants": [
+          "84ffd43f458036e1",
+          "e79e538d500556a7",
+          "d155a195506be35b",
+          "c769537250fa5259",
+          "c410f4c045ffb61f",
+          "b2cf26d9055007f7",
+          "d1aa816a50d7e3b5"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8435,
+        "aspect": 1.9787,
+        "roomFractions": [
+          0.5005,
+          0.1501,
+          0.1007,
+          0.0973,
+          0.0344,
+          0.0341,
+          0.0302,
+          0.0265,
+          0.0262
+        ]
+      }
+    },
+    {
+      "id": "resplan-9849",
+      "sourceGroup": "9849",
+      "image": "images/resplan-9849.png",
+      "mask": "masks/resplan-9849.png",
+      "imageSha256": "4e6638c18fa0394b3c4412183458df83f755223a256514464c8c9ba52de4a8d1",
+      "maskSha256": "982093d8de503254b1d99a08619d43a0383341dfdde751b6b95ccf99dbcccf56",
+      "pixelCounts": [
+        109063,
+        17280,
+        2727,
+        2790,
+        130284
+      ],
+      "fingerprint": {
+        "phash": "937573207f0c3e2a",
+        "dhash": "0a08683269c9c949",
+        "phashVariants": [
+          "80977b154fb0ab17",
+          "c6d726ca2aa76b84",
+          "d52d2eba1a10eeb1",
+          "c62826752a596b7b",
+          "80687bea0f4eabe8",
+          "9382739d6be23ac1",
+          "d5d22e401ae5fe46"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8511,
+        "aspect": 1.2205,
+        "roomFractions": [
+          0.455,
+          0.2076,
+          0.2045,
+          0.0503,
+          0.0397,
+          0.0267,
+          0.0162
+        ]
+      }
+    },
+    {
+      "id": "resplan-6068",
+      "sourceGroup": "6068",
+      "image": "images/resplan-6068.png",
+      "mask": "masks/resplan-6068.png",
+      "imageSha256": "e4497c589dd339127062983a4a4bd58891b1da5e99c457ed2854e225a1e57f2f",
+      "maskSha256": "2717c2b87f21d332bfaacb01ac0e9658508e45de7f49d0e45b19026df9cc9621",
+      "pixelCounts": [
+        123162,
+        16259,
+        1776,
+        3544,
+        117403
+      ],
+      "fingerprint": {
+        "phash": "a167095c0b4f6dce",
+        "dhash": "d38a0aca8692b292",
+        "phashVariants": [
+          "81ac80ff37bc413d",
+          "f4ed5de257a01864",
+          "d406d75562161cbf",
+          "f4125d1d575c189b",
+          "8157c2103f574dee",
+          "a1b809b703f76d31",
+          "d4f9d5aa62e91868"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8447,
+        "aspect": 1.5246,
+        "roomFractions": [
+          0.4175,
+          0.1628,
+          0.1554,
+          0.129,
+          0.0511,
+          0.0429,
+          0.0413
+        ]
+      }
+    },
+    {
+      "id": "resplan-1724",
+      "sourceGroup": "1724",
+      "image": "images/resplan-1724.png",
+      "mask": "masks/resplan-1724.png",
+      "imageSha256": "a025fcfdb45a1f0fe951f434d48b06a60b00ee5e5aeae663ee402dceda90fa5e",
+      "maskSha256": "2a08b163fcc421e38d1db0293c731eec4c26b5e427405555e25c758f35cabfaf",
+      "pixelCounts": [
+        154597,
+        13832,
+        1304,
+        2888,
+        89523
+      ],
+      "fingerprint": {
+        "phash": "d0ef7070597a706a",
+        "dhash": "16662632b0989cbc",
+        "phashVariants": [
+          "c00077414dbf47bf",
+          "854525da4ddd27ca",
+          "95aa22eb1d9d131d",
+          "85ba25250d2f273f",
+          "c0ff77be4d404548",
+          "d410708f5d8d729f",
+          "955d22141dee13ee"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8324,
+        "aspect": 1.6548,
+        "roomFractions": [
+          0.4739,
+          0.2256,
+          0.1815,
+          0.0712,
+          0.0478
+        ]
+      }
+    },
+    {
+      "id": "resplan-774",
+      "sourceGroup": "774",
+      "image": "images/resplan-774.png",
+      "mask": "masks/resplan-774.png",
+      "imageSha256": "c685d8988434b8c0cc1516efa2d98ddc704a25e240cf6ef81da51e73e12fb8b5",
+      "maskSha256": "e3eeab7ad6bc41935d103be28021ca4b94ba33a8c2ddb7fd78bfb3cfdbee3cbc",
+      "pixelCounts": [
+        115740,
+        21860,
+        2517,
+        2519,
+        119508
+      ],
+      "fingerprint": {
+        "phash": "80aab09d4ee36c9f",
+        "dhash": "b2988e8aa0b6988e",
+        "phashVariants": [
+          "f5f166ce50e041ea",
+          "d500e5371b49793d",
+          "a05f33650f4f1e51",
+          "d5ffe5c811b031c2",
+          "f50e66315b1f4d05",
+          "8055b0634e5e6e7d",
+          "a0a6339b0fb918af"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8163,
+        "aspect": 1.0497,
+        "roomFractions": [
+          0.4929,
+          0.2441,
+          0.1663,
+          0.0456,
+          0.026,
+          0.0251
+        ]
+      }
+    },
+    {
+      "id": "resplan-11189",
+      "sourceGroup": "11189",
+      "image": "images/resplan-11189.png",
+      "mask": "masks/resplan-11189.png",
+      "imageSha256": "4489e8f3fe0a73c2a1fc21f4cd217b8ad85575bdc02722227c0cc6f5301b7b6c",
+      "maskSha256": "5dea8a75f7046e2d7b3287dd93e7189f5fb366c635f240752ced1b3e5fe67588",
+      "pixelCounts": [
+        124000,
+        17248,
+        2170,
+        2125,
+        116601
+      ],
+      "fingerprint": {
+        "phash": "f4d75ee0b201a64d",
+        "dhash": "141454dc96a6a2a6",
+        "phashVariants": [
+          "da0ebb15211c6eba",
+          "a15d0b4aa6a9e3c7",
+          "8fa48ebc74b63b10",
+          "a1822bb5e756e338",
+          "daf19ae821e36a45",
+          "f4085e1fb2fca682",
+          "8f538e4074493be7"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8441,
+        "aspect": 1.281,
+        "roomFractions": [
+          0.3747,
+          0.1985,
+          0.1377,
+          0.1029,
+          0.0546,
+          0.0466,
+          0.0449,
+          0.04
+        ]
+      }
+    },
+    {
+      "id": "resplan-16965",
+      "sourceGroup": "16965",
+      "image": "images/resplan-16965.png",
+      "mask": "masks/resplan-16965.png",
+      "imageSha256": "f92356d5357114dcca110e8fcd9252f1dc6b2273c05048339d859fc6af350989",
+      "maskSha256": "51b3ce9a2f0cf65b58fa445868e9c43ee1df9ae34a2d8c5e67570925da27e312",
+      "pixelCounts": [
+        192780,
+        11572,
+        1358,
+        854,
+        55580
+      ],
+      "fingerprint": {
+        "phash": "a14566434af2fa7a",
+        "dhash": "0ad6169b93520634",
+        "phashVariants": [
+          "8680a7980b9f7f0f",
+          "f4ed22c90f58abd0",
+          "d32af2325e352aa5",
+          "f40222161fa7af2f",
+          "867fa7070b603fd0",
+          "a1a877bc4a0dfa85",
+          "d3d5e2855ec82a5a"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8013,
+        "aspect": 2.2038,
+        "roomFractions": [
+          0.3786,
+          0.2,
+          0.1376,
+          0.1248,
+          0.0549,
+          0.0435,
+          0.0404,
+          0.0202
+        ]
+      }
+    },
+    {
+      "id": "resplan-2769",
+      "sourceGroup": "2769",
+      "image": "images/resplan-2769.png",
+      "mask": "masks/resplan-2769.png",
+      "imageSha256": "ba819d4403ab2f347a38e691fa708dd0afa6c1bc54c6b7dea4532164880ffad6",
+      "maskSha256": "878626ea7bb57099ec1b63602a50344bd92f9b042dd01a43e5d6aecf524d3de9",
+      "pixelCounts": [
+        146035,
+        13177,
+        1718,
+        1833,
+        99381
+      ],
+      "fingerprint": {
+        "phash": "d1ab63006fe5e1a9",
+        "dhash": "0b791870f1d4d454",
+        "phashVariants": [
+          "c7516f7d49f36800",
+          "840136ef3a4fb54b",
+          "92ea2ad51c593daa",
+          "84fe36543ab0b0fc",
+          "c7ae6f80490c68ef",
+          "d15463be6f1ae114",
+          "92153a2a1db63d57"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8559,
+        "aspect": 1.4048,
+        "roomFractions": [
+          0.4125,
+          0.1397,
+          0.1384,
+          0.0961,
+          0.0742,
+          0.0371,
+          0.0367,
+          0.034,
+          0.0313
+        ]
+      }
+    },
+    {
+      "id": "resplan-4254",
+      "sourceGroup": "4254",
+      "image": "images/resplan-4254.png",
+      "mask": "masks/resplan-4254.png",
+      "imageSha256": "0c23d08e564da97e72a2e973ad0f9e53442260f815aff947f14984e796c975f9",
+      "maskSha256": "7af09f3ad97a2d5abd9019fce1614bcda9c32f7aa9ee6dc69afe4c888ce1063f",
+      "pixelCounts": [
+        166687,
+        10946,
+        1404,
+        3142,
+        79965
+      ],
+      "fingerprint": {
+        "phash": "975ac8979a4c82f6",
+        "dhash": "29a9a8266cce56d8",
+        "phashVariants": [
+          "bb9a11247c62db65",
+          "c2f09d15cbe6c654",
+          "ee304e8e28c8aecf",
+          "c20f9de2ca19c6ab",
+          "bb6501db6c95db10",
+          "97a5ca40bfb3b301",
+          "eecf447128378e38"
+        ],
+        "rooms": 13,
+        "roomShare": 0.8377,
+        "aspect": 1.6909,
+        "roomFractions": [
+          0.3462,
+          0.1516,
+          0.1325,
+          0.1011,
+          0.0835,
+          0.0456,
+          0.029,
+          0.0225,
+          0.0223,
+          0.0219,
+          0.0177,
+          0.0144
+        ]
+      }
+    },
+    {
+      "id": "resplan-12444",
+      "sourceGroup": "12444",
+      "image": "images/resplan-12444.png",
+      "mask": "masks/resplan-12444.png",
+      "imageSha256": "2f5d9fffc4441e68351c858c0a2dbff05dffd79a309b0eaa431d1b291904301a",
+      "maskSha256": "bc973085d6e441e2390c9fcef61779175c1e66b161e512df4656df15041c8987",
+      "pixelCounts": [
+        136197,
+        14171,
+        1648,
+        2592,
+        107536
+      ],
+      "fingerprint": {
+        "phash": "915f2a5b0a5f3358",
+        "dhash": "59cc9cf0b80c888b",
+        "phashVariants": [
+          "80aa22287dff7e29",
+          "c4d16e504ff162f2",
+          "d50077aa38572bb3",
+          "c40e7f0e5f0e660d",
+          "805522d77d447ed6",
+          "91a43bad1aa437a7",
+          "85ff675528a82b4c"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8538,
+        "aspect": 1.6431,
+        "roomFractions": [
+          0.5315,
+          0.1919,
+          0.1464,
+          0.0466,
+          0.0461,
+          0.0375
+        ]
+      }
+    },
+    {
+      "id": "resplan-1223",
+      "sourceGroup": "1223",
+      "image": "images/resplan-1223.png",
+      "mask": "masks/resplan-1223.png",
+      "imageSha256": "d57cb0293a77dfd12928781ef67292c7aca0b44b85b3c0354ac39df9fc1393b3",
+      "maskSha256": "972587b83bcc35d98d64eb473664fe2c3e5ed02b3190d3b245c7f7f54af9ea01",
+      "pixelCounts": [
+        122785,
+        18868,
+        2660,
+        2890,
+        114941
+      ],
+      "fingerprint": {
+        "phash": "81712e6b1d1d39bc",
+        "dhash": "da8b98da8acbeae0",
+        "phashVariants": [
+          "81af77b07fd23021",
+          "d4d37bc148976c16",
+          "d4052e1a6e786dab",
+          "d42c7b3e48686ce9",
+          "8150734f3f2d30de",
+          "818e2f943fea3943",
+          "d4fa22e52a876574"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8248,
+        "aspect": 1.0592,
+        "roomFractions": [
+          0.3943,
+          0.2375,
+          0.2037,
+          0.06,
+          0.0525,
+          0.052
+        ]
+      }
+    },
+    {
+      "id": "resplan-15827",
+      "sourceGroup": "15827",
+      "image": "images/resplan-15827.png",
+      "mask": "masks/resplan-15827.png",
+      "imageSha256": "d35b47419affc31dd6cec098b4ed988d0d3e08e511feb416e576542bac1b74d0",
+      "maskSha256": "cad8d4cbb08cf4ae97b4074c6c3ba85a5e8a7eed9bc80568caae14c07bae273e",
+      "pixelCounts": [
+        146509,
+        14202,
+        2115,
+        2871,
+        96447
+      ],
+      "fingerprint": {
+        "phash": "b15b3fee7058260a",
+        "dhash": "1951d9988c470096",
+        "phashVariants": [
+          "91a3ba0277cc730f",
+          "e4f16a5521f27334",
+          "c409efb8226e26b7",
+          "e40e6aaa250d7bcb",
+          "905cbaec753273e0",
+          "b1a43f1174a72f61",
+          "c4f6ef572091265a"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8341,
+        "aspect": 1.5552,
+        "roomFractions": [
+          0.3677,
+          0.3527,
+          0.1041,
+          0.0969,
+          0.0785
+        ]
+      }
+    },
+    {
+      "id": "resplan-5959",
+      "sourceGroup": "5959",
+      "image": "images/resplan-5959.png",
+      "mask": "masks/resplan-5959.png",
+      "imageSha256": "d0044cab6e6acc1ddb99baa23aba7e779af406a812e3a2c1c2e082ec50fc22b6",
+      "maskSha256": "14fc61446a248811c13912b40ed90dcfe8578bbaeba1024251a1a2e523c15203",
+      "pixelCounts": [
+        182662,
+        12922,
+        1832,
+        1121,
+        63607
+      ],
+      "fingerprint": {
+        "phash": "ed156a0d1e697a1c",
+        "dhash": "b2aa8a02e4723395",
+        "phashVariants": [
+          "8059a6b4bfae2a2b",
+          "a0bf3fa741c30ab4",
+          "d5f3f31e62047780",
+          "bc403f584f3c2f49",
+          "80a6a6cbb7d92ad4",
+          "e1ea6af210967ae2",
+          "d50cf3416271767c"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8003,
+        "aspect": 2.1831,
+        "roomFractions": [
+          0.3413,
+          0.2773,
+          0.2243,
+          0.0671,
+          0.0612,
+          0.0288
+        ]
+      }
+    },
+    {
+      "id": "resplan-4975",
+      "sourceGroup": "4975",
+      "image": "images/resplan-4975.png",
+      "mask": "masks/resplan-4975.png",
+      "imageSha256": "b72d2b871d224ba02060938b9fa60e4193e6d15da9499fa71936bf2874fcda86",
+      "maskSha256": "c34da90bac5049b1a2fce3cada00fac0d8565a7a9e61c184cb8699ecbcc170fe",
+      "pixelCounts": [
+        149448,
+        11045,
+        1666,
+        2377,
+        97608
+      ],
+      "fingerprint": {
+        "phash": "e2db715663690e13",
+        "dhash": "4958f30be8e40aaa",
+        "phashVariants": [
+          "c803ac8e66eddb92",
+          "a67124fc36c159b9",
+          "9da9f9a413478e38",
+          "b78e2c03b63c5b46",
+          "c0fcac714612db6d",
+          "f32471a963960eec",
+          "9456f95b13b88c47"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8661,
+        "aspect": 1.4952,
+        "roomFractions": [
+          0.3047,
+          0.1704,
+          0.1339,
+          0.1162,
+          0.1114,
+          0.0603,
+          0.0371,
+          0.033,
+          0.0329
+        ]
+      }
+    },
+    {
+      "id": "resplan-5672",
+      "sourceGroup": "5672",
+      "image": "images/resplan-5672.png",
+      "mask": "masks/resplan-5672.png",
+      "imageSha256": "ec103799d03f03882f4d4ae4a187b7913eeff9877ee4f36a4109608f84aea48c",
+      "maskSha256": "14aff2f14a97d9dd9eab53ef4dc62e83c56ae51d778a60248c9a1a645a1c1bf3",
+      "pixelCounts": [
+        164367,
+        13499,
+        1300,
+        2010,
+        80968
+      ],
+      "fingerprint": {
+        "phash": "e52e6b3b3c743430",
+        "dhash": "0fc3e4e6eaca0a0a",
+        "phashVariants": [
+          "805bffe07831704f",
+          "b0843e9969de61da",
+          "d5d0aa4a2d9b25e5",
+          "b07b3e6e69216165",
+          "80a4ff1f78ce70b0",
+          "e5d12bc43c8b348f",
+          "d50faab53d64251a"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8281,
+        "aspect": 1.5979,
+        "roomFractions": [
+          0.4768,
+          0.228,
+          0.2063,
+          0.048,
+          0.0409
+        ]
+      }
+    },
+    {
+      "id": "resplan-16943",
+      "sourceGroup": "16943",
+      "image": "images/resplan-16943.png",
+      "mask": "masks/resplan-16943.png",
+      "imageSha256": "a6b529babda4bd5f03adb8718870ffc881da73025432634d7b89fc6e3fd6df8f",
+      "maskSha256": "d9339cd56bf03bb7f65d4d0397560bb64c181dc0b3b6bc5d2051c37af548e849",
+      "pixelCounts": [
+        125146,
+        14680,
+        2225,
+        2181,
+        117912
+      ],
+      "fingerprint": {
+        "phash": "91763a5f5cea1838",
+        "dhash": "346c8c0c3ada0bda",
+        "phashVariants": [
+          "84a365043fa7746f",
+          "c4fc6ff709404d92",
+          "d10970ae6ead71c5",
+          "c4236f0a09bf4d6d",
+          "845c65fb3f587490",
+          "95ab3ea25c1d18c7",
+          "d1f670516af2313a"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8607,
+        "aspect": 1.281,
+        "roomFractions": [
+          0.3446,
+          0.202,
+          0.193,
+          0.0765,
+          0.0586,
+          0.0502,
+          0.0402,
+          0.0348
+        ]
+      }
+    },
+    {
+      "id": "resplan-7496",
+      "sourceGroup": "7496",
+      "image": "images/resplan-7496.png",
+      "mask": "masks/resplan-7496.png",
+      "imageSha256": "656b572848fbe8d61a89f98d63ad264b19673c1a4fc494915536a9ae47b8b6a2",
+      "maskSha256": "6dd384d6209f1d246062176a5e095cf3ddcdff9a0416c88c4ce30859c257ae14",
+      "pixelCounts": [
+        130632,
+        16465,
+        2074,
+        1911,
+        111062
+      ],
+      "fingerprint": {
+        "phash": "f5003bbf3e12331c",
+        "dhash": "5c9694a2324a4a4a",
+        "phashVariants": [
+          "907ffa4039623e4d",
+          "a08a6e156bbc66b6",
+          "c5d5ae6264c862e7",
+          "a0756eea6b436649",
+          "9080babf39993eb2",
+          "e5df3b4024e933c1",
+          "c52aaf156c376b18"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8445,
+        "aspect": 1.3717,
+        "roomFractions": [
+          0.3166,
+          0.1747,
+          0.1591,
+          0.138,
+          0.0826,
+          0.0469,
+          0.0428,
+          0.0393
+        ]
+      }
+    },
+    {
+      "id": "resplan-9976",
+      "sourceGroup": "9976",
+      "image": "images/resplan-9976.png",
+      "mask": "masks/resplan-9976.png",
+      "imageSha256": "63ca0ecf812adbec023aca6d2c704abd9d4abd2395b88c3689e37594ba0b7616",
+      "maskSha256": "666d874836343cb1abce4fcdf7530a765cec81f59bde553ed234b7b804c10b3e",
+      "pixelCounts": [
+        193476,
+        9591,
+        1428,
+        1371,
+        56278
+      ],
+      "fingerprint": {
+        "phash": "cc6e637d207a235a",
+        "dhash": "076065a2a2a62ad9",
+        "phashVariants": [
+          "800a7eeac52f63cd",
+          "91c036d775d076f0",
+          "d5a2ab4098d53677",
+          "913b3628752d760f",
+          "80f57e15d5d06732",
+          "ec95638f288763a5",
+          "d55f2bbf803a3288"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8196,
+        "aspect": 2.3604,
+        "roomFractions": [
+          0.3942,
+          0.2379,
+          0.1793,
+          0.0611,
+          0.0432,
+          0.0427,
+          0.0416
+        ]
+      }
+    },
+    {
+      "id": "resplan-9951",
+      "sourceGroup": "9951",
+      "image": "images/resplan-9951.png",
+      "mask": "masks/resplan-9951.png",
+      "imageSha256": "a7096f01bde614731158d3ccebb27508b079171830f5c2bb9fb0bc25b79d0ea7",
+      "maskSha256": "b3de71516b70f36459355e22d6849a05566e42c89bc78de7049c31006118b5f5",
+      "pixelCounts": [
+        155831,
+        13811,
+        1806,
+        2159,
+        88537
+      ],
+      "fingerprint": {
+        "phash": "c1ac7b362d2e7170",
+        "dhash": "5c909ae6c288490a",
+        "phashVariants": [
+          "c05c7fcc68a33475",
+          "940e2f9c798c24fb",
+          "95f62a66150961df",
+          "94f92f6378732425",
+          "c0a37f33685e34aa",
+          "c15372c925d9718f",
+          "95092b997df66129"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8328,
+        "aspect": 1.5449,
+        "roomFractions": [
+          0.4485,
+          0.1302,
+          0.1185,
+          0.1096,
+          0.0507,
+          0.0422,
+          0.0405,
+          0.0303,
+          0.0294
+        ]
+      }
+    },
+    {
+      "id": "resplan-11941",
+      "sourceGroup": "11941",
+      "image": "images/resplan-11941.png",
+      "mask": "masks/resplan-11941.png",
+      "imageSha256": "5b57172a45a6b1208c719eff42043d2fca5bf4869b4381bc632abe29532917a1",
+      "maskSha256": "ccbe505b6a497054b40a45a737da26b7d52a4fc6dcbc9c829bdf36231dfc1cf8",
+      "pixelCounts": [
+        174500,
+        13036,
+        1739,
+        3229,
+        69640
+      ],
+      "fingerprint": {
+        "phash": "8800afff38056db7",
+        "dhash": "9280b2b23032602b",
+        "phashVariants": [
+          "b1ed3be692c831c8",
+          "ddaaf25561ae380c",
+          "e4476e4ce7426467",
+          "dd55f2aa655038e2",
+          "b1123b19ba373137",
+          "88ffab0030fb6d49",
+          "e4b86eb2c7956498"
+        ],
+        "rooms": 4,
+        "roomShare": 0.7946,
+        "aspect": 1.8235,
+        "roomFractions": [
+          0.6463,
+          0.2652,
+          0.0606,
+          0.0279
+        ]
+      }
+    },
+    {
+      "id": "resplan-15655",
+      "sourceGroup": "15655",
+      "image": "images/resplan-15655.png",
+      "mask": "masks/resplan-15655.png",
+      "imageSha256": "87204457d364750bd635d02930aee67cb13afa1b548fe467dc66d0acae463303",
+      "maskSha256": "c6d2928dc13a3d0ad494b10be555889f74dfc01d83b8a718c97d0c62cd97b93b",
+      "pixelCounts": [
+        172524,
+        11060,
+        1029,
+        2366,
+        75165
+      ],
+      "fingerprint": {
+        "phash": "9d46367212677c69",
+        "dhash": "ac2232f2921212b6",
+        "phashVariants": [
+          "80aa3745833b7c7e",
+          "c8ec63d847cc2dc3",
+          "d50262efd79139d0",
+          "c813672757336d34",
+          "805737ba83e67c85",
+          "9db9328d129b389e",
+          "d5fd6210d64e292b"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8387,
+        "aspect": 2.2038,
+        "roomFractions": [
+          0.5257,
+          0.2049,
+          0.1706,
+          0.0555,
+          0.0433
+        ]
+      }
+    },
+    {
+      "id": "resplan-5102",
+      "sourceGroup": "5102",
+      "image": "images/resplan-5102.png",
+      "mask": "masks/resplan-5102.png",
+      "imageSha256": "d995ab45e33b85d2bdcb797391cdc578fc4bb45cdb0a41f689dda6b3d3e8b5fd",
+      "maskSha256": "28c05198edf60daed284def526318f0a295675a2e6b702d5a9f181ce81dbb44f",
+      "pixelCounts": [
+        114785,
+        15087,
+        1701,
+        2887,
+        127684
+      ],
+      "fingerprint": {
+        "phash": "c4ce7f6d49cd4441",
+        "dhash": "242cac8092a6b6b2",
+        "phashVariants": [
+          "c40070ff7d0d70d7",
+          "91752ac71c6711eb",
+          "91aa657529a33579",
+          "91bb3a3b1c9d111d",
+          "c4ff30207df6602d",
+          "c4317f93493244bf",
+          "915565ca295c35d7"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8665,
+        "aspect": 1.2016,
+        "roomFractions": [
+          0.5357,
+          0.1898,
+          0.1641,
+          0.0401,
+          0.0357,
+          0.0178,
+          0.0169
+        ]
+      }
+    },
+    {
+      "id": "resplan-2242",
+      "sourceGroup": "2242",
+      "image": "images/resplan-2242.png",
+      "mask": "masks/resplan-2242.png",
+      "imageSha256": "cdad29554ee3e0733ad3fe685cf7242468a576cd6223e3cf2dd660816d4c5e6d",
+      "maskSha256": "99058a20b124b55453e0153e0676fa08312294b85786ec4350bc9ae86d264c57",
+      "pixelCounts": [
+        204880,
+        8605,
+        992,
+        1086,
+        46581
+      ],
+      "fingerprint": {
+        "phash": "f4edce66c809892d",
+        "dhash": "0544569414ade505",
+        "phashVariants": [
+          "aa07d17f6f0e20b8",
+          "a1479bc89da2dc87",
+          "bfad84d53aa46512",
+          "a1389b319d5cdc78",
+          "eaf8d1806ff13047",
+          "f412ce9dc8f688d2",
+          "bf52842a3a4b65e9"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8134,
+        "aspect": 2.2038,
+        "roomFractions": [
+          0.3876,
+          0.1755,
+          0.1184,
+          0.1078,
+          0.0708,
+          0.0566,
+          0.0428,
+          0.0404
+        ]
+      }
+    },
+    {
+      "id": "resplan-5551",
+      "sourceGroup": "5551",
+      "image": "images/resplan-5551.png",
+      "mask": "masks/resplan-5551.png",
+      "imageSha256": "f377c241061faab5fed1ee670ed015a6706504253ccbbed5f2c01bff76e5bc1c",
+      "maskSha256": "9d2ce932de570235364772192b96973f2df64fe2b7a87e8303e61df193d623ea",
+      "pixelCounts": [
+        177434,
+        12052,
+        906,
+        687,
+        71065
+      ],
+      "fingerprint": {
+        "phash": "e4d9788459479ae6",
+        "dhash": "12262be0a6e6ee29",
+        "phashVariants": [
+          "d312a195eb6a2793",
+          "b0732c6e0cedcf44",
+          "86a8f43fbf805239",
+          "b98c2ed10c12cfbb",
+          "d3eda16a6a95074c",
+          "ec22793b59b89a19",
+          "8657f4c03e3f5246"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8389,
+        "aspect": 1.8526,
+        "roomFractions": [
+          0.5707,
+          0.2,
+          0.1449,
+          0.0394,
+          0.0374,
+          0.0076
+        ]
+      }
+    },
+    {
+      "id": "resplan-10163",
+      "sourceGroup": "10163",
+      "image": "images/resplan-10163.png",
+      "mask": "masks/resplan-10163.png",
+      "imageSha256": "b9c0374dff94809dbd78cdf490dc1aaf1a2e65a1085badab41c56ba529832d5a",
+      "maskSha256": "014c9fe065dafcfb24d2ebc78f045a9925326df38256f39a6f5dd44163b5aefd",
+      "pixelCounts": [
+        114331,
+        18792,
+        2390,
+        4589,
+        122042
+      ],
+      "fingerprint": {
+        "phash": "a44fea637b437112",
+        "dhash": "07b6b676be969696",
+        "phashVariants": [
+          "a081baf4683f7da1",
+          "f1e5bfc92ec024b0",
+          "f52beb5c3895280b",
+          "f11abf362e162447",
+          "a07eba0b68c07d5e",
+          "a4b0ea9c7b9461e5",
+          "f5d4eba1386a28f0"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8257,
+        "aspect": 1.1893,
+        "roomFractions": [
+          0.4739,
+          0.2139,
+          0.212,
+          0.0509,
+          0.0493
+        ]
+      }
+    },
+    {
+      "id": "resplan-9451",
+      "sourceGroup": "9451",
+      "image": "images/resplan-9451.png",
+      "mask": "masks/resplan-9451.png",
+      "imageSha256": "a12f4438b1cd94c7a3b3851eeef9b75c2e5fc85020d3f7544c4add5ac38079ea",
+      "maskSha256": "dd4038c0dfbafc262bdd4d0366ca40be19d276243d3446da75a42e8121cc1ba4",
+      "pixelCounts": [
+        122988,
+        19179,
+        2129,
+        2434,
+        115414
+      ],
+      "fingerprint": {
+        "phash": "9c403a3b3d223f6b",
+        "dhash": "b1b0b6b432352d2b",
+        "phashVariants": [
+          "80be3f45b37435e0",
+          "cdea6f9178886cc1",
+          "d5146ac7e65d604e",
+          "c9156f6e60776838",
+          "80413fb2bb8a3f1b",
+          "98bf2ac425dd3994",
+          "d5eb6a18eea260b1"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8294,
+        "aspect": 1.274,
+        "roomFractions": [
+          0.4428,
+          0.2017,
+          0.1825,
+          0.0872,
+          0.0573,
+          0.0285
+        ]
+      }
+    },
+    {
+      "id": "resplan-16637",
+      "sourceGroup": "16637",
+      "image": "images/resplan-16637.png",
+      "mask": "masks/resplan-16637.png",
+      "imageSha256": "d41871bc007bf687fa72306d046ef7249d3cf38337e0867df46dc0681e9b5804",
+      "maskSha256": "ae80697d7dc9d42fd74c726f99d2f38428877ba3ee6f8daaf6b258fdf839de6e",
+      "pixelCounts": [
+        151197,
+        13632,
+        1581,
+        3773,
+        91961
+      ],
+      "fingerprint": {
+        "phash": "955bae011fb01f65",
+        "dhash": "d8c31a38faca8e66",
+        "phashVariants": [
+          "a4fe25316b746a64",
+          "c0b1fbab481a4acf",
+          "b114701a3ede378e",
+          "c04fff544ae54a38",
+          "a44125ce6aab6adb",
+          "9524aafe1c4f1f82",
+          "f1ab70643f013771"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8289,
+        "aspect": 1.3099,
+        "roomFractions": [
+          0.4994,
+          0.2105,
+          0.2086,
+          0.0416,
+          0.04
+        ]
+      }
+    },
+    {
+      "id": "resplan-14659",
+      "sourceGroup": "14659",
+      "image": "images/resplan-14659.png",
+      "mask": "masks/resplan-14659.png",
+      "imageSha256": "f5234154f7b328c4298b439f44112caaf4d77cd6421e5ab79979117988064000",
+      "maskSha256": "97d185253417adaacdb467bc2b9564c24ed7262a559f41614b46fdc6a9bf6e05",
+      "pixelCounts": [
+        79462,
+        22556,
+        2709,
+        3882,
+        153535
+      ],
+      "fingerprint": {
+        "phash": "d4a877e960474b69",
+        "dhash": "133130e6b6554c4c",
+        "phashVariants": [
+          "d040fb5f535b26c8",
+          "a1122a5335ed3ed3",
+          "85ea2cf506f17362",
+          "a1fd22bc35121e7c",
+          "d0bf79a053a42637",
+          "d457771660b84b96",
+          "8515ae1b262e739d"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8404,
+        "aspect": 1.0131,
+        "roomFractions": [
+          0.4903,
+          0.1343,
+          0.1267,
+          0.1208,
+          0.0478,
+          0.0335,
+          0.0238,
+          0.0228
+        ]
+      }
+    },
+    {
+      "id": "resplan-682",
+      "sourceGroup": "682",
+      "image": "images/resplan-682.png",
+      "mask": "masks/resplan-682.png",
+      "imageSha256": "42de7e4ed437f8a8bfe8841e434d99512acc2cebe0039e4dce6a8f78b28e9ddc",
+      "maskSha256": "9317382d4ab3b21591d56761e3d9b0085e656ba316b24c838843c70edf5de7a7",
+      "pixelCounts": [
+        146441,
+        16557,
+        1971,
+        1368,
+        95807
+      ],
+      "fingerprint": {
+        "phash": "a1c4ef4b3c43326b",
+        "dhash": "0a129a9672ca4a5f",
+        "phashVariants": [
+          "e08aabb53917374a",
+          "f06ebac1694967c1",
+          "b120fa5f6c3d62e0",
+          "f081ba1e6916673e",
+          "e075ab0a396837b5",
+          "a13befb43c1c3294",
+          "b1dfeaa06c42621f"
+        ],
+        "rooms": 6,
+        "roomShare": 0.828,
+        "aspect": 1.3025,
+        "roomFractions": [
+          0.4529,
+          0.2022,
+          0.1727,
+          0.0782,
+          0.0479,
+          0.0461
+        ]
+      }
+    },
+    {
+      "id": "resplan-14076",
+      "sourceGroup": "14076",
+      "image": "images/resplan-14076.png",
+      "mask": "masks/resplan-14076.png",
+      "imageSha256": "08636ee16aced093757d5efb47d8ce70bf03bba36de749c6340882ad21f7fbdf",
+      "maskSha256": "c9aab6ed9e521b926898d12fa025124ff0600dc048523e92059db53c5fc70225",
+      "pixelCounts": [
+        140184,
+        15978,
+        2070,
+        3339,
+        100573
+      ],
+      "fingerprint": {
+        "phash": "94cb66ee0b3908cf",
+        "dhash": "ac8cc8da40949cac",
+        "phashVariants": [
+          "d18e346b5b0e69b2",
+          "c16133467e935d65",
+          "84246dd94ffc3e18",
+          "c19a33a94e6c5d9a",
+          "d17134845fb1794d",
+          "943c66173fee0a38",
+          "84db692e0a1b3ce7"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8246,
+        "aspect": 1.5147,
+        "roomFractions": [
+          0.3946,
+          0.159,
+          0.1475,
+          0.1311,
+          0.0534,
+          0.0402,
+          0.0386,
+          0.0355
+        ]
+      }
+    },
+    {
+      "id": "resplan-13278",
+      "sourceGroup": "13278",
+      "image": "images/resplan-13278.png",
+      "mask": "masks/resplan-13278.png",
+      "imageSha256": "eaa53dfcaf12999e28edcc9630232ea0c655be7dab3325c48d1e1609620bc881",
+      "maskSha256": "0861b7d826e8aa08d77c92f49864eadc0c7e3fcbe6d7f9480ba7c2aee029d977",
+      "pixelCounts": [
+        109640,
+        19209,
+        2069,
+        6124,
+        125102
+      ],
+      "fingerprint": {
+        "phash": "b559b2ea3c861b49",
+        "dhash": "9a1a6a96124b0c4d",
+        "phashVariants": [
+          "a4aeb8155373363c",
+          "e0f3e740692c4ee3",
+          "e104edbd06d96396",
+          "e00ce73f61d34e1c",
+          "b451b8ea5b8c36c3",
+          "b5a6b21534790bb6",
+          "e1fbed400e266369"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8203,
+        "aspect": 1.0941,
+        "roomFractions": [
+          0.3996,
+          0.216,
+          0.1616,
+          0.1209,
+          0.0358,
+          0.0353,
+          0.0309
+        ]
+      }
+    },
+    {
+      "id": "resplan-14496",
+      "sourceGroup": "14496",
+      "image": "images/resplan-14496.png",
+      "mask": "masks/resplan-14496.png",
+      "imageSha256": "ddbb7a1092cab85ba319902e5ab3eb8f56beb5865a2401a09f0ed71d7ca5bb0b",
+      "maskSha256": "bcb2a2baf33e294fa46ac76c9271d71b35b983457067d6d866e8ce96bcc53038",
+      "pixelCounts": [
+        105067,
+        19424,
+        1877,
+        3088,
+        132688
+      ],
+      "fingerprint": {
+        "phash": "e0d020f749e66eb6",
+        "dhash": "95949582a84d8595",
+        "phashVariants": [
+          "d43b32ae08ed12e7",
+          "957a751c5c487b98",
+          "81d1e7045f47475d",
+          "958575e25c917b45",
+          "d5deb7510a171718",
+          "e06f2049093f2eef",
+          "816e62fb5db842aa"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8447,
+        "aspect": 1.24,
+        "roomFractions": [
+          0.475,
+          0.1811,
+          0.1299,
+          0.1199,
+          0.0475,
+          0.0466
+        ]
+      }
+    },
+    {
+      "id": "resplan-8699",
+      "sourceGroup": "8699",
+      "image": "images/resplan-8699.png",
+      "mask": "masks/resplan-8699.png",
+      "imageSha256": "a310bc5c11ea2d37109bd54d07263f6be1e2af7784c6af219181fc56cefa5c6e",
+      "maskSha256": "d7291b5785377b01b5607a5a3bde583549882309f8371ffedb985dc7914d7168",
+      "pixelCounts": [
+        109812,
+        18079,
+        2226,
+        3680,
+        128347
+      ],
+      "fingerprint": {
+        "phash": "95de2b690c5a3b4c",
+        "dhash": "6a686878a28a8adb",
+        "phashVariants": [
+          "c0aa32397f36664d",
+          "c07476c359f06ae6",
+          "950067932a9eb3e7",
+          "c08b7e3c590f6e19",
+          "c05532c67fc966b2",
+          "97212b960ca53fb3",
+          "95ff676c0a613318"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8425,
+        "aspect": 1.3636,
+        "roomFractions": [
+          0.337,
+          0.1763,
+          0.1366,
+          0.117,
+          0.1161,
+          0.0411,
+          0.0264,
+          0.0263,
+          0.0231
+        ]
+      }
+    },
+    {
+      "id": "resplan-14182",
+      "sourceGroup": "14182",
+      "image": "images/resplan-14182.png",
+      "mask": "masks/resplan-14182.png",
+      "imageSha256": "cef120f93a624d39b4051bd36be6208666416682d6410e64009ce903363e7d08",
+      "maskSha256": "8bc7d61979cd6ef26cb2f32e266e88858d642170441437d3dee2d706603c808d",
+      "pixelCounts": [
+        139286,
+        15472,
+        1642,
+        1560,
+        104184
+      ],
+      "fingerprint": {
+        "phash": "a6833b207b33fe11",
+        "dhash": "6dcd4c49aa26ce30",
+        "phashVariants": [
+          "c2f5b6902a4dee92",
+          "f329428a0e99abbb",
+          "975d422a5f839b38",
+          "f3d66a610e66ab44",
+          "c20abe2f2a82ee6d",
+          "866811cb5bc0beee",
+          "97a0c3855f08bbc7"
+        ],
+        "rooms": 8,
+        "roomShare": 0.848,
+        "aspect": 1.1235,
+        "roomFractions": [
+          0.3663,
+          0.2319,
+          0.1651,
+          0.0772,
+          0.0541,
+          0.0442,
+          0.031,
+          0.0301
+        ]
+      }
+    },
+    {
+      "id": "resplan-1186",
+      "sourceGroup": "1186",
+      "image": "images/resplan-1186.png",
+      "mask": "masks/resplan-1186.png",
+      "imageSha256": "d3802caa037e3dc1c75ee749b9a0c7ce57fa6d652aa14818451f09f1c1cde7f9",
+      "maskSha256": "6c2e4134e40c5ceadd73ed495db3c570aa7d4948c14b140735b1a0585604e460",
+      "pixelCounts": [
+        130942,
+        17649,
+        1635,
+        1400,
+        110518
+      ],
+      "fingerprint": {
+        "phash": "9bd5b8a07e9ea08c",
+        "dhash": "3d52c071638b3929",
+        "phashVariants": [
+          "e7b738138cb2843e",
+          "ce77e50a2934d526",
+          "a21d6db9f810d995",
+          "ce80e57529cbd5d0",
+          "f7483aecad4d8cc0",
+          "9b2ab85f7a618073",
+          "a2e26d4698e7d16a"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8423,
+        "aspect": 1.1538,
+        "roomFractions": [
+          0.3648,
+          0.1758,
+          0.1705,
+          0.0802,
+          0.0664,
+          0.0515,
+          0.048,
+          0.0428
+        ]
+      }
+    },
+    {
+      "id": "resplan-14254",
+      "sourceGroup": "14254",
+      "image": "images/resplan-14254.png",
+      "mask": "masks/resplan-14254.png",
+      "imageSha256": "bbb4155872d243e0a1f3d7b2ea9fb5237ad9e0f4639207c9009e10c4ec82b9d9",
+      "maskSha256": "140dd85d88284b0c4ebce8de48d2d2a054428c8a771c4bca702c8d363fe8b8bd",
+      "pixelCounts": [
+        74859,
+        23316,
+        3554,
+        4590,
+        155825
+      ],
+      "fingerprint": {
+        "phash": "c17c3b714ff70320",
+        "dhash": "54f2c466e5989dcb",
+        "phashVariants": [
+          "842375ab69b32f45",
+          "94d66edb1a5c5682",
+          "d18920213d197fef",
+          "94297e241aa3567f",
+          "84dc7574684c2ebe",
+          "c1833b8e4f0b03df",
+          "d17620de3ce67b10"
+        ],
+        "rooms": 8,
+        "roomShare": 0.832,
+        "aspect": 1.0497,
+        "roomFractions": [
+          0.2468,
+          0.1989,
+          0.1882,
+          0.1724,
+          0.077,
+          0.0547,
+          0.0366,
+          0.0254
+        ]
+      }
+    },
+    {
+      "id": "resplan-1417",
+      "sourceGroup": "1417",
+      "image": "images/resplan-1417.png",
+      "mask": "masks/resplan-1417.png",
+      "imageSha256": "857c10b52b0eb260c8006b0ed625bc5b8c4f799a5b63d770622592f55a9afcce",
+      "maskSha256": "0777a2e751ec3ce8be2f2879736844ce80183ee2e5d5a34cc5064ba50b0df259",
+      "pixelCounts": [
+        153957,
+        12908,
+        1658,
+        2618,
+        91003
+      ],
+      "fingerprint": {
+        "phash": "e4673d1f580d291b",
+        "dhash": "d206c684b4b6b6b6",
+        "phashVariants": [
+          "80b7e2c63faf5188",
+          "b1cd68b705a374b1",
+          "d59db76c66251522",
+          "f5326c4a0d5c7c4e",
+          "80c8e2393ff45177",
+          "e0983de250fe29e6",
+          "d562b793605a14dd"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8412,
+        "aspect": 1.962,
+        "roomFractions": [
+          0.5006,
+          0.1414,
+          0.135,
+          0.1096,
+          0.052,
+          0.0356,
+          0.0258
+        ]
+      }
+    },
+    {
+      "id": "resplan-983",
+      "sourceGroup": "983",
+      "image": "images/resplan-983.png",
+      "mask": "masks/resplan-983.png",
+      "imageSha256": "0fe9513bd6ceb13a82fdd16580dff43f571fcdd50b9754e1b2d73dbc09755d3c",
+      "maskSha256": "42e424d55f71650f0276d65ba621eeb771dd6222bf5ede40867a363bfbf1dcdc",
+      "pixelCounts": [
+        118987,
+        22611,
+        2406,
+        3190,
+        114950
+      ],
+      "fingerprint": {
+        "phash": "c154fb1ad4b0f817",
+        "dhash": "384ace84e2ab6b4b",
+        "phashVariants": [
+          "ae1566803bb6355e",
+          "90feaeb0891aacb5",
+          "fbbe332a641c60b4",
+          "9421ae4f89e7ad4a",
+          "aeea267f324931a1",
+          "c18afbe5d44df0a0",
+          "fb4073d56f636009"
+        ],
+        "rooms": 7,
+        "roomShare": 0.803,
+        "aspect": 1.0941,
+        "roomFractions": [
+          0.4235,
+          0.2093,
+          0.1561,
+          0.0689,
+          0.0502,
+          0.0469,
+          0.0451
+        ]
+      }
+    },
+    {
+      "id": "resplan-14552",
+      "sourceGroup": "14552",
+      "image": "images/resplan-14552.png",
+      "mask": "masks/resplan-14552.png",
+      "imageSha256": "98cb0652c464eabee18806cacf21f420016f4ba3874c22bf46b67657049cc668",
+      "maskSha256": "73808a6331489f7bf5ea164eefd863741d1f5f1076a297a89d62903903b562a0",
+      "pixelCounts": [
+        155713,
+        16624,
+        1969,
+        2895,
+        84943
+      ],
+      "fingerprint": {
+        "phash": "d92a6f72722d422e",
+        "dhash": "0332a29298983222",
+        "phashVariants": [
+          "80417d66e19a7b5b",
+          "8c843ad837cf1795",
+          "d5eb28ccb0702ef1",
+          "8c7b3a272730176b",
+          "80ba7d98e5257ba4",
+          "d9d56f8d729242c1",
+          "d5142833b4cf2e1f"
+        ],
+        "rooms": 6,
+        "roomShare": 0.7981,
+        "aspect": 1.5979,
+        "roomFractions": [
+          0.5133,
+          0.1873,
+          0.1683,
+          0.0543,
+          0.0429,
+          0.0339
+        ]
+      }
+    },
+    {
+      "id": "resplan-8783",
+      "sourceGroup": "8783",
+      "image": "images/resplan-8783.png",
+      "mask": "masks/resplan-8783.png",
+      "imageSha256": "a49aa16cff2beffe6d4ef1fa95d00f4e0d8f4e65ca9ea4ac9df74498643a224d",
+      "maskSha256": "3261a8c4a55099b75c85457413f8f2c9d00da4399bd1bf8e8e06b85f1da9fbb9",
+      "pixelCounts": [
+        129866,
+        16519,
+        1825,
+        2009,
+        111925
+      ],
+      "fingerprint": {
+        "phash": "cdfe2470526af864",
+        "dhash": "17667669aa9286a6",
+        "phashVariants": [
+          "c22077a5c61e4c7f",
+          "985531db07c0adcf",
+          "97aa220f93b419d7",
+          "98ab7125073fad31",
+          "c2df775ac6e14c80",
+          "cd016c8f5295f89b",
+          "975522f0934b197b"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8461,
+        "aspect": 1.3557,
+        "roomFractions": [
+          0.3841,
+          0.1504,
+          0.1319,
+          0.1265,
+          0.0908,
+          0.0322,
+          0.0305,
+          0.0274,
+          0.0263
+        ]
+      }
+    },
+    {
+      "id": "resplan-15194",
+      "sourceGroup": "15194",
+      "image": "images/resplan-15194.png",
+      "mask": "masks/resplan-15194.png",
+      "imageSha256": "e3df51ba5659bbbcbf18bdce185b583b58817b89f8f9a7ac9df525d81e974af4",
+      "maskSha256": "7e5ff15b3382f5cb5478b9f43caca9dbd78e0a052a678084edc4966e3f8a2431",
+      "pixelCounts": [
+        128278,
+        17141,
+        1833,
+        2713,
+        112179
+      ],
+      "fingerprint": {
+        "phash": "a8893051ffe52de4",
+        "dhash": "9b99eb6161d1899b",
+        "phashVariants": [
+          "cda2efc7cae00da0",
+          "fd0165fbaa457844",
+          "9848ba6dbb4ada0b",
+          "fdbc6500aab278b2",
+          "cd1def38ca0f085a",
+          "aa5638aaff102f19",
+          "98b7ba929aa518f4"
+        ],
+        "rooms": 9,
+        "roomShare": 0.838,
+        "aspect": 1.2269,
+        "roomFractions": [
+          0.4089,
+          0.1387,
+          0.1306,
+          0.1179,
+          0.0755,
+          0.0358,
+          0.0352,
+          0.0352,
+          0.0221
+        ]
+      }
+    },
+    {
+      "id": "resplan-5926",
+      "sourceGroup": "5926",
+      "image": "images/resplan-5926.png",
+      "mask": "masks/resplan-5926.png",
+      "imageSha256": "84a3914e46469b3bc124e312db0b8c4e03c1d6d703e3f4e185bf22174eec4d13",
+      "maskSha256": "c3728b3c36839271ea5f94df8312ead934522301489e42cd6e52d45e4cbadaea",
+      "pixelCounts": [
+        181000,
+        12619,
+        1384,
+        1296,
+        65845
+      ],
+      "fingerprint": {
+        "phash": "d11276ece33d451a",
+        "dhash": "0b18d8dadad61616",
+        "phashVariants": [
+          "98453c1a35c97d75",
+          "94f82b4eb69710b6",
+          "cdaf69b040623cdb",
+          "84472bbbb66b104f",
+          "98ba3ce51536698e",
+          "d1ad7613e3c245e1",
+          "cd5069cf709d3d24"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8115,
+        "aspect": 2.1429,
+        "roomFractions": [
+          0.4501,
+          0.2421,
+          0.2061,
+          0.0519,
+          0.0498
+        ]
+      }
+    },
+    {
+      "id": "resplan-5772",
+      "sourceGroup": "5772",
+      "image": "images/resplan-5772.png",
+      "mask": "masks/resplan-5772.png",
+      "imageSha256": "aee9f540e8a4981ab9cd563a335df2f7a28a806a6a745f977afd4ba038998394",
+      "maskSha256": "499399084ff923445f36dee8a0b3449b1acc3ec659bc862e4bc1f83c2ef4c643",
+      "pixelCounts": [
+        170816,
+        14515,
+        1773,
+        1395,
+        73645
+      ],
+      "fingerprint": {
+        "phash": "95a86b2f72353a25",
+        "dhash": "83aa9a90d2525858",
+        "phashVariants": [
+          "c0c77f7172683a4a",
+          "c0023e852f9f6b8f",
+          "954d2adb27c06fe0",
+          "c0fd3e3a27606b70",
+          "c0287f8e7a953ab1",
+          "95572b9072ca3ada",
+          "95822a242f3d6f1f"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8064,
+        "aspect": 2.0485,
+        "roomFractions": [
+          0.3515,
+          0.2194,
+          0.2155,
+          0.0998,
+          0.0695,
+          0.0443
+        ]
+      }
+    },
+    {
+      "id": "resplan-10760",
+      "sourceGroup": "10760",
+      "image": "images/resplan-10760.png",
+      "mask": "masks/resplan-10760.png",
+      "imageSha256": "0ec08e93d1b68cdc1c14407344ba42e0e67ba55057f7160610bffb2b0db6fa11",
+      "maskSha256": "5c733f966365cd33e576aae02315f3c3c2f1cb97491a348cb3db11d3c59a4b7a",
+      "pixelCounts": [
+        153887,
+        14280,
+        1792,
+        2752,
+        89433
+      ],
+      "fingerprint": {
+        "phash": "d0ef30800e5c3fb7",
+        "dhash": "ea8e8ae2ceaabcae",
+        "phashVariants": [
+          "c13b61dc4cb14bbc",
+          "d54565aa5be26a19",
+          "949134f61b5f1e16",
+          "85ba65555b1d42e6",
+          "d1c463a74e4f4b43",
+          "c01430ff0eb73f4c",
+          "94ee34891be41ee9"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8261,
+        "aspect": 1.7033,
+        "roomFractions": [
+          0.4774,
+          0.1439,
+          0.1427,
+          0.1286,
+          0.0478,
+          0.0319,
+          0.0277
+        ]
+      }
+    },
+    {
+      "id": "resplan-8885",
+      "sourceGroup": "8885",
+      "image": "images/resplan-8885.png",
+      "mask": "masks/resplan-8885.png",
+      "imageSha256": "8983fc85c831926848ae13ad95fce1e912986558f6ddac390b894f58eb0655ff",
+      "maskSha256": "57802136c38b28f2ef7bb4afe7fe26e3550ab2335accd1a62ff3e0412497bbda",
+      "pixelCounts": [
+        160834,
+        13933,
+        1922,
+        925,
+        84530
+      ],
+      "fingerprint": {
+        "phash": "b9543fac0e226f4a",
+        "dhash": "af9a9bdafb1b9b9b",
+        "phashVariants": [
+          "90bca61f8b850f5d",
+          "ecfe602e5b883ae0",
+          "c506e335ce2d0ad7",
+          "ec0160d15b773a1f",
+          "9043b6e0bb7a4fa2",
+          "a9a934110edd6bb5",
+          "c5e9f34aded05a08"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8344,
+        "aspect": 1.4952,
+        "roomFractions": [
+          0.6754,
+          0.1671,
+          0.0601,
+          0.0558,
+          0.0416
+        ]
+      }
+    },
+    {
+      "id": "resplan-9913",
+      "sourceGroup": "9913",
+      "image": "images/resplan-9913.png",
+      "mask": "masks/resplan-9913.png",
+      "imageSha256": "165b9592c43022d133aac34402bca8e6920259b1e2997dfea6fa2ac25e0fe3cc",
+      "maskSha256": "23a9977cb40732523c189ff65de1082a2c9a50749c54ceeb058ad77bec03ef8f",
+      "pixelCounts": [
+        64437,
+        24823,
+        2599,
+        5600,
+        164685
+      ],
+      "fingerprint": {
+        "phash": "8433a02f5d685d3f",
+        "dhash": "8a888ab220a6a6a6",
+        "phashVariants": [
+          "80f575b41f6451bc",
+          "d199f5a509cb08dd",
+          "f55f201e4ede041e",
+          "d166757f093d086a",
+          "a00e754b1f9b515b",
+          "84cca0d55ddf5dc0",
+          "f5a530e14f3104fd"
+        ],
+        "rooms": 5,
+        "roomShare": 0.833,
+        "aspect": 1.0087,
+        "roomFractions": [
+          0.5285,
+          0.2027,
+          0.1798,
+          0.0451,
+          0.0439
+        ]
+      }
+    },
+    {
+      "id": "resplan-12374",
+      "sourceGroup": "12374",
+      "image": "images/resplan-12374.png",
+      "mask": "masks/resplan-12374.png",
+      "imageSha256": "43cc3dd94cb316ace2e5906ad18ef98f2a8d5c442b187d684f1927b32ea5d7a2",
+      "maskSha256": "3ab12455fcdd5cf56d5fdbeeb39962a38cf9414cee66d848ac76bf9c08a0344e",
+      "pixelCounts": [
+        153389,
+        14058,
+        2373,
+        2179,
+        90145
+      ],
+      "fingerprint": {
+        "phash": "b44fe8a222c87a3f",
+        "dhash": "071411f14c8db4ad",
+        "phashVariants": [
+          "b499ba5c45065bb6",
+          "e1e5bd0873622f85",
+          "e133eed732940e1c",
+          "e11ab1f3729c274a",
+          "b466bb8367c15b41",
+          "b4b0e85d26377ad0",
+          "e1ccee28306b0eeb"
+        ],
+        "rooms": 12,
+        "roomShare": 0.8289,
+        "aspect": 1.24,
+        "roomFractions": [
+          0.254,
+          0.1361,
+          0.1341,
+          0.128,
+          0.0724,
+          0.0642,
+          0.0546,
+          0.0334,
+          0.0332,
+          0.0307,
+          0.0303,
+          0.029
+        ]
+      }
+    }
+  ],
+  "resplanMonitoring": [
+    {
+      "id": "resplan-15319",
+      "dataset": "resplan",
+      "sourceGroup": "15319",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-15319.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-15319.png",
+      "imageSha256": "cec6544d9314875e8166aad8a555a19c7b58b20a16bdedd2e56084b1159e204d",
+      "maskSha256": "de7c64ca3d9719920b7e6a0f3b8e404eed11c40254ec81246f8c9cb044e73344",
+      "annotationSha256": "894bf81208ce4b29a956137bcc6a675534b72903d7b6f6840e4624fd4b70c4b4",
+      "fingerprint": {
+        "phash": "b1566b4a66c2f364",
+        "dhash": "419b9abca29a9b2a",
+        "phashVariants": [
+          "8680ab3d30b67e5d",
+          "c4ec3ee03368a6ce",
+          "d02a7e97651c2b87",
+          "e4033e1f3397a631",
+          "867fabc230497ea2",
+          "91a86ab4663d731b",
+          "d3d57e2865e32b08"
+        ],
+        "rooms": 12,
+        "roomShare": 0.8563,
+        "aspect": 1.1772,
+        "roomFractions": [
+          0.4265,
+          0.1359,
+          0.1312,
+          0.1065,
+          0.0644,
+          0.0325,
+          0.0241,
+          0.0195,
+          0.0194,
+          0.0154,
+          0.0152,
+          0.0094
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-8061",
+      "dataset": "resplan",
+      "sourceGroup": "8061",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-8061.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-8061.png",
+      "imageSha256": "99305afff89fd0f380810be0bd50039d242333de47abb33e3be25ed07336fdcb",
+      "maskSha256": "67cdc0373e27157b5128bc1a6b367d12cfd90fb1b1eedd13c45bb7dd6bcc9636",
+      "annotationSha256": "9b04c25046c9a7319afe94894070e47b11efbbb02e25daa4af5609709918dd19",
+      "fingerprint": {
+        "phash": "c166713f195b581d",
+        "dhash": "5a8e84a0d2929692",
+        "phashVariants": [
+          "903970c07fee5547",
+          "94ec24954cf10dbf",
+          "d5b3656a6b4401ee",
+          "943f6cea4c0f0d4b",
+          "80e6703f1e5154bf",
+          "c1bd79c019a559ea",
+          "d54c65954bfb0117"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8627,
+        "aspect": 1.3401,
+        "roomFractions": [
+          0.5328,
+          0.1745,
+          0.1718,
+          0.0428,
+          0.0406,
+          0.0375
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-4871",
+      "dataset": "resplan",
+      "sourceGroup": "4871",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-4871.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-4871.png",
+      "imageSha256": "b1b26cac73b4e71c910c0456113c9edbb3a49e94b4c4cca95de6e890ea58788b",
+      "maskSha256": "bba7d3cf0c2c754a7885ce007f9463d05beaa141941312adaae29230baea1b08",
+      "annotationSha256": "3e24a1b5ff001a5966f55f9b24c7a27e0857f854a38dfbbd6f80a81ee45f09d6",
+      "fingerprint": {
+        "phash": "84a8b1d43e493fae",
+        "dhash": "b08bd77164e4806c",
+        "phashVariants": [
+          "f1eb0bc54d640ad9",
+          "d122c57e6be36a06",
+          "a4411e6f18ce5f53",
+          "d15dc5816b1c62f9",
+          "f1146b3a4f9b0a27",
+          "8457902b3eb63753",
+          "a4be5e901a315fac"
+        ],
+        "rooms": 7,
+        "roomShare": 0.843,
+        "aspect": 1.281,
+        "roomFractions": [
+          0.4228,
+          0.2035,
+          0.188,
+          0.0563,
+          0.047,
+          0.0464,
+          0.0361
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-5047",
+      "dataset": "resplan",
+      "sourceGroup": "5047",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-5047.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-5047.png",
+      "imageSha256": "8128e01012b7059579f0960df63592e120ac7e50e5d276448f453226e1d5f56a",
+      "maskSha256": "563302f816139b2addac79c8af36383c89caa7ba738f132d36a00c5d1f17fabd",
+      "annotationSha256": "197ccabbab73113a727ed887c764c23ea4835a2f9e0ee6b2bbb16605c542c0fb",
+      "fingerprint": {
+        "phash": "911b2a7cbb959784",
+        "dhash": "5593f2da96969694",
+        "phashVariants": [
+          "8fef382160e86a37",
+          "c4b17f82e63ac22e",
+          "da456d8b25423f95",
+          "c44e7f21e6c1c3d1",
+          "8f1038de78176ace",
+          "91e42a83b26b967b",
+          "daaa6d6425a93f60"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8248,
+        "aspect": 1.1954,
+        "roomFractions": [
+          0.5921,
+          0.2413,
+          0.0768,
+          0.0564,
+          0.0334
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "small_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-1949",
+      "dataset": "resplan",
+      "sourceGroup": "1949",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-1949.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-1949.png",
+      "imageSha256": "859ff4cd93c562c5d2fa99e463c0e15e8664688db2cee96dd7016d83bd521a9b",
+      "maskSha256": "f07aa512c38b15b0387e0bbd981a4076106cf0568f073804e838f12eee015c57",
+      "annotationSha256": "b88aadda575fd7f39f10857a9f9a9dd85f920a17bbda4ad0bb285f147346adf5",
+      "fingerprint": {
+        "phash": "b906f06b7e7c7810",
+        "dhash": "2ac8ba7755531308",
+        "phashVariants": [
+          "a080bf509fb3586f",
+          "ecaca5c12bd62d92",
+          "f52aeabaca190cc5",
+          "ec13a53e2b292d2d",
+          "a03ebeaf9e4c5890",
+          "b9a9f0947e837885",
+          "f594ea05cae60d3a"
+        ],
+        "rooms": 10,
+        "roomShare": 0.8432,
+        "aspect": 1.2602,
+        "roomFractions": [
+          0.4087,
+          0.1456,
+          0.141,
+          0.1309,
+          0.0359,
+          0.0355,
+          0.0307,
+          0.0253,
+          0.0253,
+          0.0212
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-16542",
+      "dataset": "resplan",
+      "sourceGroup": "16542",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-16542.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-16542.png",
+      "imageSha256": "6c55f30ab63a3812f8b3f75f963c6d6f045f22ff4d98bdd7d35ec25f551a76b8",
+      "maskSha256": "39abded842886ef7303729f73c5b35bedcb5451a908330eca4d7a14904c93df0",
+      "annotationSha256": "fc7a069f9559cc9a18144142ad82b442993a6bee1f9b0dd62fb2dd0e9a704293",
+      "fingerprint": {
+        "phash": "b5813a9d7ce83c98",
+        "dhash": "1cd86466662a2b2c",
+        "phashVariants": [
+          "d5f2ae403f64a42e",
+          "e02b6f3729406977",
+          "8058fbea6acef184",
+          "e2d46fc82bad6988",
+          "d50caebb3f9a20d0",
+          "b77e3a627c053c22",
+          "80a6fb116a31f17b"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8175,
+        "aspect": 1.5763,
+        "roomFractions": [
+          0.4526,
+          0.1642,
+          0.131,
+          0.1216,
+          0.0434,
+          0.031,
+          0.0283,
+          0.0281
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-442",
+      "dataset": "resplan",
+      "sourceGroup": "442",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-442.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-442.png",
+      "imageSha256": "324f0afc21c675b75ddd5ab4fb47609dabd1210bae2bc971e5e4e2c96c98749a",
+      "maskSha256": "ebd2f6e2b27fd1b42f14bdda03bddac1a6c5ca1c0540d006aa45a24c77535bb4",
+      "annotationSha256": "5ff498471e0715584ce478db5681c38b77a8493b8397d842776e655d3d66014f",
+      "fingerprint": {
+        "phash": "c12a6c3757b63694",
+        "dhash": "ee83a5c9c85c5406",
+        "phashVariants": [
+          "855736eb60c05e67",
+          "94aa399d121c737e",
+          "d0fd6340356a4bcd",
+          "945f396212e373d1",
+          "85a97617603f5e98",
+          "c1f76cc84749266b",
+          "d00363bf75954b32"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8352,
+        "aspect": 1.4308,
+        "roomFractions": [
+          0.5544,
+          0.2167,
+          0.093,
+          0.0482,
+          0.045,
+          0.0428
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-16825",
+      "dataset": "resplan",
+      "sourceGroup": "16825",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-16825.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-16825.png",
+      "imageSha256": "fb559ac96ac0e202bd1ae52cd40e0672bf387262b03fc541ea2352f6bf2bbeda",
+      "maskSha256": "49d217e76a0cf85d922d6bd2aa8fac2bfba8c828241f31ccd0e5e84ac0c9a123",
+      "annotationSha256": "757e3368792361109f92bdbc5155af5d056e4fed97e9684eaa0c206577b1ebc2",
+      "fingerprint": {
+        "phash": "d1fa2b6b12731263",
+        "dhash": "9b13929092929292",
+        "phashVariants": [
+          "c02a753170ff7e0a",
+          "84507ec147d957cb",
+          "95802ebf27553be0",
+          "84ae7e3e47264734",
+          "c0d575ce72007eb5",
+          "d1053b9632bc3a9e",
+          "957f206625aa2b1f"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8427,
+        "aspect": 1.4952,
+        "roomFractions": [
+          0.4734,
+          0.2507,
+          0.0758,
+          0.0736,
+          0.0557,
+          0.0382,
+          0.0325
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-12661",
+      "dataset": "resplan",
+      "sourceGroup": "12661",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-12661.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-12661.png",
+      "imageSha256": "f4aba940e4d4c6b415a7c721403f9db296082c9afb4fa244264562d2a5122bb6",
+      "maskSha256": "e51c25f504de8e718631a0d61efa3138ee9996f1b8526e7900175bfef0625053",
+      "annotationSha256": "3545fbad55b0f33b7a3d17234e771aa0f9fe09603c27867bfd9cf311d998f66e",
+      "fingerprint": {
+        "phash": "cc2a362a0eb7472f",
+        "dhash": "a5b5b23233b2b4a4",
+        "phashVariants": [
+          "807d745bd95158f8",
+          "d9a073805f9f12a7",
+          "d5d721718cfb2852",
+          "997f617f5b601058",
+          "848275a4d9ae7f07",
+          "ccd536d50ec845f4",
+          "d5a861ae8c0d2fad"
+        ],
+        "rooms": 12,
+        "roomShare": 0.8332,
+        "aspect": 1.069,
+        "roomFractions": [
+          0.3669,
+          0.143,
+          0.1075,
+          0.1042,
+          0.0868,
+          0.0497,
+          0.0328,
+          0.032,
+          0.0271,
+          0.0271,
+          0.0115,
+          0.0114
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-7140",
+      "dataset": "resplan",
+      "sourceGroup": "7140",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-7140.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-7140.png",
+      "imageSha256": "2e39f1bf19c6a807bff40191daf60e1e089762753afa0a41d01d3bedae22eb60",
+      "maskSha256": "5306022df83254e3b61de4f43bea54ad3771d938a438e309670be17495d4b7ef",
+      "annotationSha256": "0740297c93d641a988a339bc95fcad07453acf23e3bf403b0eeb44d7b721e639",
+      "fingerprint": {
+        "phash": "f5b84eb20a0ef9b0",
+        "dhash": "371316f29a0eae67",
+        "phashVariants": [
+          "d31dd32c680a3c7d",
+          "a0521b1d5fa4af1e",
+          "86b7868639e069d7",
+          "a0a91be25f5ba4e1",
+          "d3a2d3d36ea43c82",
+          "f5074e490af1f14b",
+          "864886793f5f6b28"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8237,
+        "aspect": 1.9957,
+        "roomFractions": [
+          0.5067,
+          0.152,
+          0.1507,
+          0.102,
+          0.0449,
+          0.0437
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-16663",
+      "dataset": "resplan",
+      "sourceGroup": "16663",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-16663.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-16663.png",
+      "imageSha256": "d26af5483ba7c8627347e108d247ff3757ce99d68a3f5ebcbb56c186aacba0b4",
+      "maskSha256": "fa30fdfdb9d254a5eeace1d95ab0dcbf29cb237701bd5aead208affbb21dab5b",
+      "annotationSha256": "67c098a47c1876c375504a610edb20eaacaa0b6ce29467a9bba9bc5d40354544",
+      "fingerprint": {
+        "phash": "bce7a87017791e24",
+        "dhash": "36063712e4b197bc",
+        "phashVariants": [
+          "e0abf541a6346ab3",
+          "e945edd842d24b8e",
+          "b501a0cbb39e3f19",
+          "e9b2ef25422c4b71",
+          "e054f59ea6cb6a48",
+          "bc10aa8f17861edb",
+          "b5fea004b3611fe2"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8193,
+        "aspect": 1.274,
+        "roomFractions": [
+          0.4312,
+          0.1974,
+          0.1419,
+          0.128,
+          0.0374,
+          0.036,
+          0.0281
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-9320",
+      "dataset": "resplan",
+      "sourceGroup": "9320",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-9320.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-9320.png",
+      "imageSha256": "9f12eca9633450060b6291f322cd1886eb4a75c0b9ce0edf256b5b11f45c0328",
+      "maskSha256": "2aee9d16069946bf25674fd5994733ca96a4b9faf1f97dc5fde1cac137ceea9e",
+      "annotationSha256": "f1ddae9cf76f35d021fb8f2a62f41fea601538afd2e97ac55b6950d178c3a0c1",
+      "fingerprint": {
+        "phash": "d5d835b74c0a355c",
+        "dhash": "d618d055044c5c56",
+        "phashVariants": [
+          "d077324f4d55145d",
+          "807a60bf19aa70fe",
+          "85dc65a618ee41e7",
+          "80dd60e7195f705d",
+          "d0c932f34dbb14b2",
+          "d56735484cf515a3",
+          "9563775b5d115518"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8411,
+        "aspect": 1.0403,
+        "roomFractions": [
+          0.5243,
+          0.2053,
+          0.1723,
+          0.0518,
+          0.0464
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "small_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-16041",
+      "dataset": "resplan",
+      "sourceGroup": "16041",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-16041.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-16041.png",
+      "imageSha256": "933d32a78c7a1e2f5018300d81da62d754dd03c8f20c7ec1cf2c9c9ca4947455",
+      "maskSha256": "9c8c3a7513a4d5cc0f6dbd828c25b7d392356504b030310efa23519fe2f31c4b",
+      "annotationSha256": "c33e77e502c04bb1d18143112de2e10f8dc35d22f39417302087e7f0314096a1",
+      "fingerprint": {
+        "phash": "f03055e7496363f1",
+        "dhash": "0ab898b3a6840c96",
+        "phashVariants": [
+          "9140f71e4acf3fc0",
+          "a5da224d1cc93e5b",
+          "c4eaa2b41f6d626a",
+          "a56d22b21e363ea6",
+          "91bfd7e10830163f",
+          "f0c777184d9c6b0c",
+          "c455a24b5f9a6395"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8363,
+        "aspect": 1.5763,
+        "roomFractions": [
+          0.389,
+          0.2243,
+          0.2204,
+          0.1051,
+          0.0347,
+          0.0264
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-16130",
+      "dataset": "resplan",
+      "sourceGroup": "16130",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-16130.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-16130.png",
+      "imageSha256": "c9abae3e6a64dc8e9e425fb5837514bcd365bbe2c716780bc2cd945a3e116d2c",
+      "maskSha256": "728070599ba0d92562d4ddf10c4c2aeb38bafac9ecdd07dbaad5cbbdde194a73",
+      "annotationSha256": "202a8f74e4d6434c7f41e12965b366aac5e417bb01d6e3eff3df3c577de85a27",
+      "fingerprint": {
+        "phash": "f6cb51270f304e72",
+        "dhash": "aa88a96e676c0c24",
+        "phashVariants": [
+          "c01e955a0a65d3ef",
+          "a36a058d599a5bda",
+          "95b440f05fcfc645",
+          "a3d5057259655b27",
+          "c0e395a54b9ad378",
+          "d63f50d80ccf0e8d",
+          "954bc00f5f30c7ba"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8159,
+        "aspect": 1.5449,
+        "roomFractions": [
+          0.5248,
+          0.2029,
+          0.1558,
+          0.0824,
+          0.0342
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "small_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-10497",
+      "dataset": "resplan",
+      "sourceGroup": "10497",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-10497.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-10497.png",
+      "imageSha256": "3be0f004b28b2dab4d239c0f98e0b23cb99810426d848bd20f8192408d73952b",
+      "maskSha256": "38ccb57df398622e414189d071ba14e7f22bd42723e0c1f3fc8882ec158ef4d0",
+      "annotationSha256": "85ca1db4c44f4ef009f8918ab6152e983852da80d59e4ad3cf16b30a29dd7572",
+      "fingerprint": {
+        "phash": "a1670b5b1367074f",
+        "dhash": "ca96869692929690",
+        "phashVariants": [
+          "80aec4e737b87f02",
+          "d4cd5ef1448d12e5",
+          "d506b15d6f123aaa",
+          "f4325e0e467a5b1a",
+          "8055c41831477fff",
+          "a1982bb61bd84fb8",
+          "d5f911b264ed2255"
+        ],
+        "rooms": 4,
+        "roomShare": 0.8377,
+        "aspect": 1.7033,
+        "roomFractions": [
+          0.6482,
+          0.2794,
+          0.0517,
+          0.0206
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "small_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-4809",
+      "dataset": "resplan",
+      "sourceGroup": "4809",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-4809.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-4809.png",
+      "imageSha256": "2d7f73c01805fdb6868653b119712929cd040ce3b742d1d1ab3741ba4c94e27d",
+      "maskSha256": "df7e1c03e478aad1516f1c00e9e17485cb3344ebd6f0d5bc6f443b4be772787f",
+      "annotationSha256": "c7331f864cedb242734c5833ac8dfafcd1c3de9d0f95ff724823fc4e69b72339",
+      "fingerprint": {
+        "phash": "994e61474f5f104f",
+        "dhash": "aaaabaf8589a9a9a",
+        "phashVariants": [
+          "80aa3779eda25d4a",
+          "cce434cd1af564c5",
+          "d57877d3b80848ea",
+          "cc1b7c325b2a653a",
+          "80753086cd5d5dbd",
+          "99f369f84fa031b0",
+          "d5d7642c98f70817"
+        ],
+        "rooms": 10,
+        "roomShare": 0.8429,
+        "aspect": 1.5147,
+        "roomFractions": [
+          0.4286,
+          0.1354,
+          0.1128,
+          0.1105,
+          0.062,
+          0.0363,
+          0.0339,
+          0.0281,
+          0.0271,
+          0.0253
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-2901",
+      "dataset": "resplan",
+      "sourceGroup": "2901",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-2901.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-2901.png",
+      "imageSha256": "9d3b1def1845ecc099003aff5d531524bc4fdf8d865255cf5034106aaa1999dd",
+      "maskSha256": "512a4848186ec2a9664bcf22c75dcbc70b1fa5fff2e0a2062db94088babd5ec3",
+      "annotationSha256": "7e614167ca13225ce48fb7c20d53c5c65401310df8e511dd037f6d722dd46d33",
+      "fingerprint": {
+        "phash": "e5f7685432536546",
+        "dhash": "1616028ae6d69296",
+        "phashVariants": [
+          "e108eea3253c5f39",
+          "b05d2cfc67d1306c",
+          "95a2bf2975861a93",
+          "b0a2bd07672e329b",
+          "c0f7ea5c20d34dc6",
+          "e508f8ab32ac65b9",
+          "945dbbd67179084c"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8336,
+        "aspect": 1.1151,
+        "roomFractions": [
+          0.4178,
+          0.1771,
+          0.1589,
+          0.0859,
+          0.0577,
+          0.0563,
+          0.0463
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-6098",
+      "dataset": "resplan",
+      "sourceGroup": "6098",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-6098.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-6098.png",
+      "imageSha256": "4ab77eea91e0a77439b612ac674ac4139ff086cec84f2fb71b34028890ed2b9c",
+      "maskSha256": "b29f122ac84377d3e6e0799ec05491e10d9d7b79e8891a7aba3f5c5d64fa9a33",
+      "annotationSha256": "7be01dafc6ced204bceefc38380c36e8d35cc88dfabd71a7f93ad369b0f1323c",
+      "fingerprint": {
+        "phash": "885d1f4baa793c68",
+        "dhash": "72a2b69681f693b1",
+        "phashVariants": [
+          "88aa4f91ff9d3c01",
+          "dcd74ae1ae5168c2",
+          "dd001a3baa3769ab",
+          "dc284a1eeeae682d",
+          "88550f66ff623874",
+          "89821fb4bb843d97",
+          "d9f71ac4aac86954"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8487,
+        "aspect": 1.1259,
+        "roomFractions": [
+          0.3929,
+          0.1921,
+          0.1692,
+          0.15,
+          0.0526,
+          0.0432
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-7992",
+      "dataset": "resplan",
+      "sourceGroup": "7992",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-7992.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-7992.png",
+      "imageSha256": "3abde7b739de11ba93d9c1e9e214f25e5756eec30d07083bd99e751c9cf8c8bc",
+      "maskSha256": "00e8b0b91dd189208fd8788187265a3883e0ace004f2a5253740adff8a149812",
+      "annotationSha256": "86d5d89b7a955611643070f20d9b8848e29fef5d3036a03f75c51ef02b75df13",
+      "fingerprint": {
+        "phash": "983fb0fa0e9d1c16",
+        "dhash": "989cb662a9b2b2b2",
+        "phashVariants": [
+          "b4ef70190cf848bb",
+          "cd99e5085f3741aa",
+          "e15525b3db531d11",
+          "c566e5e55fc84151",
+          "b41070f7de4f5944",
+          "98ccb05f0a621cff",
+          "e1aa254cd9ac0dee"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8408,
+        "aspect": 1.0941,
+        "roomFractions": [
+          0.3796,
+          0.166,
+          0.1183,
+          0.1176,
+          0.1144,
+          0.0301,
+          0.0278,
+          0.0264,
+          0.0198
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-16507",
+      "dataset": "resplan",
+      "sourceGroup": "16507",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-16507.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-16507.png",
+      "imageSha256": "f3b57a9f0c2570d2e8f068b4256a8a28860ae4c151116158a91a8d4939260617",
+      "maskSha256": "b0c24caa6a901bc2d8f901b6633338b0a59d4c97e921b5dffc9ec1e65d289491",
+      "annotationSha256": "a3d5f75839147bbf136af26af88fd5bb24c204066fde298049277d18af9af435",
+      "fingerprint": {
+        "phash": "f4a472ed1cb2316c",
+        "dhash": "0c078eb922aa29a8",
+        "phashVariants": [
+          "d44ef751192624ed",
+          "fb0e2757491874c6",
+          "81e4a2fb4cacf147",
+          "a1f127b849e76439",
+          "d4b1f72e19d9a412",
+          "f65b76121c4d3193",
+          "819ba296cc73f1b8"
+        ],
+        "rooms": 12,
+        "roomShare": 0.8292,
+        "aspect": 2.2038,
+        "roomFractions": [
+          0.2658,
+          0.1404,
+          0.1322,
+          0.1161,
+          0.0801,
+          0.0735,
+          0.0482,
+          0.048,
+          0.0273,
+          0.0268,
+          0.0218,
+          0.0199
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-15492",
+      "dataset": "resplan",
+      "sourceGroup": "15492",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-15492.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-15492.png",
+      "imageSha256": "4b5d600ac047a68a49c8c4013d6cc39a217fb0b2bfccef5d998c46a51d812a7c",
+      "maskSha256": "04d130c223cf58536c30fe215898c064b403d116cc2d8ac56c0028ff26246789",
+      "annotationSha256": "45f0cf6ae0064f6d41797fe47a689fb35ce319887802ec832d5799f1ae7ec9da",
+      "fingerprint": {
+        "phash": "8471757d8ee30879",
+        "dhash": "ae969ac0b0aa86e6",
+        "phashVariants": [
+          "888a61ae1bdf0cbe",
+          "d1db20f2d96855d2",
+          "dd2035245efd5d14",
+          "d524310ddf175d2c",
+          "8c7575711bb80c75",
+          "848e74af8ebf08a6",
+          "d9df34db4c0251ca"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8514,
+        "aspect": 1.0403,
+        "roomFractions": [
+          0.4484,
+          0.1502,
+          0.1175,
+          0.1054,
+          0.0495,
+          0.0343,
+          0.0338,
+          0.0313,
+          0.0297
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-16635",
+      "dataset": "resplan",
+      "sourceGroup": "16635",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-16635.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-16635.png",
+      "imageSha256": "66277acc2784cdf541ba16d2beacb41eea8c264a2453d0c1760dca6101b56c4b",
+      "maskSha256": "62700c9e514938d7edce8762eacbf3628b024b972763cdb098b95114b7c54123",
+      "annotationSha256": "751a888fb48ea5e9e14c9e1eb9cee725f85406c46ce8fa7c68d5e727eff4439b",
+      "fingerprint": {
+        "phash": "810f6d6e632e2d2b",
+        "dhash": "e392969896969696",
+        "phashVariants": [
+          "80c71bff74895d14",
+          "d4a539c536a47d89",
+          "d56d6e55236108be",
+          "d45a183b325b7876",
+          "80383f0077765deb",
+          "81f46d9163f129dc",
+          "d5926eaa23de0873"
+        ],
+        "rooms": 4,
+        "roomShare": 0.8144,
+        "aspect": 1.8379,
+        "roomFractions": [
+          0.5669,
+          0.2801,
+          0.0789,
+          0.0742
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "small_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-3488",
+      "dataset": "resplan",
+      "sourceGroup": "3488",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-3488.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-3488.png",
+      "imageSha256": "6f6b0eb7fee998c666e614b0380169303e45bcb0ed77753276a690bcb26869e2",
+      "maskSha256": "01563dffb3af06a33f98129325caedeaf1cc83f6a2818d2eba63deff7cd8e815",
+      "annotationSha256": "8d455bf962c16a4744981002e191cadb9491fd17a65b447e0b65236fb821aca7",
+      "fingerprint": {
+        "phash": "b5e530571ab215ec",
+        "dhash": "8c06865c40ca88ab",
+        "phashVariants": [
+          "c1aee5cb082e1c6f",
+          "e04e65fd4f985146",
+          "9404b0eb5d964dd7",
+          "f0b165025f6755b1",
+          "c551e5be09d31cd2",
+          "b51b30ad1acf151b",
+          "94fbb0165d794938"
+        ],
+        "rooms": 5,
+        "roomShare": 0.8503,
+        "aspect": 1.1314,
+        "roomFractions": [
+          0.4774,
+          0.2236,
+          0.213,
+          0.0467,
+          0.0392
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "small_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-11088",
+      "dataset": "resplan",
+      "sourceGroup": "11088",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-11088.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-11088.png",
+      "imageSha256": "b0fa3ba610d39856d6730a4bb8dbfaa92f59d57719d1a0f90044373f431829b2",
+      "maskSha256": "b883db072dd065a463d332ecb0093f2729aa26354983c04a28960333aa954f8c",
+      "annotationSha256": "3dfddcf71b5385ce06ca832e7e522911ce8e4df85611f15c3ca7972405a39934",
+      "fingerprint": {
+        "phash": "b55f20823a3a369f",
+        "dhash": "7ec6765ad3849496",
+        "phashVariants": [
+          "90bf2e30493c5f36",
+          "c0f575286f9063b5",
+          "c515fb9a1c970a9c",
+          "c00a75d76e6b634a",
+          "9140aecf4dc35fc1",
+          "b5a0207d3bcd36e4",
+          "c4ea7b6518690aeb"
+        ],
+        "rooms": 8,
+        "roomShare": 0.8419,
+        "aspect": 1.1832,
+        "roomFractions": [
+          0.3308,
+          0.1935,
+          0.1624,
+          0.0834,
+          0.0817,
+          0.0671,
+          0.0458,
+          0.0353
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-2058",
+      "dataset": "resplan",
+      "sourceGroup": "2058",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-2058.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-2058.png",
+      "imageSha256": "48282fb72fb3eabcfbe836ee806e57d88979501be3d4865c2e35a95bbf577c21",
+      "maskSha256": "9cfa71e625cef2183ad9a33be002fd9bb1883932cb9dbb0181548a4b04429f56",
+      "annotationSha256": "a02c7cbd3093523548ad0e028a771e984304dd47948354d828ecc9e903e5764b",
+      "fingerprint": {
+        "phash": "c9206a3f5a517379",
+        "dhash": "b2a6923852523203",
+        "phashVariants": [
+          "805173e2b9ef3a68",
+          "988a3d850ffb2693",
+          "d5fa264aec054fc2",
+          "9c753f6a0f04366c",
+          "80af731fb9103a97",
+          "c9db6ac05aae7382",
+          "d50426a5ec3a4f3d"
+        ],
+        "rooms": 9,
+        "roomShare": 0.8485,
+        "aspect": 1.267,
+        "roomFractions": [
+          0.3505,
+          0.1584,
+          0.1584,
+          0.1113,
+          0.0806,
+          0.04,
+          0.0352,
+          0.0347,
+          0.031
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-3759",
+      "dataset": "resplan",
+      "sourceGroup": "3759",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-3759.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-3759.png",
+      "imageSha256": "e2181444823778c8d2a6f890b45cd45a3613e965f58e991d02d22b5cbb394b16",
+      "maskSha256": "813d7edd4fee8afb2c9957d2044d428a0cae0608916e796e6a624d86d5d5fb04",
+      "annotationSha256": "32c7dcbd05fdfdecd9558de607e580444c0db996a7b411e5b13f0680c99ab34e",
+      "fingerprint": {
+        "phash": "bd1e7ae86928221f",
+        "dhash": "296828b2f4169696",
+        "phashVariants": [
+          "90c7be1efd3e6200",
+          "e8b42f403c8377b5",
+          "c56debb4a89426d8",
+          "e84b2ebc3c5c7648",
+          "9038bee1fdc16389",
+          "bde17a1669d622e0",
+          "c592eb4ba86b2627"
+        ],
+        "rooms": 5,
+        "roomShare": 0.776,
+        "aspect": 1.274,
+        "roomFractions": [
+          0.6711,
+          0.0999,
+          0.0884,
+          0.0882,
+          0.0524
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "small_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-7691",
+      "dataset": "resplan",
+      "sourceGroup": "7691",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-7691.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-7691.png",
+      "imageSha256": "cf93938547c6748cbcff097ac923c3208c96edae5ab7fd6dc037c0b869bb493c",
+      "maskSha256": "8b9d0aa809336e095b35a2094526732c1bf29261fe8e63f079859101b468952a",
+      "annotationSha256": "456d22712be50e3df71b64124928ad8ecb4a85cf8500cbbf08475ea343ad8c72",
+      "fingerprint": {
+        "phash": "8497ca9c16736f1c",
+        "dhash": "a8a0a3deb4b6b6b7",
+        "phashVariants": [
+          "f0d92e2273246fb1",
+          "c1359f3642d93ab4",
+          "a5735b88668e3a1b",
+          "c1cabfc962263a4b",
+          "f02606dd33db6e44",
+          "9460ca63378c6fe3",
+          "a58c537726713ae4"
+        ],
+        "rooms": 8,
+        "roomShare": 0.812,
+        "aspect": 1.4762,
+        "roomFractions": [
+          0.3678,
+          0.1648,
+          0.164,
+          0.102,
+          0.0935,
+          0.0399,
+          0.0345,
+          0.0336
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-15944",
+      "dataset": "resplan",
+      "sourceGroup": "15944",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-15944.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-15944.png",
+      "imageSha256": "f28b1bdabe83b203a77817ee43300aba99efd6e22e88b19866ad6dba828e1e87",
+      "maskSha256": "36a988c58b27442c8e4af9872079284b36300991d83663ac9805dfa509d880f4",
+      "annotationSha256": "0540bdec83ab20903731a436c1d399154c1955bc6d88346cc56245a95497b1c1",
+      "fingerprint": {
+        "phash": "f0456b1c5b5c4b2d",
+        "dhash": "139ac6a894b43419",
+        "phashVariants": [
+          "8077a1633faa2a9d",
+          "a4a73eb60eb61c86",
+          "d599f4c96a007d36",
+          "a5507e490f495e79",
+          "80eea19c3f552a6b",
+          "f0ba2be35aa309d2",
+          "d500f4362aff7d40"
+        ],
+        "rooms": 7,
+        "roomShare": 0.832,
+        "aspect": 1.6202,
+        "roomFractions": [
+          0.4599,
+          0.1565,
+          0.1419,
+          0.1326,
+          0.0383,
+          0.0366,
+          0.0343
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-4060",
+      "dataset": "resplan",
+      "sourceGroup": "4060",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-4060.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-4060.png",
+      "imageSha256": "776bf504344dc4b1676311839fedb3017468308cb2ce0e45de21d47b9e028cd9",
+      "maskSha256": "1659379141782fd6874c438d1fb2970a78abae5866d441cc0ba76e6bf714dc16",
+      "annotationSha256": "a2a40a7d98b401858ab6c51f3a6d5e6976138e1702d30b3a6ee703ff32723e78",
+      "fingerprint": {
+        "phash": "98631ad68751cbda",
+        "dhash": "d49595d6a0aab8b0",
+        "phashVariants": [
+          "9ba8404ea3e77ba1",
+          "cdc84f3c42eb9670",
+          "ce0215e4f64d3e1b",
+          "cd364f83d2049e8f",
+          "9b5740b5a3186b5e",
+          "989c1a2b87becb25",
+          "c6ed1513f4b22ea4"
+        ],
+        "rooms": 16,
+        "roomShare": 0.8413,
+        "aspect": 1.1425,
+        "roomFractions": [
+          0.3579,
+          0.1153,
+          0.0794,
+          0.076,
+          0.0685,
+          0.0663,
+          0.0582,
+          0.0578,
+          0.0307,
+          0.0208,
+          0.0183,
+          0.0167
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "solid",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-10342",
+      "dataset": "resplan",
+      "sourceGroup": "10342",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-10342.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-10342.png",
+      "imageSha256": "f06afcf93f8cc7abe3eee883647b35c158cf05b5a29129e379f89d4613123417",
+      "maskSha256": "e01a748180dbea8633b766c0d43dc7688c3e4b3ec692e7199f5b97c505938262",
+      "annotationSha256": "2bf874918ae56da9832d27d24c44e54a417f01df5a56e806046d8a3aebddacf0",
+      "fingerprint": {
+        "phash": "e4057d594f1d681e",
+        "dhash": "528e86c6c4945455",
+        "phashVariants": [
+          "8075e2ca3f3a6993",
+          "918d28b31ab73db4",
+          "d5cf77606a905c29",
+          "b1726e4d1e483d4b",
+          "80baa2353fed097c",
+          "c4fa39a64be268e1",
+          "d500379f6a471cd6"
+        ],
+        "rooms": 11,
+        "roomShare": 0.8436,
+        "aspect": 1.9295,
+        "roomFractions": [
+          0.4087,
+          0.1531,
+          0.1286,
+          0.1148,
+          0.0398,
+          0.0289,
+          0.0285,
+          0.0268,
+          0.0251,
+          0.024,
+          0.0215
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "grey",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-9141",
+      "dataset": "resplan",
+      "sourceGroup": "9141",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-9141.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-9141.png",
+      "imageSha256": "443464e59a9f38f8ba655bcf820cb7a3a5ee6b896c5c2b9f2763cdd2844bdd93",
+      "maskSha256": "f401882b78e1ddcdafef9369027d179aa737b5ba51f8efbb95f1c3591d68f478",
+      "annotationSha256": "e82bd5f50ec390d2a215849eabea1a829f4d8cbf77e4cc9f64b33deea22274e9",
+      "fingerprint": {
+        "phash": "c538bbb960f27138",
+        "dhash": "382aa48da22a0a0a",
+        "phashVariants": [
+          "b471ff80717d6444",
+          "b092ee17355825db",
+          "e0dbaa2a24d531ee",
+          "b06feeec24a7206c",
+          "b48e7f77718024b2",
+          "e5c5bb46710d7146",
+          "e125aadd243a711f"
+        ],
+        "rooms": 6,
+        "roomShare": 0.8502,
+        "aspect": 1.4952,
+        "roomFractions": [
+          0.4598,
+          0.1947,
+          0.1383,
+          0.1038,
+          0.0543,
+          0.0491
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    },
+    {
+      "id": "resplan-11227",
+      "dataset": "resplan",
+      "sourceGroup": "11227",
+      "split": "validation",
+      "kind": "real_geometry_rendered",
+      "image": "public/commercial_compatible/resplan/prepared/images/resplan-11227.png",
+      "mask": "public/commercial_compatible/resplan/prepared/masks/resplan-11227.png",
+      "imageSha256": "18a31a4eb49fb2fa28686dcd34ff6eb3b0f9f6b554b52a60fa412451ef411522",
+      "maskSha256": "b80052312a8d7477f0aaf4858659afefa50dba59683e532d844efc787f656d13",
+      "annotationSha256": "67bab215f817b5342224f0ca60307006ab679395fe4df66f3e01228ad84bbe48",
+      "fingerprint": {
+        "phash": "c5df197068578c65",
+        "dhash": "56564644869e9e96",
+        "phashVariants": [
+          "e622bf9b6e38441a",
+          "80754cda3575c8cf",
+          "b7886ea13f9211ba",
+          "b08aec353daaf930",
+          "c2dd19746ac744e5",
+          "d520b98f68a8bd9a",
+          "9377485e336d114d"
+        ],
+        "rooms": 7,
+        "roomShare": 0.8562,
+        "aspect": 1.0592,
+        "roomFractions": [
+          0.4645,
+          0.161,
+          0.1403,
+          0.082,
+          0.0765,
+          0.0382,
+          0.0375
+        ]
+      },
+      "categories": {
+        "buildingUse": "residential",
+        "storeys": "single_floor_only",
+        "capture": "vector_render",
+        "region": "South_Asia",
+        "rooms": "large_room_count",
+        "wallStyle": "hatched",
+        "resolution": "512x512",
+        "scale": "estimated"
+      }
+    }
+  ],
+  "exclusionLedgerSha256": "2f17a97ca02d5b06be6f3f19dbfd5d8d7b6c2aa839c9f2a3ed1854426547b336",
+  "blockingReviews": [
+    "Explicit user approval of an experiment has not been given.",
+    "Resolve all cross-partition duplicate/family review flags before future training.",
+    "Review common wall/opening/window/Space label semantics before mixing sources.",
+    "Strict complete-class selection can bias against plans without annotated objects; audit this selection bias.",
+    "CubiCasa-trained candidates remain research-only and ineligible for commercial production under project policy."
+  ],
+  "note": "Identity-disjoint official partitions are not proof of building-family independence. Review before approval."
+}

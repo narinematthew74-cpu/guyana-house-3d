@@ -1,0 +1,4104 @@
+{
+  "schema": "ghx.architectural-symbol-catalog/1",
+  "version": "7a.1",
+  "researchOnly": true,
+  "productionTaxonomyReplaced": false,
+  "unknownPolicy": "Unknown is not absent. Preserve original labels, geometry, holes, transforms and model provenance.",
+  "attributes": {
+    "structuralRole": [
+      "load_bearing",
+      "nonstructural",
+      "unknown"
+    ],
+    "wallLocation": [
+      "exterior",
+      "interior",
+      "unknown"
+    ],
+    "material": [
+      "explicit_source_value",
+      "unknown"
+    ],
+    "orientation": "degrees with coordinate-frame reference or null",
+    "scale": "value, unit, source, status; unknown by default",
+    "uncertainty": "raw score + score meaning; calibrated probability null unless validated"
+  },
+  "relationships": [
+    "aperture_in",
+    "leaf_for",
+    "bounds",
+    "adjacent_to",
+    "traversable_via",
+    "contains",
+    "connects_levels",
+    "labels",
+    "dimension_measures",
+    "same_element_across_views"
+  ],
+  "categories": [
+    {
+      "id": "wall.unspecified",
+      "family": "wall",
+      "subtype": "unspecified",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.solid",
+      "family": "wall",
+      "subtype": "solid",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: solid.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.hatched",
+      "family": "wall",
+      "subtype": "hatched",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: hatched.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.double_line",
+      "family": "wall",
+      "subtype": "double_line",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: double line.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.single_line",
+      "family": "wall",
+      "subtype": "single_line",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: single line.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.curved",
+      "family": "wall",
+      "subtype": "curved",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: curved.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.diagonal",
+      "family": "wall",
+      "subtype": "diagonal",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: diagonal.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.exterior",
+      "family": "wall",
+      "subtype": "exterior",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: exterior.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.interior",
+      "family": "wall",
+      "subtype": "interior",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: interior.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.partition",
+      "family": "wall",
+      "subtype": "partition",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: partition.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.load_bearing",
+      "family": "wall",
+      "subtype": "load_bearing",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: load bearing.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.retaining",
+      "family": "wall",
+      "subtype": "retaining",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: retaining.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.demolition",
+      "family": "wall",
+      "subtype": "demolition",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: demolition.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "wall.proposed",
+      "family": "wall",
+      "subtype": "proposed",
+      "definition": "Structural boundary band or centerline; role/material require explicit evidence. Variant: proposed.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "line weights; poche; dashed existing/proposed conventions vary",
+      "commonConfusions": [
+        "dimension lines",
+        "cabinets",
+        "railings",
+        "hatching"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.unspecified",
+      "family": "door",
+      "subtype": "unspecified",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.single_swing",
+      "family": "door",
+      "subtype": "single_swing",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: single swing.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.double_swing",
+      "family": "door",
+      "subtype": "double_swing",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: double swing.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.sliding",
+      "family": "door",
+      "subtype": "sliding",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: sliding.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.pocket",
+      "family": "door",
+      "subtype": "pocket",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: pocket.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.folding",
+      "family": "door",
+      "subtype": "folding",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: folding.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.pivot",
+      "family": "door",
+      "subtype": "pivot",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: pivot.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.revolving",
+      "family": "door",
+      "subtype": "revolving",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: revolving.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.overhead",
+      "family": "door",
+      "subtype": "overhead",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: overhead.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.fire_exit",
+      "family": "door",
+      "subtype": "fire_exit",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: fire exit.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "door.unknown_swing",
+      "family": "door",
+      "subtype": "unknown_swing",
+      "definition": "Door leaf/symbol; aperture is a separately related object. Variant: unknown swing.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "quarter-circle swing is common but not necessary; dashed leaves and sliding tracks",
+      "commonConfusions": [
+        "window",
+        "swing arc",
+        "furniture arc"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "opening.unspecified",
+      "family": "opening",
+      "subtype": "unspecified",
+      "definition": "Traversable or glazed aperture in a supported boundary. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "interval"
+      ],
+      "conventions": "gap, jamb marks, lintel dashes; never require a swing arc",
+      "commonConfusions": [
+        "missing wall prediction",
+        "open-plan transition"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "opening.door_aperture",
+      "family": "opening",
+      "subtype": "door_aperture",
+      "definition": "Traversable or glazed aperture in a supported boundary. Variant: door aperture.",
+      "geometry": [
+        "polygon",
+        "interval"
+      ],
+      "conventions": "gap, jamb marks, lintel dashes; never require a swing arc",
+      "commonConfusions": [
+        "missing wall prediction",
+        "open-plan transition"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "opening.window_aperture",
+      "family": "opening",
+      "subtype": "window_aperture",
+      "definition": "Traversable or glazed aperture in a supported boundary. Variant: window aperture.",
+      "geometry": [
+        "polygon",
+        "interval"
+      ],
+      "conventions": "gap, jamb marks, lintel dashes; never require a swing arc",
+      "commonConfusions": [
+        "missing wall prediction",
+        "open-plan transition"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "opening.open_passage",
+      "family": "opening",
+      "subtype": "open_passage",
+      "definition": "Traversable or glazed aperture in a supported boundary. Variant: open passage.",
+      "geometry": [
+        "polygon",
+        "interval"
+      ],
+      "conventions": "gap, jamb marks, lintel dashes; never require a swing arc",
+      "commonConfusions": [
+        "missing wall prediction",
+        "open-plan transition"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "opening.archway",
+      "family": "opening",
+      "subtype": "archway",
+      "definition": "Traversable or glazed aperture in a supported boundary. Variant: archway.",
+      "geometry": [
+        "polygon",
+        "interval"
+      ],
+      "conventions": "gap, jamb marks, lintel dashes; never require a swing arc",
+      "commonConfusions": [
+        "missing wall prediction",
+        "open-plan transition"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "opening.wall_void",
+      "family": "opening",
+      "subtype": "wall_void",
+      "definition": "Traversable or glazed aperture in a supported boundary. Variant: wall void.",
+      "geometry": [
+        "polygon",
+        "interval"
+      ],
+      "conventions": "gap, jamb marks, lintel dashes; never require a swing arc",
+      "commonConfusions": [
+        "missing wall prediction",
+        "open-plan transition"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "opening.unknown",
+      "family": "opening",
+      "subtype": "unknown",
+      "definition": "Traversable or glazed aperture in a supported boundary. Variant: unknown.",
+      "geometry": [
+        "polygon",
+        "interval"
+      ],
+      "conventions": "gap, jamb marks, lintel dashes; never require a swing arc",
+      "commonConfusions": [
+        "missing wall prediction",
+        "open-plan transition"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.unspecified",
+      "family": "window",
+      "subtype": "unspecified",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.fixed",
+      "family": "window",
+      "subtype": "fixed",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: fixed.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.casement",
+      "family": "window",
+      "subtype": "casement",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: casement.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.sliding",
+      "family": "window",
+      "subtype": "sliding",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: sliding.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.awning",
+      "family": "window",
+      "subtype": "awning",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: awning.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.hopper",
+      "family": "window",
+      "subtype": "hopper",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: hopper.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.louver",
+      "family": "window",
+      "subtype": "louver",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: louver.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.bay",
+      "family": "window",
+      "subtype": "bay",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: bay.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.corner",
+      "family": "window",
+      "subtype": "corner",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: corner.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.ribbon",
+      "family": "window",
+      "subtype": "ribbon",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: ribbon.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.curtain_wall",
+      "family": "window",
+      "subtype": "curtain_wall",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: curtain wall.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "window.skylight",
+      "family": "window",
+      "subtype": "skylight",
+      "definition": "Glazed opening symbol; frame/leaf and aperture are distinct. Variant: skylight.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "parallel thin strokes, crosses, interrupted wall bands; convention varies",
+      "commonConfusions": [
+        "door",
+        "radiator",
+        "dimension chain"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.unspecified",
+      "family": "stair",
+      "subtype": "unspecified",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.straight",
+      "family": "stair",
+      "subtype": "straight",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: straight.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.l_shaped",
+      "family": "stair",
+      "subtype": "l_shaped",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: l shaped.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.u_shaped",
+      "family": "stair",
+      "subtype": "u_shaped",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: u shaped.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.spiral",
+      "family": "stair",
+      "subtype": "spiral",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: spiral.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.curved",
+      "family": "stair",
+      "subtype": "curved",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: curved.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.winder",
+      "family": "stair",
+      "subtype": "winder",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: winder.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.landing",
+      "family": "stair",
+      "subtype": "landing",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: landing.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.external",
+      "family": "stair",
+      "subtype": "external",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: external.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.ramp",
+      "family": "stair",
+      "subtype": "ramp",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: ramp.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.escalator",
+      "family": "stair",
+      "subtype": "escalator",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: escalator.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "stair.elevator",
+      "family": "stair",
+      "subtype": "elevator",
+      "definition": "Vertical circulation with explicit direction/level evidence when known. Variant: elevator.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "tread repetition, break lines, up/down arrows; spiral center not a column assumption",
+      "commonConfusions": [
+        "hatching",
+        "shelving",
+        "repeated windows"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.unspecified",
+      "family": "column",
+      "subtype": "unspecified",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.square",
+      "family": "column",
+      "subtype": "square",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: square.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.rectangular",
+      "family": "column",
+      "subtype": "rectangular",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: rectangular.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.circular",
+      "family": "column",
+      "subtype": "circular",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: circular.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.irregular",
+      "family": "column",
+      "subtype": "irregular",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: irregular.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.pier",
+      "family": "column",
+      "subtype": "pier",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: pier.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.pile",
+      "family": "column",
+      "subtype": "pile",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: pile.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "column.pilaster",
+      "family": "column",
+      "subtype": "pilaster",
+      "definition": "Independent support footprint; structural material is unknown unless stated. Variant: pilaster.",
+      "geometry": [
+        "polygon",
+        "points"
+      ],
+      "conventions": "filled/outlined circles or rectangles; grid intersections are context only",
+      "commonConfusions": [
+        "wall junction",
+        "furniture leg",
+        "filled symbol"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.unspecified",
+      "family": "roof",
+      "subtype": "unspecified",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.gable",
+      "family": "roof",
+      "subtype": "gable",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: gable.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.hip",
+      "family": "roof",
+      "subtype": "hip",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: hip.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.flat",
+      "family": "roof",
+      "subtype": "flat",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: flat.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.shed",
+      "family": "roof",
+      "subtype": "shed",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: shed.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.mansard",
+      "family": "roof",
+      "subtype": "mansard",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: mansard.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.ridge",
+      "family": "roof",
+      "subtype": "ridge",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: ridge.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.valley",
+      "family": "roof",
+      "subtype": "valley",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: valley.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.eave",
+      "family": "roof",
+      "subtype": "eave",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: eave.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.parapet",
+      "family": "roof",
+      "subtype": "parapet",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: parapet.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.dormer",
+      "family": "roof",
+      "subtype": "dormer",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: dormer.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.skylight",
+      "family": "roof",
+      "subtype": "skylight",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: skylight.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.gutter",
+      "family": "roof",
+      "subtype": "gutter",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: gutter.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.downpipe",
+      "family": "roof",
+      "subtype": "downpipe",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: downpipe.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "roof.slope_arrow",
+      "family": "roof",
+      "subtype": "slope_arrow",
+      "definition": "Roof-plan/elevation evidence; not inferable from every floor plan. Variant: slope arrow.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "ridge/valley/slope arrows; dashed overhangs on floor plans",
+      "commonConfusions": [
+        "floor boundary",
+        "site line",
+        "dimension leader"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.unspecified",
+      "family": "room",
+      "subtype": "unspecified",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: unspecified.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.living",
+      "family": "room",
+      "subtype": "living",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: living.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.bedroom",
+      "family": "room",
+      "subtype": "bedroom",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: bedroom.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.kitchen",
+      "family": "room",
+      "subtype": "kitchen",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: kitchen.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.bathroom",
+      "family": "room",
+      "subtype": "bathroom",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: bathroom.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.toilet",
+      "family": "room",
+      "subtype": "toilet",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: toilet.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.dining",
+      "family": "room",
+      "subtype": "dining",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: dining.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.office",
+      "family": "room",
+      "subtype": "office",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: office.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.hall",
+      "family": "room",
+      "subtype": "hall",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: hall.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.corridor",
+      "family": "room",
+      "subtype": "corridor",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: corridor.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.entry",
+      "family": "room",
+      "subtype": "entry",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: entry.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.storage",
+      "family": "room",
+      "subtype": "storage",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: storage.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.closet",
+      "family": "room",
+      "subtype": "closet",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: closet.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.utility",
+      "family": "room",
+      "subtype": "utility",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: utility.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.laundry",
+      "family": "room",
+      "subtype": "laundry",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: laundry.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.garage",
+      "family": "room",
+      "subtype": "garage",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: garage.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.sauna",
+      "family": "room",
+      "subtype": "sauna",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: sauna.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.service",
+      "family": "room",
+      "subtype": "service",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: service.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.commercial",
+      "family": "room",
+      "subtype": "commercial",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: commercial.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.meeting",
+      "family": "room",
+      "subtype": "meeting",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: meeting.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.retail",
+      "family": "room",
+      "subtype": "retail",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: retail.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.classroom",
+      "family": "room",
+      "subtype": "classroom",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: classroom.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "room.unknown",
+      "family": "room",
+      "subtype": "unknown",
+      "definition": "Spatial region; enclosure, use and floor registration are separate attributes. Variant: unknown.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "room names, floor finishes and boundaries; names are not sufficient geometry",
+      "commonConfusions": [
+        "outdoor area",
+        "merged open-plan space",
+        "disconnected room island"
+      ],
+      "productionRecognition": "coarse-only",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.unspecified",
+      "family": "open_area",
+      "subtype": "unspecified",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: unspecified.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.porch",
+      "family": "open_area",
+      "subtype": "porch",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: porch.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.veranda",
+      "family": "open_area",
+      "subtype": "veranda",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: veranda.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.balcony",
+      "family": "open_area",
+      "subtype": "balcony",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: balcony.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.terrace",
+      "family": "open_area",
+      "subtype": "terrace",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: terrace.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.courtyard",
+      "family": "open_area",
+      "subtype": "courtyard",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: courtyard.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.patio",
+      "family": "open_area",
+      "subtype": "patio",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: patio.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.undercroft",
+      "family": "open_area",
+      "subtype": "undercroft",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: undercroft.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.carport",
+      "family": "open_area",
+      "subtype": "carport",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: carport.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.open_plan",
+      "family": "open_area",
+      "subtype": "open_plan",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: open plan.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.garden",
+      "family": "open_area",
+      "subtype": "garden",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: garden.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "open_area.unknown",
+      "family": "open_area",
+      "subtype": "unknown",
+      "definition": "Partially bounded or outdoor space; do not invent enclosing walls. Variant: unknown.",
+      "geometry": [
+        "polygon_with_holes"
+      ],
+      "conventions": "railings/posts instead of walls; shared open transitions",
+      "commonConfusions": [
+        "interior room",
+        "missing segmentation",
+        "building footprint"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.unspecified",
+      "family": "fixture",
+      "subtype": "unspecified",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.toilet",
+      "family": "fixture",
+      "subtype": "toilet",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: toilet.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.basin",
+      "family": "fixture",
+      "subtype": "basin",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: basin.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.sink",
+      "family": "fixture",
+      "subtype": "sink",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: sink.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.shower",
+      "family": "fixture",
+      "subtype": "shower",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: shower.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.bathtub",
+      "family": "fixture",
+      "subtype": "bathtub",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: bathtub.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.urinal",
+      "family": "fixture",
+      "subtype": "urinal",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: urinal.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.bidet",
+      "family": "fixture",
+      "subtype": "bidet",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: bidet.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.floor_drain",
+      "family": "fixture",
+      "subtype": "floor_drain",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: floor drain.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.cooktop",
+      "family": "fixture",
+      "subtype": "cooktop",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: cooktop.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.oven",
+      "family": "fixture",
+      "subtype": "oven",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: oven.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.refrigerator",
+      "family": "fixture",
+      "subtype": "refrigerator",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: refrigerator.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.dishwasher",
+      "family": "fixture",
+      "subtype": "dishwasher",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: dishwasher.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.washing_machine",
+      "family": "fixture",
+      "subtype": "washing_machine",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: washing machine.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.dryer",
+      "family": "fixture",
+      "subtype": "dryer",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: dryer.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.sauna_bench",
+      "family": "fixture",
+      "subtype": "sauna_bench",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: sauna bench.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.fireplace",
+      "family": "fixture",
+      "subtype": "fireplace",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: fireplace.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.chimney",
+      "family": "fixture",
+      "subtype": "chimney",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: chimney.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.water_heater",
+      "family": "fixture",
+      "subtype": "water_heater",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: water heater.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.counter",
+      "family": "fixture",
+      "subtype": "counter",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: counter.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.cabinet",
+      "family": "fixture",
+      "subtype": "cabinet",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: cabinet.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.electrical_panel",
+      "family": "fixture",
+      "subtype": "electrical_panel",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: electrical panel.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.light",
+      "family": "fixture",
+      "subtype": "light",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: light.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.switch",
+      "family": "fixture",
+      "subtype": "switch",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: switch.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.socket",
+      "family": "fixture",
+      "subtype": "socket",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: socket.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.hvac",
+      "family": "fixture",
+      "subtype": "hvac",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: hvac.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.duct",
+      "family": "fixture",
+      "subtype": "duct",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: duct.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "fixture.fan",
+      "family": "fixture",
+      "subtype": "fan",
+      "definition": "Installed architectural or plumbing object; does not itself define a partition. Variant: fan.",
+      "geometry": [
+        "polygon",
+        "oriented_box",
+        "points"
+      ],
+      "conventions": "plan-view pictograms, abbreviated labels, fixture-specific arcs",
+      "commonConfusions": [
+        "wall bands",
+        "window rectangles",
+        "stair treads"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.unspecified",
+      "family": "furniture",
+      "subtype": "unspecified",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.bed",
+      "family": "furniture",
+      "subtype": "bed",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: bed.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.sofa",
+      "family": "furniture",
+      "subtype": "sofa",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: sofa.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.chair",
+      "family": "furniture",
+      "subtype": "chair",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: chair.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.armchair",
+      "family": "furniture",
+      "subtype": "armchair",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: armchair.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.table",
+      "family": "furniture",
+      "subtype": "table",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: table.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.dining_table",
+      "family": "furniture",
+      "subtype": "dining_table",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: dining table.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.desk",
+      "family": "furniture",
+      "subtype": "desk",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: desk.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.wardrobe",
+      "family": "furniture",
+      "subtype": "wardrobe",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: wardrobe.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.shelf",
+      "family": "furniture",
+      "subtype": "shelf",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: shelf.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.bench",
+      "family": "furniture",
+      "subtype": "bench",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: bench.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.stool",
+      "family": "furniture",
+      "subtype": "stool",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: stool.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.bookcase",
+      "family": "furniture",
+      "subtype": "bookcase",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: bookcase.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.tv",
+      "family": "furniture",
+      "subtype": "tv",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: tv.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.rug",
+      "family": "furniture",
+      "subtype": "rug",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: rug.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "furniture.unknown",
+      "family": "furniture",
+      "subtype": "unknown",
+      "definition": "Movable furniture evidence; no automatic structural interpretation. Variant: unknown.",
+      "geometry": [
+        "polygon",
+        "oriented_box"
+      ],
+      "conventions": "faint/thin outline, rounded cushions, repeated seating; built-in status may be unknown",
+      "commonConfusions": [
+        "partitions",
+        "stairs",
+        "plumbing fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.unspecified",
+      "family": "annotation",
+      "subtype": "unspecified",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.text",
+      "family": "annotation",
+      "subtype": "text",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: text.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.room_label",
+      "family": "annotation",
+      "subtype": "room_label",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: room label.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.linear_dimension",
+      "family": "annotation",
+      "subtype": "linear_dimension",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: linear dimension.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.angular_dimension",
+      "family": "annotation",
+      "subtype": "angular_dimension",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: angular dimension.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.dimension_chain",
+      "family": "annotation",
+      "subtype": "dimension_chain",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: dimension chain.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.extension_line",
+      "family": "annotation",
+      "subtype": "extension_line",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: extension line.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.leader",
+      "family": "annotation",
+      "subtype": "leader",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: leader.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.scale_bar",
+      "family": "annotation",
+      "subtype": "scale_bar",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: scale bar.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.scale_text",
+      "family": "annotation",
+      "subtype": "scale_text",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: scale text.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.north_arrow",
+      "family": "annotation",
+      "subtype": "north_arrow",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: north arrow.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.grid",
+      "family": "annotation",
+      "subtype": "grid",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: grid.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.level_marker",
+      "family": "annotation",
+      "subtype": "level_marker",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: level marker.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.section_marker",
+      "family": "annotation",
+      "subtype": "section_marker",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: section marker.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.elevation_marker",
+      "family": "annotation",
+      "subtype": "elevation_marker",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: elevation marker.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.detail_marker",
+      "family": "annotation",
+      "subtype": "detail_marker",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: detail marker.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.hatch",
+      "family": "annotation",
+      "subtype": "hatch",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: hatch.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.revision_cloud",
+      "family": "annotation",
+      "subtype": "revision_cloud",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: revision cloud.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.break_line",
+      "family": "annotation",
+      "subtype": "break_line",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: break line.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.title_block",
+      "family": "annotation",
+      "subtype": "title_block",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: title block.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.legend",
+      "family": "annotation",
+      "subtype": "legend",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: legend.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.door_tag",
+      "family": "annotation",
+      "subtype": "door_tag",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: door tag.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.window_tag",
+      "family": "annotation",
+      "subtype": "window_tag",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: window tag.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "annotation.sheet_boundary",
+      "family": "annotation",
+      "subtype": "sheet_boundary",
+      "definition": "Nonstructural drawing information; preserve overlap with structural evidence. Variant: sheet boundary.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points",
+        "text"
+      ],
+      "conventions": "metric/imperial notation, rotated text, decimal commas, ticks/arrowheads; not a universal legend",
+      "commonConfusions": [
+        "walls",
+        "columns",
+        "curved rooms",
+        "fixtures"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.unspecified",
+      "family": "site",
+      "subtype": "unspecified",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.boundary",
+      "family": "site",
+      "subtype": "boundary",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: boundary.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.fence",
+      "family": "site",
+      "subtype": "fence",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: fence.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.gate",
+      "family": "site",
+      "subtype": "gate",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: gate.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.path",
+      "family": "site",
+      "subtype": "path",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: path.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.driveway",
+      "family": "site",
+      "subtype": "driveway",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: driveway.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.road",
+      "family": "site",
+      "subtype": "road",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: road.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.parking",
+      "family": "site",
+      "subtype": "parking",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: parking.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.tree",
+      "family": "site",
+      "subtype": "tree",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: tree.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.contour",
+      "family": "site",
+      "subtype": "contour",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: contour.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.drainage",
+      "family": "site",
+      "subtype": "drainage",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: drainage.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.septic",
+      "family": "site",
+      "subtype": "septic",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: septic.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.water_tank",
+      "family": "site",
+      "subtype": "water_tank",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: water tank.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.well",
+      "family": "site",
+      "subtype": "well",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: well.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.pool",
+      "family": "site",
+      "subtype": "pool",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: pool.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "site.retaining_wall",
+      "family": "site",
+      "subtype": "retaining_wall",
+      "definition": "Site-plan context; separate from building-floor geometry. Variant: retaining wall.",
+      "geometry": [
+        "polygon",
+        "polyline",
+        "points"
+      ],
+      "conventions": "dashed setbacks, contours, tree circles and utility abbreviations",
+      "commonConfusions": [
+        "exterior walls",
+        "rooms",
+        "roof lines"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.unspecified",
+      "family": "structure",
+      "subtype": "unspecified",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: unspecified.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.beam",
+      "family": "structure",
+      "subtype": "beam",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: beam.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.foundation",
+      "family": "structure",
+      "subtype": "foundation",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: foundation.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.slab",
+      "family": "structure",
+      "subtype": "slab",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: slab.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.railing",
+      "family": "structure",
+      "subtype": "railing",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: railing.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.balustrade",
+      "family": "structure",
+      "subtype": "balustrade",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: balustrade.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.shaft",
+      "family": "structure",
+      "subtype": "shaft",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: shaft.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.void",
+      "family": "structure",
+      "subtype": "void",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: void.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.expansion_joint",
+      "family": "structure",
+      "subtype": "expansion_joint",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: expansion joint.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "structure.unknown",
+      "family": "structure",
+      "subtype": "unknown",
+      "definition": "Other building evidence requiring explicit category and provenance. Variant: unknown.",
+      "geometry": [
+        "polygon",
+        "polyline"
+      ],
+      "conventions": "overhead dashes, section hatching, safety rails; floor/view identity matters",
+      "commonConfusions": [
+        "wall",
+        "window",
+        "room hole",
+        "annotation"
+      ],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    },
+    {
+      "id": "unknown",
+      "family": "unknown",
+      "subtype": "unknown",
+      "definition": "Unmapped evidence retained without guessing.",
+      "geometry": [
+        "source_geometry"
+      ],
+      "conventions": "unresolved",
+      "commonConfusions": [],
+      "productionRecognition": "unsupported",
+      "subtypeRecognition": "unsupported",
+      "defaultReviewStatus": "needs_review"
+    }
+  ]
+}

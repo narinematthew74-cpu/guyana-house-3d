@@ -156,8 +156,10 @@ def cmd_train_nn(a, root: Path) -> int:
     only = [s for s in (a.only or "").split(",") if s] or None
     try:
         run_dir = train(root=root, profile=a.dataset, only=only, preset=a.preset, seed=a.seed, max_minutes=a.max_minutes, workers=a.workers,
-                        overrides={"epochs": a.epochs, "size": a.size, "base": a.base, "batch": a.batch, "trainLimit": a.train_limit},
-                        evaluate_after=not a.no_eval)
+                        overrides={"epochs": a.epochs, "size": a.size, "base": a.base, "batch": a.batch, "trainLimit": a.train_limit, "lr": a.lr},
+                        evaluate_after=not a.no_eval, initialize_from=Path(a.initialize_from) if a.initialize_from else None, threads=a.threads,
+                        feedback_batch=Path(a.feedback_batch) if a.feedback_batch else None,
+                        feedback_intakes=Path(a.feedback_intakes) if a.feedback_intakes else None)
     except ValueError as e:
         print(f"REFUSED: {e}")
         return 1
@@ -178,7 +180,7 @@ def cmd_infer_nn(a, image: str) -> int:
     from .nn import runs
     from .nn.infer import run
 
-    run_dir = runs.resolve(a.run)
+    run_dir = runs.resolve_inference(a.run)
     out = Path(a.out) if a.out else run_dir / "inference"
     res = run(Path(image), run_dir, out, mpp=a.mpp, width=getattr(a, "width", None), adapt=not getattr(a, "no_adapt", False))
     print(json.dumps(res, indent=1))
@@ -490,7 +492,7 @@ def cmd_plan_to_house(a, root: Path) -> int:
     a.input, a.width = inputs[0], (widths[0] if widths else None)
     reply: dict = {"ok": False}
     try:
-        run_dir = runs.resolve(a.run)
+        run_dir = runs.resolve_inference(a.run)
         rec = runs.read(run_dir)
         res = run(Path(a.input), run_dir, out, width=a.width or None)
         house = res.get("houseModel")
@@ -498,6 +500,7 @@ def cmd_plan_to_house(a, root: Path) -> int:
             "ok": house is not None,
             "house": house,
             "objects": res.get("objects", {}),
+            "reviewSheets": [res.get("review")] if res.get("review") else [],
             "scale": res.get("scale"),
             "inputPreparation": res.get("inputPreparation"),
             "warnings": res.get("warnings", []) + res.get("houseWarnings", []),
@@ -516,6 +519,16 @@ def cmd_plan_to_house(a, root: Path) -> int:
     return 0
 
 
+FLOOR_NAMES = ["Ground floor", "First floor", "Second floor", "Third floor"]
+
+
+def _floor_names(text: str) -> str:
+    """The converter names levels L0, L1…; the website shows floor names."""
+    import re
+
+    return re.sub(r"\bL(\d)\b", lambda m: FLOOR_NAMES[int(m.group(1))].lower() if m.start() else FLOOR_NAMES[int(m.group(1))], text)
+
+
 def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path, run_name: str | None) -> int:
     """Several plan images, ground floor first → ONE HouseModel. Each image goes through the same
     perception as a single plan; the sheets become levels L0, L1… of one NormalizedPlan, and the
@@ -528,8 +541,13 @@ def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path
     from .to_house import ConversionError, to_house_levels, validate_house
 
     reply: dict = {"ok": False}
+    if len(inputs) > len(FLOOR_NAMES):
+        reply = {"ok": False, "problems": [f"At most {len(FLOOR_NAMES)} floor plans at a time."]}
+        (out / "ai-plan.json").write_text(json.dumps(reply), encoding="utf-8")
+        print(json.dumps(reply))
+        return 0
     try:
-        run_dir = runs.resolve(run_name)
+        run_dir = runs.resolve_inference(run_name)
         rec = runs.read(run_dir)
         anns, floors, warnings, problems = [], [], [], []
         widths = list(widths or []) + [None] * len(inputs)
@@ -544,19 +562,24 @@ def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path
                 ground_mpp, ground_size = mpp, size
             elif mpp is None and ground_mpp is not None and size == ground_size:
                 mpp = ground_mpp
-                warnings.append(f"Floor {i}: no width given; same page size as the ground floor, so its scale is taken to be the same — check")
+                warnings.append(f"{FLOOR_NAMES[i]}: no width given; same page size as the ground floor, so its scale is taken to be the same — check")
             elif mpp is None:
-                problems.append(f"Floor {i} ({Path(img).name}): enter its overall width too, so its size is known.")
+                problems.append(f"{FLOOR_NAMES[i]} ({Path(img).name}): enter its overall width too, so its size is known.")
             ann = ann.model_copy(update={"houseId": "plan", "documentId": f"plan-{level}", "level": level, "metresPerPixel": mpp})
+            if res.get("review"):
+                res["review"]["annotation"] = ann.model_dump(by_alias=True, exclude_none=False)
             anns.append(ann)
-            floors.append({"level": level, "image": Path(img).name, "objects": res.get("objects", {}), "scale": res.get("scale"),
+            floors.append({"level": level, "name": FLOOR_NAMES[i], "image": Path(img).name, "review": res.get("review"), "objects": res.get("objects", {}), "scale": res.get("scale"),
                            "inputPreparation": res.get("inputPreparation"), "overlay": res.get("files", {}).get("overlay")})
-            warnings += [f"Floor {i}: {w}" for w in res.get("warnings", [])]
+            warnings += [f"{FLOOR_NAMES[i]}: {w}" for w in res.get("warnings", [])]
         house = None
         if not problems:
             plan = normalize(anns, "plan", scale_basis="user-stated overall width")
             try:
                 hr = to_house_levels(plan, name="AI plan")
+                for f in floors:
+                    if f.get("review"):
+                        f["review"]["reconstruction"] = next((frame for frame in hr.review_frames if frame["documentId"] == f["review"]["annotation"]["documentId"]), None)
                 errs = validate_house(hr.house)
                 warnings += hr.warnings
                 if errs:
@@ -569,11 +592,12 @@ def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path
             "ok": house is not None,
             "house": house,
             "floors": floors,
+            "reviewSheets": [f["review"] for f in floors if f.get("review")],
             "objects": {k: sum(f["objects"].get(k, 0) for f in floors) for k in {k for f in floors for k in f["objects"]}},
             "scale": floors[0]["scale"] if floors else None,
             "inputPreparation": floors[0]["inputPreparation"] if floors else None,
-            "warnings": warnings,
-            "problems": problems if not house else [],
+            "warnings": [_floor_names(w) for w in warnings],
+            "problems": [_floor_names(p) for p in problems] if not house else [],
             "overlay": floors[0]["overlay"] if floors else None,
             "model": {"run": rec.get("runId"), "licenceClass": rec.get("lineage", {}).get("licenceClass"), "datasets": rec.get("lineage", {}).get("datasets")},
         }
@@ -586,7 +610,20 @@ def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path
     return 0
 
 
+def cmd_select_model(a, root: Path) -> int:
+    from .nn.runs import select_model
+
+    try:
+        print(json.dumps(select_model(a.run), indent=2))
+    except (ValueError, FileNotFoundError) as error:
+        print(f"REFUSED: {error}")
+        return 1
+    return 0
+
+
 def register(add) -> None:
+    s = add("select-model", None, "pin a completed checkpoint for inference; this does not approve a commercial release")
+    s.add_argument("--run", required=True)
     s = add("datasets", None, "public datasets: list, inspect, download, prepare, validate")
     s.add_argument("action", choices=["list", "inspect", "download", "prepare", "validate"])
     s.add_argument("id", nargs="?")
@@ -637,10 +674,15 @@ def register(add) -> None:
     s.add_argument("--out")
 
 
-DISPATCH = {"plan-to-house": cmd_plan_to_house, "realplan": cmd_realplan, "rescale-report": cmd_rescale_report, "first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
+DISPATCH = {"select-model": cmd_select_model, "plan-to-house": cmd_plan_to_house, "realplan": cmd_realplan, "rescale-report": cmd_rescale_report, "first-run": cmd_first_run, "datasets": cmd_datasets, "release-check": cmd_release_check, "train-selftest": cmd_selftest, "visualize": cmd_visualize}
 
 
 def add_train_args(s) -> None:
+    s.add_argument("--feedback-batch", help="verified, independently pixel-annotated community training batch")
+    s.add_argument("--feedback-intakes", help="current trusted intake export for consent/withdrawal rechecks")
+    s.add_argument("--initialize-from", help="checkpoint weights to fine-tune; inherited dataset licences are retained")
+    s.add_argument("--lr", type=float, help="maximum learning rate")
+    s.add_argument("--threads", type=int, help="CPU compute threads (default at most 4)")
     s.add_argument("--dataset", default="commercial_compatible", choices=["commercial_compatible", "all-allowed", "research_only"], help="training profile (default commercial_compatible)")
     s.add_argument("--only", help="comma-separated dataset ids inside the profile")
     s.add_argument("--preset", default="quick", choices=["quick", "standard", "smoke"])

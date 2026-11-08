@@ -90,3 +90,47 @@ def resolve(run: str | None) -> Path:
     if not runs:
         raise FileNotFoundError(f"no training runs in {RUNS_DIR} yet")
     return runs[-1]
+
+
+def resolve_inference(run: str | None = None) -> Path:
+    """Serving uses a pinned checkpoint; training never changes the selection."""
+    import hashlib
+
+    override = run or os.environ.get("GHAI_MODEL_RUN")
+    selection = RUNS_DIR / "active-model.json"
+    if override:
+        chosen = resolve(override)
+    elif selection.exists():
+        selected = json.loads(selection.read_text(encoding="utf-8"))
+        chosen = resolve(selected["runId"])
+        digest = hashlib.sha256((chosen / "model.pt").read_bytes()).hexdigest()
+        if digest != selected["sha256"]:
+            raise ValueError("The selected model checkpoint changed. Select it again after evaluation.")
+    else:
+        candidates = sorted(d for d in RUNS_DIR.glob("R*") if (d / "run.json").exists() and (d / "model.pt").exists())
+        candidates = [d for d in candidates if read(d).get("status") in ("trained", "evaluated")]
+        if not candidates:
+            raise FileNotFoundError("No completed training run is available for inference")
+        chosen = candidates[-1]
+        select_model(chosen.name)
+    if not (chosen / "model.pt").is_file():
+        raise FileNotFoundError(f"No checkpoint in {chosen}")
+    return chosen
+
+
+def select_model(run: str) -> dict:
+    """Explicit local model selection, distinct from commercial release approval."""
+    import hashlib
+
+    chosen = resolve(run)
+    if chosen.resolve().parent != RUNS_DIR.resolve():
+        raise ValueError("Select a run installed in the training runs directory")
+    record = read(chosen)
+    if record.get("status") not in ("trained", "evaluated"):
+        raise ValueError("Only completed training runs can be selected")
+    selected = {"runId": chosen.name, "sha256": hashlib.sha256((chosen / "model.pt").read_bytes()).hexdigest(), "selectedAt": now()}
+    selection = RUNS_DIR / "active-model.json"
+    temp = selection.with_suffix(".tmp")
+    temp.write_text(json.dumps(selected, indent=2), encoding="utf-8")
+    temp.replace(selection)
+    return selected

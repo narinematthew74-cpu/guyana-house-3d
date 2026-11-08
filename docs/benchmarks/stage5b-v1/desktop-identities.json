@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "runtimeIdentities": {
+    "canonical": {
+      "passed": true,
+      "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+      "model": {
+        "runId": "R20261003-124349-commercial_compatible-quick",
+        "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+      },
+      "filesVerified": 338,
+      "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+      "currentSourceMatches": true,
+      "sourceFilesCompared": 84
+    },
+    "release": {
+      "passed": true,
+      "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+      "model": {
+        "runId": "R20261003-124349-commercial_compatible-quick",
+        "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+      },
+      "filesVerified": 338,
+      "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+      "currentSourceMatches": true,
+      "sourceFilesCompared": 84
+    },
+    "portable": {
+      "passed": true,
+      "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+      "model": {
+        "runId": "R20261003-124349-commercial_compatible-quick",
+        "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+      },
+      "filesVerified": 338,
+      "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+      "currentSourceMatches": true,
+      "sourceFilesCompared": 84
+    },
+    "installed": {
+      "passed": true,
+      "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+      "model": {
+        "runId": "R20261003-124349-commercial_compatible-quick",
+        "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+      },
+      "filesVerified": 338,
+      "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+      "currentSourceMatches": true,
+      "sourceFilesCompared": 84
+    }
+  },
+  "executableSha256": {
+    "release": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+    "portable": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+    "installed": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90"
+  },
+  "modelUnchanged": true,
+  "runtimeCacheNote": "Next route-response cache and Python bytecode are mutable generated caches; compiled routes and production sources remain checked."
+}

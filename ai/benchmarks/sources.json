@@ -1,0 +1,49 @@
+{
+  "schema": "ghx.benchmark-sources/1",
+  "reviewedOn": "2026-10-21",
+  "sources": [
+    {
+      "id": "resplan",
+      "registry": "ai/datasets/registry/public-datasets.json#resplan",
+      "status": "existing-local-derived-geometry-evaluation",
+      "license": "CC BY 4.0 for authors' derived geometry; does not license original listing drawings",
+      "evidence": "https://github.com/m-agour/ResPlan/blob/main/README.md",
+      "format": "Prepared image-frame TrainingExample polygons with holes, class masks and estimated scale",
+      "actualUse": "298 existing validation plans, locally rendered; 296 final test plans remain untouched",
+      "limitations": ["South Asian residential geometry, single floor", "No original raster drawings", "Scale estimated from stated area", "Existing upstream rights/takedown review flags retained"]
+    },
+    {
+      "id": "gh3d-generated-test-plan",
+      "status": "existing-local-synthetic-diagnostics-only",
+      "license": "Project-owned generator output",
+      "evidence": "ai/tools/make_test_plan.py; ai/datasets/real-eval/plans.json",
+      "actualUse": "RP-003 through RP-006: four capture variants of ONE house, never four independent real buildings",
+      "format": "Raster inputs with known object counts and width/depth, no aligned pixel annotations for transformed variants",
+      "limitations": ["Counts cannot establish detection precision/recall", "RP-005 uses unrealistic camera geometry", "Width is supplied to inference; width error is not an independent scale estimate"]
+    },
+    {
+      "id": "floorplancad-guruprasad-hegde",
+      "status": "quarantined-metadata-review-only-no-data-downloaded",
+      "url": "https://huggingface.co/datasets/guruprasad-hegde/FloorPlanCAD",
+      "upstream": "https://floorplancad.github.io/",
+      "license": "Unresolved mirror metadata CC BY-SA 4.0 versus card/upstream annotation CC BY-NC 4.0; upstream disclaims drawing copyright ownership",
+      "format": "Original SVG semantic/instance primitive annotations and PNG. Mirror describes FiftyOne normalized boxes and optional masks rendered with 3px strokes, NOT filled wall footprints.",
+      "splitWarning": "Mirror card says test split while hub viewer calls it train. Never use this mirror as training data until original source groups/splits are reconciled.",
+      "limitations": ["Cropped CAD patches are not complete houses", "No room polygons in described taxonomy", "Primitive stroke masks cannot be scored as filled wall occupancy or true wall thickness", "Opening symbol does not necessarily mean window", "Permission scope for underlying drawings unresolved"],
+      "nextAction": "Resolve rights and exact exported annotation content, recover original building groups and splits, then add explicit adapter and tests under separate research evaluation policy; no automatic ingestion"
+    },
+    {
+      "id": "local-RP-001-RP-002",
+      "status": "excluded",
+      "reason": "Unknown drawing permission/license evidence; evaluation_only label is not proof of rights. RP-001 expected door count is unreviewed; RP-002 is a stock-image source. No new evaluation or redistribution."
+    },
+    {
+      "id": "guyana-caribbean",
+      "status": "coverage-gap",
+      "draftingReference": "https://chpa.gov.gy/single-window/ (reviewed 2026-10-21): black-and-white drawings, red-hatched additions, blue-hatched demolitions, black dimension lines and imperial sheet scales. Reference only, not a license for sample drawings.",
+      "potentialPermissionRoute": "https://contractors.chpa.gov.gy/catalogues lists local contractor designs, including two-floor houses. No reusable drawing license or benchmark annotations established; no images downloaded and no parties contacted.",
+      "reason": "No permissioned independently annotated Guyanese or Caribbean drawings found locally. No regional accuracy claims.",
+      "needed": ["Elevated houses and ground-floor columns", "Verandas, porches and exterior stairs", "Mixed residential/commercial", "Concrete versus timber wall conventions", "Floor levels and roof sheets", "Named source, permission evidence and reviewer agreement", "House-level groups across sheets, scans, photos and revisions"]
+    }
+  ]
+}

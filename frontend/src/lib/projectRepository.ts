@@ -18,6 +18,7 @@
  * IndexedDB-backed store can be swapped in if projects grow.
  */
 import type { ProjectModel } from "./projectModel";
+import { desktopSettings } from './desktopTransport';
 import type { ParcelStatus } from "./gis/parcel";
 import {
   type LoadedProject,
@@ -230,6 +231,8 @@ export class ViewStateStore {
 
 /** localStorage when the browser allows it, else memory (with `persistent: false`). */
 export function browserStore(): { store: KeyValueStore; persistent: boolean } {
+  const desktop = desktopSettings();
+  if (desktop) return { store: desktop, persistent: true };
   try {
     const ls = window.localStorage;
     const probe = "gh3d:probe";

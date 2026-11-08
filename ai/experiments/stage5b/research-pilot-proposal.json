@@ -1,0 +1,60 @@
+{
+  "schema": "ghx.research-experiment-proposal/1",
+  "id": "stage5b-cubicasa-retention-v1",
+  "status": "draft-awaiting-data-review-and-explicit-user-training-approval",
+  "trainingAuthorized": false,
+  "commercialUse": "not_allowed",
+  "promotionAllowed": false,
+  "initialCheckpoint": {
+    "runId": "R20261003-124349-commercial_compatible-quick",
+    "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+    "overwriteAllowed": false
+  },
+  "data": {
+    "sources": ["official-cubicasa5k-2613548-research-only", "existing-validated-resplan-retention"],
+    "frozenIdentityProposal": "ai/experiments/stage5b/partition-proposal-v1.json",
+    "cubicasaArchiveSha256": "a4a3398534d6abb7db7b8c6ca8877a6edf18897dcbd20f4582b3fdd3c46632a5",
+    "officialCubicasaPartitionsMustRemainUnchanged": true,
+    "trainOnly": "CubiCasa official train; existing approved ResPlan train groups",
+    "exclude": ["all official CubiCasa validation/test", "all frozen ResPlan benchmarks/final test", "unreviewed cross-partition duplicate families", "corrupt or incompatible annotations", "FloorplanVLM/CubiCasa mirrors", "unapproved corrections"],
+    "pilotExamples": {"cubicasa": 48, "resplanRetention": 48},
+    "selection": "Deterministic SHA256 source-ID ordering within reviewed eligible source/style groups, never by evaluation performance",
+    "sourceMixture": {"cubicasa": 0.5, "resplanRetention": 0.5},
+    "monitoring": "32 official CubiCasa validation plus 32 previously declared ResPlan monitoring examples; no test-based early stopping",
+    "test": "Same frozen 64 official CubiCasa test IDs and existing frozen ResPlan development cohorts, reported separately",
+    "remainingCubicasaTest": "Remaining official test images receive no model inference in Stage 5B; preserve for a separately reviewed confirmation",
+    "compatibilityReviewRequired": ["wall bands", "door opening polygons", "window strips", "generic Space versus enclosed room", "unknown/partial source labels", "pixel registration", "building-family independence"],
+    "maskPolicy": "Versioned common five-class semantics with source-native polygons; no guessed negative labels or automatic ring repair"
+  },
+  "architecture": {"name": "existing-unet-v1", "base": 16, "outputClasses": ["background", "wall", "door", "window", "room"], "inputSize": 256},
+  "preprocessing": {
+    "wholeFootprint": true,
+    "aspectPreservingLetterbox": true,
+    "contentCrop": false,
+    "randomCrop": false,
+    "zoom": false,
+    "augmentation": ["paired 90-degree rotations", "paired mirror", "bounded brightness/contrast", "separately approved mild scan/compression perturbations"],
+    "thinFeatureLossAuditRequired": true,
+    "productionBehaviorChangeAllowed": false
+  },
+  "optimizerProposal": {"name": "AdamW", "learningRate": 0.00001, "schedule": "constant", "weightDecay": 0.0001, "batchSize": 4, "maxOptimizerUpdates": 12, "gradientClipNorm": 1, "freezeBatchNormRunningStats": true},
+  "lossProposal": {
+    "type": "weighted-cross-entropy-plus-foreground-dice",
+    "diceWeight": 0.5,
+    "classWeights": [0.25, 0.7, 2.01, 1.77, 0.27],
+    "classWeightBasis": "Explicit proposed constants, rounded from the historical baseline audit; same values in E1/E2/E3, not claimed to reproduce unrounded original training weights",
+    "frequencyAudit": "Training partitions only; never use test frequencies to choose loss weights",
+    "perClassMonitoringRequired": ["wall IoU/precision/recall", "window IoU/precision/recall", "door instance F1", "room instance F1"]
+  },
+  "candidates": [
+    {"id": "C0", "optimizerRun": false, "description": "Unchanged selected model"},
+    {"id": "E1", "description": "Low-rate mixed-source control; uniform sampling within each source"},
+    {"id": "E2", "relativeTo": "E1", "onlyChangedFactor": "rare-class-aware image sampling, clipped to 0.5..2.0"},
+    {"id": "E3", "relativeTo": "E1", "onlyChangedFactor": "freeze encoder stages 0 and 1"}
+  ],
+  "resources": {"device": "cpu", "torchThreads": 4, "opencvThreads": 1, "pilotSeed": 42, "maxTrainingRuns": 3, "maxSecondsPerRun": 120, "maxSessionTrainingSeconds": 360, "maxRssGiB": 2.5, "minFreePhysicalMiB": 1024, "additionalSeedRunsRequireNewReview": true},
+  "stopAndRecovery": {"nonfiniteLossOrGradient": "stop session", "memoryOrTimeViolation": "stop session without auto-retry", "criticalValidationRegression": "stop or reject checkpoint", "earlyStoppingPatience": 1, "durablePerStepResourceLog": true, "immutableCheckpointPerCompletedUpdateGroup": true, "automaticResumeAllowed": false},
+  "gates": {"wallWindowIoUMaxDrop": 0.005, "criticalPrecisionRecallMaxDrop": 0.01, "nativeInstanceF1MaxDrop": 0.01, "newInvalidReconstructionAllowed": false, "eachSourceAndStyleReportedSeparately": true, "crossSeedConfirmationRequiredBeforeImprovementClaim": true, "regionalAccuracyClaimAllowed": false},
+  "output": "New uniquely identified research-only experiment directory outside ai/runs; keep production pin and all existing checkpoints immutable",
+  "approvalNote": "This is a reviewable proposal, not an executable training command. Data conversion/evaluation authorization is not training approval."
+}

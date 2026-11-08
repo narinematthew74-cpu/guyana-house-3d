@@ -1,0 +1,19 @@
+{
+  "schema":"ghx.stage5g-protocol/1",
+  "trainingAllowed":false,"productionChangesAllowed":false,"commercialDeploymentAllowed":false,
+  "data":"Existing Stage5F 12 official-validation layouts, 64 legacy test and 12 additional test layouts. No new acquisition.",
+  "groundTruth":"Exact native source polygons are authoritative. HouseModel wall bands are annotation-derived diagnostics, accepted only for convex straight quadrilaterals with unambiguous long axis, parallel faces and native reprojection IoU>=0.90. Unsupported source parts remain in the reference denominator and coverage report.",
+  "wallBandMinimumIoU":0.9,"wallFaceParallelSineTolerance":0.03,"wallAxisMinimumAspect":1.5,
+  "wallIdMappingIoU":0.5,"wallIdMappingMargin":0.1,
+  "oracleComparisons":{"A":"calibrated detections + predicted walls","B":"identical detections + annotation-verified wall bands","C":"exact source openings + predicted walls","D":"exact source openings + annotation-verified wall bands"},
+  "oracleSafety":"All four use isolated copies without original automatic openings; never remove an opening from user projects. Rooms/defaults remain predicted. Oracle source-parent association is a separate adapter/transform check, never deployment evidence.",
+  "hardProfile":"Frozen Stage5F conservative numeric geometry thresholds, with same-class overlap/ambiguity safeguards. Exact oracle polygons have null model confidence, deterministic ID ordering.",
+  "softWeights":[[1,0,0,0],[0.5,0.2,0.15,0.15],[0.25,0.25,0.25,0.25],[0.25,0.35,0.2,0.2]],
+  "softThresholds":[0.15,0.25,0.35,0.5,0.65],
+  "scoreFeatures":["uncalibrated detector score","alignment plus finite-segment proximity","box axis and relative dimensions","in-span geometric consistency"],
+  "softSelection":"Validation only: nonzero >=3 matches/class and recall>=0.05 preferred; maximize macro F0.5, then F1 and fewer false positives. If no qualifying candidate, report failure and do not invent a passing policy. Fixed weights/threshold grid is calibration, no learned model or optimizer.",
+  "reviewBudgetPerDrawing":[5,10,20],
+  "humanStudy":"Reference-assisted operation-count simulation is separate from actual browser tasks; neither is timed human performance. Report oracle privileges, target scope and exact interaction counts. No whole-building user-effort claims without evidence.",
+  "performance":{"sourcePolicy":"First validation layout per style","repetitions":1,"deadlineSeconds":180,"concurrency":1,"torchThreads":2,"maximumFreshNeuralRequests":3},
+  "noTestDrivenSelection":true,"stopAfterDiagnosis":true
+}

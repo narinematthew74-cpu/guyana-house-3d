@@ -1,0 +1,16 @@
+{
+  "schema":"ghx.stage6a-protocol/1",
+  "trainingAllowed":false,"productionIntegrationAllowed":false,"modelReplacementAllowed":false,
+  "data":"Same 12 validation, 64 legacy-test and 12 additional-test original CubiCasa5K drawings; noncommercial research only. No new acquisition.",
+  "coverageCandidates":[{"id":"whole","side":null,"overlap":0},{"id":"tiles1024","side":1024,"overlap":256}],
+  "coveragePolicy":"Original decoded grayscale, no page/building/content crop or deskew. Every source pixel is processed. Square white padding and uniform fit to the unchanged model input are logged per window. Overlap probabilities have strictly positive, edge-weighted, normalized blending; no tile-level geometry duplication.",
+  "selection":"Validation only. Highest mean wall IoU over eligible full-frame reference masks; tie whole image then shorter elapsed time. Selection is diagnostic, not production approval; report regressions and resource failures. Identical selected coverage/extraction policy for validation and test.",
+  "geometryPolicy":"C reuses extraction with gray=None to disable largest-body, floating-wall, swing and invented doorway wall rules; preserves extracted NN structures. Additional deterministic collinear overlap normalization preserves input wall-band union, source provenance and existing manual objects. No invented gap closure. Intersections form a separate graph without changing drawing coverage. D uses annotation-verified source bands and source-parent openings; unsupported annotations stay explicit.",
+  "collinearityToleranceMetres":1e-9,"precisionToleranceMetres":1e-9,
+  "geometryProposals":"Disconnected endpoints, close parallel bands, unsupported joins and ambiguous openings are review records only. Do not erase original geometry, create walls or silently trim openings.",
+  "maximumSourcePixels":12000000,"maximumTiles":196,"maximumWorkerSeconds":240,
+  "maximumWorkerRssBytes":3221225472,"minimumAvailablePhysicalBytes":805306368,
+  "torchThreads":2,"opencvThreads":1,"concurrency":1,
+  "performance":{"sourcePolicy":"First validation source per style","repetitions":1,"deadlineSeconds":240},
+  "frozenTestParameters":true,"stopAfterEvaluation":true
+}

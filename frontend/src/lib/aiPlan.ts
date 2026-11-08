@@ -8,13 +8,24 @@
  *
  * Everything here is pure and shared by the route and the dialog, so it is unit-tested.
  */
-import { type HouseModel, validateHouseModel } from "./houseModel";
+import { type HouseModel, type Opening, type Room, type Wall, validateHouseModel } from "./houseModel";
+import { type ReviewStore, validateReviewStore } from "./aiReview";
 
 export const AI_PLAN_LIMITS = {
   maxBytes: 15 * 1024 * 1024,
   /** Seconds the server waits for the AI before giving up. */
   timeoutSeconds: 180,
+  /** Floor plans per import: ground, first and second floor. */
+  maxFloors: 3,
 } as const;
+
+/** Floor plans are sent ground floor first; these are their names and HouseModel floor ids. */
+export const FLOOR_NAMES = ["Ground floor", "First floor", "Second floor"] as const;
+const FLOOR_IDS = ["ground", "first", "second"] as const;
+
+export function floorName(index: number): string {
+  return FLOOR_NAMES[index] ?? `Floor ${index}`;
+}
 
 export type ImageKind = "png" | "jpg" | "webp";
 
@@ -46,8 +57,17 @@ export function checkWidth(text: string): { ok: true; value: string } | { ok: fa
   return { ok: true, value: t };
 }
 
+/** One floor of a multi-floor reply: what the AI read from that plan. */
+export interface AiPlanFloor {
+  name: string;
+  image: string | null;
+  objects: Record<string, number>;
+  overlay: string | null;
+}
+
 /** What /api/ai-plan answers. */
 export interface AiPlanReply {
+  reviewStore?: ReviewStore;
   ok: boolean;
   house: HouseModel | null;
   objects?: Record<string, number>;
@@ -57,12 +77,16 @@ export interface AiPlanReply {
   /** data: URL of the overlay picture (original | what the AI saw | result). */
   overlay?: string | null;
   model?: { run?: string; licenceClass?: string; datasets?: string[] } | null;
+  /** Several floor plans: one entry per plan sent, ground floor first. */
+  floors?: AiPlanFloor[];
 }
 
 /**
  * Check a reply before showing it: a house is only offered when it passes the app's own
  * HouseModel validation (the Python side mirrors it, but the app has the final word).
  */
+const pngDataUrl = (v: unknown): string | null => (typeof v === "string" && v.startsWith("data:image/png;base64,") ? v : null);
+
 export function readReply(raw: unknown): AiPlanReply {
   if (!raw || typeof raw !== "object") return { ok: false, house: null, problems: ["The AI service sent an unreadable answer."] };
   const r = raw as Partial<AiPlanReply>;
@@ -76,17 +100,29 @@ export function readReply(raw: unknown): AiPlanReply {
   return {
     ok: house !== null,
     house,
+    reviewStore: r.reviewStore && !validateReviewStore(r.reviewStore).length ? r.reviewStore : undefined,
     objects: r.objects && typeof r.objects === "object" ? r.objects : {},
     scale: r.scale ?? null,
     warnings: Array.isArray(r.warnings) ? r.warnings.map(String) : [],
     problems,
-    overlay: typeof r.overlay === "string" && r.overlay.startsWith("data:image/png;base64,") ? r.overlay : null,
+    overlay: pngDataUrl(r.overlay),
     model: r.model ?? null,
+    floors: Array.isArray(r.floors)
+      ? r.floors.map((f, i) => {
+          const o = (f && typeof f === "object" ? f : {}) as Partial<AiPlanFloor>;
+          return {
+            name: floorName(i),
+            image: typeof o.image === "string" ? o.image : null,
+            objects: o.objects && typeof o.objects === "object" ? o.objects : {},
+            overlay: pngDataUrl(o.overlay),
+          };
+        })
+      : [],
   };
 }
 
 /** Plain-language summary of a house for the review step. */
-export function houseSummary(house: HouseModel): { walls: number; exterior: number; doors: number; windows: number; rooms: number; widthM: number; depthM: number } {
+export function houseSummary(house: { walls: Wall[]; openings: Opening[]; rooms: Room[] }): { walls: number; exterior: number; doors: number; windows: number; rooms: number; widthM: number; depthM: number } {
   const xs = house.walls.flatMap((w) => [w.start[0], w.end[0]]);
   const zs = house.walls.flatMap((w) => [w.start[1], w.end[1]]);
   const span = (v: number[]) => (v.length ? Math.max(...v) - Math.min(...v) : 0);
@@ -101,11 +137,47 @@ export function houseSummary(house: HouseModel): { walls: number; exterior: numb
   };
 }
 
-/** Browser side: send the plan, get a checked reply. */
-export async function readPlanWithAi(file: File, width: string, fetcher: typeof fetch = fetch): Promise<AiPlanReply> {
+/**
+ * Floor by floor, what came back from a multi-floor import and what the person must review:
+ * a floor that could not be placed over the ground floor, and any upper floor no stair reaches.
+ * Stairs are never guessed by the AI, so a missing one is a review item, not an error.
+ */
+export interface FloorReview {
+  name: string;
+  /** null when this floor's plan was sent but the floor is not in the house. */
+  summary: ReturnType<typeof houseSummary> | null;
+  elevation: number;
+}
+
+export function floorsReview(house: HouseModel, floorsSent: number): { floors: FloorReview[]; review: string[]; stairs: number } {
+  const floors: FloorReview[] = [{ name: floorName(0), summary: houseSummary(house), elevation: 0 }];
+  const review: string[] = [];
+  for (let i = 1; i < floorsSent; i++) {
+    const f = house.upperFloors?.find((u) => u.id === FLOOR_IDS[i]);
+    floors.push({ name: floorName(i), summary: f ? houseSummary(f) : null, elevation: f?.elevation ?? 0 });
+    if (!f) review.push(`${floorName(i)} could not be placed over the ground floor, so it is not in the house. Review required.`);
+  }
+  for (const f of house.upperFloors ?? []) {
+    if (!(house.stairs ?? []).some((s) => s.to === f.id)) {
+      review.push(`Stair connection to the ${f.name.toLowerCase()} could not be confirmed. Review required.`);
+    }
+  }
+  return { floors, review, stairs: house.stairs?.length ?? 0 };
+}
+
+/** One plan to send: the image and its overall width ("" = not given). */
+export interface AiPlanInput {
+  file: File;
+  width: string;
+}
+
+/** Browser side: send the plan(s), ground floor first, get a checked reply. */
+export async function readPlansWithAi(plans: AiPlanInput[], fetcher: typeof fetch = fetch): Promise<AiPlanReply> {
   const body = new FormData();
-  body.append("file", file);
-  body.append("width", width);
+  for (const p of plans) {
+    body.append("file", p.file);
+    body.append("width", p.width);
+  }
   try {
     const res = await fetcher("/api/ai-plan", { method: "POST", body });
     const json = await res.json().catch(() => null);
@@ -113,4 +185,9 @@ export async function readPlanWithAi(file: File, width: string, fetcher: typeof 
   } catch (e) {
     return { ok: false, house: null, problems: [`Could not reach the AI service (${e instanceof Error ? e.message : "network error"}).`] };
   }
+}
+
+/** One plan (the ground floor). */
+export function readPlanWithAi(file: File, width: string, fetcher: typeof fetch = fetch): Promise<AiPlanReply> {
+  return readPlansWithAi([{ file, width }], fetcher);
 }

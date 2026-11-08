@@ -1,0 +1,97 @@
+[
+  {
+    "id": "resplan-11974",
+    "errors": [],
+    "reconstruction": {
+      "valid": false,
+      "validationErrors": [
+        "Openings d2 and win3 overlap on wall w9"
+      ],
+      "disconnectedEndpoints": [
+        {
+          "wall": "w1",
+          "end": "start"
+        },
+        {
+          "wall": "w1",
+          "end": "end"
+        },
+        {
+          "wall": "w3",
+          "end": "end"
+        },
+        {
+          "wall": "w5",
+          "end": "end"
+        },
+        {
+          "wall": "w6",
+          "end": "end"
+        },
+        {
+          "wall": "w7",
+          "end": "start"
+        },
+        {
+          "wall": "w7",
+          "end": "end"
+        },
+        {
+          "wall": "w8",
+          "end": "start"
+        },
+        {
+          "wall": "w9",
+          "end": "end"
+        },
+        {
+          "wall": "w11",
+          "end": "end"
+        },
+        {
+          "wall": "w12",
+          "end": "end"
+        },
+        {
+          "wall": "w13",
+          "end": "start"
+        },
+        {
+          "wall": "w14",
+          "end": "end"
+        },
+        {
+          "wall": "w16",
+          "end": "end"
+        },
+        {
+          "wall": "w17",
+          "end": "end"
+        },
+        {
+          "wall": "w18",
+          "end": "start"
+        },
+        {
+          "wall": "w19",
+          "end": "start"
+        },
+        {
+          "wall": "w22",
+          "end": "start"
+        }
+      ],
+      "endpointConnectivityFraction": 0.5909090909090908,
+      "closedWallEnclosures": 1,
+      "invalidRoomIds": [],
+      "roomVertexWallDistanceMeanM": 0.3340981338668055,
+      "openingSupportErrors": [],
+      "structuralDiagnosticsPassed": false,
+      "footprintIoU": null,
+      "footprintBasis": "ground truth unavailable",
+      "geometrySha256": "f0569ef95bafbbd6422e4086b6fa0cc70ec893d91a4618d1d9355378b7d45c45",
+      "interpretation": "Endpoint/room checks are diagnostics, not recognition accuracy or structural approval.",
+      "deterministic": true
+    }
+  }
+]

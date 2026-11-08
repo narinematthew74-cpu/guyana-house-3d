@@ -1,0 +1,66 @@
+{
+  "clientDate": "2026-10-25",
+  "sourceRegistryEntry": {
+    "id": "resplan",
+    "name": "ResPlan",
+    "sourceUrl": "https://github.com/m-agour/ResPlan",
+    "author": "Mohamed Abouagour et al. (ResPlan authors)",
+    "license": "Data: CC BY 4.0. Code (resplan_utils): MIT.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licenseCheckedOn": "2026-10-01",
+    "licenseEvidence": "Repository README licence section (data CC BY 4.0, code MIT), LICENSE file (MIT, (c) 2025 Mohamed Abouagour) and TAKEDOWN.md. Re-check the downloaded README/LICENSE snapshot (saved in raw/) before release.",
+    "commercialUse": "allowed",
+    "allowedUse": [
+      "production_training",
+      "research",
+      "benchmark",
+      "geometry_validation"
+    ],
+    "attributionRequired": true,
+    "attribution": "ResPlan: A Large-Scale Vector-Graph Dataset of 17,000 Residential Floor Plans (Abouagour et al., arXiv:2508.14006), CC BY 4.0.",
+    "upstreamDataset": "Public real-estate listing pages (not redistributed)",
+    "upstreamLicense": "Not licensed by the publisher: the authors state they redistribute only derived, abstract geometry (no images, URLs, listing text, addresses or agent identities) and run a takedown process.",
+    "derivativeStatus": "derived",
+    "group": "commercial_compatible",
+    "reviewFlags": [
+      "Geometry was traced from third-party real-estate listings; the CC BY 4.0 grant covers the authors' derived vector data, not the original drawings. Have this reviewed before a model trained on it ships commercially.",
+      "Takedown process (TAKEDOWN.md): plans may be removed upstream; re-sync before release."
+    ],
+    "ingested": true,
+    "adapter": "resplan",
+    "download": {
+      "method": "http",
+      "urls": [
+        "https://github.com/m-agour/ResPlan/raw/main/ResPlan.zip",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/split.json",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/README.md",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/LICENSE",
+        "https://raw.githubusercontent.com/m-agour/ResPlan/main/TAKEDOWN.md"
+      ],
+      "approxSize": "one zip with ResPlan.pkl (size not stated; expected a few hundred MB)",
+      "smallestUsefulSubset": "the whole pickle is one file; 'prepare --limit' renders only a subset",
+      "instructions": "If the automatic download fails, download ResPlan.zip (and split.json) from the GitHub repository or the Kaggle mirror https://www.kaggle.com/datasets/resplan/resplan and put them in ai/datasets/public/commercial_compatible/resplan/raw/."
+    },
+    "contents": "17,000 single-floor residential plans as vector geometry (Shapely): walls, doors, front door, windows, rooms by type (living, kitchen, bedroom, bathroom, balcony, storage, stair\u00e2\u20ac\u00a6), inner outline, wall depth; room-connectivity graphs (via_door, adjacency, via_window, direct).",
+    "canonicalSplits": "split.json: train 13,053 / val 1,632 / test 1,632, stratified by bedroom count; 683 'augmented' plans kept apart (we exclude them from validation/test and, by default, from training).",
+    "knownIssues": [
+      "About 6.9% near-duplicate plans (README) -> we fingerprint and drop validation/test plans that near-match a training plan.",
+      "Mostly South Asian residential markets; single-floor only.",
+      "Wall thickness normalised per plan.",
+      "The README says metric coordinates, but the released geometry is in another unit (room areas in the thousands, wall depth 3-5). We estimate each plan's scale from its stated floor 'area' (m2) and its 'inner' outline (median wall thickness then ~0.22 m) and mark it as an estimate.",
+      "No drawings: we render images from the vectors, so a model trained on it has never seen scans, photos or hand drafting."
+    ],
+    "privacy": "No images, addresses or listing metadata are distributed (README/TAKEDOWN)."
+  },
+  "sourceFileSha256": {
+    "ai\\datasets\\public\\commercial_compatible\\resplan\\prepared\\prepared.json": "f6c2749ff545428dd29996c942bc67e65abe8e8ddbd1081189e40a107e34c79d",
+    "ai\\datasets\\public\\commercial_compatible\\resplan\\prepared\\examples.jsonl": "0892d195ec9909830f83cfd55c2fe1a98126b951fe55aa8048d2b552f66c773e",
+    "ai\\datasets\\public\\commercial_compatible\\resplan\\raw\\README.md": "e81d51083e366b99493373f1ed047a4480e167467735d8ca6602e70643674007",
+    "ai\\datasets\\public\\commercial_compatible\\resplan\\raw\\LICENSE": "8193a93c99a3c2c576ee8d508a0098d7c90ead3bc6c23caabdbd84b1f93bf499",
+    "ai\\datasets\\public\\commercial_compatible\\resplan\\raw\\TAKEDOWN.md": "bbf1a963957c6a815f6e1a33e189c11d7cc3061a9ecdd949c0d896d25dc452fd",
+    "ai\\datasets\\public\\commercial_compatible\\resplan\\raw\\split.json": "7761df4ad4c860d7e89d1ef9c7004737cd407615b66ed9cde676d7087108c9a7",
+    "ai\\datasets\\public\\commercial_compatible\\resplan\\raw\\downloads.json": "4aeb28fede017a2d25b22aa9d178ee542e1594cd4b62dce4f3bd1957cf2b0365"
+  },
+  "restrictedDownloadsPerformed": false,
+  "originalListingDrawingsUsed": false
+}

@@ -1,0 +1,170 @@
+{
+  "schema": "ghx.stage5c-verification/1",
+  "completedUtc": "2026-10-25T20:17:41.500144+00:00",
+  "taskCompleted": true,
+  "trainingRuns": 1,
+  "optimizerUpdates": 8,
+  "evaluationCheckpointUpdates": 4,
+  "modelRegressionGatesPassed": false,
+  "candidateDeploymentRecommended": false,
+  "commercialDeploymentEligible": false,
+  "furtherTrainingAuthorized": false,
+  "productionModelChanged": false,
+  "productionPreprocessingChanged": false,
+  "experimentalPerformanceCodeDeployed": false,
+  "protectedFilesUnchanged": 219,
+  "originalEvaluationImagesRehashed": 64,
+  "candidateModel": {
+    "directory": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\ai\\experiments\\stage5c\\C20261025-152506-mixed-frozen-s42-bc6850ac",
+    "runId": "C20261025-152506-mixed-frozen-s42-bc6850ac",
+    "modelSha256": "006aeb4867d2f6e88cb05e9500faac7ca32c6f965a54b1932368318afd90327b",
+    "researchOnly": true,
+    "promotionAllowed": false,
+    "monitorSafe": true
+  },
+  "checkpointHashes": {
+    "initial-readonly-copy.pt": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+    "model.pt": "006aeb4867d2f6e88cb05e9500faac7ca32c6f965a54b1932368318afd90327b",
+    "step-004.pt": "006aeb4867d2f6e88cb05e9500faac7ca32c6f965a54b1932368318afd90327b",
+    "step-008.pt": "2ba5b96558aad9a074cf3497446a4d1aae675fb6e8a34f308cbc687ea09d9e20"
+  },
+  "training": {
+    "wallSeconds": 54.921999999991385,
+    "processCpuSeconds": 213.125,
+    "peakRssBytes": 734285824,
+    "earlyStop": "No critical-safe validation improvement; patience 1"
+  },
+  "tests": {
+    "safePythonPassed": 473,
+    "safePythonSkipped": 1,
+    "stage5cContractsIncluded": 15,
+    "frontendPassed": 613,
+    "backendPassed": 22,
+    "frontendTypecheck": "passed",
+    "frontendLint": "passed",
+    "nativeDesktopChecksPassed": 11,
+    "nativeHttpInferenceSeconds": 44.516,
+    "nativeHttpTimeouts": 0,
+    "nativeHttpRequests": 1
+  },
+  "galleries": {
+    "comparison-real-v1": {
+      "examplesPerModel": 64,
+      "resultsSha256": "6e515e465b8deb366a5e4bcb838c3559ec8d7c9d4449f2248eb4a454fa2dc93e",
+      "viewerPassed": true
+    },
+    "comparison-retention-v1": {
+      "examplesPerModel": 66,
+      "resultsSha256": "0d6f904c971ff8069fd749a47f2ee4826d7065af6514d6d3e6b22dfec841084a",
+      "viewerPassed": true
+    }
+  },
+  "desktop": {
+    "passed": true,
+    "selectedModelUnchanged": true,
+    "runtimeIdentities": {
+      "canonical": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "buildTree": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "portable": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      },
+      "installed": {
+        "passed": true,
+        "frontendBuild": "TBjaSzOo1EGks6ZVeCnJG",
+        "model": {
+          "runId": "R20261003-124349-commercial_compatible-quick",
+          "sha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc"
+        },
+        "filesVerified": 338,
+        "identitySha256": "8787b05f6278525fe0ee29f5234aacaed81a625d34b2cf9cb3d3463b55426faf",
+        "currentSourceMatches": true,
+        "sourceFilesCompared": 84
+      }
+    },
+    "executableSha256": {
+      "buildTree": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+      "portable": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90",
+      "installed": "868637dacaa91675399e76cae19b04ef9d3ba71ebeabff51f368add00aaefb90"
+    },
+    "experimentalWeightsOrCodePackaged": false,
+    "sourceFilesComparedPerPayload": 84
+  },
+  "userDataUnchanged": true,
+  "originalDefaultDataFiles": 0,
+  "preStageSourceCheckpoint": {
+    "file": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d-removed-files\\checkpoints\\pre-stage5c-20261025-145842.zip",
+    "sha256": "872f108e37e96e7b9abb47d4d18d322856b255942b9e7b9d803fcd0d96b3d422"
+  },
+  "postStageSourceCheckpoint": {
+    "file": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d-removed-files\\checkpoints\\post-stage5c-20261025-161733.zip",
+    "sha256": "90dad2e73a169438d196960515d3fd6932f808f889ea8991ade4923665b82c3b",
+    "files": 646,
+    "note": "Current source and prior user changes; excludes data/binaries and this self-referencing final manifest"
+  },
+  "logs": {
+    "arc-speed.log": "54a9cdc72ae0d11faa6e4662189058a11a9d62ea5f262d19122c9e74e35c1f07",
+    "backend-tests.log": "2ab5c5b36771152e56ea629f027dd82406600c1f30fe10373a2911a9edd6d26e",
+    "baseline-retention.log": "94dfcf54a00770e82c3e16edc6bf86cb9fc933e113bbad0202dc4a9b94edd671",
+    "baseline.log": "7a9beed05f8296ccede6e51846a4c6599a29c0a7920955023ed90ff87f3f4f99",
+    "candidate-real.log": "b2231c3686a1583717bc33172c0c29fbdc0b0cf0aaf117b19fc8b5d11a95b55e",
+    "candidate-retention.log": "6d9fe7fe0e36708f89a6178ed9501cab4b0129f4de698e95cc967f6bb03a6227",
+    "compare-real.log": "3c7d6c44b0c18efc86af4df9de234e69cb173ba7941056dae37fe25c0bc4421e",
+    "compare-retention.log": "3c7d6c44b0c18efc86af4df9de234e69cb173ba7941056dae37fe25c0bc4421e",
+    "contracts-speed.log": "34c1d98f2320051250e792cad046616203be1f7358d49414bf81b21d5a3b3b57",
+    "contracts-v1.log": "5d56e471b2adb9dfd93bbb78d2c930900f8df179397479aac676b9e541c3cc04",
+    "contracts-v2.log": "2b13c5933fe670bb2f75e0462463f46118a2d6b6d678f797ca524a9baabafd38",
+    "controller.log": "5ea47a44879d4cb63dce984a9b27954de5ba3f266d0f22f2f960bb22d729ac71",
+    "desktop-identities.log": "a8602da73ec9b5eabf17ae516966151a1927494f5bb7d5cb0c35493be35889b8",
+    "frontend-tests.log": "8df2bdc59d2af7682b1a14de49ab1611b608b3657f14522e1fa22068836e0abb",
+    "lint.log": "1fab52d0ac089f94c4f67e4832298abdbb06382ba5033aefa09d34d1a6711727",
+    "native-installed.log": "f976197e2483103507aa4cec27f29e55c238c0af18cceb805524dde3b161a071",
+    "performance.log": "4a298c898b3eec4a98d02538068813f2f092f9668a7f483f2e9e64211cc3e9bc",
+    "python-regression.log": "56f941cc9fac3aa9f2e2b28fe527db96b41c187b5092dfa088ac2179bbd37d94",
+    "readiness.log": "7157e75ea2013f7e8b3b5e1144149df0cc215ef5da9219af109124623b334934",
+    "report-generation-final-v2.log": "67138b02ef9b4f346f04fce2b17ea2ccde5d3b906c18b018ea7e1159c698e5cb",
+    "report-generation-final.log": "67138b02ef9b4f346f04fce2b17ea2ccde5d3b906c18b018ea7e1159c698e5cb",
+    "report-generation.log": "67138b02ef9b4f346f04fce2b17ea2ccde5d3b906c18b018ea7e1159c698e5cb",
+    "source-review-v2.log": "c2d198829af9e710e1124289d8291adf28129e38489dbbf10f8fb9221b585284",
+    "source-review.log": "59e22fb7427e26f894b4666014a0b1b594fef93cfad1922789b6826a16f8e12e",
+    "training-audit.log": "6cdf43aabf73061b77a7240a19f80deef7b3c06d5115fc810bdeb9cb42e28dfb",
+    "training.log": "23bfd5dbcc70edccfa461572002e9d3c15f44c9d6c52bda92e089fd5f912a8a3",
+    "typecheck.log": "678b887d67744a5bef6ec991cc409304b1ee7b57a68bf9c7a4af86cdfa7b66f7",
+    "viewer-real.log": "3b4fe228f4d508d537327ea6edd01c6fdc6b9f35a26ea7c2fcd300994e9e33ef",
+    "viewer-retention.log": "4607a8db1e76b63ca037828fe4a374f8379d9bebe597078caac7643fee6af2f7"
+  },
+  "researchEvidence": "C:\\Users\\Matthew Narine\\Projects\\guyana-house-3d\\.verification\\stage5c",
+  "researchOnly": true,
+  "report": "docs/AI_STAGE5C_REAL_WORLD_TRAINING_REPORT.md",
+  "remainingLimitations": "Do not deploy; noncommercial data restrictions, one small seed, and any failed regression gates"
+}

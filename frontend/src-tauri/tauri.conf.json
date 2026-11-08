@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "GuyanaHouse 3D",
+  "version": "0.1.0",
+  "identifier": "com.guyanahouse.desktop",
+  "build": {
+    "frontendDist": "../desktop-shell",
+    "beforeBuildCommand": "npm run desktop:prepare"
+  },
+  "app": {
+    "windows": [],
+    "security": { "capabilities": ["desktop"] }
+  },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "targets": ["nsis"],
+    "resources": [],
+    "windows": {
+      "nsis": { "compression": "zlib" },
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true }
+    }
+  }
+}

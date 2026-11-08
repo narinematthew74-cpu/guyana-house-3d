@@ -18,6 +18,15 @@ from ghai.to_house import project_document, to_house, to_house_levels, validate_
 EXPECTED_DOC = AI / "tests" / "fixtures" / "expected" / "two-storey.project.json"
 
 
+def test_review_frames_keep_exact_floor_registration_and_entity_links():
+    res = to_house_levels(normalize(annotations(), now=NOW), now=NOW)
+    assert {f["floorId"] for f in res.review_frames} == {"ground", "first"}
+    for frame in res.review_frames:
+        floor = res.house if frame["floorId"] == "ground" else next(f for f in res.house["upperFloors"] if f["id"] == frame["floorId"])
+        for kind in ("walls", "openings", "rooms"):
+            assert sorted(i for b in frame["bindings"].values() for i in b[kind]) == sorted(o["id"] for o in floor[kind])
+
+
 def _segs(walls):
     return {tuple(sorted(tuple(round(v, 2) for v in p) for p in (w["start"], w["end"]))) for w in walls}
 
@@ -155,7 +164,7 @@ def test_plan_to_house_with_two_images_gives_one_house(tmp_path, monkeypatch):
     run_dir = tmp_path / "R1"
     run_dir.mkdir()
     (run_dir / "run.json").write_text(json.dumps({"runId": "R1", "lineage": {"licenceClass": "commercial_compatible", "datasets": ["resplan"]}}))
-    monkeypatch.setattr(runs, "resolve", lambda r: run_dir)
+    monkeypatch.setattr(runs, "resolve_inference", lambda r: run_dir)
     sheets = {f"{a.level}.png": a for a in annotations()}
 
     def fake_run(img, rd, out, *, width=None, house_id=None, **kw):
@@ -171,7 +180,8 @@ def test_plan_to_house_with_two_images_gives_one_house(tmp_path, monkeypatch):
     out = tmp_path / "o"
     assert main(["plan-to-house", "--input", "L0.png", "--width", "10.2m", "--input", "L1.png", "--width", "10.2m", "--out", str(out)]) == 0
     r = json.loads((out / "ai-plan.json").read_text())
-    assert r["ok"] and r["problems"] == [] and [f["level"] for f in r["floors"]] == ["L0", "L1"]
+    assert r["ok"] and r["problems"] == [] and [f["name"] for f in r["floors"]] == ["Ground floor", "First floor"]
+    assert any(w.startswith("First floor: placed over the ground floor") for w in r["warnings"])
     h = r["house"]
     assert validate_house(h) == [] and len(h["upperFloors"]) == 1 and len(h["stairs"]) == 1
     assert r["objects"]["wall"] == 16
@@ -180,3 +190,18 @@ def test_plan_to_house_with_two_images_gives_one_house(tmp_path, monkeypatch):
     assert main(["plan-to-house", "--input", "L0.png", "--width", "10.2m", "--input", "L1.png", "--out", str(out)]) == 0
     r = json.loads((out / "ai-plan.json").read_text())
     assert not r["ok"] and r["house"] is None and "enter its overall width" in r["problems"][0]
+
+
+def test_a_floor_left_out_still_counts_for_the_height_of_the_floors_above():
+    """Three plans; the first floor can't be placed. The second floor stays the second floor, two
+    storeys up — not dropped down to where the first floor would be."""
+    anns = annotations()
+    second = anns[1].model_copy(deep=True, update={"level": "L2", "documentId": "two-storey-fixture-L2"})
+    for o in anns[1].objects:
+        o.geometry.points = [[p[0] * 0.73, p[1] * 0.73] for p in o.geometry.points]
+    plan = normalize([*anns, second], "two-storey-fixture", now=NOW)
+    res = to_house_levels(plan, now=NOW)
+    (f,) = res.house["upperFloors"]
+    assert f["id"] == "second" and f["elevation"] == 6.0
+    assert any("first floor" in w.lower() or "L1: could not be placed" in w for w in res.warnings)
+    assert sum("Storey height" in a for a in res.house["source"]["assumptions"]) == 1

@@ -1,0 +1,50 @@
+{
+  "schema": "ghx.stage5c-one-pilot/1",
+  "approval": "User explicitly approved one bounded research-only Stage 5C pilot after prerequisites",
+  "policy": {
+    "maxTrainingRuns": 1,
+    "maxOptimizerUpdates": 12,
+    "maxTrainingSeconds": 120,
+    "checkpointUpdates": [
+      4,
+      8,
+      12
+    ],
+    "batchSize": 4,
+    "examplesPerSourcePerBatch": 2,
+    "learningRate": 1e-05,
+    "weightDecay": 0.0001,
+    "seed": 42,
+    "torchThreads": 4,
+    "opencvThreads": 1,
+    "maxRssBytes": 2684354560,
+    "minimumFreeBytes": 1073741824,
+    "classWeights": [
+      0.25,
+      0.7,
+      2.01,
+      1.77,
+      0.27
+    ],
+    "diceWeight": 0.5,
+    "freezeEncoderStages": [
+      0,
+      1
+    ],
+    "freezeBatchNormStatistics": true,
+    "criticalMonitorStopDrop": 0.02,
+    "criticalSelectionTolerance": 0.005,
+    "earlyStoppingPatience": 1,
+    "gradientClipNorm": 1.0,
+    "automaticResumeOrRetryAllowed": false,
+    "augmentation": "paired rot90/mirror and +/-5% brightness, +/-5 levels; no crop, zoom or structural erasure",
+    "clock": "From before first batch through checkpoint/monitoring; input audit and initial baseline monitor recorded separately",
+    "promotionAllowed": false,
+    "researchOnly": true,
+    "commercialUse": "not_allowed"
+  },
+  "dataReceipt": ".verification/stage5c/readiness.json",
+  "baselineGate": ".verification/stage5c/baseline-gate.json",
+  "initialCheckpointSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+  "rationale": "Frozen early encoder/BN statistics and mixed-source batches retain low-level structure; a single combined pilot does not isolate causal effects of these choices"
+}

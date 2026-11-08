@@ -1,0 +1,68 @@
+{
+  "schema": "ghx.stage5d-detector-proposal/1",
+  "status": "proposal_only_not_executable",
+  "executionEnabled": false,
+  "trainingAuthorized": false,
+  "weightsDownloadAuthorized": false,
+  "newDependenciesAuthorized": false,
+  "productionPromotionAllowed": false,
+  "researchOnly": true,
+  "commercialUse": "not_allowed",
+  "preferredArchitecture": "YOLOX-Nano from original Apache-2.0 implementation, subject to dependency compatibility review",
+  "alternatives": ["RT-DETRv2-S from original Apache-2.0 implementation", "higher-resolution existing segmentation control"],
+  "data": {
+    "version": ".verification/stage5d/objects-v1",
+    "labels": ["door", "window"],
+    "semantics": "Source aperture polygons at walls, not entire door swings or decorative symbols",
+    "train": "train.coco.json",
+    "validation": "validation.coco.json",
+    "test": "test.coco.json",
+    "testPolicy": "Keep 64 exposed test examples as legacy comparison; freeze additional untouched test IDs before future development. Never tune on either test set.",
+    "rights": "CubiCasa5K research-only, CC BY-NC-SA 4.0 archive; repository CC BY-NC 4.0 notice also retained",
+    "regionalEvaluation": "Unavailable until independently permissioned Guyanese/Caribbean originals are obtained"
+  },
+  "imagePolicy": {
+    "originalsImmutable": true,
+    "globalContextSide": 1024,
+    "tileSide": 1024,
+    "tileOverlap": 256,
+    "detectorInputSide": 1024,
+    "partialObjects": "Keep complete target instances in every intersecting tile that fully contains them. For partial targets require ignored loss regions or exclude that entire tile. Never create unlabelled positives by selecting only one primary tile.",
+    "oversizedObjects": "Whole-frame fallback and review; no silent truncation",
+    "inferenceCoverage": "Every pixel including all right and bottom edges; inverse transforms and cross-tile duplicate review required"
+  },
+  "augmentation": {
+    "pairedRightAngleRotations": true,
+    "pairedMirroring": true,
+    "brightnessRange": [0.95, 1.05],
+    "aggressiveCropping": false,
+    "mosaic": false,
+    "mixup": false,
+    "structuralErasure": false
+  },
+  "futurePilotRequiresExplicitApproval": {
+    "maximumRuns": 1,
+    "seed": 42,
+    "maximumUpdates": 200,
+    "maximumWallSeconds": 1800,
+    "maximumTrainingSourceImages": 256,
+    "maximumMonitoringSourceImages": 64,
+    "microBatch": 2,
+    "effectiveBatch": 4,
+    "suggestedGpuMemoryGiB": 8,
+    "proposedOptimizer": "AdamW, learning-rate ceiling 0.00001 for transferred weights; tune only on validation under separate approval",
+    "checkpointEveryUpdates": 50,
+    "earlyStopMonitorChecksWithoutImprovement": 2,
+    "cpuFallback": "Do not run this GPU proposal on the current CPU unchanged; first approve a separate capped throughput-only setup and revised compute budget."
+  },
+  "gates": {
+    "leakage": "No official validation/test IDs, reserved hashes or known/near duplicate families in training; rerun family screening on actual chosen pool",
+    "labelQuality": "Source-coordinate review and partial-target loss policy validated before training",
+    "metrics": ["box AP50 and AP50:95", "small-object AP", "polygon/oriented localization diagnostics", "precision and recall by style and size", "wall connectivity", "opening support and overlap validity", "room closure diagnostics", "whole footprint coverage", "2D-to-3D validity", "correction effort on reviewed samples"],
+    "criticalRegression": "Retain frozen production wall/window metrics and Stage5C regression protocol; no new invalid retention house",
+    "meaningfulOpeningGain": "Predeclare >=0.02 native F1 absolute gain in BOTH doors and windows on untouched real data, with confidence intervals; thresholds selected on validation only",
+    "reproducibility": "One pilot cannot establish reproducibility. Additional seeds require separate authorization.",
+    "resources": "No desktop deployment until controlled CPU p95, memory and enforced-HTTP deadline tests pass",
+    "deploymentRights": "Research-trained weights cannot enter commercial release without rights-holder authorization and separate user deployment approval"
+  }
+}

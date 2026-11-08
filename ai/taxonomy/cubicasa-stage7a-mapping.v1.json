@@ -1,0 +1,2786 @@
+{
+  "schema": "ghx.source-taxonomy-map/1",
+  "taxonomyVersion": "7a.1",
+  "source": "Official CubiCasa5K, preserved Stage5B conversion v2",
+  "license": "CC BY-NC-SA 4.0; noncommercial research only",
+  "examples": 4976,
+  "sourceSha256": "efd80fe76b2dd39f7089595a8e27f06c92e0b1e1757f5268753d853cee8a9b1a",
+  "originalsModified": false,
+  "warning": "Source group counts include containers, controls and decorative child groups. Counts are not independent object instances. Mapping does not add production classes or authorize training.",
+  "mappings": [
+    {
+      "sourceLabel": "Bar",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 254,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Bench",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 10808,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "BoundarPolygon",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "BoundaryPath",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 14,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "BoundaryPolygon",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 140802,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Burner",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 5,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "BurnerArea",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 5,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Column Circle",
+      "target": "column.circular",
+      "basis": "source-shape-material-unknown",
+      "uninterpretedTokens": [
+        "Circle"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1169,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Column FreeShape",
+      "target": "column.irregular",
+      "basis": "source-shape-material-unknown",
+      "uninterpretedTokens": [
+        "FreeShape"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 827,
+      "convertedPolygonPartCount": 827
+    },
+    {
+      "sourceLabel": "Column Rectangle",
+      "target": "column.rectangular",
+      "basis": "source-shape-material-unknown",
+      "uninterpretedTokens": [
+        "Rectangle"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 9802,
+      "convertedPolygonPartCount": 9802
+    },
+    {
+      "sourceLabel": "ComposeElement",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2141,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Dimension",
+      "target": "annotation.linear_dimension",
+      "basis": "annotation-group-not-structural",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 60997,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "DimensionMark",
+      "target": "annotation.linear_dimension",
+      "basis": "dimension-evidence-not-parsed-scale",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 243988,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Direction",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 112505,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Door Fold Beside",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Fold",
+        "Beside"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8,
+      "convertedPolygonPartCount": 8
+    },
+    {
+      "sourceLabel": "Door None Beside",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "None",
+        "Beside"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2327,
+      "convertedPolygonPartCount": 2327
+    },
+    {
+      "sourceLabel": "Door ParallelSlide Beside",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "ParallelSlide",
+        "Beside"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 107,
+      "convertedPolygonPartCount": 107
+    },
+    {
+      "sourceLabel": "Door RollUp Beside",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "RollUp",
+        "Beside"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 291,
+      "convertedPolygonPartCount": 291
+    },
+    {
+      "sourceLabel": "Door Slide Beside",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Slide",
+        "Beside"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 829,
+      "convertedPolygonPartCount": 829
+    },
+    {
+      "sourceLabel": "Door Swing Beside",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Swing",
+        "Beside"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 42723,
+      "convertedPolygonPartCount": 42723
+    },
+    {
+      "sourceLabel": "Door Swing Opposite",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Swing",
+        "Opposite"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2973,
+      "convertedPolygonPartCount": 2973
+    },
+    {
+      "sourceLabel": "Door Zfold Beside",
+      "target": "opening.door_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Zfold",
+        "Beside"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 337,
+      "convertedPolygonPartCount": 337
+    },
+    {
+      "sourceLabel": "Doors",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4615,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Faucet",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 13081,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FireBox",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1882,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture BaseCabinet",
+      "target": "fixture.cabinet",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "BaseCabinet"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 17224,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture BaseCabinetRound",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "BaseCabinetRound"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 37,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture BaseCabinetTriangle",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "BaseCabinetTriangle"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 27,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Bathtub",
+      "target": "fixture.bathtub",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Bathtub"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 391,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture BathtubRound",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "BathtubRound"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 6,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Chimney",
+      "target": "fixture.chimney",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Chimney"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 778,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Closet",
+      "target": "fixture.cabinet",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Closet"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 31654,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ClosetRound",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ClosetRound"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 10,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ClosetTriangle",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ClosetTriangle"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 47,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture CoatCloset",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "CoatCloset"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 12117,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture CoatRack",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "CoatRack"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 254,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture CornerSink",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "CornerSink"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 33,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture CounterTop",
+      "target": "fixture.counter",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "CounterTop"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 34,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Dishwasher",
+      "target": "fixture.dishwasher",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Dishwasher"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture DoubleSink",
+      "target": "fixture.sink",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "DoubleSink"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2315,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture DoubleSinkRight",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "DoubleSinkRight"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 948,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3043,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance Dishwasher",
+      "target": "fixture.dishwasher",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "Dishwasher"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1798,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance DoubleRefrigerator",
+      "target": "fixture.refrigerator",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "DoubleRefrigerator"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 27,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance Fan",
+      "target": "fixture.fan",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "Fan"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 66,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance GEARound",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "GEARound"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 108,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance Heater",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "Heater"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 253,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance HighHeater",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "HighHeater"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 56,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance IntegratedStove",
+      "target": "fixture.cooktop",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "IntegratedStove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4605,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance IntegratedStoveSmall",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "IntegratedStoveSmall"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 77,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance Refrigerator",
+      "target": "fixture.refrigerator",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "Refrigerator"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4588,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance SaunaStove",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "SaunaStove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3001,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance SaunaStove Round",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "SaunaStove",
+        "Round"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 71,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance SaunaStoveRound",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "SaunaStoveRound"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 146,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance SpaceForAppliance",
+      "target": "unknown",
+      "basis": "placeholder-not-actual-object",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "SpaceForAppliance"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 837,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance SpaceForAppliance2",
+      "target": "unknown",
+      "basis": "placeholder-not-actual-object",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "SpaceForAppliance2"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2560,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance Stove",
+      "target": "fixture.cooktop",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "Stove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 63,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance TumbleDryer",
+      "target": "fixture.dryer",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "TumbleDryer"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 491,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ElectricalAppliance WashingMachine",
+      "target": "fixture.washing_machine",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ElectricalAppliance",
+        "WashingMachine"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2252,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Fireplace",
+      "target": "fixture.fireplace",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Fireplace"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1228,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture FireplaceCorner",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "FireplaceCorner"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 475,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture FireplaceRound",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "FireplaceRound"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 71,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture GasStove",
+      "target": "fixture.cooktop",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "GasStove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 5,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture GeneralAppliance",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "GeneralAppliance"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Housing",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Housing"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2936,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture IntegratedStove",
+      "target": "fixture.cooktop",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "IntegratedStove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Jacuzzi",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Jacuzzi"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 63,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Misc",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Misc"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1763,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture PlaceForFireplace",
+      "target": "unknown",
+      "basis": "placeholder-not-actual-object",
+      "uninterpretedTokens": [
+        "PlaceForFireplace"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 74,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture PlaceForFireplaceCorner",
+      "target": "unknown",
+      "basis": "placeholder-not-actual-object",
+      "uninterpretedTokens": [
+        "PlaceForFireplaceCorner"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 30,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture PlaceForFireplaceRound",
+      "target": "unknown",
+      "basis": "placeholder-not-actual-object",
+      "uninterpretedTokens": [
+        "PlaceForFireplaceRound"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture RoundSink",
+      "target": "fixture.sink",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "RoundSink"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1828,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture SaunaBench",
+      "target": "fixture.sauna_bench",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "SaunaBench"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2989,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture SaunaBenchHigh",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "SaunaBenchHigh"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2615,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture SaunaBenchLow",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "SaunaBenchLow"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2156,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture SaunaBenchMid",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "SaunaBenchMid"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3048,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture SaunaStove",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "SaunaStove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Shower",
+      "target": "fixture.shower",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Shower"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 6011,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ShowerCab",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ShowerCab"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 244,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ShowerPlatform",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ShowerPlatform"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 20,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ShowerScreen",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ShowerScreen"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4109,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ShowerScreenRoundLeft",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ShowerScreenRoundLeft"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 49,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture ShowerScreenRoundRight",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "ShowerScreenRoundRight"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 51,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture SideSink",
+      "target": "fixture.sink",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "SideSink"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 111,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Sink",
+      "target": "fixture.sink",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Sink"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 7846,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Toilet",
+      "target": "fixture.toilet",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Toilet"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 6934,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture Urinal",
+      "target": "fixture.urinal",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "Urinal"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 6,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture WallCabinet",
+      "target": "fixture.cabinet",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "WallCabinet"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 9454,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture WashingMachine",
+      "target": "fixture.washing_machine",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "WashingMachine"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture WaterTap",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "WaterTap"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 68,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurniture WoodStove",
+      "target": "fixture.unspecified",
+      "basis": "source-fixed-object-subtype-partial",
+      "uninterpretedTokens": [
+        "WoodStove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 141,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FixedFurnitureSet",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 10888,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Flight",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 5424,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Floor",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 6134,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Floorplan Basement-1",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Basement-1"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 49,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Floorplan Basement-2",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Basement-2"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Floorplan Floor-1",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Floor-1"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4976,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Floorplan Floor-2",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Floor-2"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 996,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Floorplan Floor-3",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Floor-3"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 109,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Floorplan Floor-4",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Floor-4"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "FloorsCompose",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1002,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Glass",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 43765,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Handle",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4548,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Hanger",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 12117,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Indicator",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 6011,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "InnerCircle",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 209,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "InnerDrain",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 13081,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "InnerPolygon",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 26409,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "InnerPolygonBottom",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 111,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "InnerPolygonLeft",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3263,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "InnerPolygonRight",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3263,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "InnerPolygonTop",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 111,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Landing",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 133,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Lines",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1882,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Model v1-1",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "v1-1"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4976,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Name",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 118268,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "OuterCircle",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4887,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "OuterDrain",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 13081,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "OverlayPolygon",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 967,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 43765,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Center Negative",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Center",
+        "Negative"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 199,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Center Positive",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Center",
+        "Positive"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 198,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Left Center",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Left",
+        "Center"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 305,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Left Negative",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Left",
+        "Negative"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 14062,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Left Positive",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Left",
+        "Positive"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 12149,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Right Center",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Right",
+        "Center"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 290,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Right Negative",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Right",
+        "Negative"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 12554,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Panel Right Positive",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [
+        "Right",
+        "Positive"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 11549,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "PanelArea",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 51306,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Pipe",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 778,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Railing",
+      "target": "structure.railing",
+      "basis": "explicit-source-category",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 15512,
+      "convertedPolygonPartCount": 15512
+    },
+    {
+      "sourceLabel": "ResizeEControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8668,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "ResizeNControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8668,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "ResizeNEControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "ResizeNWControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "ResizeSControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8668,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "ResizeSEControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "ResizeSWControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "ResizeWControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8668,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "RoundedWinding",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 114,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "SelectionControls",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Space Alcove",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Alcove"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 164,
+      "convertedPolygonPartCount": 164
+    },
+    {
+      "sourceLabel": "Space Attic",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Attic"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 93,
+      "convertedPolygonPartCount": 93
+    },
+    {
+      "sourceLabel": "Space Bar",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Bar"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 1
+    },
+    {
+      "sourceLabel": "Space Basement",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Basement"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 51,
+      "convertedPolygonPartCount": 51
+    },
+    {
+      "sourceLabel": "Space Bath",
+      "target": "room.bathroom",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Bath"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4725,
+      "convertedPolygonPartCount": 4725
+    },
+    {
+      "sourceLabel": "Space Bath Shower",
+      "target": "room.bathroom",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Bath",
+        "Shower"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2389,
+      "convertedPolygonPartCount": 2389
+    },
+    {
+      "sourceLabel": "Space Bedroom",
+      "target": "room.bedroom",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Bedroom"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 7944,
+      "convertedPolygonPartCount": 7944
+    },
+    {
+      "sourceLabel": "Space Bedroom Guest",
+      "target": "room.bedroom",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Bedroom",
+        "Guest"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3,
+      "convertedPolygonPartCount": 3
+    },
+    {
+      "sourceLabel": "Space CarPort",
+      "target": "open_area.carport",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "CarPort"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 278,
+      "convertedPolygonPartCount": 278
+    },
+    {
+      "sourceLabel": "Space Closet WalkIn",
+      "target": "room.closet",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Closet",
+        "WalkIn"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2681,
+      "convertedPolygonPartCount": 2681
+    },
+    {
+      "sourceLabel": "Space Den Fireplace",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Den",
+        "Fireplace"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 304,
+      "convertedPolygonPartCount": 304
+    },
+    {
+      "sourceLabel": "Space Dining",
+      "target": "room.dining",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Dining"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 951,
+      "convertedPolygonPartCount": 951
+    },
+    {
+      "sourceLabel": "Space DraughtLobby",
+      "target": "room.entry",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "DraughtLobby"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1657,
+      "convertedPolygonPartCount": 1657
+    },
+    {
+      "sourceLabel": "Space DressingRoom",
+      "target": "room.closet",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "DressingRoom"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 342,
+      "convertedPolygonPartCount": 342
+    },
+    {
+      "sourceLabel": "Space Elevated",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Elevated"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 100,
+      "convertedPolygonPartCount": 100
+    },
+    {
+      "sourceLabel": "Space Elevator",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Elevator"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 5,
+      "convertedPolygonPartCount": 5
+    },
+    {
+      "sourceLabel": "Space Entry",
+      "target": "room.entry",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Entry"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 442,
+      "convertedPolygonPartCount": 442
+    },
+    {
+      "sourceLabel": "Space Entry Lobby",
+      "target": "room.entry",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Entry",
+        "Lobby"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3748,
+      "convertedPolygonPartCount": 3748
+    },
+    {
+      "sourceLabel": "Space ExerciseRoom Gym",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "ExerciseRoom",
+        "Gym"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2,
+      "convertedPolygonPartCount": 2
+    },
+    {
+      "sourceLabel": "Space Garage",
+      "target": "room.garage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Garage"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 411,
+      "convertedPolygonPartCount": 411
+    },
+    {
+      "sourceLabel": "Space Garbage",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Garbage"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3,
+      "convertedPolygonPartCount": 3
+    },
+    {
+      "sourceLabel": "Space Hall",
+      "target": "room.hall",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Hall"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 96,
+      "convertedPolygonPartCount": 96
+    },
+    {
+      "sourceLabel": "Space Hall Corridor",
+      "target": "room.corridor",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Hall",
+        "Corridor"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 73,
+      "convertedPolygonPartCount": 73
+    },
+    {
+      "sourceLabel": "Space Kitchen",
+      "target": "room.kitchen",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Kitchen"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3823,
+      "convertedPolygonPartCount": 3823
+    },
+    {
+      "sourceLabel": "Space Kitchen Kitchenette",
+      "target": "room.kitchen",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Kitchen",
+        "Kitchenette"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 461,
+      "convertedPolygonPartCount": 461
+    },
+    {
+      "sourceLabel": "Space Kitchen Open",
+      "target": "room.kitchen",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Kitchen",
+        "Open"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 163,
+      "convertedPolygonPartCount": 163
+    },
+    {
+      "sourceLabel": "Space Kitchen Scullery",
+      "target": "room.kitchen",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Kitchen",
+        "Scullery"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 80,
+      "convertedPolygonPartCount": 80
+    },
+    {
+      "sourceLabel": "Space Library",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Library"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 40,
+      "convertedPolygonPartCount": 40
+    },
+    {
+      "sourceLabel": "Space Library Archive",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Library",
+        "Archive"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2,
+      "convertedPolygonPartCount": 2
+    },
+    {
+      "sourceLabel": "Space LivingRoom",
+      "target": "room.living",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "LivingRoom"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3940,
+      "convertedPolygonPartCount": 3940
+    },
+    {
+      "sourceLabel": "Space Office",
+      "target": "room.office",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Office"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 132,
+      "convertedPolygonPartCount": 132
+    },
+    {
+      "sourceLabel": "Space OpenToBelow",
+      "target": "structure.void",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "OpenToBelow"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3,
+      "convertedPolygonPartCount": 3
+    },
+    {
+      "sourceLabel": "Space Outdoor",
+      "target": "open_area.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4622,
+      "convertedPolygonPartCount": 4622
+    },
+    {
+      "sourceLabel": "Space Outdoor Balcony",
+      "target": "open_area.balcony",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Balcony"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1167,
+      "convertedPolygonPartCount": 1167
+    },
+    {
+      "sourceLabel": "Space Outdoor Balcony Covered",
+      "target": "open_area.balcony",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Balcony",
+        "Covered"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 3,
+      "convertedPolygonPartCount": 3
+    },
+    {
+      "sourceLabel": "Space Outdoor Balcony Glazed",
+      "target": "open_area.balcony",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Balcony",
+        "Glazed"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 114,
+      "convertedPolygonPartCount": 114
+    },
+    {
+      "sourceLabel": "Space Outdoor CoveredArea",
+      "target": "open_area.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "CoveredArea"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 157,
+      "convertedPolygonPartCount": 157
+    },
+    {
+      "sourceLabel": "Space Outdoor Garden",
+      "target": "open_area.garden",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Garden"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 55,
+      "convertedPolygonPartCount": 55
+    },
+    {
+      "sourceLabel": "Space Outdoor Kitchen",
+      "target": "open_area.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Kitchen"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 1
+    },
+    {
+      "sourceLabel": "Space Outdoor Patio",
+      "target": "open_area.patio",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Patio"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 19,
+      "convertedPolygonPartCount": 19
+    },
+    {
+      "sourceLabel": "Space Outdoor Patio Glazed",
+      "target": "open_area.patio",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Patio",
+        "Glazed"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 31,
+      "convertedPolygonPartCount": 31
+    },
+    {
+      "sourceLabel": "Space Outdoor Pergola",
+      "target": "open_area.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Pergola"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 11,
+      "convertedPolygonPartCount": 11
+    },
+    {
+      "sourceLabel": "Space Outdoor Porch",
+      "target": "open_area.porch",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Porch"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 519,
+      "convertedPolygonPartCount": 519
+    },
+    {
+      "sourceLabel": "Space Outdoor Terrace",
+      "target": "open_area.terrace",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Terrace"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 977,
+      "convertedPolygonPartCount": 977
+    },
+    {
+      "sourceLabel": "Space Outdoor Terrace Covered",
+      "target": "open_area.terrace",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Terrace",
+        "Covered"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 44,
+      "convertedPolygonPartCount": 44
+    },
+    {
+      "sourceLabel": "Space Outdoor Terrace Covered Open",
+      "target": "open_area.terrace",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Terrace",
+        "Covered",
+        "Open"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 9,
+      "convertedPolygonPartCount": 9
+    },
+    {
+      "sourceLabel": "Space Outdoor Terrace Roof",
+      "target": "open_area.terrace",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Terrace",
+        "Roof"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 5,
+      "convertedPolygonPartCount": 5
+    },
+    {
+      "sourceLabel": "Space Outdoor Veranda",
+      "target": "open_area.veranda",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Veranda"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 44,
+      "convertedPolygonPartCount": 44
+    },
+    {
+      "sourceLabel": "Space Outdoor Veranda Glazed",
+      "target": "open_area.veranda",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Outdoor",
+        "Veranda",
+        "Glazed"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 21,
+      "convertedPolygonPartCount": 21
+    },
+    {
+      "sourceLabel": "Space RecreationRoom",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "RecreationRoom"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 84,
+      "convertedPolygonPartCount": 84
+    },
+    {
+      "sourceLabel": "Space RetailSpace",
+      "target": "room.retail",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "RetailSpace"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 7,
+      "convertedPolygonPartCount": 7
+    },
+    {
+      "sourceLabel": "Space Room",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Room"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1794,
+      "convertedPolygonPartCount": 1794
+    },
+    {
+      "sourceLabel": "Space Room Cold",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Room",
+        "Cold"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 36,
+      "convertedPolygonPartCount": 36
+    },
+    {
+      "sourceLabel": "Space Room HighCeiling",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Room",
+        "HighCeiling"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4,
+      "convertedPolygonPartCount": 4
+    },
+    {
+      "sourceLabel": "Space Sauna",
+      "target": "room.sauna",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Sauna"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 133,
+      "convertedPolygonPartCount": 133
+    },
+    {
+      "sourceLabel": "Space Storage",
+      "target": "room.storage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Storage"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1692,
+      "convertedPolygonPartCount": 1692
+    },
+    {
+      "sourceLabel": "Space Storage Bike",
+      "target": "room.storage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Storage",
+        "Bike"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 1
+    },
+    {
+      "sourceLabel": "Space Storage Cold",
+      "target": "room.storage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Storage",
+        "Cold"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 29,
+      "convertedPolygonPartCount": 29
+    },
+    {
+      "sourceLabel": "Space Storage Fuel",
+      "target": "room.storage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Storage",
+        "Fuel"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 7,
+      "convertedPolygonPartCount": 7
+    },
+    {
+      "sourceLabel": "Space Storage Oil",
+      "target": "room.storage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Storage",
+        "Oil"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 48,
+      "convertedPolygonPartCount": 48
+    },
+    {
+      "sourceLabel": "Space Storage Shed",
+      "target": "room.storage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Storage",
+        "Shed"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 7,
+      "convertedPolygonPartCount": 7
+    },
+    {
+      "sourceLabel": "Space Storage Wood",
+      "target": "room.storage",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Storage",
+        "Wood"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 9,
+      "convertedPolygonPartCount": 9
+    },
+    {
+      "sourceLabel": "Space SwimmingPool",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "SwimmingPool"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 6,
+      "convertedPolygonPartCount": 6
+    },
+    {
+      "sourceLabel": "Space TechnicalRoom",
+      "target": "room.service",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "TechnicalRoom"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 342,
+      "convertedPolygonPartCount": 342
+    },
+    {
+      "sourceLabel": "Space TechnicalRoom Boiler",
+      "target": "room.service",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "TechnicalRoom",
+        "Boiler"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 127,
+      "convertedPolygonPartCount": 127
+    },
+    {
+      "sourceLabel": "Space Undefined",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Undefined"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 10926,
+      "convertedPolygonPartCount": 10926
+    },
+    {
+      "sourceLabel": "Space UserDefined",
+      "target": "room.unknown",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "UserDefined"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1829,
+      "convertedPolygonPartCount": 1829
+    },
+    {
+      "sourceLabel": "Space Utility Drying",
+      "target": "room.utility",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Utility",
+        "Drying"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 10,
+      "convertedPolygonPartCount": 10
+    },
+    {
+      "sourceLabel": "Space Utility Laundry",
+      "target": "room.laundry",
+      "basis": "source-space-subtype",
+      "uninterpretedTokens": [
+        "Utility",
+        "Laundry"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1000,
+      "convertedPolygonPartCount": 1000
+    },
+    {
+      "sourceLabel": "SpaceDimensionsLabel",
+      "target": "annotation.linear_dimension",
+      "basis": "dimension-evidence-not-parsed-scale",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 60997,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Stairs",
+      "target": "stair.unspecified",
+      "basis": "subtype-not-verified",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 4576,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Steps",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8022,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Tap",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 68,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "TextLabel",
+      "target": "annotation.text",
+      "basis": "text-group-content-unparsed",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2141,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "TextLabel DimensionMeasureLabel",
+      "target": "annotation.text",
+      "basis": "text-group-content-unparsed",
+      "uninterpretedTokens": [
+        "DimensionMeasureLabel"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 60997,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "TextLabel NameLabel",
+      "target": "annotation.room_label",
+      "basis": "text-group-content-unparsed",
+      "uninterpretedTokens": [
+        "NameLabel"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 60997,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Threshold",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 49595,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Tub",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 460,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Visual",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 60997,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "WalkinLine",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8022,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Wall",
+      "target": "wall.unspecified",
+      "basis": "explicit-source-wall-role-only",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 79677,
+      "convertedPolygonPartCount": 79677
+    },
+    {
+      "sourceLabel": "Wall External",
+      "target": "wall.exterior",
+      "basis": "explicit-source-wall-role-only",
+      "uninterpretedTokens": [
+        "External"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 51036,
+      "convertedPolygonPartCount": 51036
+    },
+    {
+      "sourceLabel": "WallPropertyControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Winding",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2325,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "Window Full",
+      "target": "opening.window_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Full"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 1,
+      "convertedPolygonPartCount": 1
+    },
+    {
+      "sourceLabel": "Window Regular",
+      "target": "opening.window_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Regular"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 43716,
+      "convertedPolygonPartCount": 43716
+    },
+    {
+      "sourceLabel": "Window Sauna",
+      "target": "opening.window_aperture",
+      "basis": "native-source-aperture-not-swing-artwork",
+      "uninterpretedTokens": [
+        "Sauna"
+      ],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 48,
+      "convertedPolygonPartCount": 48
+    },
+    {
+      "sourceLabel": "copyPasteControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "electricitySign",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 18926,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "heaterSign",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 309,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "removeControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "rotateControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8666,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "translateControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 8668,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "wallDepthControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2,
+      "convertedPolygonPartCount": 0
+    },
+    {
+      "sourceLabel": "wallNormalFlipControl",
+      "target": "unknown",
+      "basis": "unmapped-source-label",
+      "uninterpretedTokens": [],
+      "trainingAuthorized": false,
+      "geometryPolicy": "Keep native geometry and grouping; mapping alone does not authorize reconstruction or complete negatives.",
+      "sourceGroupCount": 2,
+      "convertedPolygonPartCount": 0
+    }
+  ]
+}

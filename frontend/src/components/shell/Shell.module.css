@@ -375,3 +375,17 @@
     padding: 20px 16px 32px;
   }
 }
+
+/* Something the person must check (not an error): e.g. a stair the drawings didn't confirm. */
+.review {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgb(168 107 0 / 0.12);
+  color: #7a4e00;
+  font-size: 0.85rem;
+}
+
+.review p {
+  margin: 0;
+}

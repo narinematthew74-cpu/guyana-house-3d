@@ -1,0 +1,357 @@
+{
+  "$defs": {
+    "EvidenceGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "Polygon",
+            "MultiPolygon",
+            "LineString",
+            "Point"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "coordinates": {
+          "items": {},
+          "title": "Coordinates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "EvidenceGeometry",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "model",
+            "user_correction",
+            "dataset_annotation",
+            "derived_geometry"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "model_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Sha256"
+        },
+        "correction_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correction Id"
+        },
+        "source_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Label"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "source_id",
+        "license",
+        "evidence_refs"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Relationship": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "wall_bounds_room",
+            "rooms_share_wall",
+            "door_creates_passage",
+            "window_belongs_to_wall",
+            "stair_occupies_region",
+            "room_connects_room",
+            "object_contained_in_room",
+            "opening_supported_by_wall"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "objects": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Objects",
+          "type": "array"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "review_status": {
+          "default": "needs_review",
+          "enum": [
+            "needs_review",
+            "approved",
+            "rejected"
+          ],
+          "title": "Review Status",
+          "type": "string"
+        },
+        "calibrated_confidence": {
+          "default": null,
+          "title": "Calibrated Confidence",
+          "type": "null"
+        },
+        "evidence": {
+          "additionalProperties": true,
+          "title": "Evidence",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "objects",
+        "frame_id",
+        "provenance"
+      ],
+      "title": "Relationship",
+      "type": "object"
+    },
+    "SceneObject": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "wall",
+            "room",
+            "door",
+            "window",
+            "open_passage",
+            "stair",
+            "column",
+            "unknown"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "taxonomy_id": {
+          "title": "Taxonomy Id",
+          "type": "string"
+        },
+        "subtype": {
+          "default": "unknown",
+          "title": "Subtype",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/EvidenceGeometry"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "review_status": {
+          "default": "needs_review",
+          "enum": [
+            "needs_review",
+            "approved",
+            "rejected"
+          ],
+          "title": "Review Status",
+          "type": "string"
+        },
+        "recognition_status": {
+          "default": "unsupported",
+          "enum": [
+            "model_coarse",
+            "source_annotation",
+            "user_correction",
+            "unsupported"
+          ],
+          "title": "Recognition Status",
+          "type": "string"
+        },
+        "calibrated_confidence": {
+          "default": null,
+          "title": "Calibrated Confidence",
+          "type": "null"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "taxonomy_id",
+        "geometry",
+        "frame_id",
+        "provenance"
+      ],
+      "title": "SceneObject",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "ghx.experimental-scene/7b.1",
+      "default": "ghx.experimental-scene/7b.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "research_only": {
+      "const": true,
+      "default": true,
+      "title": "Research Only",
+      "type": "boolean"
+    },
+    "training_authorized": {
+      "const": false,
+      "default": false,
+      "title": "Training Authorized",
+      "type": "boolean"
+    },
+    "taxonomy_version": {
+      "const": "7a.1",
+      "default": "7a.1",
+      "title": "Taxonomy Version",
+      "type": "string"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "image_sha256": {
+      "title": "Image Sha256",
+      "type": "string"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "coordinate_system": {
+      "const": "original-image-pixel-centres",
+      "default": "original-image-pixel-centres",
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "image_size": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Image Size",
+      "type": "array"
+    },
+    "physical_scale_status": {
+      "default": "unknown",
+      "enum": [
+        "unknown",
+        "confirmed"
+      ],
+      "title": "Physical Scale Status",
+      "type": "string"
+    },
+    "source_to_house": {
+      "additionalProperties": true,
+      "title": "Source To House",
+      "type": "object"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/SceneObject"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "relationships": {
+      "items": {
+        "$ref": "#/$defs/Relationship"
+      },
+      "title": "Relationships",
+      "type": "array"
+    },
+    "diagnostics": {
+      "additionalProperties": true,
+      "title": "Diagnostics",
+      "type": "object"
+    }
+  },
+  "required": [
+    "source_id",
+    "image_sha256",
+    "frame_id",
+    "image_size",
+    "source_to_house",
+    "nodes"
+  ],
+  "title": "ArchitecturalScene",
+  "type": "object"
+}

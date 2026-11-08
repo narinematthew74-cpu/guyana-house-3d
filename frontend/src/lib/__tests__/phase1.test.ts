@@ -7,7 +7,8 @@ import { type ProjectModel, type SiteModel, validateProjectModel, sitePlacement 
 import { DEFAULT_YARD_OPTIONS, applyYardOptions } from "../yardPresets";
 import { collectDesignObjects, pickDesignObject, sameRef, type DesignObject } from "../designObjects";
 import { applyField, inspectorFor } from "../inspector";
-import { DRAWING_FORMATS, DRAWING_SLOTS, drawingFormatOf, validateDrawingPackage, withFloorPlanSheet } from "../drawingPackage";
+import { DRAWING_FORMATS, DRAWING_SLOTS, drawingFormatOf, validateDrawingPackage, withFloorPlanSheet, withImportedFloorPlans } from "../drawingPackage";
+import twoStoreyJson from "../../data/sample-two-storey.json";
 import { PROJECT_TYPES, houseLevels, storeyNote } from "../levels";
 import { effectiveYard, readProjectDocument, createProjectDocument } from "../projectDocument";
 import { houseToSite } from "../placement";
@@ -152,9 +153,10 @@ describe("inspector", () => {
 });
 
 describe("drawing package and levels", () => {
-  it("only the SVG ground-floor plan is readable today", () => {
-    expect(DRAWING_SLOTS.filter((s) => s.supported).map((s) => s.id)).toEqual(["floor-ground"]);
-    expect(DRAWING_FORMATS.filter((f) => f.supported).map((f) => f.format)).toEqual(["svg"]);
+  it("floor plans are readable today (upper floors from pictures, by the AI); the other sheets not yet", () => {
+    expect(DRAWING_SLOTS.filter((s) => s.supported).map((s) => s.id)).toEqual(["floor-ground", "floor-first", "floor-second"]);
+    expect(DRAWING_SLOTS.filter((s) => s.aiOnly).map((s) => s.id)).toEqual(["floor-first", "floor-second"]);
+    expect(DRAWING_FORMATS.filter((f) => f.supported).map((f) => f.format)).toEqual(["svg", "png", "jpg"]);
     expect(DRAWING_SLOTS.filter((s) => !s.supported).every((s) => s.note)).toBe(true);
     expect(drawingFormatOf("Plan.SVG")).toBe("svg");
     expect(drawingFormatOf("a.jpeg")).toBe("jpg");
@@ -171,6 +173,20 @@ describe("drawing package and levels", () => {
     expect(validateDrawingPackage(null).length).toBe(1);
   });
 
+  it("an imported house records one floor-plan sheet per floor, replacing the earlier ones", () => {
+    const old = withFloorPlanSheet({ sheets: [] }, { level: "first", fileName: "old-first.png", contentHash: null, addedAt: "t0" });
+    const two = structuredClone(twoStoreyJson) as unknown as HouseModel;
+    const pkg = withImportedFloorPlans(old, two, ["ground.jpg", "first.png"]);
+    expect(pkg.sheets.map((s) => [s.level, s.fileName, s.format])).toEqual([
+      ["ground", "ground.jpg", "jpg"],
+      ["first", "first.png", "png"],
+    ]);
+    expect(validateDrawingPackage(pkg)).toEqual([]);
+    // replaced by a single-storey house: the first-floor sheet goes too
+    const one = withImportedFloorPlans(pkg, model, ["plan.svg"]);
+    expect(one.sheets.map((s) => s.level)).toEqual(["ground"]);
+  });
+
   it("brief and drawings survive a save/load round trip and are validated", () => {
     const p: ProjectModel = { ...project, brief: { projectType: "two-storey" }, drawings: withFloorPlanSheet(null, { level: "ground", fileName: "a.svg", contentHash: "1", addedAt: "t" }) };
     expect(validateProjectModel(p)).toEqual([]);
@@ -180,7 +196,7 @@ describe("drawing package and levels", () => {
     expect(validateProjectModel({ ...p, brief: { projectType: "castle" as never } }).join()).toMatch(/projectType/);
   });
 
-  it("every house has a ground floor; upper storeys are flagged as not modelled yet", () => {
+  it("every house has a ground floor; multi-storey project types explain how to import every floor", () => {
     expect(houseLevels(model).map((l) => l.id)).toEqual(["ground"]);
     expect(PROJECT_TYPES.map((t) => t.id)).toContain("two-storey");
     expect(storeyNote("single-storey")).toBeNull();

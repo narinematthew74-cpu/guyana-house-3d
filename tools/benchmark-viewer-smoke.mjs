@@ -1,0 +1,45 @@
+/** Verify offline file inspection and 3D orbit without a web server. */
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const require = createRequire(path.resolve('frontend/package.json'));
+const { chromium } = require('@playwright/test');
+const directory = path.resolve(process.argv[2]);
+const browser = await chromium.launch({ channel: 'msedge', headless: true });
+const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+const errors = [], remote = [];
+page.on('pageerror', e => errors.push(String(e)));
+await page.route(/^https?:/, route => { remote.push(route.request().url()); return route.abort(); });
+try {
+  await page.goto(pathToFileURL(path.join(directory, 'index.html')).href);
+  await page.waitForFunction(() => document.querySelectorAll('#panels img').length === 4);
+  await page.waitForFunction(() => [...document.querySelectorAll('#panels img')].every(i => i.complete && i.naturalWidth));
+  assert.ok(await page.locator('#example option').count() >= 10);
+  const canvas = page.locator('#three');
+  await canvas.scrollIntoViewIfNeeded();
+  const before = await canvas.evaluate(c => c.toDataURL());
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 80);
+  await page.mouse.down(); await page.mouse.move(box.x + box.width / 2 + 100, box.y + 90); await page.mouse.up();
+  assert.notEqual(await canvas.evaluate(c => c.toDataURL()), before);
+  await page.locator('#next').click();
+  const exampleBeforeSwitch = await page.locator('#example option:checked').innerText();
+  await page.locator('#model').selectOption('1');
+  assert.equal(await page.locator('#example option:checked').innerText(), exampleBeforeSwitch);
+  assert.match(await page.locator('#scope').innerText(), /rendered validation examples \+ 8 synthetic diagnostics/);
+  await page.locator('#worst').check();
+  const synthetic = await page.locator('#example option').evaluateAll(options => options.find(o => o.textContent.includes('RP-003 prepared'))?.value);
+  assert.notEqual(synthetic, undefined);
+  await page.locator('#example').selectOption(synthetic);
+  await page.waitForFunction(() => document.querySelectorAll('#panels img').length === 2 && [...document.querySelectorAll('#panels img')].every(i => i.complete && i.naturalWidth));
+  assert.match(await page.locator('#links').innerText(), /No aligned segmentation/);
+  assert.equal(remote.length, 0);
+  assert.deepEqual(errors, []);
+  await page.screenshot({ path: path.join(directory, 'viewer-synthetic.png'), fullPage: true });
+  await page.locator('#example').selectOption('0');
+  await page.screenshot({ path: path.join(directory, 'viewer.png'), fullPage: true });
+  await writeFile(path.join(directory, 'viewer-test.json'), JSON.stringify({ passed: true, remoteRequests: remote, errors, checks: ['local file launch', 'four loaded image panels', '3D orbit changes rendered canvas', 'model and example navigation', 'error sorting', 'synthetic labels and missing GT notice'] }, null, 2));
+  console.log('Offline benchmark viewer checks passed');
+} finally { await browser.close(); }

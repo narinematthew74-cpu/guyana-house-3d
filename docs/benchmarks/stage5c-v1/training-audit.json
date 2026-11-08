@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "trainingInvocations": 1,
+  "optimizerUpdatesActuallyCompleted": 8,
+  "uniqueExamplesActuallySeen": 32,
+  "seenBySource": {
+    "cubicasa": 16,
+    "resplan": 16
+  },
+  "evaluationCheckpointUpdates": 4,
+  "uniqueExamplesSeenByEvaluationCheckpoint": 16,
+  "evaluationCheckpointSeenBySource": {
+    "cubicasa": 8,
+    "resplan": 8
+  },
+  "availableTrainingPool": 96,
+  "trainedOnEvaluationOrMonitoringExamples": false,
+  "checkpoints": [
+    {
+      "step": 4,
+      "sha256": "006aeb4867d2f6e88cb05e9500faac7ca32c6f965a54b1932368318afd90327b",
+      "frozenEarlyEncoderTensorsUnchanged": 24,
+      "batchNormStateTensorsUnchanged": 54,
+      "changedStateTensors": 52,
+      "researchOnlyLineage": true
+    },
+    {
+      "step": 8,
+      "sha256": "2ba5b96558aad9a074cf3497446a4d1aae675fb6e8a34f308cbc687ea09d9e20",
+      "frozenEarlyEncoderTensorsUnchanged": 24,
+      "batchNormStateTensorsUnchanged": 54,
+      "changedStateTensors": 52,
+      "researchOnlyLineage": true
+    }
+  ],
+  "protectedFilesUnchanged": 219,
+  "frozenInputArchivesUnchanged": 160,
+  "productionModelSha256": "c4029d84a0471ee3ed96ebe040a8f3bfb0077418673cba9be8eef62688e0b1cc",
+  "candidateModelSha256": "006aeb4867d2f6e88cb05e9500faac7ca32c6f965a54b1932368318afd90327b",
+  "sourceCodeHashesVerified": true,
+  "noAdditionalRunsAuthorized": true
+}

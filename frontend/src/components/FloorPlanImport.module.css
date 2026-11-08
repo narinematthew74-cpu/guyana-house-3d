@@ -247,3 +247,29 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Something the person must check (not an error): e.g. a stair the drawings didn't confirm. */
+.review {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgb(168 107 0 / 0.12);
+  color: #7a4e00;
+}
+
+.review p {
+  margin: 0 0 4px;
+}
+
+.floorRow {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.floorRow input[type="file"] {
+  max-width: 100%;
+}

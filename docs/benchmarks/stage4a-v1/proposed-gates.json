@@ -1,0 +1,13 @@
+{
+  "maxWallIoUDrop": 0.005,
+  "maxWindowIoUDrop": 0.005,
+  "maxCriticalF1Drop": 0.01,
+  "maxCriticalPRDrop": 0.01,
+  "minRealDrawingHouses": 20,
+  "minGuyaneseCaribbeanHouses": 10,
+  "minMeanRealIoUGain": 0.01,
+  "maxValidityDrop": 0.01,
+  "minValidity": 0.98,
+  "maxCorrectionEffortIncrease": 0.0,
+  "seeds": 3
+}

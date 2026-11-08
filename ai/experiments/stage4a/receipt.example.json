@@ -1,0 +1,19 @@
+{
+  "dataset":"replace-with-source-id",
+  "revision":"exact-export-version-and-upstream-commit",
+  "sourceUrl":"exact-upstream-record",
+  "license":"REQUIRES REVIEW: annotation and underlying drawing rights separately",
+  "approvedBy":"REPLACE WITH REVIEWER",
+  "approvedAt":"REPLACE WITH ISO TIMESTAMP",
+  "permissionEvidence":"permission.txt",
+  "permissionSha256":"REPLACE WITH SHA256 OF LOCAL PERMISSION EVIDENCE",
+  "purpose":"benchmark",
+  "format":"coco-pixel-export",
+  "annotations":"annotations.json",
+  "coordinates":"image-pixels",
+  "annotationSemantics":"REPLACE: filled wall bands, symbol extents, room polygons, or explicit partial coverage",
+  "coverage":"partial-unknown",
+  "labelMap":{"source-wall-label":"wall","source-unmapped-label":null},
+  "splits":{"source-image-id":"validation"},
+  "sourceGroups":{"source-image-id":"reviewed-building-family-id"}
+}

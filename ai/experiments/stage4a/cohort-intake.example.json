@@ -1,0 +1,12 @@
+{
+  "schema":"ghx.proposed-cohort-intake/1",
+  "status":"Template only; no drawings or fabricated ground truth",
+  "groupingUnit":"Whole building family, including all storeys, redraws, crops and capture variants",
+  "requiredPerSource":["source and exact revision","annotation license","underlying drawing permission","hashed permission evidence","reviewer and review date","removal/takedown policy"],
+  "requiredPerBuilding":["stable family ID across datasets","reviewed partition","region only when permissioned metadata establishes it","residential/commercial/other","storey count or unknown"],
+  "requiredPerSheet":["original file SHA256","page and floor ID","capture type: digital/scan/photo/unknown","pixel dimensions","source-to-image coordinate transform","scale and units or explicitly unknown","annotation coverage and ignored regions","symbol/line conventions","independent reviewer"],
+  "guyaneseCaribbeanCoverage":["timber and concrete houses where documented","raised ground floors and stair access","porches/verandas and mixed open/enclosed spaces","imperial and metric dimensions","thin and thick line styles","single and multistorey plans","scanned, photographed and digital originals"],
+  "annotationReview":["wall centreline versus filled band conventions","door leaf/swing versus structural opening","window/bay/louvre symbol definitions","room polygons and outdoor spaces","explicit unsupported/unknown classes","opening-to-wall truth","compatible footprint convention","scale evidence"],
+  "evaluationPolicy":"Reserve independent building families before experimentation; never resplit a public test-origin mirror into training. Keep synthetic and real originals separate. Use development validation for preprocessing selection; seal final test.",
+  "trainingAuthorized":false
+}

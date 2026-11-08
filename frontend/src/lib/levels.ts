@@ -53,5 +53,5 @@ export const PROJECT_TYPES: { id: ProjectType; label: string; storeys: number | 
 /** A note when the project type has more storeys than the app can model yet. */
 export function storeyNote(type: ProjectType | undefined | null): string | null {
   if (!type || type === "single-storey" || type === "other") return null;
-  return "Upper floors and stairs are shown in 3D; importing a plan builds the ground floor for now (upper-floor import comes next).";
+  return "Add a picture of each floor's plan (ground floor first) and the AI builds one house with all the floors. Stairs are only added where both drawings show them clearly; otherwise you'll be asked to review the connection.";
 }

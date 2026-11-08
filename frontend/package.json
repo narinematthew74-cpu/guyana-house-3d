@@ -8,25 +8,35 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "desktop:dev": "node ../tools/desktop.mjs dev",
+    "desktop:prepare": "node ../tools/prepare-desktop.mjs",
+    "desktop:build": "node ../tools/desktop.mjs build --config src-tauri/tauri.bundle.conf.json",
+    "desktop:check": "node ../tools/desktop.mjs info",
+    "desktop:portable": "node ../tools/desktop.mjs build --no-bundle --config src-tauri/tauri.bundle.conf.json && ..\\backend\\.venv\\Scripts\\python.exe ../tools/package_portable.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.8.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.117.3",
+    "@tauri-apps/api": "^2.12.4",
     "leaflet": "^1.9.4",
-    "next": "16.3.6",
+    "next": "^16.3.8",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "three": "^0.186.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@tauri-apps/cli": "^2.12.4",
     "@types/leaflet": "^1.9.12",
     "@types/node": "^24.13.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.186.0",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
+    "eslint-config-next": "^16.3.8",
     "typescript": "^5",
     "vitest": "^5.0.1"
   }

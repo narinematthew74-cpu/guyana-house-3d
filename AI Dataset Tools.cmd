@@ -3,8 +3,9 @@ setlocal EnableExtensions
 title Guyana House 3D - AI dataset tools
 rem Double-click to manage the real-plan dataset (ai\README.md explains every step).
 rem Uses the Python set up by "Run Checks.cmd" (backend\.venv).
-cd /d "%~dp0ai"
-set "PY=%~dp0backend\.venv\Scripts\python.exe"
+set "DATASET_TOOLS_ROOT=%~dp0"
+set "PY=%DATASET_TOOLS_ROOT%backend\.venv\Scripts\python.exe"
+cd /d "%DATASET_TOOLS_ROOT%ai"
 if not exist "%PY%" (
   echo The Python environment is missing. Run "Run Checks.cmd" once first, then try again.
   pause
@@ -27,6 +28,10 @@ echo   8  Annotation status (annotating / self_reviewed / expert_reviewed / acce
 echo   9  Assign train / validation / test splits
 echo   V  Verify the registry (rights, duplicates, leakage, file checksums)
 echo   R  Dataset report (progress towards 1,000 houses)
+echo   B  Recognition benchmark (compare local models; no training)
+echo   E  Verify frozen benchmark data and training separation
+echo   P  Check local AI environment (no training or installs)
+echo   G  Stage 4A preparation commands and report
 echo   T  Train the AI (opens "Train AI.cmd")
 echo   H  All commands (help)
 echo   0  Exit
@@ -44,6 +49,10 @@ if "%CH%"=="8" goto status
 if "%CH%"=="9" goto split
 if /i "%CH%"=="V" goto verify
 if /i "%CH%"=="R" goto report
+if /i "%CH%"=="B" goto benchmark
+if /i "%CH%"=="E" goto benchmarkverify
+if /i "%CH%"=="P" goto environmentcheck
+if /i "%CH%"=="G" goto preparation
 if /i "%CH%"=="T" goto train
 if /i "%CH%"=="H" goto help
 if "%CH%"=="0" exit /b 0
@@ -117,9 +126,29 @@ echo.
 echo (Saved as ai\datasets\reports\dataset-report.md)
 goto done
 
+:benchmark
+"%PY%" -m ghai.benchmark --run
+goto done
+
+:benchmarkverify
+"%PY%" -m ghai.benchmark --verify
+goto done
+
 :train
-call "%~dp0Train AI.cmd"
+call "%DATASET_TOOLS_ROOT%Train AI.cmd"
 goto menu
+
+:environmentcheck
+"%PY%" "%DATASET_TOOLS_ROOT%tools\ai-environment-doctor.py" --output "%DATASET_TOOLS_ROOT%.verification\stage4a\menu-doctor.json"
+goto done
+
+:preparation
+"%PY%" -m ghai.preparation --help
+echo.
+echo Setup: "%DATASET_TOOLS_ROOT%docs\AI_STAGE4A_SETUP.md"
+echo Report: "%DATASET_TOOLS_ROOT%docs\AI_STAGE4A_PREPARATION_REPORT.md"
+echo Stage 4B training and model replacement still require explicit approval.
+goto done
 
 :help
 "%PY%" -m ghai --help

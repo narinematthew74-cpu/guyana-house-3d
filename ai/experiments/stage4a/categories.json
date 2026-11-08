@@ -1,0 +1,13 @@
+{
+  "schema":"ghx.experimental-taxonomy-readiness/1",
+  "productionClasses":["background","wall","door","window","room"],
+  "productionChanged":false,
+  "categories":[
+    {"name":"staircases","annotationClass":"stair","productionHead":false,"requirements":["flight footprint","direction and landing","floor linkage","rise/run from dimensions or reviewed input"],"reconstruction":"Existing manually configured stairs need floor-aware bindings; no automatic reconstruction from unsupported logits"},
+    {"name":"concrete columns","annotationClass":"column","productionHead":false,"requirements":["footprint and elevation","material explicitly annotated; never inferred from column label"],"materialDefault":"unknown","reconstruction":"Renderer/schema extension and collision tests required before automatic import"},
+    {"name":"porches/verandas","annotationClass":"room","experimentalAttributes":{"roomType":"gallery_veranda","outdoor":true},"productionHead":false,"requirements":["reviewed space subtype","slab/elevation","railing/support relationships"],"reconstruction":"Keep room subtype separate from closed interior-room assumptions"},
+    {"name":"exterior/interior walls","annotationClass":"wall","experimentalAttributes":{"wallRole":["exterior","interior","unknown"]},"productionHead":false,"requirements":["explicit wall-role annotations","building envelope review"],"reconstruction":"Existing exterior flag and stable wall identifiers are reusable; occupancy alone is not a learned role prediction"},
+    {"name":"structural openings","annotationClass":"opening","productionHead":false,"requirements":["supporting wall ID","width and offset","height/sill or explicitly unknown","door/window/arch subtype"],"reconstruction":"Existing supported openings reusable; generic opening must retain unknown subtype until reviewed"}
+  ],
+  "admission":"Preserve source labels and unknown classes; experimental metadata only. A new production head requires approved training, independent annotations, calibration and evaluation, renderer migration and explicit release review."
+}

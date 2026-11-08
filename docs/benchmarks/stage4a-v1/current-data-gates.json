@@ -1,0 +1,25 @@
+{
+  "schema": "ghx.stage4a-gates/1",
+  "evaluationPassed": false,
+  "errors": [
+    "Missing verified prerequisite: leakageAuditPassed",
+    "Missing verified prerequisite: independentReviewPassed",
+    "Missing verified prerequisite: reproducibilityPassed",
+    "Insufficient coverage: realDrawingHouses",
+    "Insufficient coverage: guyaneseCaribbeanHouses",
+    "Insufficient coverage: seeds",
+    "Critical regression: wallIoU",
+    "Critical regression: wallPrecision",
+    "Missing/invalid metric: structuralValidityRate",
+    "Missing/invalid metric: structuralValidityRate",
+    "Missing/invalid metric: realDrawingMeanIoU",
+    "Missing/invalid metric: realDrawingMeanIoU",
+    "Missing/invalid metric: reviewedCorrectionEventsPerHouse",
+    "Missing/invalid metric: reviewedCorrectionEventsPerHouse",
+    "No positive paired house-level gain interval"
+  ],
+  "promotionAllowed": false,
+  "trainingAuthorized": false,
+  "approvalRequired": "Stage 4B training approval; separate explicit model replacement approval",
+  "policyStatus": "Proposed review thresholds; not guarantees of statistical power or architectural safety."
+}

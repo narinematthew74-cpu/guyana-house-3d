@@ -1,0 +1,298 @@
+{
+  "$defs": {
+    "EvidenceGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "Polygon",
+            "MultiPolygon",
+            "LineString",
+            "Point"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "coordinates": {
+          "items": {},
+          "title": "Coordinates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "EvidenceGeometry",
+      "type": "object"
+    },
+    "FloorSurface": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "owner_id": {
+          "title": "Owner Id",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/EvidenceGeometry"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "role": {
+          "const": "render-surface-not-room",
+          "default": "render-surface-not-room",
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "owner_id",
+        "geometry",
+        "frame_id"
+      ],
+      "title": "FloorSurface",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "model",
+            "user_correction",
+            "dataset_annotation",
+            "derived_geometry"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "model_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Sha256"
+        },
+        "correction_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Correction Id"
+        },
+        "source_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Label"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "source_id",
+        "license",
+        "evidence_refs"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "SpatialEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ArchitecturalRoom",
+            "ArchitecturalSpace",
+            "RoomCandidate"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/EvidenceGeometry"
+        },
+        "source_candidate_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Candidate Ids",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "status": {
+          "default": "proposed",
+          "enum": [
+            "proposed",
+            "confirmed",
+            "rejected",
+            "review"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "name": {
+          "default": "Unreviewed room",
+          "title": "Name",
+          "type": "string"
+        },
+        "history": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "History",
+          "type": "array"
+        },
+        "evidence": {
+          "additionalProperties": true,
+          "title": "Evidence",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "geometry",
+        "source_candidate_ids",
+        "provenance",
+        "frame_id"
+      ],
+      "title": "SpatialEntity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "ghx.room-instances/7c.1",
+      "default": "ghx.room-instances/7c.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "research_only": {
+      "const": true,
+      "default": true,
+      "title": "Research Only",
+      "type": "boolean"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "image_sha256": {
+      "title": "Image Sha256",
+      "type": "string"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "entities": {
+      "items": {
+        "$ref": "#/$defs/SpatialEntity"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "surfaces": {
+      "items": {
+        "$ref": "#/$defs/FloorSurface"
+      },
+      "title": "Surfaces",
+      "type": "array"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/SpatialEntity"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "structural_house": {
+      "additionalProperties": true,
+      "title": "Structural House",
+      "type": "object"
+    },
+    "context": {
+      "additionalProperties": true,
+      "title": "Context",
+      "type": "object"
+    },
+    "ledger": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Ledger",
+      "type": "array"
+    },
+    "diagnostics": {
+      "additionalProperties": true,
+      "title": "Diagnostics",
+      "type": "object"
+    }
+  },
+  "required": [
+    "source_id",
+    "image_sha256",
+    "frame_id",
+    "entities",
+    "surfaces",
+    "candidates",
+    "structural_house",
+    "context",
+    "ledger",
+    "diagnostics"
+  ],
+  "title": "InstanceDocument",
+  "type": "object"
+}
