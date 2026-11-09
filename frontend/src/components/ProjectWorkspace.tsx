@@ -89,7 +89,7 @@ export function ProjectWorkspace({
   const refreshList = useCallback(async () => setProjects(await repo.list()), [repo]);
 
   const saveNow = useCallback(
-    async (p: ProjectModel) => {
+    async (p: ProjectModel): Promise<boolean> => {
       setStatus("saving");
       try {
         await repo.save(p);
@@ -97,9 +97,12 @@ export function ProjectWorkspace({
         setStatus(dirty.current ? "unsaved" : "saved");
         setStatusMessage(null);
         await refreshList();
+        // A save of an older snapshot cannot authorize discarding newer edits.
+        return latest.current === p && !dirty.current;
       } catch (e) {
         setStatus("error");
         setStatusMessage(e instanceof Error ? e.message : "Saving failed.");
+        return false;
       }
     },
     [repo, refreshList],
@@ -109,6 +112,7 @@ export function ProjectWorkspace({
   const show = useCallback(
     (p: ProjectModel, w: string[] = []) => {
       dirty.current = false;
+      latest.current = p;
       setProject(p);
       setCamera(views.getCamera(p.id));
       setWarnings(w);
@@ -121,20 +125,29 @@ export function ProjectWorkspace({
 
   const startNew = useCallback(
     async (name?: string) => {
-      const p = createNewProject(template, name);
-      await repo.save(p);
-      show(p);
-      await refreshList();
-      setView("3d");
+      if (latest.current && dirty.current && !(await saveNow(latest.current))) return;
+      const previous = latest.current;
+      try {
+        const p = createNewProject(template, name);
+        await repo.save(p);
+        if (latest.current !== previous || dirty.current) return;
+        show(p);
+        await refreshList();
+        setView("3d");
+      } catch (e) {
+        setIssue(describe(e, "A new project couldn't be saved. Your current project remains open."));
+      }
     },
-    [template, repo, show, refreshList],
+    [template, repo, show, refreshList, saveNow],
   );
 
   const open = useCallback(
     async (id: string) => {
-      if (latest.current && dirty.current) await saveNow(latest.current);
+      if (latest.current && dirty.current && !(await saveNow(latest.current))) return;
+      const previous = latest.current;
       try {
         const loaded = await repo.load(id);
+        if (latest.current !== previous || dirty.current) return;
         show(loaded.project, loaded.warnings);
         setIssue(null);
       } catch (e) {
@@ -263,6 +276,11 @@ export function ProjectWorkspace({
 
   const remove = async (id: string) => {
     await repo.delete(id);
+    if (latest.current?.id === id) {
+      // Explicit deletion must not be undone by the replacement's save barrier.
+      dirty.current = false;
+      latest.current = null;
+    }
     views.forget(id);
     const list = await repo.list();
     setProjects(list);
@@ -298,11 +316,17 @@ export function ProjectWorkspace({
       existing && mode === "copy"
         ? { ...loaded.project, id: newProjectId(), name: cleanProjectName(`${loaded.project.name} (imported)`) }
         : loaded.project;
-    if (latest.current && dirty.current) await saveNow(latest.current);
+    if (latest.current && dirty.current && !(await saveNow(latest.current))) {
+      return { error: { message: "The current project couldn't be saved. Keep it open and retry saving before importing another project.", details: [] } };
+    }
+    const previous = latest.current;
     try {
       await repo.save(p);
     } catch (e) {
       return { error: describe(e, "The project was valid but couldn't be saved.") };
+    }
+    if (latest.current !== previous || dirty.current) {
+      return { error: { message: "The import was saved, but your current project has newer changes and remains open.", details: [] } };
     }
     show(p, loaded.warnings);
     setIssue(null);
