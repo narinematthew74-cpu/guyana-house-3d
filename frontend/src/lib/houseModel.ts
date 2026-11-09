@@ -198,12 +198,40 @@ export function validateHouseModel(model: HouseModel): string[] {
     errors.push("Model has no exterior walls");
   }
 
+  errors.push(...validateOpenings(model, walls, checkId));
+
+  for (const room of model.rooms) {
+    checkId(room.id);
+    if (room.polygon.length < 3) errors.push(`Room "${room.id}" needs at least 3 points`);
+  }
+
+  if (model.source) {
+    const s = model.source;
+    if (s.kind !== "svg-import" && s.kind !== "normalized-plan") errors.push(`Unknown house source kind "${String(s.kind)}"`);
+    if (!(s.metresPerUnit > 0)) errors.push("source.metresPerUnit must be > 0");
+    if (!["declared", "dimensions", "manual"].includes(s.scaleBasis)) errors.push("source.scaleBasis must be declared, dimensions or manual");
+  }
+
+  errors.push(...validateFloorsAndStairs(model, checkId));
+
+  if (!(model.roof.pitchDeg > 0 && model.roof.pitchDeg < 80)) {
+    errors.push("roof.pitchDeg must be between 0 and 80");
+  }
+  if (model.roof.overhang < 0) errors.push("roof.overhang must be >= 0");
+
+  return errors;
+}
+
+/** All floors must satisfy the opening assumptions used by the wall splitter. */
+function validateOpenings(model: HouseModel, walls: Map<string, Wall>, checkId: (id: string) => void, floorId?: string): string[] {
+  const errors: string[] = [];
   const byWall = new Map<string, Opening[]>();
   for (const opening of model.openings) {
     checkId(opening.id);
     const wall = walls.get(opening.wallId);
     if (!wall) {
-      errors.push(`Opening "${opening.id}" references unknown wall "${opening.wallId}"`);
+      const floor = floorId !== undefined ? ` on floor "${floorId}"` : "";
+      errors.push(`Opening "${opening.id}" references unknown wall "${opening.wallId}"${floor}`);
       continue;
     }
     if (!(opening.width > 0) || !(opening.height > 0)) {
@@ -230,26 +258,6 @@ export function validateHouseModel(model: HouseModel): string[] {
       }
     }
   }
-
-  for (const room of model.rooms) {
-    checkId(room.id);
-    if (room.polygon.length < 3) errors.push(`Room "${room.id}" needs at least 3 points`);
-  }
-
-  if (model.source) {
-    const s = model.source;
-    if (s.kind !== "svg-import" && s.kind !== "normalized-plan") errors.push(`Unknown house source kind "${String(s.kind)}"`);
-    if (!(s.metresPerUnit > 0)) errors.push("source.metresPerUnit must be > 0");
-    if (!["declared", "dimensions", "manual"].includes(s.scaleBasis)) errors.push("source.scaleBasis must be declared, dimensions or manual");
-  }
-
-  errors.push(...validateFloorsAndStairs(model, checkId));
-
-  if (!(model.roof.pitchDeg > 0 && model.roof.pitchDeg < 80)) {
-    errors.push("roof.pitchDeg must be between 0 and 80");
-  }
-  if (model.roof.overhang < 0) errors.push("roof.overhang must be >= 0");
-
   return errors;
 }
 
@@ -288,16 +296,7 @@ function validateFloorsAndStairs(model: HouseModel, checkId: (id: string) => voi
       checkId(w.id);
       if (wallLength(w) <= 0) errors.push(`Wall "${w.id}" has zero length`);
     }
-    for (const o of f.openings) {
-      checkId(o.id);
-      const w = walls.get(o.wallId);
-      if (!w) {
-        errors.push(`Opening "${o.id}" references unknown wall "${o.wallId}" on floor "${f.id}"`);
-        continue;
-      }
-      if (o.offset - o.width / 2 < 0 || o.offset + o.width / 2 > wallLength(w)) errors.push(`Opening "${o.id}" extends past the ends of wall "${w.id}"`);
-      if (openingSill(o) + o.height > wallHeight(floorView, w)) errors.push(`Opening "${o.id}" is taller than wall "${w.id}"`);
-    }
+    errors.push(...validateOpenings(floorView, walls, checkId, f.id));
     for (const r of f.rooms) {
       checkId(r.id);
       if (r.polygon.length < 3) errors.push(`Room "${r.id}" needs at least 3 points`);
