@@ -107,12 +107,10 @@ def resolve_inference(run: str | None = None) -> Path:
         if digest != selected["sha256"]:
             raise ValueError("The selected model checkpoint changed. Select it again after evaluation.")
     else:
-        candidates = sorted(d for d in RUNS_DIR.glob("R*") if (d / "run.json").exists() and (d / "model.pt").exists())
-        candidates = [d for d in candidates if read(d).get("status") in ("trained", "evaluated")]
-        if not candidates:
-            raise FileNotFoundError("No completed training run is available for inference")
-        chosen = candidates[-1]
-        select_model(chosen.name)
+        raise FileNotFoundError(
+            "No model is selected for inference. Evaluate a completed run, then select it "
+            "explicitly with python -m ghai select-model --run RUN_ID."
+        )
     if not (chosen / "model.pt").is_file():
         raise FileNotFoundError(f"No checkpoint in {chosen}")
     return chosen

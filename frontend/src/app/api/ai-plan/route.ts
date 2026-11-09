@@ -25,7 +25,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { AI_PLAN_LIMITS, checkWidth, floorName, sniffImage } from "@/lib/aiPlan";
-import { type ReviewSheet, validateReviewStore } from "@/lib/aiReview";
+import { type ReviewSheet, validateRecognitionTrace, validateReviewStore } from "@/lib/aiReview";
 import { authenticatedCloud } from "@/lib/cloudServer";
 import { AiAdmission } from "@/lib/aiAdmission";
 import { desktopEnabled } from '@/lib/desktopSecurity';
@@ -149,10 +149,13 @@ export async function POST(request: Request) {
       for (const [i, raw] of reply.reviewSheets.entries()) {
         if (!raw?.annotation) continue;
         const a = raw.annotation;
+        const diagnosticErrors=raw.recognitionTrace===undefined?[]:validateRecognitionTrace(raw.recognitionTrace,{width:a.image.width,height:a.image.height});
+        if(diagnosticErrors.length)reply.warnings=[...(Array.isArray(reply.warnings)?reply.warnings:[]),`${floorName(i)}: processing diagnostics were unavailable because their data failed validation. The proposed house is unchanged.`];
         sheets.push({documentId: a.documentId, sourceDocument: (files[i] as File).name,
           sourceHash: a.image.sha256, sourcePage: 1, sourceView: a.level ?? `L${i}`, coordinateFrame: 'prepared-sheet-pixels',
           width: a.image.width, height: a.image.height, modelVersion: String(a.producedBy.runId ?? (reply.model as {run?:string})?.run ?? 'unknown'),
           pipelineVersion: raw.pipelineVersion, objects: a.objects, image: await picture(raw.image),
+          recognitionTrace:diagnosticErrors.length?undefined:raw.recognitionTrace,
           originalImage: `data:image/${plans[i].kind==='jpg'?'jpeg':plans[i].kind};base64,${Buffer.from(plans[i].bytes).toString('base64')}`,
           reconstruction: raw.reconstruction??(plans.length===1&&Number(a.metresPerPixel)>0?{documentId:a.documentId,floorId:'ground',metresPerPixel:a.metresPerPixel,originM:[0,0],scaleStatus:'estimated',scaleBasis:'supplied scale, prepared-sheet origin; confirm alignment for recovery',bindings:{}}:null)});
       }

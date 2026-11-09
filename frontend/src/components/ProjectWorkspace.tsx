@@ -89,7 +89,7 @@ export function ProjectWorkspace({
   const refreshList = useCallback(async () => setProjects(await repo.list()), [repo]);
 
   const saveNow = useCallback(
-    async (p: ProjectModel) => {
+    async (p: ProjectModel): Promise<boolean> => {
       setStatus("saving");
       try {
         await repo.save(p);
@@ -97,9 +97,12 @@ export function ProjectWorkspace({
         setStatus(dirty.current ? "unsaved" : "saved");
         setStatusMessage(null);
         await refreshList();
+        // A save of an older snapshot cannot authorize discarding newer edits.
+        return latest.current === p && !dirty.current;
       } catch (e) {
         setStatus("error");
         setStatusMessage(e instanceof Error ? e.message : "Saving failed.");
+        return false;
       }
     },
     [repo, refreshList],
@@ -109,6 +112,7 @@ export function ProjectWorkspace({
   const show = useCallback(
     (p: ProjectModel, w: string[] = []) => {
       dirty.current = false;
+      latest.current = p;
       setProject(p);
       setCamera(views.getCamera(p.id));
       setWarnings(w);
@@ -121,20 +125,29 @@ export function ProjectWorkspace({
 
   const startNew = useCallback(
     async (name?: string) => {
-      const p = createNewProject(template, name);
-      await repo.save(p);
-      show(p);
-      await refreshList();
-      setView("3d");
+      if (latest.current && dirty.current && !(await saveNow(latest.current))) return;
+      const previous = latest.current;
+      try {
+        const p = createNewProject(template, name);
+        await repo.save(p);
+        if (latest.current !== previous || dirty.current) return;
+        show(p);
+        await refreshList();
+        setView("3d");
+      } catch (e) {
+        setIssue(describe(e, "A new project couldn't be saved. Your current project remains open."));
+      }
     },
-    [template, repo, show, refreshList],
+    [template, repo, show, refreshList, saveNow],
   );
 
   const open = useCallback(
     async (id: string) => {
-      if (latest.current && dirty.current) await saveNow(latest.current);
+      if (latest.current && dirty.current && !(await saveNow(latest.current))) return;
+      const previous = latest.current;
       try {
         const loaded = await repo.load(id);
+        if (latest.current !== previous || dirty.current) return;
         show(loaded.project, loaded.warnings);
         setIssue(null);
       } catch (e) {
@@ -239,20 +252,29 @@ export function ProjectWorkspace({
     return null;
   };
   /** Replace the house with a reviewed import; returns an error message, or null when applied. */
-  const saveReview = (store: ReviewStore) => change({...project, aiReview: persistentReview(store)});
+  const saveReview = (store: ReviewStore) => {
+    const current=latest.current;if(current?.id!==project.id)return;
+    change({...current, aiReview: persistentReview(store)});
+  };
   const applyCorrection = (house:HouseModel, review:ReviewStore):string|null => {
-    const next={...project,house,aiReview:persistentReview(review)};
+    const current=latest.current;if(current?.id!==project.id)return 'This correction belongs to a different project. Preview the current project before applying.';
+    const next={...current,house,aiReview:persistentReview(review)};
     const errors=validateProjectModel(next);
     if(errors.length)return `The correction remains saved, but the house update needs attention: ${errors.slice(0,3).join('; ')}`;
     change(next);setView('3d');return null;
   };
   const applyImportedHouse = (house: HouseModel, files?: (string | null)[], review?: ReviewStore): string | null => {
-    const r = projectWithImportedHouse(project, house);
+    const current=latest.current;if(current?.id!==project.id)return 'This import belongs to a different project. Reopen the import in the current project.';
+    const r = projectWithImportedHouse(current, house);
     if (!r.ok) return r.error;
     // Record the floor-plan sheets in the project's drawing package (metadata only).
-    change({ ...r.project, aiDraft:undefined, aiReview: review ? persistentReview(review) : project.aiReview, drawings: withImportedFloorPlans(r.project.drawings, house, files) });
+    change({ ...r.project, aiDraft:undefined, aiReview: review ? persistentReview(review) : current.aiReview, drawings: withImportedFloorPlans(r.project.drawings, house, files) });
     setView("3d");
     return null;
+  };
+  const saveAiDraft = (draft:NonNullable<ProjectModel['aiDraft']>) => {
+    const current=latest.current;if(current?.id!==project.id)return;
+    change({...current,aiDraft:{...draft,review:persistentReview(draft.review)}});
   };
   const selectLocalSite = () => change({ ...project, site: localSiteFor(project, template.site, template.house.id) });
 
@@ -263,6 +285,11 @@ export function ProjectWorkspace({
 
   const remove = async (id: string) => {
     await repo.delete(id);
+    if (latest.current?.id === id) {
+      // Explicit deletion must not be undone by the replacement's save barrier.
+      dirty.current = false;
+      latest.current = null;
+    }
     views.forget(id);
     const list = await repo.list();
     setProjects(list);
@@ -298,11 +325,17 @@ export function ProjectWorkspace({
       existing && mode === "copy"
         ? { ...loaded.project, id: newProjectId(), name: cleanProjectName(`${loaded.project.name} (imported)`) }
         : loaded.project;
-    if (latest.current && dirty.current) await saveNow(latest.current);
+    if (latest.current && dirty.current && !(await saveNow(latest.current))) {
+      return { error: { message: "The current project couldn't be saved. Keep it open and retry saving before importing another project.", details: [] } };
+    }
+    const previous = latest.current;
     try {
       await repo.save(p);
     } catch (e) {
       return { error: describe(e, "The project was valid but couldn't be saved.") };
+    }
+    if (latest.current !== previous || dirty.current) {
+      return { error: { message: "The import was saved, but your current project has newer changes and remains open.", details: [] } };
     }
     show(p, loaded.warnings);
     setIssue(null);
@@ -435,9 +468,9 @@ export function ProjectWorkspace({
       )}
 
       {importingPlan && <FloorPlanImport currentHouse={project.house} onApply={applyImportedHouse} onClose={() => setImportingPlan(false)} />}
-      {project.aiReview && <details><summary>Floor-plan corrections, AI feedback and training examples</summary><AiDetectionReview store={project.aiReview} house={project.house} materials={project.finishes?.materials} library={project.symbolLibrary} onApplyCorrection={applyCorrection} onChange={saveReview}/><FeedbackContribution key={project.id} projectId={project.id} store={project.aiReview} accountId={shared?.account?.id} beforeSubmit={()=>repo.save(latest.current??project)}/></details>}
+      {project.aiReview && <details><summary>Floor-plan corrections, AI feedback and training examples</summary><AiDetectionReview contextKey={project.id} store={project.aiReview} house={project.house} materials={project.finishes?.materials} library={project.symbolLibrary} onApplyCorrection={applyCorrection} onChange={saveReview}/><FeedbackContribution key={project.id} projectId={project.id} store={project.aiReview} accountId={shared?.account?.id} beforeSubmit={()=>repo.save(latest.current??project)}/></details>}
       <SymbolLibraryEditor library={project.symbolLibrary} onChange={symbolLibrary=>change({...project,symbolLibrary})}/>
-      {importingAiPlan && <AiPlanImport currentHouse={project.house} existingReview={project.aiReview} initialDraft={project.aiDraft} onDraftChange={draft=>change({...project,aiDraft:{...draft,review:persistentReview(draft.review)}})} onApply={applyImportedHouse} onClose={() => setImportingAiPlan(false)} />}
+      {importingAiPlan && <AiPlanImport key={project.id} currentHouse={project.house} existingReview={project.aiReview} initialDraft={project.aiDraft} onDraftChange={saveAiDraft} onApply={applyImportedHouse} onClose={() => setImportingAiPlan(false)} />}
 
       <div className={styles.views}>
         <div id="view-map" role="tabpanel" className={view === "map" ? styles.view : styles.hidden} aria-hidden={view !== "map"}>

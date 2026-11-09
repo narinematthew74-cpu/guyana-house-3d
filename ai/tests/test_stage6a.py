@@ -143,9 +143,23 @@ def test_rotated_narrow_thick_wall_union_stays_in_original_evidence(angle):
         assert len(r['house']['walls'])==1
         assert unary_union([band(w) for w in h['walls']]).symmetric_difference(unary_union([band(w) for w in r['house']['walls']])).area<1e-8
 
-def test_multiple_rooms_edge_structure_and_corner_opening_reuse_existing_engine_safely():
+def test_multiple_rooms_edge_structure_and_corner_opening_reuse_existing_engine_safely(monkeypatch):
+    from ghai.realworld import stage6a_reconstruction
     from ghai.realworld.stage6a_reconstruction import annotation,reconstruct
     from ghai import to_house as engine
+    from test_stage5f import profile
+
+    # This is an authored-mask geometry test, not neural inference or a replay of
+    # historical calibration. Inject its provenance/configuration dependencies
+    # instead of requiring private local runtime files or writing a model pin.
+    def synthetic_metadata(path):
+        if path.name == 'active-model.json':
+            return {'runId': 'synthetic-mask-geometry-control'}
+        if path.name == 'frozen-calibration.json':
+            return {'configuration': {'geometryProfile': profile()}}
+        raise AssertionError(f'Unexpected fixture metadata read: {path}')
+
+    monkeypatch.setattr(stage6a_reconstruction, 'read', synthetic_metadata)
     mask=np.zeros((128,256),np.uint8);mask[2:126,2:254]=4
     mask[2:5,2:254]=1;mask[123:126,2:254]=1;mask[2:126,2:5]=1;mask[2:126,251:254]=1
     mask[2:126,83:86]=1;mask[2:126,167:170]=1;mask[2:5,2:11]=2;mask[123:126,200:220]=3

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {appliedCorrections,approveCorrections,beginCorrectionRecovery,correctObject,correctionHistory,effectiveObjects,exportCorrections,initializeCorrections,moveGeometry,prepareCorrectionImport,previewCorrections,resizeGeometry,snapWallEnds} from '../aiCorrections';
+import {appliedCorrections,approveCorrections,beginCorrectionRecovery,correctObject,correctionHistory,effectiveObjects,exportCorrections,initializeCorrections,moveGeometry,objectKey,prepareCorrectionImport,previewCorrections,resizeGeometry,sheetKey,snapWallEnds} from '../aiCorrections';
 import {persistentReview,validateReviewStore,type ReviewStore,type ReviewSheet,type ReviewGeometry} from '../aiReview';
 import type {HouseModel,Wall} from '../houseModel';
 import {createProjectDocument,readProjectDocument,serializeProjectDocument} from '../projectDocument';
@@ -164,6 +164,42 @@ describe('deterministic floor-plan corrections',()=>{
   it('reprojects linked geometry after an explicitly confirmed scale change',()=>{
     const s=initializeCorrections(base(),house());s.sheets[0].reconstruction!.metresPerPixel=.2;
     const p=previewCorrections(s,house());expect(p.house).not.toBeNull();expect(p.house!.walls.find(w=>w.id==='w1')!.start).toEqual([2,2]);expect(p.house!.openings.find(o=>o.id==='d1')!.offset).toBe(8);
+  });
+  it('does not reproject an inspector-edited opening when an unrelated detection is linked',()=>{
+    const s=initializeCorrections(base(),house()),h=house();h.openings[0].width=2;h.openings[0].offset=5;
+    const link={walls:[],openings:[],rooms:[]};
+    s.correction!.bindings[objectKey(s.sheets[0],'room-1')]=link;s.sheets[0].reconstruction!.bindings['room-1']=link;
+    const p=previewCorrections(s,h);expect(p.house).not.toBeNull();expect(p.house!.openings).toEqual(h.openings);expect(p.changed).toBe(0);
+    const saved=JSON.parse(JSON.stringify(persistentReview(appliedCorrections(p))));
+    expect(previewCorrections(saved,p.house!).house!.openings).toEqual(h.openings);
+  });
+  it('does not reproject geometry after scale confirmation metadata changes alone',()=>{
+    const s=initializeCorrections(base(),house()),h=house();h.openings[0].width=2;
+    s.sheets[0].reconstruction!.scaleBasis='user-confirmed manual alignment';
+    const p=previewCorrections(s,h);expect(p.house).not.toBeNull();expect(p.house!.openings).toEqual(h.openings);expect(p.changed).toBe(0);
+  });
+  it('recognizes unchanged legacy frame hashes before a binding edit without losing inspector geometry',()=>{
+    const s=initializeCorrections(base(),house()),frame=s.sheets[0].reconstruction!;
+    // Existing projects stored an FNV hash of the complete frame, including bindings.
+    let legacy=2166136261;for(const c of JSON.stringify(frame))legacy=Math.imul(legacy^c.charCodeAt(0),16777619);
+    s.correction!.frameVersions![sheetKey(s.sheets[0])]=(legacy>>>0).toString(16);
+    const loaded=JSON.parse(JSON.stringify(persistentReview(s))),h=house();h.openings[0].width=2;
+    const next=initializeCorrections(loaded,h),link={walls:[],openings:[],rooms:[]};
+    next.correction!.bindings[objectKey(next.sheets[0],'room-1')]=link;next.sheets[0].reconstruction!.bindings['room-1']=link;
+    expect(previewCorrections(next,h).house!.openings).toEqual(h.openings);
+  });
+  it('still reprojects linked geometry after a genuine origin change and records the new alignment',()=>{
+    const s=initializeCorrections(base(),house());s.sheets[0].reconstruction!.originM=[.5,.5];
+    const p=previewCorrections(s,house());expect(p.house).not.toBeNull();expect(p.house!.walls[0].start).toEqual([.5,.5]);
+    const saved=appliedCorrections(p),h=structuredClone(p.house!);h.openings[0].width=2;
+    const link={walls:[],openings:[],rooms:[]};saved.correction!.bindings[objectKey(saved.sheets[0],'room-1')]=link;saved.sheets[0].reconstruction!.bindings['room-1']=link;
+    expect(previewCorrections(saved,h).house!.openings).toEqual(h.openings);
+  });
+  it('recognizes a floor reassignment as alignment change and blocks duplicate cross-floor identities',()=>{
+    const h=house();h.upperFloors=[{id:'first',name:'First',elevation:3.2,walls:[],rooms:[],openings:[]}];
+    const s=initializeCorrections(base(),h);s.sheets[0].reconstruction!.floorId='first';
+    const p=previewCorrections(s,h);expect(p.changed).toBeGreaterThan(0);expect(p.house).toBeNull();expect(p.issues.some(i=>i.severity==='error'&&i.message.includes('Duplicate id'))).toBe(true);
+    expect(h.walls).toEqual(house().walls);expect(h.upperFloors[0].walls).toEqual([]);
   });
   it('blocks cross-house application instead of removing coincidentally named objects',()=>{
     const s=edit(base(),'window-1',undefined,'delete'),h=house();h.id='different-house';expect(previewCorrections(s,h).house).toBeNull();

@@ -1,29 +1,36 @@
 "use client";
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
-import {REVIEW_CLASSES,SUBTYPES,activeLearningQueue,exportExamples,latestExample,reviewQueue,type ReviewClass,type ReviewGeometry,type ReviewStore,type Detection} from '@/lib/aiReview';
+import {REVIEW_CLASSES,SUBTYPES,activeLearningQueue,exportExamples,latestExample,persistentReview,reviewQueue,type ReviewClass,type ReviewGeometry,type ReviewStore,type Detection} from '@/lib/aiReview';
 import {appliedCorrections,approveCorrections,beginCorrectionRecovery,bounds,correctObject,correctionHistory,effectiveObjects,exportCorrections,initializeCorrections,moveGeometry,objectKey,previewCorrections,resizeGeometry,snapWallEnds,type CorrectionPreview} from '@/lib/aiCorrections';
 import {lookupSymbol,type SymbolLibrary} from '@/lib/symbolLibrary';
 import {reviewAssetId,reviewImage} from '@/lib/reviewAssets';
 import type {HouseModel,Vec2} from '@/lib/houseModel';
 import type {MaterialSelection} from '@/lib/materials';
+import {RecognitionDiagnostics} from './RecognitionDiagnostics';
 import styles from './AiDetectionReview.module.css';
 
 const Preview=dynamic(()=>import('./AiCorrectionPreview').then(m=>m.AiCorrectionPreview),{ssr:false,loading:()=> <p>Opening 3D preview…</p>});
 const colors:Record<string,string>={wall:'#cd4242',door:'#168841',window:'#2267d9',room:'#aa8400'};
 function download(text:string,name:string,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 type Drag={kind:'move'|'vertex'|'box';start:Vec2;geometry:ReviewGeometry;index?:number;id?:string};
+const previewInputs=(store:ReviewStore,house?:HouseModel,contextKey?:string)=>JSON.stringify({contextKey,house,store:persistentReview(store)});
+type BoundPreview={value:CorrectionPreview;inputs:string};
 
-export function AiDetectionReview({store,onChange,library,house,onApplyCorrection,materials}:{store:ReviewStore;onChange:(s:ReviewStore)=>void;library?:SymbolLibrary;house?:HouseModel;onApplyCorrection?:(h:HouseModel,s:ReviewStore)=>string|null;materials?:MaterialSelection}){
+export function AiDetectionReview({store,onChange,library,house,onApplyCorrection,materials,contextKey}:{store:ReviewStore;onChange:(s:ReviewStore)=>void;library?:SymbolLibrary;house?:HouseModel;onApplyCorrection?:(h:HouseModel,s:ReviewStore)=>string|null;materials?:MaterialSelection;contextKey?:string}){
   const [floor,setFloor]=useState(0),[selected,setSelected]=useState<string|null>(null),[label,setLabel]=useState<ReviewClass>('wall');
   const [geometry,setGeometry]=useState(''),[attributes,setAttributes]=useState('{}'),[subtype,setSubtype]=useState(''),[symbolKey,setSymbolKey]=useState('');
   const [reviewer,setReviewer]=useState('Local reviewer'),[adding,setAdding]=useState(false),[tool,setTool]=useState<'select'|'box'|'polygon'|'polyline'>('select');
   const [vertices,setVertices]=useState<Vec2[]>([]),[confidence,setConfidence]=useState(false),[coverage,setCoverage]=useState(false),[zoom,setZoom]=useState(1);
-  const [error,setError]=useState(''),[preview,setPreview]=useState<CorrectionPreview|null>(null),[asset,setAsset]=useState<{key:string;image:string|null;error:string}|null>(null);
+  const [error,setError]=useState(''),[boundPreview,setBoundPreview]=useState<BoundPreview|null>(null),[asset,setAsset]=useState<{key:string;image:string|null;error:string}|null>(null);
   const [scale,setScale]=useState(''),[originX,setOriginX]=useState('0'),[originY,setOriginY]=useState('0'),[targetFloor,setTargetFloor]=useState('ground'),[bindingId,setBindingId]=useState('');
   const [source,setSource]=useState(store.sheets[0]?.rights?.source??''),[license,setLicense]=useState(store.sheets[0]?.rights?.license??''),[permission,setPermission]=useState(store.sheets[0]?.rights?.permission??'');
   const [recoveryDefaults,setRecoveryDefaults]=useState(false);
   const svg=useRef<SVGSVGElement>(null),drag=useRef<Drag|null>(null);
+  const inputs=previewInputs(store,house,contextKey),latestInputs=useRef(inputs);
+  useLayoutEffect(()=>{latestInputs.current=inputs;},[inputs]);
+  const preview=boundPreview?.inputs===inputs?boundPreview.value:null;
+  const setPreview=(value:CorrectionPreview|null,sourceStore=store)=>setBoundPreview(value?{value,inputs:previewInputs(sourceStore,house,contextKey)}:null);
   const sheet=store.sheets[floor];
   useEffect(()=>{if(!sheet)return;let active=true;
     Promise.all([reviewImage(sheet),sheet.originalImage?reviewImage(sheet,true):Promise.resolve(null)]).then(([image])=>{if(active)setAsset({key:reviewAssetId(sheet),image,error:''});}).catch(()=>{if(active)setAsset({key:reviewAssetId(sheet),image:sheet.image??null,error:'Drawing storage is unavailable. Keep the original file and export your correction history.'});});
@@ -53,8 +60,8 @@ export function AiDetectionReview({store,onChange,library,house,onApplyCorrectio
   const history=(action:'undo'|'redo')=>{const next=correctionHistory(store,action);emit(next);if(selected)select(selected,next);};
   const updateAttrs=(patch:Record<string,unknown>)=>{try{setAttributes(JSON.stringify({...JSON.parse(attributes),...patch}));}catch{setError('Fix the advanced details first.');}};
   const check=()=>{try{const current=house??(store.correction?.recovery?store.correction.baseline:undefined);if(!current)throw new Error('Confirm scale and use Build from corrected geometry first.');const next=previewCorrections(store,current);setPreview(next);setError('');}catch(e){setError(String(e));}};
-  const recover=()=>{try{if(!recoveryDefaults)throw new Error('Confirm the display defaults first.');const next=beginCorrectionRecovery(store);emit(next.store);setPreview(previewCorrections(next.store,next.house));}catch(e){setError(String(e));}};
-  const apply=()=>{if(!preview?.house||!onApplyCorrection)return;const next=appliedCorrections(preview,reviewer),message=onApplyCorrection(preview.house,next);if(message)setError(message);else{setPreview(null);setError('');}};
+  const recover=()=>{try{if(!recoveryDefaults)throw new Error('Confirm the display defaults first.');const next=beginCorrectionRecovery(store);emit(next.store);setPreview(previewCorrections(next.store,next.house),next.store);}catch(e){setError(String(e));}};
+  const apply=()=>{if(!boundPreview?.value.house||!onApplyCorrection)return;if(boundPreview.inputs!==inputs||boundPreview.inputs!==latestInputs.current){setPreview(null);setError('The house or corrections changed. Preview the current geometry before applying.');return;}const next=appliedCorrections(boundPreview.value,reviewer),message=onApplyCorrection(boundPreview.value.house,next);if(message)setError(message);else{setPreview(null);setError('');}};
   const exportReviewed=async()=>{try{
     const body=JSON.parse(exportCorrections(store));body.assets={};
     for(const s of store.sheets){const [prepared,raw]=await Promise.all([reviewImage(s),reviewImage(s,true)]);body.assets[reviewAssetId(s)]={prepared,original:raw,originalUnavailable:!raw};}
@@ -76,11 +83,13 @@ export function AiDetectionReview({store,onChange,library,house,onApplyCorrectio
       <label>Drawing <select value={floor} onChange={e=>{const index=Number(e.target.value),rights=store.sheets[index].rights;setFloor(index);setSource(rights?.source??'');setLicense(rights?.license??'');setPermission(rights?.permission??'');setSelected(null);setAdding(false);setPreview(null);setZoom(1);}}>{store.sheets.map((s,i)=><option key={`${s.sourceHash}-${i}`} value={i}>{s.sourceView}: {s.sourceDocument}</option>)}</select></label>
       <button type="button" disabled={!store.correction?.undo.length} onClick={()=>history('undo')}>Undo correction</button><button type="button" disabled={!store.correction?.redo.length} onClick={()=>history('redo')}>Redo correction</button>
       <button type="button" onClick={()=>setZoom(z=>Math.min(5,z*1.4))}>Zoom in</button><button type="button" onClick={()=>setZoom(z=>Math.max(1,z/1.4))}>Zoom out</button><button type="button" onClick={()=>setZoom(1)}>Fit drawing</button>
-      <label><input type="checkbox" checked={confidence} onChange={e=>setConfidence(e.target.checked)}/> Highlight uncertain detections</label><label><input type="checkbox" checked={coverage} onChange={e=>setCoverage(e.target.checked)}/> Show Unrecognized Areas</label>
+      <label><input type="checkbox" checked={confidence} onChange={e=>setConfidence(e.target.checked)}/> Highlight uncertain detections</label><label><input type="checkbox" checked={coverage} onChange={e=>setCoverage(e.target.checked)}/> Shade outside detection bounds (heuristic)</label>
     </div>
     <p className={styles.legend}>Walls: red · doors: green · windows: blue · rooms: gold · selected: pink. Uncertainty highlights are review aids, not calibrated probabilities.</p>
     <p>AI needs your help — {queue.length} items <button type="button" disabled={!queue.length} onClick={()=>select(queue[0].objectId)}>Review next item</button></p>
     {asset?.key===reviewAssetId(sheet)&&asset.error&&<p role="status">{asset.error}</p>}{!image&&<p>Prepared drawing unavailable on this device; the saved geometry remains editable.</p>}
+    <RecognitionDiagnostics key={`${sheet.documentId}:${sheet.sourceHash}`} sheet={sheet} image={image}/>
+    {coverage&&<p>The purple shading is a heuristic outside object bounding boxes. It does not show which image regions the software processed or prove that their contents were missed.</p>}
     <svg ref={svg} viewBox={`${vx} ${vy} ${viewWidth} ${viewHeight}`} aria-label="Source drawing review canvas" className={styles.canvas} style={{aspectRatio:`${sheet.width}/${sheet.height}`}}
       onPointerDown={e=>{if(adding&&tool==='box'){const p=point(e);drag.current={kind:'box',start:p,geometry:{type:'box',points:[p,p]}};svg.current!.setPointerCapture(e.pointerId);}}}
       onPointerMove={e=>{if(drag.current)setGeometry(JSON.stringify(dragShape(point(e))));}}
@@ -114,6 +123,7 @@ export function AiDetectionReview({store,onChange,library,house,onApplyCorrectio
     </div>}
     {!house&&<fieldset><legend>Recover an incomplete reconstruction</legend><p>Correct the detections, mark outside walls as Exterior, and confirm the drawing scale below. Recovery supports one ground-floor drawing and does not rerun AI recognition.</p><label><input type="checkbox" checked={recoveryDefaults} onChange={e=>setRecoveryDefaults(e.target.checked)}/> Use display defaults: 2.7 m wall height, 0.2 m fallback thickness, and an unverified gable roof (25 degrees, 0.6 m overhang). Adjust these in the 3D editor afterward.</label><button type="button" disabled={!recoveryDefaults||!sheet.reconstruction} onClick={recover}>Build from corrected geometry</button></fieldset>}
     <div className={styles.toolbar}><button type="button" disabled={!house&&!store.correction?.recovery} onClick={check}>Preview corrected 3D</button><button type="button" disabled={!preview?.house||!onApplyCorrection} onClick={apply}>Apply 3D update</button></div>
+    {boundPreview&&!preview&&<p role="status">The house or corrections changed. Preview the current geometry before applying.</p>}
     {preview&&<div data-testid="correction-validation"><p>{preview.changed} changed objects. {preview.house?'Ready to preview; check warnings below.':'3D update blocked. Your corrections are saved and the previous house is unchanged.'}</p>
       {preview.issues.length>0&&<details open={preview.issues.some(i=>i.severity==='error')}><summary>{preview.issues.filter(i=>i.severity==='error').length} errors, {preview.issues.filter(i=>i.severity==='warning').length} checks</summary><ul>{preview.issues.map((i,n)=><li key={n}>{i.severity}: {i.objectId} — {i.message}</li>)}</ul></details>}
       {preview.house&&<><Preview house={preview.house} materials={materials}/><p>Roof hidden for inspection. Existing heights and finishes are preserved; new openings use stated app defaults until edited in 3D.</p><button type="button" onClick={()=>{try{emit(approveCorrections(store,reviewer));}catch(e){setError(String(e));}}}>Mark geometry reviewed</button></>}

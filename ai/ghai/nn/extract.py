@@ -219,7 +219,7 @@ def wall_gaps(walls: list, band: np.ndarray, t: float) -> list[tuple[list[int], 
 
 
 def extract(probs: np.ndarray, *, house_id: str, document_id: str, image_file: str, metres_per_pixel: float | None,
-            level: str = "L0", model_meta: dict | None = None, gray: np.ndarray | None = None):
+            level: str = "L0", model_meta: dict | None = None, gray: np.ndarray | None = None, diagnostics: dict | None = None):
     """``gray`` (the prepared drawing, same size as probs) enables the drawing-based rules used for
     uploads: doorway gaps between wall ends become doors (swing ink next to the gap) or plain
     openings, and close rooms off at those gaps. Rendered training-style evaluation passes no
@@ -230,6 +230,7 @@ def extract(probs: np.ndarray, *, house_id: str, document_id: str, image_file: s
     from ..baseline import postprocess as pp
     from ..schemas import AnnotationObject, Geometry, ImageRef, SheetAnnotation
     from ..taxonomy import load_taxonomy
+    from ..recognition_trace import record_candidate, record_removed_components
 
     H, W, C = probs.shape
     cls = probs.argmax(-1)
@@ -342,23 +343,32 @@ def extract(probs: np.ndarray, *, house_id: str, document_id: str, image_file: s
     for x0, y0, x1, y1 in rule_walls:
         add("wall", "polygon", [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], 0.5)
     rm = cv2.morphologyEx(room.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    if diagnostics is not None:
+        record_removed_components(diagnostics, room, rm, "morphology")
+        opened_room = rm.copy()
     for o in objects:  # doors/windows and doorway gaps separate rooms
         if o.label in ("door", "opening"):
             (a0, b0), (a1, b1) = o.geometry.points
             closures[int(b0):int(b1), int(a0):int(a1)] = 1
     if gray is not None:  # seal rooms along wall bands and across doorways (bands are ±1 px of the mask)
         rm[cv2.dilate((closures | band).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0] = 0
+    if diagnostics is not None:
+        record_removed_components(diagnostics, opened_room, rm, "closure")
     nlab, lab, stats, _ = cv2.connectedComponentsWithStats(rm, connectivity=4)
+    if diagnostics is not None:
+        diagnostics["afterClosure"] = int(nlab - 1)
     sums = np.bincount(lab.ravel(), weights=probs[..., SEG["room"]].ravel(), minlength=nlab)
     min_room = max(50.0, 8 * t * t)
     for i in range(1, nlab):
         x, y, w, h, area = stats[i]
         if area < min_room:
+            record_candidate(diagnostics, i, (x, y, w, h), stage="extraction", reason="below-extraction-area-limit")
             continue
         pad = 2
         sub = np.pad((lab[y : y + h, x : x + w] == i).astype(np.uint8), pad)
         cs, _ = cv2.findContours(sub, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE, offset=(int(x) - pad, int(y) - pad))
         if not cs:
+            record_candidate(diagnostics, i, (x, y, w, h), stage="extraction", reason="no-external-contour")
             continue
         c = max(cs, key=cv2.contourArea)
         poly = None
@@ -368,8 +378,11 @@ def extract(probs: np.ndarray, *, house_id: str, document_id: str, image_file: s
                 poly = cand
                 break
         if poly is None:
+            record_candidate(diagnostics, i, (x, y, w, h), stage="extraction", reason="no-valid-simplified-contour")
             continue
         add("room", "polygon", [[int(a), int(b)] for a, b in poly], float(sums[i] / area))
+        record_candidate(diagnostics, i, (x, y, w, h), stage="extraction", reason="extracted",
+                         points=objects[-1].geometry.points, source_object_id=objects[-1].id)
     meta = model_meta or {}
     return SheetAnnotation(
         houseId=house_id, documentId=document_id, level=level, image=ImageRef(file=image_file, width=W, height=H),

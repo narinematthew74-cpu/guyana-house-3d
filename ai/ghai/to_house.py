@@ -56,17 +56,19 @@ def _r(v: float) -> float:
     return 0.0 if r == 0 else r
 
 
-def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, assumptions: dict | None = None, now: str | None = None) -> HouseResult:
+def to_house(plan: NormalizedPlan, level: str = "L0", name: str | None = None, assumptions: dict | None = None, now: str | None = None,
+             room_trace: list[dict] | None = None) -> HouseResult:
     """One level of the plan as a single-storey HouseModel."""
     A = {**DEFAULT_ASSUMPTIONS, **(assumptions or {})}
     warnings: list[str] = []
     used: list[str] = []
-    lv = _convert_level(plan, level, A, warnings, used)
+    lv = _convert_level(plan, level, A, warnings, used, room_trace=room_trace)
     house = _house_dict(plan, level, lv, A, used, name, now)
     return HouseResult(house=house, warnings=warnings, errors=validate_house(house), origin_m=lv["origin"], review_frames=[_review_frame(lv, "ground")])
 
 
-def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str], used: list[str], origin: tuple[float, float] | None = None, prefix: str = "") -> dict:
+def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str], used: list[str], origin: tuple[float, float] | None = None, prefix: str = "",
+                   room_trace: list[dict] | None = None) -> dict:
     """Walls, openings and rooms of one level in house metres. The house origin is the outer
     corner of this level's exterior walls, unless `origin` (this sheet's metres) is given — how
     an upper floor is placed in the ground floor's frame. Ids get `prefix` (unique across floors)."""
@@ -223,10 +225,15 @@ def _convert_level(plan: NormalizedPlan, level: str, A: dict, warnings: list[str
         poly = [p for j, p in enumerate(poly) if p != poly[j - 1]]
         if len(poly) < 3 or geo.area(poly) < 0.5:
             warnings.append(f"{r.id}: room too small or degenerate; skipped")
+            if room_trace is not None:
+                reason = "degenerate-after-rounding" if len(poly) < 3 or geo.area(poly) <= 0 else "below-reconstruction-area-limit"
+                room_trace.append({"sourceId": r.id, "status": "excluded", "reason": reason, "houseRoomIds": []})
             continue
         room_name = r.name or (r.roomType.replace("_", " ").title() if r.roomType not in ("unknown", "other") else f"Room {i}")
         house_rooms.append({"id": f"{prefix}r{i}", "name": room_name[:60], "polygon": poly})
         room_links.append((r.id, f"{prefix}r{i}"))
+        if room_trace is not None:
+            room_trace.append({"sourceId": r.id, "status": "retained", "reason": "retained-in-house", "houseRoomIds": [f"{prefix}r{i}"]})
 
     return {
         "sheet": sheet,
@@ -301,7 +308,8 @@ REGISTRATION_MIN_SCORE = 0.6
 UP_ENDS = {"top": (0.0, -1.0), "bottom": (0.0, 1.0), "left": (-1.0, 0.0), "right": (1.0, 0.0)}  # sheet directions (y down)
 
 
-def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: dict | None = None, now: str | None = None) -> HouseResult:
+def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: dict | None = None, now: str | None = None,
+                    room_trace: list[dict] | None = None) -> HouseResult:
     """Every floor-plan level of the plan as ONE HouseModel: L0 is the ground floor (the house's
     top-level walls, openings and rooms); L1, L2… become `upperFloors`, placed in the ground
     floor's frame (sheet registration) at their elevations; stairs join floors only where the
@@ -312,12 +320,12 @@ def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: 
     (for review) instead of being guessed."""
     floor_levels = sorted({s.level for s in plan.sheets if s.kind == "floor_plan" and s.level}, key=_level_index(plan))
     if len(floor_levels) <= 1:
-        return to_house(plan, floor_levels[0] if floor_levels else "L0", name=name, assumptions=assumptions, now=now)
+        return to_house(plan, floor_levels[0] if floor_levels else "L0", name=name, assumptions=assumptions, now=now, room_trace=room_trace)
     A = {**DEFAULT_ASSUMPTIONS, **(assumptions or {})}
     warnings: list[str] = []
     used: list[str] = []
     ground_id = floor_levels[0]
-    ground = _convert_level(plan, ground_id, A, warnings, used)
+    ground = _convert_level(plan, ground_id, A, warnings, used, room_trace=room_trace)
     house = _house_dict(plan, ground_id, ground, A, used, name, now)
     house["id"] = f"ai-{plan.source.get('houseId', 'plan')}".lower().replace(" ", "-")[:60]
     house["name"] = name or str(plan.source.get("houseId", "Plan"))
@@ -344,7 +352,7 @@ def to_house_levels(plan: NormalizedPlan, name: str | None = None, assumptions: 
         if reg is None:
             warnings.append(f"{level_id}: could not be placed over the ground floor; left out (review: state where it sits)")
             continue
-        lv = _convert_level(plan, level_id, A, warnings, used, origin=reg["offset"], prefix=f"{level_id.lower()}-")
+        lv = _convert_level(plan, level_id, A, warnings, used, origin=reg["offset"], prefix=f"{level_id.lower()}-", room_trace=room_trace)
         floor_id = FLOOR_IDS.get(i, f"level-{i}")
         frames[level_id] = {"level": lv, "elevation": elevation, "floor": floor_id}
         if reg["method"] != "declared":

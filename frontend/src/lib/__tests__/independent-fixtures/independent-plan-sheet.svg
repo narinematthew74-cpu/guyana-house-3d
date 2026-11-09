@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1120" viewBox="0 0 1540 1120"><rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="30" y="48" font-family="DejaVu Sans, sans-serif" font-size="30" fill="#0f172a">Independent synthetic regression plans</text>
+<text x="30" y="76" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">Ground truth is authored geometry. These drawings do not establish AI recognition accuracy.</text>
+<text x="40" y="122" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#0f172a">Original ground floor</text>
+<polygon points="40,150 255,150 255,537 40,537" fill="#dbeafe" stroke="#64748b" stroke-width="2"/>
+<text x="55" y="288" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">Studio</text>
+<polygon points="255,150 642,150 642,408 513,408 513,537 255,537" fill="#dcfce7" stroke="#64748b" stroke-width="2"/>
+<text x="295" y="288" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">Living + veranda</text>
+<polyline points="40,150 642,150" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="642,150 642,537" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="642,537 40,537" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="40,537 40,150" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="255,150 255,537" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="117.4,150.0 156.10000000000002,150.0" fill="none" stroke="#059669" stroke-width="10"/>
+<polyline points="437.75,537.0 373.25,537.0" fill="none" stroke="#2563eb" stroke-width="10"/>
+<text x="40" y="563" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">14 m × 9 m footprint; source JSON includes an upper floor.</text>
+<text x="800" y="122" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#0f172a">Revised ground floor</text>
+<polygon points="800,150 1015,150 1015,537 800,537" fill="#dbeafe" stroke="#64748b" stroke-width="2"/>
+<text x="815" y="288" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">Revised studio</text>
+<polygon points="1015,150 1402,150 1402,408 1273,408 1273,537 1015,537" fill="#dcfce7" stroke="#64748b" stroke-width="2"/>
+<text x="1055" y="288" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">Living + veranda</text>
+<polyline points="800,150 1402,150" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="1402,150 1402,537" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="1402,537 800,537" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="800,537 800,150" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="1015,150 1015,537" fill="none" stroke="#334155" stroke-width="5"/>
+<polyline points="907.5,150.0 959.1,150.0" fill="none" stroke="#059669" stroke-width="10"/>
+<polyline points="1197.75,537.0 1133.25,537.0" fill="none" stroke="#2563eb" stroke-width="10"/>
+<text x="800" y="563" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">14 m × 9 m footprint; source JSON includes an upper floor.</text>
+<text x="40" y="617" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#0f172a">Upper-floor interval cases on a 14 m wall</text>
+<text x="45" y="650" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">nested-mixed · reject</text>
+<polyline points="260,665 720,665" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="424.2857142857143,661 555.7142857142858,661" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="485.8928571428571,670 510.5357142857143,670" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="805" y="650" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">partial-mixed · reject</text>
+<polyline points="1020,665 1480,665" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="1143.2142857142858,661 1225.357142857143,661" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="1208.9285714285713,670 1258.2142857142858,670" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="45" y="710" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">touching · valid</text>
+<polyline points="260,725 720,725" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="391.42857142857144,721 457.1428571428571,721" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="457.1428571428571,730 490.0,730" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="805" y="710" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">separated · valid</text>
+<polyline points="1020,725 1480,725" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="1093.9285714285713,721 1143.2142857142858,721" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="1336.25,730 1377.3214285714284,730" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="45" y="770" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">zero-width · reject</text>
+<polyline points="260,785 720,785" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="333.92857142857144,781 383.2142857142857,781" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="588.5714285714286,790 588.5714285714286,790" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="805" y="770" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">negative-height · reject</text>
+<polyline points="1020,785 1480,785" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="1093.9285714285713,781 1143.2142857142858,781" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="1332.142857142857,790 1365.0,790" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="45" y="830" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">negative-width · reject</text>
+<polyline points="260,845 720,845" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="375.0,841 342.1428571428571,841" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="572.1428571428571,850 605.0,850" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="805" y="830" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#0f172a">zero-height · reject</text>
+<polyline points="1020,845 1480,845" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<polyline points="1093.9285714285713,841 1143.2142857142858,841" fill="none" stroke="#2563eb" stroke-width="7"/>
+<polyline points="1332.142857142857,850 1365.0,850" fill="none" stroke="#059669" stroke-width="7"/>
+<text x="40" y="927" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#0f172a">Independent room candidates at m/px = 0.01, 0.02, 0.04</text>
+<polygon points="72.2,968.2 209.8,968.2 209.8,994.6 141.0,994.6 141.0,1040.8 72.2,1040.8" fill="#dbeafe" stroke="#64748b" stroke-width="2"/>
+<polygon points="218.4,968.2 304.4,968.2 304.4,1027.6 218.4,1027.6" fill="#dcfce7" stroke="#64748b" stroke-width="2"/>
+<polygon points="218.4,1034.2 235.6,1034.2 235.6,1047.4 218.4,1047.4" fill="#fef3c7" stroke="#64748b" stroke-width="2"/>
+<polygon points="72.2,1054.0 304.4,1054.0 304.4,1073.8 72.2,1073.8" fill="#e9d5ff" stroke="#64748b" stroke-width="2"/>
+<polygon points="317.3,1063.9 319.02,1063.9 319.02,1065.22 317.3,1065.22" fill="#fecaca" stroke="#64748b" stroke-width="2"/>
+<text x="390" y="978" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">Truth: hall, bedroom, small cleaner cubby, open veranda = 4 spaces.</text>
+<text x="390" y="1012" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">The separate red ink mark is noise. Both tiny candidates remain evidence.</text>
+<text x="390" y="1046" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#0f172a">Scale changes expose the existing 0.5 m² export filter; no recognizer is run.</text>
+</svg>

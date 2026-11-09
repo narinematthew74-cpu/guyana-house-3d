@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sample from "../../data/sample-house.json";
+import twoStoreySample from "../../data/sample-two-storey.json";
 import { type HouseModel, validateHouseModel } from "../houseModel";
 import { DEFAULT_SELECTION, MATERIAL_PRESETS, getPreset } from "../materials";
 
@@ -36,6 +37,44 @@ describe("validateHouseModel", () => {
     const errors = validateHouseModel(m).join("\n");
     expect(errors).toMatch(/Duplicate id/);
     expect(errors).toMatch(/overlap/);
+  });
+
+  describe.each(["ground", "upper"] as const)("%s floor openings", (floor) => {
+    const withOpenings = () => {
+      const house = structuredClone(twoStoreySample) as unknown as HouseModel;
+      const level = floor === "ground" ? house : house.upperFloors![0];
+      level.openings = [
+        { id: "test-door-a", wallId: level.walls[0].id, type: "door", offset: 1.5, width: 1, height: 2 },
+        { id: "test-door-b", wallId: level.walls[0].id, type: "door", offset: 4, width: 1, height: 2 },
+      ];
+      return { house, level };
+    };
+
+    it("accepts separated and touching openings", () => {
+      const { house, level } = withOpenings();
+      expect(validateHouseModel(house)).toEqual([]);
+      level.openings[1].offset = 2.5;
+      expect(validateHouseModel(house)).toEqual([]);
+    });
+
+    it.each([
+      ["width", 0], ["width", -1], ["height", 0], ["height", -1],
+    ] as const)("rejects %s of %s", (dimension, value) => {
+      const { house, level } = withOpenings();
+      level.openings[0][dimension] = value;
+      expect(validateHouseModel(house).join("\n")).toContain('Opening "test-door-a" must have positive width and height');
+    });
+
+    it.each([
+      ["partially overlapping", 2.5, 2],
+      ["nested", 2, 0.5],
+    ] as const)("rejects %s openings before wall geometry is generated", (_kind, offset, width) => {
+      const { house, level } = withOpenings();
+      level.openings[0].width = 2;
+      level.openings[1].offset = offset;
+      level.openings[1].width = width;
+      expect(validateHouseModel(house).join("\n")).toContain('Openings "test-door-a" and "test-door-b" overlap');
+    });
   });
 });
 

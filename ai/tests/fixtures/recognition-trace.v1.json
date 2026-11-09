@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "ghai.recognition-trace/1",
+  "coordinateFrame": "prepared-sheet-pixels",
+  "sourceCoordinateFrame": "exif-oriented-source-pixels",
+  "sourceSize": [
+    500,
+    400
+  ],
+  "preparedSize": [
+    500,
+    400
+  ],
+  "sourceToPrepared": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "processedBounds": [
+    0,
+    0,
+    500,
+    400
+  ],
+  "processedSourcePolygon": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      500.0,
+      0.0
+    ],
+    [
+      500.0,
+      400.0
+    ],
+    [
+      0.0,
+      400.0
+    ]
+  ],
+  "sourceAreaFraction": 1.0,
+  "counts": {
+    "rawComponents": 3,
+    "afterMorphology": 3,
+    "afterClosure": 3,
+    "extracted": 3,
+    "normalized": 3,
+    "reconstructed": 1
+  },
+  "candidates": [
+    {
+      "id": "trace-extraction-1",
+      "sourceObjectId": "large",
+      "stage": "reconstruction",
+      "status": "retained",
+      "reason": "retained-in-house",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            10.0,
+            10.0
+          ],
+          [
+            110.0,
+            10.0
+          ],
+          [
+            110.0,
+            110.0
+          ],
+          [
+            10.0,
+            110.0
+          ]
+        ]
+      },
+      "geometryBasis": "extracted-polygon",
+      "houseRoomIds": [
+        "r3"
+      ]
+    },
+    {
+      "id": "trace-extraction-2",
+      "sourceObjectId": "small1",
+      "stage": "reconstruction",
+      "status": "excluded",
+      "reason": "below-reconstruction-area-limit",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            120.0,
+            10.0
+          ],
+          [
+            140.0,
+            10.0
+          ],
+          [
+            140.0,
+            30.0
+          ],
+          [
+            120.0,
+            30.0
+          ]
+        ]
+      },
+      "geometryBasis": "extracted-polygon",
+      "houseRoomIds": []
+    },
+    {
+      "id": "trace-extraction-3",
+      "sourceObjectId": "small2",
+      "stage": "reconstruction",
+      "status": "excluded",
+      "reason": "below-reconstruction-area-limit",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            150.0,
+            10.0
+          ],
+          [
+            170.0,
+            10.0
+          ],
+          [
+            170.0,
+            30.0
+          ],
+          [
+            150.0,
+            30.0
+          ]
+        ]
+      },
+      "geometryBasis": "extracted-polygon",
+      "houseRoomIds": []
+    }
+  ],
+  "omittedCandidates": 0,
+  "notes": [
+    "Counts describe pipeline evidence, not the true number of architectural rooms.",
+    "Retained means present in the valid reconstructed draft; architectural correctness still needs review.",
+    "Component envelopes are inspection bounds, not recovered room geometry.",
+    "Coverage measures the spatial processing footprint, not retained detail or semantic completeness."
+  ]
+}
