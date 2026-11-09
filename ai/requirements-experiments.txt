@@ -1,0 +1,3 @@
+# Research-only geometry/evaluation harnesses; no neural training dependencies.
+-r requirements-cv.txt
+shapely>=2,<3

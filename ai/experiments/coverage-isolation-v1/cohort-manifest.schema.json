@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ghai.coverage-isolation-cohort/1",
+  "title": "Research-only coverage isolation intake",
+  "description": "Structural schema. File hashes, private-path containment, split disjointness and permission-based blocked status are additionally enforced by coverage_isolation_data.py. Empty cases is valid intake and blocked evaluation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "cohortId",
+    "researchOnly",
+    "trainingAllowed",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ghai.coverage-isolation-cohort/1"
+    },
+    "cohortId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "researchOnly": {
+      "const": true
+    },
+    "trainingAllowed": {
+      "const": false
+    },
+    "cases": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "Normalized relative POSIX path inside the supplied private root. Python validator additionally rejects traversal, symlink escape, drive paths and non-normalized spelling."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metresPerPixel",
+        "coordinateFrame",
+        "basis",
+        "evidence"
+      ],
+      "properties": {
+        "metresPerPixel": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "coordinateFrame": {
+          "const": "prepared-sheet-pixels"
+        },
+        "basis": {
+          "enum": [
+            "confirmed",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "metresPerPixel": {
+              "type": "null"
+            },
+            "basis": {
+              "const": "unknown"
+            },
+            "evidence": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "metresPerPixel": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "basis": {
+              "const": "confirmed"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "^\\S(?:.*\\S)?$"
+            }
+          }
+        }
+      ]
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "familyId",
+        "sourceGroup",
+        "sheetId",
+        "floorId",
+        "viewId",
+        "split",
+        "kind",
+        "source",
+        "annotation",
+        "oracle",
+        "cache",
+        "permissions",
+        "labelEligibility",
+        "scale",
+        "tags",
+        "priorExposure"
+      ],
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "familyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^\\S(?:.*\\S)?$"
+        },
+        "sourceGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^\\S(?:.*\\S)?$"
+        },
+        "sheetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^\\S(?:.*\\S)?$"
+        },
+        "floorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^\\S(?:.*\\S)?$"
+        },
+        "viewId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^\\S(?:.*\\S)?$"
+        },
+        "split": {
+          "enum": [
+            "development",
+            "validation",
+            "final",
+            "training",
+            "excluded"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "genuine",
+            "synthetic-regression"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/asset"
+        },
+        "annotation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/asset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "oracle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/asset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/asset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evaluation",
+            "annotation",
+            "training",
+            "redistribution"
+          ],
+          "properties": {
+            "evaluation": {
+              "enum": [
+                "granted",
+                "denied",
+                "unknown"
+              ]
+            },
+            "annotation": {
+              "enum": [
+                "granted",
+                "denied",
+                "unknown"
+              ]
+            },
+            "training": {
+              "enum": [
+                "granted",
+                "denied",
+                "unknown"
+              ]
+            },
+            "redistribution": {
+              "enum": [
+                "granted",
+                "denied",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "labelEligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "room",
+            "wall",
+            "door",
+            "window"
+          ],
+          "properties": {
+            "room": {
+              "enum": [
+                "complete",
+                "unknown"
+              ]
+            },
+            "wall": {
+              "enum": [
+                "complete",
+                "unknown"
+              ]
+            },
+            "door": {
+              "enum": [
+                "complete",
+                "unknown"
+              ]
+            },
+            "window": {
+              "enum": [
+                "complete",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "scale": {
+          "$ref": "#/$defs/scale"
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^\\S(?:.*\\S)?$"
+          }
+        },
+        "priorExposure": {
+          "enum": [
+            "unseen",
+            "development",
+            "training",
+            "unknown"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "split": {
+                "const": "final"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "priorExposure": {
+                "const": "unseen"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "annotation": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "labelEligibility": {
+                "properties": {
+                  "room": {
+                    "const": "unknown"
+                  },
+                  "wall": {
+                    "const": "unknown"
+                  },
+                  "door": {
+                    "const": "unknown"
+                  },
+                  "window": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

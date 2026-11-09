@@ -1,0 +1,29 @@
+{
+  "schema": "ghai.coverage-isolation-protocol/1",
+  "protocolId": "coverage-isolation-v1",
+  "researchOnly": true,
+  "trainingAllowed": false,
+  "productionChangesAllowed": false,
+  "classes": [
+    "background",
+    "wall",
+    "door",
+    "window",
+    "room"
+  ],
+  "arms": [
+    "A",
+    "B",
+    "C"
+  ],
+  "extractorId": "production-e0",
+  "inputSize": 512,
+  "adapt": true,
+  "maxSide": 2048,
+  "tileSide": 1024,
+  "tileOverlap": 256,
+  "limits": {
+    "maximumSourcePixels": 12000000,
+    "maximumTiles": 196
+  }
+}

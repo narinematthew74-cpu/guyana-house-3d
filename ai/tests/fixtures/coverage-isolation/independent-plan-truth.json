@@ -1,0 +1,56 @@
+{
+  "schema": "independent.coverage-isolation-plans/1",
+  "scope": "Original synthetic regression geometry only. No neural inference, training or real-plan accuracy claim.",
+  "plans": [
+    {
+      "id": "mangrove-detached-wings",
+      "width": 576,
+      "height": 320,
+      "metresPerPixel": 0.025,
+      "walls": [[16,20,212,26],[16,294,212,300],[16,20,22,300],[206,20,212,300],[16,154,212,160],[372,20,560,26],[372,294,560,300],[372,20,378,300],[554,20,560,300]],
+      "rooms": [
+        {"id":"west-north","polygon":[[28,32],[200,32],[200,148],[28,148]]},
+        {"id":"west-south","polygon":[[28,166],[200,166],[200,288],[28,288]]},
+        {"id":"east-hall","polygon":[[384,32],[548,32],[548,288],[384,288]]}
+      ],
+      "doors": [[16,102,22,122],[206,214,212,238]],
+      "windows": [],
+      "notes": "Two distant ink components expose largest-component crop loss. The right lower tile cannot be omitted from a full-source arm. Three authored room instances; no inter-building adjacency."
+    },
+    {
+      "id": "river-courtyard-neck",
+      "width": 416,
+      "height": 304,
+      "metresPerPixel": 0.04,
+      "walls": [[24,24,392,30],[24,274,392,280],[24,24,30,280],[386,24,392,280],[128,92,288,98],[128,208,288,214],[128,92,134,214],[282,92,288,214]],
+      "rooms": [
+        {"id":"courtyard-circulation","polygon":[[36,36],[380,36],[380,268],[36,268]],"holes":[[[122,86],[294,86],[294,220],[122,220]]]},
+        {"id":"service-cubby","polygon":[[48,238],[60,238],[60,250],[48,250]]}
+      ],
+      "doors": [],
+      "windows": [[24,134,30,166]],
+      "notes": "A room mask with a courtyard hole and a tiny labelled candidate. Five semantic classes do not guarantee distinct instances; no wall is to be invented to force the authored count."
+    },
+    {
+      "id": "open-space-no-usable-wall",
+      "width": 192,
+      "height": 144,
+      "metresPerPixel": null,
+      "walls": [],
+      "rooms": [{"id":"unsupported-open-space","polygon":[[18,18],[174,18],[174,126],[18,126]]}],
+      "doors": [],
+      "windows": [],
+      "notes": "Room evidence without usable walls and unknown physical scale must retain annotation and explicit conversion failure, never a silently empty successful house."
+    }
+  ],
+  "adversarialCases": [
+    {"id":"tile-hole","fault":"Drop the final scheduled coverage tile","expected":"Full-source inference fails or explicitly records failure; no partial passing arm"},
+    {"id":"wrong-transform","fault":"Move work-to-prepared origin outside its declared prepared sheet","expected":"Evidence validation/replay refuses the contradictory coordinate frame"},
+    {"id":"duplicate-room","fault":"Duplicate a matched room under a fresh ID","expected":"Second room counts as a false positive; one-to-one matching is retained"},
+    {"id":"missing-reference-class","fault":"Mark door truth unknown while prediction contains a door","expected":"Door metrics unavailable, not false perfect accuracy or fabricated negatives"},
+    {"id":"cache-mismatch","fault":"Change cache bytes, metadata shape or array identity","expected":"Cache verification refuses inconsistent evidence"},
+    {"id":"failed-conversion","fault":"Use no-wall room evidence or unknown scale","expected":"All cases/arms retained with explicit failure and unavailable reconstruction"},
+    {"id":"split-bypass","fault":"Relabel family/source IDs while reusing identical source bytes across splits","expected":"Manifest/reservation guards reject leakage"},
+    {"id":"production-parity","fault":"Replay A at cropped offset and noninteger downsampling factor","expected":"Matches actual production finish geometry/warnings apart from documented timestamps"}
+  ]
+}
