@@ -508,6 +508,10 @@ def cmd_plan_to_house(a, root: Path) -> int:
             "overlay": res.get("files", {}).get("overlay"),
             "model": {"run": rec.get("runId"), "licenceClass": rec.get("lineage", {}).get("licenceClass"), "datasets": rec.get("lineage", {}).get("datasets")},
         }
+        if "recognitionTrace" in res:
+            reply["recognitionTrace"] = res["recognitionTrace"]
+        if "recognitionTraceError" in res:
+            reply["recognitionTraceError"] = res["recognitionTraceError"]
         if not house and not (a.width or "").strip():
             reply["problems"].insert(0, "No overall width was given, so the real size is unknown. Enter the house's width (outside wall to outside wall), e.g. 40ft or 12.2m.")
     except FileNotFoundError as e:
@@ -539,6 +543,7 @@ def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path
     from .normalize import normalize
     from .schemas import SheetAnnotation
     from .to_house import ConversionError, to_house_levels, validate_house
+    from .recognition_trace import retarget_trace
 
     reply: dict = {"ok": False}
     if len(inputs) > len(FLOOR_NAMES):
@@ -572,11 +577,12 @@ def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path
             floors.append({"level": level, "name": FLOOR_NAMES[i], "image": Path(img).name, "review": res.get("review"), "objects": res.get("objects", {}), "scale": res.get("scale"),
                            "inputPreparation": res.get("inputPreparation"), "overlay": res.get("files", {}).get("overlay")})
             warnings += [f"{FLOOR_NAMES[i]}: {w}" for w in res.get("warnings", [])]
-        house = None
+        house = plan = hr = None
+        room_decisions = []
         if not problems:
             plan = normalize(anns, "plan", scale_basis="user-stated overall width")
             try:
-                hr = to_house_levels(plan, name="AI plan")
+                hr = to_house_levels(plan, name="AI plan", room_trace=room_decisions)
                 for f in floors:
                     if f.get("review"):
                         f["review"]["reconstruction"] = next((frame for frame in hr.review_frames if frame["documentId"] == f["review"]["annotation"]["documentId"]), None)
@@ -588,6 +594,18 @@ def _plan_to_house_floors(inputs: list[str], widths: list[str | None], out: Path
                     house = hr.house
             except ConversionError as e:
                 problems.append(str(e))
+        for floor in floors:
+            review = floor.get("review")
+            if not review or "recognitionTrace" not in review:
+                continue
+            document_id = review["annotation"]["documentId"]
+            reconstructed = house is not None and hr is not None and any(frame["documentId"] == document_id for frame in hr.review_frames)
+            try:
+                review["recognitionTrace"] = retarget_trace(review["recognitionTrace"], plan, document_id, room_decisions, reconstructed=reconstructed)
+                floor["recognitionTrace"] = review["recognitionTrace"]
+            except Exception:  # Keep a successful baseline conversion if optional diagnostics fail.
+                del review["recognitionTrace"]
+                warnings.append(f"{floor['name']}: recognition diagnostics could not be produced. The draft geometry was not changed.")
         reply = {
             "ok": house is not None,
             "house": house,

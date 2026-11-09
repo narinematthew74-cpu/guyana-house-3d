@@ -116,14 +116,15 @@ def rectify_page(gray: np.ndarray) -> tuple[np.ndarray, dict | None]:
     x, y, w, h = cv2.boundingRect(q.astype(np.int32))
     skew = max(np.hypot(*(q[i] - np.array(p, np.float32))) for i, p in enumerate([(x, y), (x + w, y), (x + w, y + h), (x, y + h)]))
     if skew < 0.02 * np.hypot(W, H):  # already square on: just crop to the sheet
-        return gray[y : y + h, x : x + w], {"action": "cropped to the sheet", "sheet": [int(x), int(y), int(x + w), int(y + h)]}
+        return gray[y : y + h, x : x + w], {"action": "cropped to the sheet", "sheet": [int(x), int(y), int(x + w), int(y + h)],
+                                           "sourceToPrepared": [[1., 0., -float(x)], [0., 1., -float(y)], [0., 0., 1.]]}
     ratio, how = sheet_aspect(q, W, H)
     tw = int(round(max(np.hypot(*(q[1] - q[0])), np.hypot(*(q[2] - q[3])))))
     th = int(round(tw / ratio))
     M = cv2.getPerspectiveTransform(q, np.array([[0, 0], [tw - 1, 0], [tw - 1, th - 1], [0, th - 1]], np.float32))
     flat = cv2.warpPerspective(gray, M, (tw, th), flags=cv2.INTER_CUBIC, borderValue=255)
     return flat, {"action": "perspective-corrected photo of a sheet", "corners": [[round(float(a), 1), round(float(b), 1)] for a, b in q], "size": [tw, th],
-                  "aspect": round(float(ratio), 4), "aspectFrom": how}
+                  "aspect": round(float(ratio), 4), "aspectFrom": how, "sourceToPrepared": M.tolist()}
 
 
 def deskew(gray: np.ndarray) -> tuple[np.ndarray, dict | None]:
@@ -160,7 +161,8 @@ def deskew(gray: np.ndarray) -> tuple[np.ndarray, dict | None]:
     M[0, 2] += nw / 2 - W / 2
     M[1, 2] += nh / 2 - H / 2
     out = cv2.warpAffine(gray, M, (nw, nh), flags=cv2.INTER_CUBIC, borderValue=255)
-    return out, {"action": f"straightened by {a:+.2f}°", "angle": round(a, 3), "agreement": round(float(agree), 2)}
+    return out, {"action": f"straightened by {a:+.2f}°", "angle": round(a, 3), "agreement": round(float(agree), 2),
+                 "sourceToPrepared": np.vstack([M, [0., 0., 1.]]).tolist()}
 
 
 def sheet_aspect(q: np.ndarray, W: int, H: int) -> tuple[float, str]:
@@ -539,10 +541,16 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     model, ck = load_checkpoint(run_dir / "model.pt")
     cfg = ck["config"]
     gray0 = load_gray(image_path)
+    source_size = [int(gray0.shape[1]), int(gray0.shape[0])]
+    source_to_prepared = np.eye(3)
     rect = skew = None
     if adapt:  # outputs are then in the straightened sheet's pixels (the overlay shows it)
         gray0, rect = rectify_page(gray0)
+        if rect:
+            source_to_prepared = np.asarray(rect["sourceToPrepared"]) @ source_to_prepared
         gray0, skew = deskew(gray0)
+        if skew:
+            source_to_prepared = np.asarray(skew["sourceToPrepared"]) @ source_to_prepared
     gray, (cx, cy), diag = prepare_input(gray0, cfg["inputSize"], adapt=adapt)
     if rect:
         diag["rectified"] = rect
@@ -557,7 +565,8 @@ def run(image_path: Path, run_dir: Path, out_dir: Path, *, mpp: float | None = N
     from ..dedupe import sha256_file
 
     meta = {"runId": ck.get("runId"), "lineage": ck.get("lineage", {}), "imageName": Path(image_path).name, "imagePath": str(image_path),
-            "imageSha256": sha256_file(image_path), "diag": diag, "rect": rect, "cx": int(cx), "cy": int(cy), "f": float(f)}
+            "imageSha256": sha256_file(image_path), "diag": diag, "rect": rect, "cx": int(cx), "cy": int(cy), "f": float(f),
+            "sourceSize": source_size, "sourceToPrepared": source_to_prepared.tolist()}
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = Path(image_path).stem
     # Everything after the model, saved so the rest of the chain can be replayed without torch
@@ -587,6 +596,7 @@ def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: s
     from ..validate import validate_annotation
     from . import viz
     from .extract import extract
+    from ..recognition_trace import build_trace, extraction_trace
 
     out_dir.mkdir(parents=True, exist_ok=True)
     cx, cy, f, diag, rect = meta["cx"], meta["cy"], meta["f"], meta["diag"], meta.get("rect")
@@ -595,8 +605,9 @@ def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: s
     probs = probs_from_small(p_small, *gray.shape)
     hid = house_id or stem
     work_mpp = (mpp / f) if mpp else None
+    trace = extraction_trace()
     ann = extract(probs, house_id=hid, document_id=f"{hid}-L0", image_file=Path(image_path).name, metres_per_pixel=work_mpp,
-                  model_meta={"model": "ghai-unet", "runId": ck.get("runId")}, gray=gray)
+                  model_meta={"model": "ghai-unet", "runId": ck.get("runId")}, gray=gray, diagnostics=trace)
     # back to the original image's pixels (undo crop + resize)
     if f != 1.0 or cx or cy:
         objs = []
@@ -630,8 +641,10 @@ def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: s
     result["relationships"] = {}
     for r in plan.relationships:
         result["relationships"][r.type] = result["relationships"].get(r.type, 0) + 1
+    h = None
+    room_decisions = []
     try:
-        h = to_house(plan)
+        h = to_house(plan, room_trace=room_decisions)
         errs = validate_house(h.house)
         xs = [p[0] for w in h.house["walls"] for p in (w["start"], w["end"])]
         zs = [p[1] for w in h.house["walls"] for p in (w["start"], w["end"])]
@@ -648,6 +661,12 @@ def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: s
             result["files"]["project"] = str(out_dir / f"{stem}.project.json")
     except ConversionError as e:
         result["house"] = {"ok": False, "errors": [str(e)]}
+    try:
+        result["recognitionTrace"] = build_trace(trace, ann, plan, room_decisions, meta=meta, prepared_shape=gray0.shape,
+                                                   crop_shape=model_input.shape, reconstructed_count=len(result["houseModel"]["rooms"]) if "houseModel" in result else None)
+    except Exception:  # An optional explanation cannot invalidate baseline geometry.
+        result["recognitionTraceError"] = "Recognition diagnostics could not be produced. The draft geometry was not changed."
+        result["warnings"].append(result["recognitionTraceError"])
     # overlay: original | what the model saw (after preparation) | prediction on the original
     full = predict_full_mask(probs, f, (cx, cy), gray0.shape)
     seen = np.full(gray0.shape, 255, np.uint8)
@@ -660,6 +679,8 @@ def finish(p_small, gray0, model_input, gray, meta: dict, out_dir: Path, stem: s
                         "reconstruction": next(iter(result.get("reconstructionFrames", [])), None),
                         "image": str(out_dir / f"{stem}.review-sheet.png"),
                         "coordinateFrame": "prepared-sheet-pixels", "pipelineVersion": "ghai-review/1"}
+    if "recognitionTrace" in result:
+        result["review"]["recognitionTrace"] = result["recognitionTrace"]
     sep = np.full((gray0.shape[0], 6, 3), 200, np.uint8)
     viz.save(out_dir / f"{stem}.overlay.png", np.concatenate([np.repeat(gray0[..., None], 3, 2), sep, np.repeat(seen[..., None], 3, 2), sep, pred_rgb], 1))
     result["files"]["overlay"] = str(out_dir / f"{stem}.overlay.png")
