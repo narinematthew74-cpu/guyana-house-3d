@@ -23,7 +23,7 @@ these input validators use only the standard library and existing benchmark hash
 helpers. No code here installs packages, downloads data/models, selects a model,
 trains, edits production projects or changes serving flags.
 
-The eventual experiment CLI is `python -m ghai.realworld.coverage_isolation`.
+The experiment CLI is `python -m ghai.realworld.coverage_isolation`.
 Use that module's `--help` for its integrated mode/options. The input APIs below
 are independently callable without neural dependencies:
 
@@ -36,6 +36,49 @@ intake = load_manifest("experiments/coverage-isolation-v1/intake-template.json",
 assert intake["status"] == "blocked"  # empty is honest, never an accuracy pass
 ```
 
+## Run the independent controls
+
+From the repository root, using the existing experiment Python environment and
+fresh paths for generated inputs and each run:
+
+```sh
+python tools/tests/independent-coverage-plans.py --out /tmp/guyana-coverage
+PYTHONPATH=ai python -m ghai.realworld.coverage_isolation \
+  --manifest /tmp/guyana-coverage/manifest.json \
+  --protocol ai/experiments/coverage-isolation-v1/protocol.json \
+  --private-root /tmp/guyana-coverage \
+  --out /tmp/guyana-coverage/runs/oracle --mode oracle
+```
+
+On Windows, run the module from `ai/` in the existing Python environment, omit
+`PYTHONPATH=ai`, and supply absolute protocol/input/output paths.
+
+The three original synthetic controls deliberately include an unknown-scale
+case without usable walls. The oracle command therefore returns **exit 2 with
+status `partial`**, retaining all three planned cases and the failed conversion.
+This is the expected regression result. Inspect `report.json` for per-arm
+annotations, normalized plans, house results, loss traces, metrics and failures.
+It records zero genuine families; none of the 24 target families is filled.
+Each completed arm has a float32 NPZ cache and a hashed `bundle.json` index.
+
+`--mode model` additionally requires `--checkpoint` naming the existing run
+directory and `--checkpoint-sha256` naming its verified `model.pt` digest. Missing
+weights, incompatible metadata or absent inference dependencies produce a
+blocked report; nothing is selected, downloaded or trained automatically.
+
+For `--mode cache`, set each case's `cache` asset to its bundle-index relative
+path and SHA-256. Keep the index and its referenced NPZ children inside the
+private root. The bundle pins all supplied A/B/C arms and shared provenance;
+single-arm caches remain supported with unavailable pairs stated explicitly.
+Historical float16 `.replay.npz` files use a different format and are not
+silently converted or claimed identical. Output directories must be new or
+empty; prior run evidence is never overwritten.
+
+This version evaluates individual sheets as isolated E0 ground-level models.
+Original sheet, floor and view identities remain in provenance; registration
+between storeys, stairs, roofs and a complete multi-floor building is not
+evaluated. Arm D/E1 changes are reserved for a later, evidence-backed experiment.
+
 ## Protocol contract
 
 `protocol.json` is `ghai.coverage-isolation-protocol/1`. Its exact fields define
@@ -46,6 +89,9 @@ flags are explicit: `researchOnly: true`, `trainingAllowed: false`, and
 
 The checked-in limits are at most **12,000,000 source/prepared pixels and 196
 tiles**, matching cache/runner limits. Smaller explicit budgets are allowed.
+The pixel budget also bounds the square intermediate used by the existing
+probability resampler, so a long narrow sheet may fail that preflight despite
+having fewer source pixels. It is never silently cropped or partially returned.
 Tile overlap must be smaller than its side. A resource failure must be recorded;
 it must not crop the drawing, skip tiles or call a partial image complete.
 Changing a protocol changes its canonical hash and defines another experiment.
