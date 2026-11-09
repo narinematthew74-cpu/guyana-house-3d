@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 304" width="416" height="304">
+<title>river-courtyard-neck — original synthetic regression plan</title>
+<rect width="100%" height="100%" fill="white"/>
+<path d="M 36 36 L 380 36 L 380 268 L 36 268 Z M 122 86 L 294 86 L 294 220 L 122 220 Z" fill="#fef3c7" fill-rule="evenodd" stroke="#b45309" stroke-width="1"/>
+<path d="M 48 238 L 60 238 L 60 250 L 48 250 Z" fill="#fef3c7" fill-rule="evenodd" stroke="#b45309" stroke-width="1"/>
+<rect x="24" y="24" width="368" height="6" fill="#0f172a"/>
+<rect x="24" y="274" width="368" height="6" fill="#0f172a"/>
+<rect x="24" y="24" width="6" height="256" fill="#0f172a"/>
+<rect x="386" y="24" width="6" height="256" fill="#0f172a"/>
+<rect x="128" y="92" width="160" height="6" fill="#0f172a"/>
+<rect x="128" y="208" width="160" height="6" fill="#0f172a"/>
+<rect x="128" y="92" width="6" height="122" fill="#0f172a"/>
+<rect x="282" y="92" width="6" height="122" fill="#0f172a"/>
+<rect x="24" y="134" width="6" height="32" fill="#2563eb"/>
+</svg>
