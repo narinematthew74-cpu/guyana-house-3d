@@ -1,0 +1,884 @@
+{
+  "schema": "independent.synthetic-plans/1",
+  "scope": "Original synthetic regression assets only; not training data or measured real-plan accuracy.",
+  "original": {
+    "schemaVersion": 1,
+    "id": "tamarind-original",
+    "name": "Synthetic Tamarind / original",
+    "units": "meters",
+    "defaults": {
+      "wallHeight": 3.1,
+      "wallThickness": 0.18
+    },
+    "roof": {
+      "type": "gable",
+      "pitchDeg": 24,
+      "overhang": 0.55,
+      "ridgeAxis": "x"
+    },
+    "walls": [
+      {
+        "id": "g-south",
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          14,
+          0
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-east",
+        "start": [
+          14,
+          0
+        ],
+        "end": [
+          14,
+          9
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-north",
+        "start": [
+          14,
+          9
+        ],
+        "end": [
+          0,
+          9
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-west",
+        "start": [
+          0,
+          9
+        ],
+        "end": [
+          0,
+          0
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-partition",
+        "start": [
+          5,
+          0
+        ],
+        "end": [
+          5,
+          9
+        ],
+        "exterior": false
+      }
+    ],
+    "rooms": [
+      {
+        "id": "g-studio",
+        "name": "Studio",
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            0,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "g-living",
+        "name": "Living + veranda",
+        "polygon": [
+          [
+            5,
+            0
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            11,
+            6
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            5,
+            9
+          ]
+        ]
+      }
+    ],
+    "openings": [
+      {
+        "id": "g-entry",
+        "wallId": "g-south",
+        "type": "door",
+        "offset": 2.25,
+        "width": 0.9,
+        "height": 2.15,
+        "swing": -1
+      },
+      {
+        "id": "g-window",
+        "wallId": "g-north",
+        "type": "window",
+        "offset": 5.5,
+        "width": 1.5,
+        "height": 1.15,
+        "sillHeight": 1.05
+      }
+    ],
+    "upperFloors": [
+      {
+        "id": "upper",
+        "name": "Upper gallery",
+        "elevation": 3.2,
+        "walls": [
+          {
+            "id": "u-south",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              14,
+              0
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-east",
+            "start": [
+              14,
+              0
+            ],
+            "end": [
+              14,
+              9
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-north",
+            "start": [
+              14,
+              9
+            ],
+            "end": [
+              0,
+              9
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-west",
+            "start": [
+              0,
+              9
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-partition",
+            "start": [
+              5,
+              0
+            ],
+            "end": [
+              5,
+              9
+            ],
+            "exterior": false
+          }
+        ],
+        "rooms": [
+          {
+            "id": "u-studio",
+            "name": "Studio",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                0,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "u-living",
+            "name": "Living + veranda",
+            "polygon": [
+              [
+                5,
+                0
+              ],
+              [
+                14,
+                0
+              ],
+              [
+                14,
+                6
+              ],
+              [
+                11,
+                6
+              ],
+              [
+                11,
+                9
+              ],
+              [
+                5,
+                9
+              ]
+            ]
+          }
+        ],
+        "openings": [
+          {
+            "id": "u-entry",
+            "wallId": "u-south",
+            "type": "door",
+            "offset": 2.75,
+            "width": 1.05,
+            "height": 2.2
+          },
+          {
+            "id": "u-window",
+            "wallId": "u-east",
+            "type": "window",
+            "offset": 4.25,
+            "width": 1.5,
+            "height": 1.1,
+            "sillHeight": 1.15
+          }
+        ]
+      }
+    ]
+  },
+  "revised": {
+    "schemaVersion": 1,
+    "id": "tamarind-revision",
+    "name": "Synthetic Tamarind / revised",
+    "units": "meters",
+    "defaults": {
+      "wallHeight": 3.1,
+      "wallThickness": 0.18
+    },
+    "roof": {
+      "type": "gable",
+      "pitchDeg": 24,
+      "overhang": 0.55,
+      "ridgeAxis": "x"
+    },
+    "walls": [
+      {
+        "id": "g-south",
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          14,
+          0
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-east",
+        "start": [
+          14,
+          0
+        ],
+        "end": [
+          14,
+          9
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-north",
+        "start": [
+          14,
+          9
+        ],
+        "end": [
+          0,
+          9
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-west",
+        "start": [
+          0,
+          9
+        ],
+        "end": [
+          0,
+          0
+        ],
+        "exterior": true
+      },
+      {
+        "id": "g-partition",
+        "start": [
+          5,
+          0
+        ],
+        "end": [
+          5,
+          9
+        ],
+        "exterior": false
+      }
+    ],
+    "rooms": [
+      {
+        "id": "g-studio",
+        "name": "Revised studio",
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            0,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "g-living",
+        "name": "Living + veranda",
+        "polygon": [
+          [
+            5,
+            0
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            11,
+            6
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            5,
+            9
+          ]
+        ]
+      }
+    ],
+    "openings": [
+      {
+        "id": "g-entry",
+        "wallId": "g-south",
+        "type": "door",
+        "offset": 3.1,
+        "width": 1.2,
+        "height": 2.15,
+        "swing": -1
+      },
+      {
+        "id": "g-window",
+        "wallId": "g-north",
+        "type": "window",
+        "offset": 5.5,
+        "width": 1.5,
+        "height": 1.15,
+        "sillHeight": 1.05
+      }
+    ],
+    "upperFloors": [
+      {
+        "id": "upper",
+        "name": "Upper gallery",
+        "elevation": 3.2,
+        "walls": [
+          {
+            "id": "u-south",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              14,
+              0
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-east",
+            "start": [
+              14,
+              0
+            ],
+            "end": [
+              14,
+              9
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-north",
+            "start": [
+              14,
+              9
+            ],
+            "end": [
+              0,
+              9
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-west",
+            "start": [
+              0,
+              9
+            ],
+            "end": [
+              0,
+              0
+            ],
+            "exterior": true
+          },
+          {
+            "id": "u-partition",
+            "start": [
+              5,
+              0
+            ],
+            "end": [
+              5,
+              9
+            ],
+            "exterior": false
+          }
+        ],
+        "rooms": [
+          {
+            "id": "u-studio",
+            "name": "Studio",
+            "polygon": [
+              [
+                0,
+                0
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                5,
+                9
+              ],
+              [
+                0,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "u-living",
+            "name": "Revised living + veranda",
+            "polygon": [
+              [
+                5,
+                0
+              ],
+              [
+                14,
+                0
+              ],
+              [
+                14,
+                6
+              ],
+              [
+                11,
+                6
+              ],
+              [
+                11,
+                9
+              ],
+              [
+                5,
+                9
+              ]
+            ]
+          }
+        ],
+        "openings": [
+          {
+            "id": "u-entry",
+            "wallId": "u-south",
+            "type": "door",
+            "offset": 2.75,
+            "width": 1.05,
+            "height": 2.2
+          },
+          {
+            "id": "u-window",
+            "wallId": "u-east",
+            "type": "window",
+            "offset": 4.25,
+            "width": 1.5,
+            "height": 1.1,
+            "sillHeight": 1.15
+          }
+        ]
+      }
+    ]
+  },
+  "intervalCases": [
+    {
+      "id": "nested-mixed",
+      "first": {
+        "type": "window",
+        "offset": 7,
+        "width": 4,
+        "height": 1.1,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 7.25,
+        "width": 0.75,
+        "height": 2.2
+      },
+      "valid": false
+    },
+    {
+      "id": "partial-mixed",
+      "first": {
+        "type": "window",
+        "offset": 5,
+        "width": 2.5,
+        "height": 1.1,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 6.5,
+        "width": 1.5,
+        "height": 2.2
+      },
+      "valid": false
+    },
+    {
+      "id": "touching",
+      "first": {
+        "type": "window",
+        "offset": 5,
+        "width": 2,
+        "height": 1.1,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 6.5,
+        "width": 1,
+        "height": 2.2
+      },
+      "valid": true
+    },
+    {
+      "id": "separated",
+      "first": {
+        "type": "window",
+        "offset": 3,
+        "width": 1.5,
+        "height": 1.1,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 10.25,
+        "width": 1.25,
+        "height": 2.2
+      },
+      "valid": true
+    },
+    {
+      "id": "zero-width",
+      "first": {
+        "type": "window",
+        "offset": 3,
+        "width": 1.5,
+        "height": 1.1,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 10,
+        "width": 0,
+        "height": 2.2
+      },
+      "valid": false
+    },
+    {
+      "id": "negative-height",
+      "first": {
+        "type": "window",
+        "offset": 3,
+        "width": 1.5,
+        "height": -0.2,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 10,
+        "width": 1,
+        "height": 2.2
+      },
+      "valid": false
+    },
+    {
+      "id": "negative-width",
+      "first": {
+        "type": "window",
+        "offset": 3,
+        "width": -1,
+        "height": 1.1,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 10,
+        "width": 1,
+        "height": 2.2
+      },
+      "valid": false
+    },
+    {
+      "id": "zero-height",
+      "first": {
+        "type": "window",
+        "offset": 3,
+        "width": 1.5,
+        "height": 0,
+        "sillHeight": 1
+      },
+      "second": {
+        "type": "door",
+        "offset": 10,
+        "width": 1,
+        "height": 2.2
+      },
+      "valid": false
+    }
+  ],
+  "sourceDrawing": {
+    "width": 660,
+    "height": 400,
+    "regions": [
+      {
+        "id": "hall-L",
+        "kind": "legitimate",
+        "name": "L-shaped hall",
+        "polygon": [
+          [
+            40,
+            40
+          ],
+          [
+            360,
+            40
+          ],
+          [
+            360,
+            120
+          ],
+          [
+            200,
+            120
+          ],
+          [
+            200,
+            260
+          ],
+          [
+            40,
+            260
+          ]
+        ]
+      },
+      {
+        "id": "bedroom",
+        "kind": "legitimate",
+        "name": "Bedroom",
+        "polygon": [
+          [
+            380,
+            40
+          ],
+          [
+            580,
+            40
+          ],
+          [
+            580,
+            220
+          ],
+          [
+            380,
+            220
+          ]
+        ]
+      },
+      {
+        "id": "cleaner-cubby",
+        "kind": "legitimate",
+        "name": "Small cleaner cubby",
+        "polygon": [
+          [
+            380,
+            240
+          ],
+          [
+            420,
+            240
+          ],
+          [
+            420,
+            280
+          ],
+          [
+            380,
+            280
+          ]
+        ]
+      },
+      {
+        "id": "veranda",
+        "kind": "legitimate",
+        "name": "Open veranda",
+        "polygon": [
+          [
+            40,
+            300
+          ],
+          [
+            580,
+            300
+          ],
+          [
+            580,
+            360
+          ],
+          [
+            40,
+            360
+          ]
+        ]
+      },
+      {
+        "id": "ink-noise",
+        "kind": "noise",
+        "name": "Ink mark, not a room",
+        "polygon": [
+          [
+            610,
+            330
+          ],
+          [
+            614,
+            330
+          ],
+          [
+            614,
+            334
+          ],
+          [
+            610,
+            334
+          ]
+        ]
+      }
+    ],
+    "scales": [
+      0.01,
+      0.02,
+      0.04
+    ],
+    "groundTruthSemanticRooms": 4,
+    "noiseIds": [
+      "ink-noise"
+    ],
+    "notes": "Changing supplied scale tests physical-area filtering; unsupported small regions must stay reviewable, not automatically certified as rooms."
+  },
+  "deterministicSvgTruth": {
+    "file": "independent-import-plan.svg",
+    "exteriorBounds": [
+      0,
+      0,
+      14,
+      9
+    ],
+    "rooms": [
+      "STUDIO",
+      "KITCHEN",
+      "BEDROOM"
+    ],
+    "scaleMetresPerUnit": 1
+  }
+}

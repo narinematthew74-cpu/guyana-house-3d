@@ -1,0 +1,591 @@
+{
+  "scope": "Injected authored labels and trace; no neural model, no real-plan accuracy claim.",
+  "house": {
+    "schemaVersion": 1,
+    "id": "ai-independent-source-l0",
+    "name": "independent-source (L0)",
+    "units": "meters",
+    "defaults": {
+      "wallHeight": 2.7,
+      "wallThickness": 0.15
+    },
+    "walls": [
+      {
+        "id": "w1",
+        "start": [
+          0.075,
+          0.075
+        ],
+        "end": [
+          6.175,
+          0.075
+        ],
+        "exterior": true,
+        "thickness": 0.15
+      },
+      {
+        "id": "w2",
+        "start": [
+          0.075,
+          3.675
+        ],
+        "end": [
+          0.075,
+          0.075
+        ],
+        "exterior": true,
+        "thickness": 0.15
+      },
+      {
+        "id": "w3",
+        "start": [
+          6.175,
+          0.075
+        ],
+        "end": [
+          6.175,
+          3.675
+        ],
+        "exterior": true,
+        "thickness": 0.15
+      },
+      {
+        "id": "w4",
+        "start": [
+          6.175,
+          3.675
+        ],
+        "end": [
+          0.075,
+          3.675
+        ],
+        "exterior": true,
+        "thickness": 0.15
+      }
+    ],
+    "openings": [],
+    "rooms": [
+      {
+        "id": "r1",
+        "name": "L-shaped hall",
+        "polygon": [
+          [
+            0.275,
+            0.275
+          ],
+          [
+            3.475,
+            0.275
+          ],
+          [
+            3.475,
+            1.075
+          ],
+          [
+            1.875,
+            1.075
+          ],
+          [
+            1.875,
+            2.475
+          ],
+          [
+            0.275,
+            2.475
+          ]
+        ]
+      },
+      {
+        "id": "r2",
+        "name": "Bedroom",
+        "polygon": [
+          [
+            3.675,
+            0.275
+          ],
+          [
+            5.675,
+            0.275
+          ],
+          [
+            5.675,
+            2.075
+          ],
+          [
+            3.675,
+            2.075
+          ]
+        ]
+      },
+      {
+        "id": "r4",
+        "name": "Open veranda",
+        "polygon": [
+          [
+            0.275,
+            2.875
+          ],
+          [
+            5.675,
+            2.875
+          ],
+          [
+            5.675,
+            3.475
+          ],
+          [
+            0.275,
+            3.475
+          ]
+        ]
+      }
+    ],
+    "roof": {
+      "type": "gable",
+      "pitchDeg": 25,
+      "overhang": 0.6,
+      "ridgeAxis": "auto"
+    },
+    "source": {
+      "kind": "normalized-plan",
+      "fileName": "independent-synthetic.png",
+      "contentHash": "unknown",
+      "importedAt": "2026-11-09T00:00:00Z",
+      "metresPerUnit": 0.01,
+      "scaleBasis": "declared",
+      "assumptions": [
+        "Gable roof, 25\u00b0 pitch, 0.6 m overhang (roof plans are not read yet)",
+        "Wall height 2.7 m (not in a floor plan)",
+        "Wall thickness 0.15 m where not measurable (independent-source-L0:perimeter)"
+      ]
+    }
+  },
+  "review": {
+    "schemaVersion": 1,
+    "sheets": [
+      {
+        "documentId": "independent-source-L0",
+        "sourceDocument": "independent synthetic oracle-room plan",
+        "sourceHash": "47b9e9f2477b3d0248e530450016c0760f6ffb546788abd9db6c7c74fb2636c2",
+        "sourcePage": 1,
+        "sourceView": "L0",
+        "coordinateFrame": "prepared-sheet-pixels",
+        "width": 660,
+        "height": 400,
+        "modelVersion": "authored-labels-no-neural-model",
+        "pipelineVersion": "independent-oracle/1",
+        "objects": [
+          {
+            "id": "perimeter",
+            "label": "wall",
+            "confidence": null,
+            "geometry": {
+              "type": "polyline",
+              "points": [
+                [
+                  20.0,
+                  20.0
+                ],
+                [
+                  630.0,
+                  20.0
+                ],
+                [
+                  630.0,
+                  380.0
+                ],
+                [
+                  20.0,
+                  380.0
+                ],
+                [
+                  20.0,
+                  20.0
+                ]
+              ]
+            },
+            "attributes": {
+              "wallType": "exterior",
+              "thicknessPx": 5
+            }
+          },
+          {
+            "id": "hall-L",
+            "label": "room",
+            "confidence": null,
+            "geometry": {
+              "type": "polygon",
+              "points": [
+                [
+                  40.0,
+                  40.0
+                ],
+                [
+                  360.0,
+                  40.0
+                ],
+                [
+                  360.0,
+                  120.0
+                ],
+                [
+                  200.0,
+                  120.0
+                ],
+                [
+                  200.0,
+                  260.0
+                ],
+                [
+                  40.0,
+                  260.0
+                ]
+              ]
+            },
+            "attributes": {
+              "name": "L-shaped hall"
+            }
+          },
+          {
+            "id": "bedroom",
+            "label": "room",
+            "confidence": null,
+            "geometry": {
+              "type": "polygon",
+              "points": [
+                [
+                  380.0,
+                  40.0
+                ],
+                [
+                  580.0,
+                  40.0
+                ],
+                [
+                  580.0,
+                  220.0
+                ],
+                [
+                  380.0,
+                  220.0
+                ]
+              ]
+            },
+            "attributes": {
+              "name": "Bedroom"
+            }
+          },
+          {
+            "id": "cleaner-cubby",
+            "label": "room",
+            "confidence": null,
+            "geometry": {
+              "type": "polygon",
+              "points": [
+                [
+                  380.0,
+                  240.0
+                ],
+                [
+                  420.0,
+                  240.0
+                ],
+                [
+                  420.0,
+                  280.0
+                ],
+                [
+                  380.0,
+                  280.0
+                ]
+              ]
+            },
+            "attributes": {
+              "name": "Small cleaner cubby"
+            }
+          },
+          {
+            "id": "veranda",
+            "label": "room",
+            "confidence": null,
+            "geometry": {
+              "type": "polygon",
+              "points": [
+                [
+                  40.0,
+                  300.0
+                ],
+                [
+                  580.0,
+                  300.0
+                ],
+                [
+                  580.0,
+                  360.0
+                ],
+                [
+                  40.0,
+                  360.0
+                ]
+              ]
+            },
+            "attributes": {
+              "name": "Open veranda"
+            }
+          }
+        ],
+        "reconstruction": {
+          "documentId": "independent-source-L0",
+          "floorId": "ground",
+          "metresPerPixel": 0.01,
+          "originM": [
+            0.125,
+            0.125
+          ],
+          "scaleStatus": "known",
+          "scaleBasis": "supplied drawing scale",
+          "bindings": {
+            "perimeter": {
+              "walls": [
+                "w1",
+                "w2",
+                "w3",
+                "w4"
+              ],
+              "openings": [],
+              "rooms": []
+            },
+            "hall-L": {
+              "walls": [],
+              "openings": [],
+              "rooms": [
+                "r1"
+              ]
+            },
+            "bedroom": {
+              "walls": [],
+              "openings": [],
+              "rooms": [
+                "r2"
+              ]
+            },
+            "veranda": {
+              "walls": [],
+              "openings": [],
+              "rooms": [
+                "r4"
+              ]
+            }
+          }
+        },
+        "recognitionTrace": {
+          "schemaVersion": "ghai.recognition-trace/1",
+          "coordinateFrame": "prepared-sheet-pixels",
+          "sourceCoordinateFrame": "exif-oriented-source-pixels",
+          "sourceSize": [
+            660,
+            400
+          ],
+          "preparedSize": [
+            660,
+            400
+          ],
+          "sourceToPrepared": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "processedBounds": [
+            0,
+            0,
+            660,
+            400
+          ],
+          "processedSourcePolygon": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              660.0,
+              0.0
+            ],
+            [
+              660.0,
+              400.0
+            ],
+            [
+              0.0,
+              400.0
+            ]
+          ],
+          "sourceAreaFraction": 1.0,
+          "counts": {
+            "rawComponents": 4,
+            "afterMorphology": 4,
+            "afterClosure": 4,
+            "extracted": 4,
+            "normalized": 4,
+            "reconstructed": 3
+          },
+          "candidates": [
+            {
+              "id": "trace-extraction-1",
+              "sourceObjectId": "hall-L",
+              "stage": "reconstruction",
+              "status": "retained",
+              "reason": "retained-in-house",
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [
+                    40.0,
+                    40.0
+                  ],
+                  [
+                    360.0,
+                    40.0
+                  ],
+                  [
+                    360.0,
+                    120.0
+                  ],
+                  [
+                    200.0,
+                    120.0
+                  ],
+                  [
+                    200.0,
+                    260.0
+                  ],
+                  [
+                    40.0,
+                    260.0
+                  ]
+                ]
+              },
+              "geometryBasis": "extracted-polygon",
+              "houseRoomIds": [
+                "r1"
+              ]
+            },
+            {
+              "id": "trace-extraction-2",
+              "sourceObjectId": "bedroom",
+              "stage": "reconstruction",
+              "status": "retained",
+              "reason": "retained-in-house",
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [
+                    380.0,
+                    40.0
+                  ],
+                  [
+                    580.0,
+                    40.0
+                  ],
+                  [
+                    580.0,
+                    220.0
+                  ],
+                  [
+                    380.0,
+                    220.0
+                  ]
+                ]
+              },
+              "geometryBasis": "extracted-polygon",
+              "houseRoomIds": [
+                "r2"
+              ]
+            },
+            {
+              "id": "trace-extraction-3",
+              "sourceObjectId": "cleaner-cubby",
+              "stage": "reconstruction",
+              "status": "excluded",
+              "reason": "below-reconstruction-area-limit",
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [
+                    380.0,
+                    240.0
+                  ],
+                  [
+                    420.0,
+                    240.0
+                  ],
+                  [
+                    420.0,
+                    280.0
+                  ],
+                  [
+                    380.0,
+                    280.0
+                  ]
+                ]
+              },
+              "geometryBasis": "extracted-polygon",
+              "houseRoomIds": []
+            },
+            {
+              "id": "trace-extraction-4",
+              "sourceObjectId": "veranda",
+              "stage": "reconstruction",
+              "status": "retained",
+              "reason": "retained-in-house",
+              "geometry": {
+                "type": "polygon",
+                "points": [
+                  [
+                    40.0,
+                    300.0
+                  ],
+                  [
+                    580.0,
+                    300.0
+                  ],
+                  [
+                    580.0,
+                    360.0
+                  ],
+                  [
+                    40.0,
+                    360.0
+                  ]
+                ]
+              },
+              "geometryBasis": "extracted-polygon",
+              "houseRoomIds": [
+                "r4"
+              ]
+            }
+          ],
+          "omittedCandidates": 0,
+          "notes": [
+            "Counts describe pipeline evidence, not the true number of architectural rooms.",
+            "Retained means present in the valid reconstructed draft; architectural correctness still needs review.",
+            "Component envelopes are inspection bounds, not recovered room geometry.",
+            "Coverage measures the spatial processing footprint, not retained detail or semantic completeness."
+          ]
+        }
+      }
+    ],
+    "examples": []
+  }
+}
