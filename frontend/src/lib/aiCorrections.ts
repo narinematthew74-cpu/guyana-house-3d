@@ -8,6 +8,8 @@ const empty = ():ObjectBinding=>({walls:[],openings:[],rooms:[]});
 export const sheetKey=(s:ReviewSheet)=>[s.sourceHash,s.documentId,s.modelVersion,s.pipelineVersion].join('|');
 export const objectKey=(s:ReviewSheet,id:string)=>`${sheetKey(s)}|${id}`;
 function hash(text:string) {let h=2166136261;for(const c of text)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(16);}
+// Ownership links and scale-review wording do not change pixel-to-house coordinates.
+const projectionVersion=(frame:DrawingFrame|undefined|null)=>`projection:1:${hash(JSON.stringify(frame?[frame.documentId,frame.floorId,frame.metresPerPixel,frame.originM]:null))}`;
 const stableId=(s:ReviewSheet,id:string,kind:string,index=0)=>`corrected-${hash(objectKey(s,id))}-${kind}-${index}`;
 const clone=<T,>(v:T):T=>structuredClone(v);
 const r=(n:number)=>Math.round(n*1e6)/1e6;
@@ -32,10 +34,17 @@ export function effectiveObjects(store:ReviewStore,sheet:ReviewSheet):Detection[
   });
 }
 export function initializeCorrections(store:ReviewStore,house?:HouseModel):ReviewStore {
-  if(store.correction){if(!store.correction.baseline&&house){const fresh=initializeCorrections({...store,correction:undefined},house);return {...store,correction:{...fresh.correction!,...store.correction,baseline:clone(house),bindings:{...fresh.correction!.bindings,...store.correction.bindings}}};}return store;}
+  if(store.correction){
+    if(!store.correction.baseline&&house){const fresh=initializeCorrections({...store,correction:undefined},house);store={...store,correction:{...fresh.correction!,...store.correction,baseline:clone(house),bindings:{...fresh.correction!.bindings,...store.correction.bindings}}};}
+    // Normalize an unchanged legacy full-frame hash before the UI edits its bindings
+    // or alignment. Unknown legacy mismatches still trigger conservative reprojection.
+    const versions={...store.correction!.frameVersions};let updated=false;
+    for(const sheet of store.sheets)if(sheet.reconstruction&&versions[sheetKey(sheet)]===hash(JSON.stringify(sheet.reconstruction))){versions[sheetKey(sheet)]=projectionVersion(sheet.reconstruction);updated=true;}
+    return updated?{...store,correction:{...store.correction!,frameVersions:versions}}:store;
+  }
   const bindings:Record<string,ObjectBinding>={};
   for(const s of store.sheets)if(s.reconstruction)for(const o of s.objects)bindings[objectKey(s,o.id)]=clone(s.reconstruction.bindings[o.id]??empty());
-  return {...store,correction:{version:1,baseline:house?clone(house):null,bindings,activeSheets:store.sheets.map(sheetKey),initialFrames:Object.fromEntries(store.sheets.filter(s=>s.reconstruction).map(s=>[sheetKey(s),clone(s.reconstruction!)])),frameVersions:Object.fromEntries(store.sheets.filter(s=>s.reconstruction).map(s=>[sheetKey(s),hash(JSON.stringify(s.reconstruction))])),applied:{},undo:store.examples.map(e=>[e.exampleId]),redo:[],inactive:[],audit:[]}};
+  return {...store,correction:{version:1,baseline:house?clone(house):null,bindings,activeSheets:store.sheets.map(sheetKey),initialFrames:Object.fromEntries(store.sheets.filter(s=>s.reconstruction).map(s=>[sheetKey(s),clone(s.reconstruction!)])),frameVersions:Object.fromEntries(store.sheets.filter(s=>s.reconstruction).map(s=>[sheetKey(s),projectionVersion(s.reconstruction)])),applied:{},undo:store.examples.map(e=>[e.exampleId]),redo:[],inactive:[],audit:[]}};
 }
 export function prepareCorrectionImport(incoming:ReviewStore,proposed:HouseModel|null,previous?:ReviewStore,previousHouse?:HouseModel|null){
   const merged=mergeReviewStores(incoming,previous),same=incoming.sheets.length>0&&incoming.sheets.every(s=>previous?.sheets.some(old=>sheetKey(old)===sheetKey(s)));
@@ -140,7 +149,7 @@ export function previewCorrections(store:ReviewStore,current:HouseModel):Correct
   const todo:{s:ReviewSheet;id:string;key:string;o?:Detection;link:ObjectBinding;event:string;frameChanged:boolean;frameAdjusted:boolean;sameGeometry:boolean;oldLabel?:string;oldSupport?:unknown}[]=[];
   for(const s of store.sheets){
     if(state.activeSheets&&!state.activeSheets.includes(sheetKey(s)))continue;
-    const frameChanged=!!s.reconstruction&&state.frameVersions?.[sheetKey(s)]!==hash(JSON.stringify(s.reconstruction));
+    const frameChanged=!!s.reconstruction&&state.frameVersions?.[sheetKey(s)]!==projectionVersion(s.reconstruction);
     const objects=effectiveObjects(store,s),ids=[...new Set([...s.objects.map(o=>o.id),...store.examples.filter(e=>e.documentId===s.documentId&&e.sourceHash===s.sourceHash).map(e=>e.objectId)])];
     for(const id of ids){
       const e=latestExample(store,s,id),key=objectKey(s,id),event=e?.exampleId??'original';
@@ -155,7 +164,9 @@ export function previewCorrections(store:ReviewStore,current:HouseModel):Correct
       if(!s.reconstruction){error(id,'Set the drawing scale and alignment before updating 3D.');continue;}
       if(!floorOf(house,s.reconstruction.floorId)){error(id,'The drawing is not linked to an existing floor.');continue;}
       if(!state.bindings[key]&&s.objects.some(o=>o.id===id)){error(id,'Link this original detection to its 3D object, or explicitly mark it as not generated.');continue;}
-      todo.push({s,id,key,o:fresh,link:state.bindings[key]??empty(),event,frameChanged,frameAdjusted:!!state.recovery||hash(JSON.stringify(s.reconstruction))!==hash(JSON.stringify(state.initialFrames?.[sheetKey(s)])),sameGeometry:!frameChanged&&JSON.stringify(oldObject?.geometry)===JSON.stringify(fresh?.geometry),oldLabel:oldObject?.label??undefined,oldSupport:oldObject?.attributes.wallObjectId});
+      const initialFrame=state.initialFrames?.[sheetKey(s)];
+      const bindingAdjusted=JSON.stringify(s.reconstruction.bindings[id]??empty())!==JSON.stringify(initialFrame?.bindings[id]??empty());
+      todo.push({s,id,key,o:fresh,link:state.bindings[key]??empty(),event,frameChanged,frameAdjusted:!!state.recovery||projectionVersion(s.reconstruction)!==projectionVersion(initialFrame)||bindingAdjusted,sameGeometry:!frameChanged&&JSON.stringify(oldObject?.geometry)===JSON.stringify(fresh?.geometry),oldLabel:oldObject?.label??undefined,oldSupport:oldObject?.attributes.wallObjectId});
     }
   }
   // Only touched entities are replaced; untouched manual geometry and all other floors survive.
@@ -244,7 +255,7 @@ export function previewCorrections(store:ReviewStore,current:HouseModel):Correct
   for(const t of todo){state.bindings[t.key]=links.get(t.key)??empty();state.applied[t.key]=t.event;}
   // A deleted object's links must survive so undo can restore its original stable ids.
   for(const t of todo)if(!t.o)state.bindings[t.key]=t.link;
-  state.frameVersions=Object.fromEntries(store.sheets.filter(s=>s.reconstruction).map(s=>[sheetKey(s),hash(JSON.stringify(s.reconstruction))]));
+  state.frameVersions=Object.fromEntries(store.sheets.filter(s=>s.reconstruction).map(s=>[sheetKey(s),projectionVersion(s.reconstruction)]));
   for(const floor of [house,...house.upperFloors??[]]){
     const baseFloor=floor===house?baseline:floorOf(baseline,floor.id);
     for(const kind of ['walls','openings','rooms'] as const){

@@ -48,6 +48,8 @@ vi.mock('./SymbolLibraryEditor', () => ({ SymbolLibraryEditor: () => null }));
 import { ProjectWorkspace } from './ProjectWorkspace';
 import { ProjectMenu } from './ProjectMenu';
 import { HouseViewer } from './HouseViewer';
+import { AiPlanImport } from './AiPlanImport';
+import { AiDetectionReview } from './AiDetectionReview';
 
 function find(tree: unknown, type: unknown): ReactElement<Record<string, unknown>> {
   if (Array.isArray(tree)) { for (const child of tree) { try { return find(child, type); } catch {} } }
@@ -55,6 +57,15 @@ function find(tree: unknown, type: unknown): ReactElement<Record<string, unknown
     const element = tree as ReactElement<{ children?: unknown }>;
     if (element.type === type) return element as ReactElement<Record<string, unknown>>;
     return find(element.props.children, type);
+  }
+  throw new Error('Element not found');
+}
+function findId(tree: unknown, id: string): ReactElement<Record<string, unknown>> {
+  if (Array.isArray(tree)) { for (const child of tree) { try { return findId(child, id); } catch {} } }
+  else if (tree && typeof tree === 'object' && 'props' in tree) {
+    const element = tree as ReactElement<Record<string, unknown>>;
+    if (element.props['data-testid'] === id) return element;
+    return findId(element.props.children, id);
   }
   throw new Error('Element not found');
 }
@@ -140,5 +151,35 @@ describe('workspace preserves unsaved projects before replacement', () => {
     expect(await repo.list()).toHaveLength(1);
     await expect(repo.load(projectA.id)).rejects.toThrow('no saved project');
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('rejects late draft and apply callbacks from an import belonging to a previous project', async () => {
+    (findId(tree, 'aiplan-open').props.onClick as () => void)(); render();
+    const modal=find(tree, AiPlanImport),callbacks=modal.props as unknown as Parameters<typeof AiPlanImport>[0];
+    menu().onOpen(projectB.id); await settle(); render();
+    const nextModalKey=find(tree,AiPlanImport).key;
+    const before=structuredClone(current());
+    callbacks.onDraftChange!({house:projectA.house,review:{schemaVersion:1,sheets:[],examples:[]},files:['late-A.png']});render();
+    expect(current()).toEqual(before);
+    expect(callbacks.onApply({...projectA.house,name:'Late house A'})).toContain('different project');render();
+    expect(current()).toEqual(before);
+    expect(modal.key).toBe(projectA.id);expect(nextModalKey).toBe(projectB.id);
+  });
+
+  it('keeps newer same-project changes when an import publishes its draft later', () => {
+    (findId(tree, 'aiplan-open').props.onClick as () => void)(); render();
+    const callbacks=find(tree,AiPlanImport).props as unknown as Parameters<typeof AiPlanImport>[0];
+    const edited=edit();
+    callbacks.onDraftChange!({house:projectA.house,review:{schemaVersion:1,sheets:[],examples:[]},files:['new-draft.png']});render();
+    expect(current().name).toBe(edited.name);expect(current().aiDraft?.files).toEqual(['new-draft.png']);
+  });
+
+  it('rejects old review callbacks after opening another project', async () => {
+    const review={schemaVersion:1 as const,sheets:[],examples:[]};
+    (find(tree,HouseViewer).props.onProjectChange as (p:ProjectModel)=>void)({...current(),aiReview:review});render();
+    const callbacks=find(tree,AiDetectionReview).props as unknown as Parameters<typeof AiDetectionReview>[0];
+    menu().onOpen(projectB.id);await settle();render();const before=structuredClone(current());
+    callbacks.onChange(review);render();expect(current()).toEqual(before);
+    expect(callbacks.onApplyCorrection!(projectA.house,review)).toContain('different project');render();expect(current()).toEqual(before);
   });
 });

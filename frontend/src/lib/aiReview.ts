@@ -7,7 +7,24 @@ export const REVIEW_CLASSES = ['wall','room','door','window','opening','stair','
 export type ReviewClass = typeof REVIEW_CLASSES[number];
 export interface ReviewGeometry { type: 'polygon' | 'polyline' | 'box' | 'points'; points: [number, number][] }
 export interface Detection { id: string; label: string; confidence: number | null; geometry: ReviewGeometry; attributes: Record<string, unknown> }
-export interface ReviewSheet { documentId: string; sourceDocument: string; sourceHash: string; sourcePage: number; sourceView: string; coordinateFrame: 'prepared-sheet-pixels'; width: number; height: number; modelVersion: string; pipelineVersion: string; objects: Detection[]; image?: string | null; originalImage?:string|null; reconstruction?:DrawingFrame|null; rights?:{source:string;license:string;permission:string} }
+export interface RecognitionCandidate {
+  id:string; sourceObjectId:string|null;
+  stage:'morphology'|'closure'|'extraction'|'normalization'|'reconstruction';
+  status:'retained'|'excluded'|'unresolved'; reason:string;
+  geometry:{type:'polygon';points:[number,number][]};
+  geometryBasis:'extracted-polygon'|'component-envelope'; houseRoomIds:string[];
+}
+/** Optional import evidence. Counts describe pipeline records, never true architectural rooms. */
+export interface RecognitionTrace {
+  schemaVersion:'ghai.recognition-trace/1'; coordinateFrame:'prepared-sheet-pixels';
+  sourceCoordinateFrame:'exif-oriented-source-pixels'; sourceSize:[number,number]|null;
+  preparedSize:[number,number]; sourceToPrepared:number[][]|null;
+  processedBounds:[number,number,number,number]; processedSourcePolygon:[number,number][]|null;
+  sourceAreaFraction:number|null;
+  counts:{rawComponents:number|null;afterMorphology:number|null;afterClosure:number|null;extracted:number;normalized:number|null;reconstructed:number|null};
+  candidates:RecognitionCandidate[]; omittedCandidates:number; notes:string[];
+}
+export interface ReviewSheet { documentId: string; sourceDocument: string; sourceHash: string; sourcePage: number; sourceView: string; coordinateFrame: 'prepared-sheet-pixels'; width: number; height: number; modelVersion: string; pipelineVersion: string; objects: Detection[]; image?: string | null; originalImage?:string|null; reconstruction?:DrawingFrame|null; recognitionTrace?:RecognitionTrace; rights?:{source:string;license:string;permission:string} }
 export type ReviewAction = 'accept' | 'correct' | 'delete' | 'uncertain' | 'add';
 export interface TrainingExample {
   exampleId: string; objectId: string; sourceDocument: string; sourceHash: string; sourcePage: number; sourceView: string; documentId: string;
@@ -30,8 +47,11 @@ export function mergeReviewStores(incoming:ReviewStore,previous?:ReviewStore):Re
     const original=previous.sheets.find(old=>sameSheet(old,next));
     if(!original)return next;
     const samePixels=original.width===next.width&&original.height===next.height;
+    const samePredictions=samePixels&&JSON.stringify(original.objects)===JSON.stringify(next.objects);
+    const compatibleRegistration=original.reconstruction==null||JSON.stringify(original.reconstruction)===JSON.stringify(next.reconstruction);
     return {...original,image:original.image??(samePixels?next.image:undefined),originalImage:original.originalImage??next.originalImage,
-      reconstruction:original.reconstruction??(samePixels&&JSON.stringify(original.objects)===JSON.stringify(next.objects)?next.reconstruction:undefined)};
+      recognitionTrace:original.recognitionTrace??(samePredictions&&compatibleRegistration?next.recognitionTrace:undefined),
+      reconstruction:original.reconstruction??(samePredictions?next.reconstruction:undefined)};
   });
   return {...incoming,correction:previous.correction,examples:previous.examples,sheets:[...sheets,...previous.sheets.filter(old=>!incoming.sheets.some(next=>sameSheet(old,next)))]};
 }
@@ -50,6 +70,44 @@ export function validGeometry(g: ReviewGeometry, sheet: Pick<ReviewSheet,'width'
   if (g.type === 'box') return g.points[1][0] > g.points[0][0] && g.points[1][1] > g.points[0][1];
   if (g.type === 'polygon') return !ringIssues(g.points,'Review polygon').length;
   return g.type === 'points' || g.points.some(p => p[0] !== g.points[0][0] || p[1] !== g.points[0][1]);
+}
+/** Reject malformed or oversized sidecars without interpreting their counts as accuracy. */
+export function validateRecognitionTrace(value:unknown,sheet?:Pick<ReviewSheet,'width'|'height'>):string[] {
+  try {
+    const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    const keys=(v:Record<string,unknown>,allowed:string[])=>Object.keys(v).every(k=>allowed.includes(k));
+    const text=(v:unknown,max=256):v is string=>typeof v==='string'&&v.length>0&&v.length<=max;
+    const count=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&v<=1_000_000_000;
+    const size=(v:unknown):v is [number,number]=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isSafeInteger(n)&&n>0&&n<=10_000_000);
+    const point=(v:unknown,w:number,h:number):v is [number,number]=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]>=0&&v[1]>=0&&v[0]<=w&&v[1]<=h;
+    if(new TextEncoder().encode(JSON.stringify(value)).length>128*1024)return ['Recognition diagnostics exceed the size limit'];
+    if(!record(value)||!keys(value,['schemaVersion','coordinateFrame','sourceCoordinateFrame','sourceSize','preparedSize','sourceToPrepared','processedBounds','processedSourcePolygon','sourceAreaFraction','counts','candidates','omittedCandidates','notes'])||value.schemaVersion!=='ghai.recognition-trace/1'||value.coordinateFrame!=='prepared-sheet-pixels'||value.sourceCoordinateFrame!=='exif-oriented-source-pixels'||!size(value.preparedSize)||(value.sourceSize!==null&&!size(value.sourceSize)))return ['Invalid recognition diagnostic frames'];
+    const [w,h]=value.preparedSize;
+    if(sheet&&(w!==sheet.width||h!==sheet.height))return ['Recognition diagnostics do not match the prepared drawing'];
+    const b=value.processedBounds;
+    if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[0]<0||b[1]<0||b[2]>w||b[3]>h||b[2]<=b[0]||b[3]<=b[1])return ['Invalid processed drawing bounds'];
+    const matrix=value.sourceToPrepared;
+    if(matrix!==null){
+      if(value.sourceSize===null||!Array.isArray(matrix)||matrix.length!==3||!matrix.every(r=>Array.isArray(r)&&r.length===3&&r.every(Number.isFinite)))return ['Invalid source drawing transform'];
+      const [a,c,d]=matrix as number[][];
+      const determinant=a[0]*(c[1]*d[2]-c[2]*d[1])-a[1]*(c[0]*d[2]-c[2]*d[0])+a[2]*(c[0]*d[1]-c[1]*d[0]);
+      if(!Number.isFinite(determinant)||determinant===0)return ['Invalid source drawing transform'];
+    }
+    const sourcePolygon=value.processedSourcePolygon,fraction=value.sourceAreaFraction,sourceSize=value.sourceSize;
+    if(sourcePolygon!==null&&(!size(sourceSize)||!Array.isArray(sourcePolygon)||sourcePolygon.length<3||sourcePolygon.length>8||!sourcePolygon.every(p=>point(p,sourceSize[0],sourceSize[1]))||ringIssues(sourcePolygon as [number,number][],'Source coverage').length))return ['Invalid source drawing coverage'];
+    if(fraction!==null&&(value.sourceSize===null||typeof fraction!=='number'||!Number.isFinite(fraction)||fraction<0||fraction>1))return ['Invalid source drawing coverage'];
+    const counts=value.counts;
+    if(!record(counts)||!keys(counts,['rawComponents','afterMorphology','afterClosure','extracted','normalized','reconstructed'])||!['rawComponents','afterMorphology','afterClosure','normalized','reconstructed'].every(k=>counts[k]===null||count(counts[k]))||!count(counts.extracted))return ['Invalid recognition diagnostic counts'];
+    if(!Array.isArray(value.candidates)||value.candidates.length>128||!count(value.omittedCandidates)||!Array.isArray(value.notes)||value.notes.length>32||!value.notes.every(n=>text(n,500)))return ['Invalid recognition diagnostic ledger'];
+    const ids=new Set<string>();
+    for(const item of value.candidates){
+      if(!record(item)||!keys(item,['id','sourceObjectId','stage','status','reason','geometry','geometryBasis','houseRoomIds'])||!text(item.id)||ids.has(item.id)||(item.sourceObjectId!==null&&!text(item.sourceObjectId))||!['morphology','closure','extraction','normalization','reconstruction'].includes(String(item.stage))||!['retained','excluded','unresolved'].includes(String(item.status))||!text(item.reason,500)||!['extracted-polygon','component-envelope'].includes(String(item.geometryBasis))||!Array.isArray(item.houseRoomIds)||item.houseRoomIds.length>128||!item.houseRoomIds.every(id=>text(id))||new Set(item.houseRoomIds).size!==item.houseRoomIds.length)return ['Invalid recognition diagnostic candidate'];
+      ids.add(item.id);
+      const g=item.geometry;
+      if(!record(g)||!keys(g,['type','points'])||g.type!=='polygon'||!Array.isArray(g.points)||g.points.length>96||!validGeometry(g as unknown as ReviewGeometry,{width:w,height:h}))return ['Invalid recognition diagnostic geometry'];
+    }
+    return [];
+  }catch{return ['Invalid recognition diagnostics'];}
 }
 export function reviewObject(store: ReviewStore, sheet: ReviewSheet, objectId: string, action: ReviewAction, input: { label?: ReviewClass; attributes?: Record<string, unknown>; geometry?: ReviewGeometry; symbol?: {symbolId:string;version:number}|null; reviewer: string; requestId: string; timestamp?: string }): ReviewStore {
   if (!input.reviewer.trim() || !input.requestId.trim()) throw new Error('Reviewer and request ID are required.');
@@ -134,6 +192,7 @@ export function validateReviewStore(store: ReviewStore): string[] {
       if(s.rights&&![s.rights.source,s.rights.license,s.rights.permission].every(v=>typeof v==='string'))return ['Invalid drawing source rights'];
       if(s.reconstruction){const f=s.reconstruction;if(f.documentId!==s.documentId||!f.floorId||!(Number.isFinite(f.metresPerPixel)&&f.metresPerPixel>0)||!Array.isArray(f.originM)||f.originM.length!==2||!f.originM.every(Number.isFinite)||typeof f.scaleBasis!=='string'||typeof f.scaleStatus!=='string'||!f.bindings||!Object.values(f.bindings).every(bindingValid))return ['Invalid drawing alignment'];}
       if (typeof s.sourceHash!=='string' || !/^[a-f0-9]{64}$/i.test(s.sourceHash) || typeof s.modelVersion!=='string' || !s.modelVersion || typeof s.pipelineVersion!=='string' || !s.pipelineVersion || typeof s.documentId!=='string' || !s.documentId || typeof s.sourceDocument!=='string' || !s.sourceDocument || !Number.isInteger(s.sourcePage) || s.sourcePage < 1 || !s.sourceView || s.coordinateFrame !== 'prepared-sheet-pixels' || !Number.isFinite(s.width) || !Number.isFinite(s.height) || s.width <= 0 || s.height <= 0) return ['Invalid review provenance'];
+      if(s.recognitionTrace!==undefined){const errors=validateRecognitionTrace(s.recognitionTrace,s);if(errors.length)return errors;}
       const key = `${s.documentId}:${s.sourceHash}:${s.modelVersion}:${s.pipelineVersion}`;
       if (ids.has(key) || new Set(s.objects.map(o=>o.id)).size !== s.objects.length) return ['Duplicate review source or object ID'];
       ids.add(key);

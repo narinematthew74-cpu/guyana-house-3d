@@ -252,20 +252,29 @@ export function ProjectWorkspace({
     return null;
   };
   /** Replace the house with a reviewed import; returns an error message, or null when applied. */
-  const saveReview = (store: ReviewStore) => change({...project, aiReview: persistentReview(store)});
+  const saveReview = (store: ReviewStore) => {
+    const current=latest.current;if(current?.id!==project.id)return;
+    change({...current, aiReview: persistentReview(store)});
+  };
   const applyCorrection = (house:HouseModel, review:ReviewStore):string|null => {
-    const next={...project,house,aiReview:persistentReview(review)};
+    const current=latest.current;if(current?.id!==project.id)return 'This correction belongs to a different project. Preview the current project before applying.';
+    const next={...current,house,aiReview:persistentReview(review)};
     const errors=validateProjectModel(next);
     if(errors.length)return `The correction remains saved, but the house update needs attention: ${errors.slice(0,3).join('; ')}`;
     change(next);setView('3d');return null;
   };
   const applyImportedHouse = (house: HouseModel, files?: (string | null)[], review?: ReviewStore): string | null => {
-    const r = projectWithImportedHouse(project, house);
+    const current=latest.current;if(current?.id!==project.id)return 'This import belongs to a different project. Reopen the import in the current project.';
+    const r = projectWithImportedHouse(current, house);
     if (!r.ok) return r.error;
     // Record the floor-plan sheets in the project's drawing package (metadata only).
-    change({ ...r.project, aiDraft:undefined, aiReview: review ? persistentReview(review) : project.aiReview, drawings: withImportedFloorPlans(r.project.drawings, house, files) });
+    change({ ...r.project, aiDraft:undefined, aiReview: review ? persistentReview(review) : current.aiReview, drawings: withImportedFloorPlans(r.project.drawings, house, files) });
     setView("3d");
     return null;
+  };
+  const saveAiDraft = (draft:NonNullable<ProjectModel['aiDraft']>) => {
+    const current=latest.current;if(current?.id!==project.id)return;
+    change({...current,aiDraft:{...draft,review:persistentReview(draft.review)}});
   };
   const selectLocalSite = () => change({ ...project, site: localSiteFor(project, template.site, template.house.id) });
 
@@ -459,9 +468,9 @@ export function ProjectWorkspace({
       )}
 
       {importingPlan && <FloorPlanImport currentHouse={project.house} onApply={applyImportedHouse} onClose={() => setImportingPlan(false)} />}
-      {project.aiReview && <details><summary>Floor-plan corrections, AI feedback and training examples</summary><AiDetectionReview store={project.aiReview} house={project.house} materials={project.finishes?.materials} library={project.symbolLibrary} onApplyCorrection={applyCorrection} onChange={saveReview}/><FeedbackContribution key={project.id} projectId={project.id} store={project.aiReview} accountId={shared?.account?.id} beforeSubmit={()=>repo.save(latest.current??project)}/></details>}
+      {project.aiReview && <details><summary>Floor-plan corrections, AI feedback and training examples</summary><AiDetectionReview contextKey={project.id} store={project.aiReview} house={project.house} materials={project.finishes?.materials} library={project.symbolLibrary} onApplyCorrection={applyCorrection} onChange={saveReview}/><FeedbackContribution key={project.id} projectId={project.id} store={project.aiReview} accountId={shared?.account?.id} beforeSubmit={()=>repo.save(latest.current??project)}/></details>}
       <SymbolLibraryEditor library={project.symbolLibrary} onChange={symbolLibrary=>change({...project,symbolLibrary})}/>
-      {importingAiPlan && <AiPlanImport currentHouse={project.house} existingReview={project.aiReview} initialDraft={project.aiDraft} onDraftChange={draft=>change({...project,aiDraft:{...draft,review:persistentReview(draft.review)}})} onApply={applyImportedHouse} onClose={() => setImportingAiPlan(false)} />}
+      {importingAiPlan && <AiPlanImport key={project.id} currentHouse={project.house} existingReview={project.aiReview} initialDraft={project.aiDraft} onDraftChange={saveAiDraft} onApply={applyImportedHouse} onClose={() => setImportingAiPlan(false)} />}
 
       <div className={styles.views}>
         <div id="view-map" role="tabpanel" className={view === "map" ? styles.view : styles.hidden} aria-hidden={view !== "map"}>
