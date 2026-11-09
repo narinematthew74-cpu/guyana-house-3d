@@ -1,0 +1,7 @@
+{
+  "schema": "ghai.coverage-isolation-cohort/1",
+  "cohortId": "coverage-isolation-v1-development",
+  "researchOnly": true,
+  "trainingAllowed": false,
+  "cases": []
+}
