@@ -6,6 +6,7 @@ This module imports no neural/geometry runtime until an authorized run is ready.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 from importlib import metadata, util
@@ -301,6 +302,42 @@ def _blocked_report(inspection, mode, problems):
             "scope":"Local preflight blocked execution. No probabilities or recognition accuracy were produced."}
 
 
+def _prepare_single_drawing(drawing, kind, output):
+    from .coverage_intake import create_template, write_intake
+
+    source = Path(drawing).absolute()
+    root = source.parent.resolve()
+    config = create_template(root, files=[source.name], cohort_id="local-single-drawing")
+    case = config["cases"][0]
+    case.update(
+        familyId="local-single-drawing", sourceGroup="owner-selection", kind=kind,
+        sheetId=case["caseId"], floorId="unknown", viewId="floor-plan", priorExposure="development",
+    )
+    # --drawing is an explicit selection of a file the operator may evaluate.
+    case["permissions"]["evaluation"] = "granted"
+    intake_dir = output / "intake"
+    readiness = write_intake(config, root, intake_dir)["readiness"]
+    return intake_dir / readiness["manifest"]["path"], root, readiness["problems"]
+
+
+def _print_single_drawing_summary(report):
+    for case in report.get("cases", []):
+        for problem in case.get("problems", []):
+            print(f"Drawing problem: {problem}")
+        for name, arm in case.get("arms", {}).items():
+            annotation = arm.get("annotation")
+            if annotation is None:
+                print(f"Arm {name}: {arm['status']}")
+                continue
+            counts = Counter(item["label"] for item in annotation["objects"])
+            detections = ", ".join(f"{label}s={counts[label]}" for label in ("wall", "door", "window", "room"))
+            trace = arm.get("recognitionTrace") or {}
+            fraction = trace.get("sourceAreaFraction")
+            coverage = f", source coverage={fraction:.1%}" if fraction is not None else ""
+            print(f"Arm {name}: {detections}{coverage}")
+    print("This drawing has no reference labels or confirmed prepared-image scale. The review compares detections in image coordinates.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", nargs="?", choices=("inspect","run"), default="inspect")
@@ -312,12 +349,20 @@ def main(argv=None):
     parser.add_argument("--mode", choices=("model","oracle","cache"), default="model")
     parser.add_argument("--checkpoint")
     parser.add_argument("--checkpoint-sha256")
-    parser.add_argument("--manifest")
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument("--manifest")
+    sources.add_argument("--drawing", help="Evaluate one local raster drawing you have permission to use")
+    parser.add_argument("--drawing-kind", choices=("genuine", "synthetic-regression"))
     parser.add_argument("--private-root")
     parser.add_argument("--protect-file", action="append", default=[])
     args = parser.parse_args(argv)
-    if args.command == "run" and (not args.manifest or not args.private_root):
-        parser.error("run requires explicit --manifest and --private-root")
+    if args.drawing:
+        if args.command != "run" or args.mode != "model" or args.private_root or not args.drawing_kind:
+            parser.error("--drawing requires run in model mode and --drawing-kind. Its folder supplies the private root")
+    elif args.drawing_kind:
+        parser.error("--drawing-kind requires --drawing")
+    elif args.command == "run" and (not args.manifest or not args.private_root):
+        parser.error("run requires --drawing or both --manifest and --private-root")
     if args.match_model_input and args.mode != "model":
         parser.error("--match-model-input requires --mode model")
     repo = Path(args.repo_root).resolve()
@@ -332,10 +377,22 @@ def main(argv=None):
         parser.error(f"Cannot create a fresh evidence directory: {error}")
     if any(output.iterdir()):
         parser.error("Use a fresh or empty output directory; previous evidence is never overwritten")
+    intake_problems = []
+    if args.drawing:
+        from .coverage_isolation_data import ManifestError
+        try:
+            args.manifest, args.private_root, intake_problems = _prepare_single_drawing(
+                args.drawing, args.drawing_kind, output
+            )
+        except (ManifestError, OSError, RuntimeError) as error:
+            parser.error(f"Cannot prepare the selected drawing: {error}")
     inspection = inspect_local(repo, protocol_path=args.protocol, mode=args.mode, checkpoint=args.checkpoint,
                                checkpoint_sha256=args.checkpoint_sha256, manifest=args.manifest,
                                private_root=args.private_root, protect_files=args.protect_file,
                                match_model_input=args.match_model_input)
+    if intake_problems:
+        inspection["status"] = "blocked"
+        inspection["problems"].extend(problem for problem in intake_problems if problem not in inspection["problems"])
     protocol = inspection.get("protocol", {})
     if "derivedFrom" in protocol:
         derived_path = output / "model-input-protocol.json"
@@ -349,6 +406,7 @@ def main(argv=None):
                "inspectionPath":str(output / "inspection.json"), "engineInvoked":False, "engineExitCode":None,
                "problems":list(inspection["problems"]), "artifacts":{}}
     proof = None
+    saved_report = None
     if args.command == "run":
         execution = output / "execution"
         engine_report = execution / "report.json"
@@ -415,13 +473,20 @@ def main(argv=None):
         receipt["status"] = "partial"
     receipt["exitCode"] = 0 if exit_code == 0 else 2
     _write_json(output / "local-run.json", receipt)
-    print(f"Local evaluation {receipt['status']}. Metadata inspection does not prove the model can execute.")
+    status_message = f"Local evaluation {receipt['status']}."
+    if args.command == "inspect":
+        status_message += " Metadata inspection does not prove the model can execute."
+    print(status_message)
     if "derivedFrom" in protocol:
         original_input = protocol["derivedFrom"]["configuration"]["inputSize"]
         model_input = protocol["configuration"]["inputSize"]
         print(f"Evaluation input: {model_input} px from the selected model. Template: {original_input} px.")
     for problem in receipt["problems"]:
         print("Blocked: " + problem)
+    if args.drawing and saved_report is not None:
+        _print_single_drawing_summary(saved_report)
+        if "review" in receipt["artifacts"]:
+            print("Review: " + str(output / "review.html"))
     print("Evidence: " + str(output))
     return receipt["exitCode"]
 

@@ -40,6 +40,22 @@ compatible PyTorch runtime. Inspection reports missing dependencies without
 installing them. Dependency setup is a separate environment operation. These
 commands do not run `Train AI.cmd` or download a model.
 
+## Compare one drawing
+
+Choose a PNG or JPG you have permission to evaluate and run the same model with
+three input strategies. This command creates the single-drawing manifest and
+an offline review in a fresh, local evidence directory.
+
+```powershell
+& $py -m ghai.realworld.coverage_local run --repo-root $repo --protocol $protocol --match-model-input --drawing "$private\house\original.png" --drawing-kind genuine
+```
+
+Open the printed `Review:` path to compare detections and processed areas.
+This shortcut records unknown reference labels and scale. It can produce a
+usable image-coordinate comparison with a `partial` result because the 3D
+conversion needs independently confirmed scale. Use the intake below for
+labelled, scaled evaluation.
+
 ## Select drawings and fill the intake
 
 Choose explicit paths relative to `$private`. Inside the JSON config and the

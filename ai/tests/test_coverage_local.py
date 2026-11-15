@@ -313,3 +313,57 @@ def test_actual_oracle_engine_runs_without_torch_and_preserves_failure_status(re
     assert receipt["engineInvoked"] and receipt["inputIntegrity"]["unchanged"]
     assert len(report["cases"]) == 3 and report["realWorldAccuracyClaim"] is False
     assert not (repo/"ai/runs/active-model.json").exists()
+
+
+def test_single_drawing_runs_all_arms_and_exports_unknown_truth_and_scale(repo, tmp_path, monkeypatch, capsys):
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from ghai.realworld import coverage_isolation
+    from ghai.realworld.coverage_review_bundle import verify_bundle
+
+    selected, digest = make_run(repo, input_size=64)
+    ready_dependencies(monkeypatch)
+    drawing = tmp_path / "ground floor plan.png"
+    image = Image.new("L", (420, 300), color=255)
+    ImageDraw.Draw(image).rectangle((90, 70, 328, 230), outline=0, width=8)
+    image.save(drawing)
+    source_bytes = drawing.read_bytes()
+    pin_path = selected.parent / "active-model.json"
+    pin_bytes = pin_path.read_bytes()
+
+    def authored_probabilities(gray):
+        mask = np.zeros((64, 64), np.uint8)
+        mask[9:-9, 9:-9] = 1
+        mask[12:-12, 12:-12] = 4
+        return np.eye(5, dtype=np.float32)[mask]
+
+    def predictor(directory, expected_sha256, protocol):
+        assert Path(directory) == selected and expected_sha256 == digest
+        assert protocol["inputSize"] == 64
+        model = coverage_isolation._callback_model(authored_probabilities, 64, None)
+        return authored_probabilities, model
+
+    monkeypatch.setattr(coverage_isolation, "_checkpoint_predictor", predictor)
+    output = tmp_path / "one drawing evaluation"
+    code = local.main([
+        "run", "--repo-root", str(repo), "--drawing", str(drawing),
+        "--drawing-kind", "synthetic-regression", "--match-model-input", "--out", str(output),
+    ])
+
+    manifest = json.loads((output / "intake/cohort-manifest.json").read_text())
+    case, = manifest["cases"]
+    assert case["kind"] == "synthetic-regression" and case["split"] == "development"
+    assert case["source"] == {"path": drawing.name, "sha256": hashlib.sha256(source_bytes).hexdigest()}
+    assert case["permissions"]["evaluation"] == "granted" and case["permissions"]["training"] == "unknown"
+    assert set(case["labelEligibility"].values()) == {"unknown"} and case["scale"]["metresPerPixel"] is None
+    report = json.loads((output / "execution/report.json").read_text())
+    arms = report["cases"][0]["arms"]
+    assert list(arms) == list("ABC")
+    assert code == 2 and report["status"] == "partial"
+    assert all(arm["annotation"]["objects"] and arm["houseModel"] is None for arm in arms.values())
+    assert (output / "review.html").is_file()
+    verify_bundle(output / "review-pack.zip")
+    assert drawing.read_bytes() == source_bytes and pin_path.read_bytes() == pin_bytes
+    console = capsys.readouterr().out
+    assert all(f"Arm {arm}: walls=" in console for arm in "ABC")
+    assert "source coverage=" in console
