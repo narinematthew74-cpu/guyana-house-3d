@@ -117,7 +117,8 @@ def test_invalid_pinned_state_blocks_without_changing_inputs(repo, monkeypatch, 
     else: pin["runId"] = "../escape"
     record_path.write_text(json.dumps(record)); pin_path.write_text(json.dumps(pin))
     snapshots = {p:p.read_bytes() for p in (record_path,pin_path,selected/"model.pt")}
-    report = local.inspect_local(repo)
+    # Matching the input size cannot bypass the other checkpoint checks.
+    report = local.inspect_local(repo, match_model_input=fault != "input-size")
     assert report["status"] == "blocked" and report["problems"]
     assert all(p.read_bytes() == value for p,value in snapshots.items())
 
@@ -169,9 +170,34 @@ def test_default_noargs_inspects_to_fresh_evidence_without_auto_selection(repo, 
     assert not (repo/"ai/runs").exists()
 
 
+def test_inspect_derives_protocol_from_verified_input_size_only(repo, tmp_path, monkeypatch, capsys):
+    selected, digest = make_run(repo, input_size=256)
+    ready_dependencies(monkeypatch)
+    template_path = repo / local.PROTOCOL_RELATIVE
+    source_paths = (template_path, selected.parent / "active-model.json", selected / "run.json", selected / "model.pt")
+    original = {path: path.read_bytes() for path in source_paths}
+    blocked = local.inspect_local(repo)
+    assert blocked["status"] == "blocked" and "model 256 px, protocol 512 px" in blocked["problems"][0]
+    out = tmp_path / "matched inspection"
+    assert local.main(["inspect", "--repo-root", str(repo), "--out", str(out), "--match-model-input"]) == 0
+    derived_path = out / "model-input-protocol.json"
+    derived = json.loads(derived_path.read_bytes())
+    assert derived == {**json.loads(original[template_path]), "inputSize": 256}
+    inspection = json.loads((out / "inspection.json").read_bytes())
+    assert inspection["model"]["checkpointSha256"] == digest
+    assert inspection["model"]["modelLoaded"] is False
+    assert inspection["protocol"]["path"] == str(derived_path)
+    assert inspection["protocol"]["sha256"] == hashlib.sha256(derived_path.read_bytes()).hexdigest()
+    assert inspection["protocol"]["derivedFrom"]["sha256"] == hashlib.sha256(original[template_path]).hexdigest()
+    assert json.loads((out / "local-run.json").read_bytes())["inputIntegrity"]["unchanged"]
+    assert all(path.read_bytes() == data for path, data in original.items())
+    assert "Evaluation input: 256 px" in capsys.readouterr().out
+
+
 def test_wrapper_passes_argv_paths_with_spaces_and_preserves_exit_two(repo, assets, tmp_path, monkeypatch, artifact_stubs):
     from ghai.realworld import coverage_isolation
-    selected,digest = make_run(repo); ready_dependencies(monkeypatch)
+    from ghai.realworld.coverage_isolation_data import load_protocol
+    selected,digest = make_run(repo, input_size=256); ready_dependencies(monkeypatch)
     project = tmp_path/"my project.json"; project.write_text('{"owner":"authored protection fixture"}')
     before_pin = (selected.parent/"active-model.json").read_bytes(); before_project = project.read_bytes()
     seen = []
@@ -183,12 +209,14 @@ def test_wrapper_passes_argv_paths_with_spaces_and_preserves_exit_two(repo, asse
     monkeypatch.setattr(coverage_isolation,"main",engine)
     out = tmp_path/"new evaluation output"
     status = local.main(["run","--repo-root",str(repo),"--manifest",str(assets/"manifest.json"),"--private-root",str(assets),
-                         "--protect-file",str(project),"--out",str(out)])
+                         "--protect-file",str(project),"--out",str(out),"--match-model-input"])
     receipt = json.loads((out/"local-run.json").read_text())
     assert status == receipt["engineExitCode"] == 2
     assert seen[seen.index("--checkpoint")+1] == str(selected)
     assert seen[seen.index("--checkpoint-sha256")+1] == digest
     assert seen[seen.index("--manifest")+1] == str(assets/"manifest.json")
+    assert seen[seen.index("--protocol")+1] == str(out / "model-input-protocol.json")
+    assert load_protocol(out / "model-input-protocol.json")["inputSize"] == 256
     assert receipt["inputIntegrity"]["unchanged"] and receipt["status"] == "partial"
     assert "Engine: retained engine blocker" in receipt["problems"]
     assert (selected.parent/"active-model.json").read_bytes() == before_pin and project.read_bytes() == before_project

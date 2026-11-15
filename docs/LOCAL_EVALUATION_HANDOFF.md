@@ -132,6 +132,13 @@ the checkpoint.
 & $py -m ghai.realworld.coverage_local run --repo-root $repo --protocol $protocol --manifest $manifest --private-root $private --out "$evidence\run-01"
 ```
 
+If inspection reports an input size mismatch, add `--match-model-input` to the
+model inspection or run command and choose a fresh output directory. The launcher
+verifies the selected checkpoint and saves `model-input-protocol.json` with the
+model's declared input size. The receipt records both protocol hashes. Use the
+saved protocol with `--protocol` to reproduce the experiment. Class order, file
+hashes, and all other compatibility checks still apply.
+
 If the pin is unavailable, supply both `--checkpoint 'C:\private-models\run-id'`
 and `--checkpoint-sha256 '64-hex-character-model.pt-hash'` to either command. The
 directory must contain the completed compatible `run.json` and `model.pt`. Obtain

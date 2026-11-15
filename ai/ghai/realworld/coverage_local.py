@@ -155,8 +155,6 @@ def _model(repo, protocol, checkpoint, checkpoint_sha256, watch_paths=None):
         raise ValueError("Run metadata architecture/base configuration is unsupported or incomplete")
     if config.get("classes") != protocol["classes"]:
         raise ValueError("Selected model class order differs from the frozen protocol; no automatic change was made")
-    if config["inputSize"] != protocol["inputSize"]:
-        raise ValueError("Selected model inputSize differs from the frozen protocol; no automatic tuning was performed")
     result.update(directory=str(directory.resolve()), checkpointPath=str(model_path.resolve()), checkpointSha256=actual,
                   runMetadataPath=str(record_path.resolve()), runMetadataSha256=_sha256(record_path),
                   runId=record["runId"], status=record["status"], config=config, configSha256=_json_hash(config),
@@ -166,7 +164,8 @@ def _model(repo, protocol, checkpoint, checkpoint_sha256, watch_paths=None):
 
 
 def inspect_local(repo_root=DEFAULT_REPO, *, protocol_path=None, mode="model", checkpoint=None,
-                  checkpoint_sha256=None, manifest=None, private_root=None, protect_files=()):
+                  checkpoint_sha256=None, manifest=None, private_root=None, protect_files=(),
+                  match_model_input=False):
     """Inspect only explicit inputs and the single existing pin; never write."""
     repo = Path(repo_root).resolve()
     protocol_path = Path(protocol_path).resolve() if protocol_path is not None else repo / PROTOCOL_RELATIVE
@@ -183,16 +182,36 @@ def inspect_local(repo_root=DEFAULT_REPO, *, protocol_path=None, mode="model", c
     try:
         if mode not in ("model","oracle","cache"):
             raise ValueError("Unknown evaluation mode")
+        if match_model_input and mode != "model":
+            raise ValueError("Matching the selected model input requires model mode")
         if not repo.is_dir():
             raise ValueError("Specified repository directory is missing")
-        from .coverage_isolation_data import load_manifest, load_protocol
+        from .coverage_isolation_data import load_manifest, load_protocol, validate_protocol
         _json_file(protocol_path)
         protocol = load_protocol(protocol_path)
         report["protocol"] = {"path":str(protocol_path), "sha256":_sha256(protocol_path),
                               "validatedSha256":_json_hash(protocol), "configuration":protocol}
         if mode == "model" or checkpoint is not None or checkpoint_sha256 is not None:
             try:
-                report["model"] = _model(repo, protocol, checkpoint, checkpoint_sha256, paths)
+                model = _model(repo, protocol, checkpoint, checkpoint_sha256, paths)
+                model_input = model["config"]["inputSize"]
+                protocol_input = protocol["inputSize"]
+                if model_input != protocol_input:
+                    if not match_model_input:
+                        hint = " Use --match-model-input to save a separate local protocol." if mode == "model" else ""
+                        raise ValueError(
+                            "Selected model inputSize differs from the frozen protocol "
+                            f"(model {model_input} px, protocol {protocol_input} px).{hint}"
+                        )
+                    effective = validate_protocol({**protocol, "inputSize": model_input})
+                    report["protocol"] = {
+                        "path": None,
+                        "sha256": None,
+                        "validatedSha256": _json_hash(effective),
+                        "configuration": effective,
+                        "derivedFrom": report["protocol"],
+                    }
+                report["model"] = model
             except Exception as error:
                 report["problems"].append(f"{type(error).__name__}: {error}")
         else:
@@ -287,6 +306,8 @@ def main(argv=None):
     parser.add_argument("command", nargs="?", choices=("inspect","run"), default="inspect")
     parser.add_argument("--repo-root", default=str(DEFAULT_REPO))
     parser.add_argument("--protocol")
+    parser.add_argument("--match-model-input", action="store_true",
+                        help="In model mode, save a separate protocol using the verified model input size")
     parser.add_argument("--out")
     parser.add_argument("--mode", choices=("model","oracle","cache"), default="model")
     parser.add_argument("--checkpoint")
@@ -297,6 +318,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "run" and (not args.manifest or not args.private_root):
         parser.error("run requires explicit --manifest and --private-root")
+    if args.match_model_input and args.mode != "model":
+        parser.error("--match-model-input requires --mode model")
     repo = Path(args.repo_root).resolve()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:12]
     output = Path(args.out).resolve() if args.out else repo / ".verification/local-evaluation" / stamp
@@ -311,7 +334,15 @@ def main(argv=None):
         parser.error("Use a fresh or empty output directory; previous evidence is never overwritten")
     inspection = inspect_local(repo, protocol_path=args.protocol, mode=args.mode, checkpoint=args.checkpoint,
                                checkpoint_sha256=args.checkpoint_sha256, manifest=args.manifest,
-                               private_root=args.private_root, protect_files=args.protect_file)
+                               private_root=args.private_root, protect_files=args.protect_file,
+                               match_model_input=args.match_model_input)
+    protocol = inspection.get("protocol", {})
+    if "derivedFrom" in protocol:
+        derived_path = output / "model-input-protocol.json"
+        _write_json(derived_path, protocol["configuration"])
+        derived_state = _state(derived_path, boundary=output)
+        protocol.update(path=str(derived_path), sha256=derived_state["sha256"])
+        inspection["inputs"].append({**derived_state, "boundary": str(output)})
     _write_json(output / "inspection.json", inspection)
     exit_code = 0 if inspection["status"] == "ready" else 2
     receipt = {"schemaVersion":"ghai.coverage-local-run/1", "command":args.command, "status":inspection["status"],
@@ -385,6 +416,10 @@ def main(argv=None):
     receipt["exitCode"] = 0 if exit_code == 0 else 2
     _write_json(output / "local-run.json", receipt)
     print(f"Local evaluation {receipt['status']}. Metadata inspection does not prove the model can execute.")
+    if "derivedFrom" in protocol:
+        original_input = protocol["derivedFrom"]["configuration"]["inputSize"]
+        model_input = protocol["configuration"]["inputSize"]
+        print(f"Evaluation input: {model_input} px from the selected model. Template: {original_input} px.")
     for problem in receipt["problems"]:
         print("Blocked: " + problem)
     print("Evidence: " + str(output))
