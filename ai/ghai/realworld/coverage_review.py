@@ -267,6 +267,22 @@ def _view_arm(value, name, budget, case_id, allow_review_aliases):
             "warningCount": _count(value.get("warningCount", len(value.get("warnings") or [])), "warning count")}
 
 
+def _source_attachment(arms, views):
+    registered = [name for name, arm in views.items() if arm["sourceToPrepared"]]
+    if not registered:
+        return None
+    first = views[registered[0]]
+    width, height = first["sourceSize"]
+    if width * height > 12_000_000:
+        return None
+    for name in registered:
+        provenance = arms[name].get("provenance") or {}
+        if (provenance.get("sourceHashKind") != "original-file" or not provenance.get("sourceSha256")
+                or views[name]["sourceKey"] != first["sourceKey"] or views[name]["sourceSize"] != first["sourceSize"]):
+            return None
+    return {"key": first["sourceKey"], "size": [width, height]}
+
+
 def review_payload(report):
     """Validate bounded input and project only fields needed for offline inspection."""
     _finite_json(report)
@@ -310,12 +326,18 @@ def review_payload(report):
             truth[label] = {"eligible": fact.get("eligible") is True, "declaredComplete": fact.get("declaredComplete") is True,
                             "status": _text(fact.get("status"), "truth status", maximum=256, default="unknown"),
                             "count": None if count is None else _count(count, "truth count")}
+        views = {name: _view_arm(arms[name], name, budget, identity, allow_review_aliases) for name in ARMS if name in arms}
         result.append({"caseId": identity, "familyId": _text(case.get("familyId"), "family ID", maximum=256, default="Unavailable"),
                        "kind": _text(case.get("kind"), "case kind", maximum=128, default="unspecified"),
                        "status": _text(case.get("status"), "case status", maximum=128),
                        "problems": _strings(case.get("problems"), "case problem"),
                        "problemCount": _count(case.get("problemCount", len(case.get("problems") or [])), "case problem count"),
-                       "truth": truth, "arms": {name: _view_arm(arms[name], name, budget, identity, allow_review_aliases) for name in ARMS if name in arms}})
+                       "truth": truth, "arms": views})
+        attachment = None if allow_review_aliases else _source_attachment(arms, views)
+        if attachment:
+            result[-1]["sourceAttachment"] = attachment
+            for name, arm in views.items():
+                arm["annotationRecorded"] = arms[name].get("annotation") is not None
     return {"schemaVersion": "ghai.coverage-offline-review/1", "status": _text(report.get("status"), "report status", maximum=128),
             "mode": _text(report.get("mode"), "report mode", maximum=128, default="unspecified"),
             "problems": _strings(report.get("problems"), "report problem"),
@@ -347,15 +369,32 @@ def _load(path):
 def _render(payload):
     css = (ASSETS / "review.css").read_text(encoding="utf-8")
     script = (ASSETS / "review.js").read_text(encoding="utf-8")
+    # Portable v1 bundles verify the exact geometry-only renderer bytes.
+    # Insert these layers only when the raw report has a verifiable original.
+    attach = any(case.get("sourceAttachment") for case in payload["cases"])
+    sources = {"SOURCE_REVIEW": "", "SOURCE_CANVAS": "", "SOURCE_ARM": "", "SOURCE_STATUS": ""}
+    controls = ""
+    if attach:
+        css += (ASSETS / "source.css").read_text(encoding="utf-8")
+        controls = (ASSETS / "source.html").read_text(encoding="utf-8")
+        sources = {
+            "SOURCE_REVIEW": (ASSETS / "source.js").read_text(encoding="utf-8"),
+            "SOURCE_CANVAS": "decorateSourceCanvas(svg,f);",
+            "SOURCE_ARM": "appendDetectionSummary(body,arm);",
+            "SOURCE_STATUS": "renderSourceControls();",
+        }
+    script = re.sub(r"/\*__(SOURCE_REVIEW|SOURCE_CANVAS|SOURCE_ARM|SOURCE_STATUS)__\*/",
+                    lambda match: sources[match.group(1)], script)
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     for character, escape in (("&", "\\u0026"), ("<", "\\u003c"), (">", "\\u003e"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
         encoded = encoded.replace(character, escape)
     digest = lambda text: base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii")
     template = (ASSETS / "review.html").read_text(encoding="utf-8")
-    substitutions = {"STYLE_HASH": digest(css), "SCRIPT_HASH": digest(script), "REVIEW_CSS": css,
-                     "REVIEW_DATA": encoded, "REVIEW_JS": script}
+    img_src = "blob:" if attach else "'none'"
+    substitutions = {"STYLE_HASH": digest(css), "SCRIPT_HASH": digest(script), "IMG_SRC": img_src, "REVIEW_CSS": css,
+                     "REVIEW_DATA": encoded, "REVIEW_JS": script, "SOURCE_CONTROLS": controls}
     # One substitution pass: user text resembling a template token stays data.
-    return re.sub(r"__(STYLE_HASH|SCRIPT_HASH|REVIEW_CSS|REVIEW_DATA|REVIEW_JS)__",
+    return re.sub(r"__(STYLE_HASH|SCRIPT_HASH|IMG_SRC|REVIEW_CSS|REVIEW_DATA|REVIEW_JS|SOURCE_CONTROLS)__",
                   lambda match: substitutions[match.group(1)], template)
 
 

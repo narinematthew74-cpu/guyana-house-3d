@@ -51,7 +51,22 @@ an offline review in a fresh, local evidence directory.
 ```
 
 Open the printed `Review:` path to compare detections and processed areas.
-This shortcut records unknown reference labels and scale. It can produce a
+In an up-to-date Chrome or Edge browser, use **Original drawing** to select
+the same image file. The review verifies the file bytes and aligns the
+detections to the oriented source pixels. Use the opacity, class and arm
+controls to isolate differences. Zoom in and drag or use arrow keys to pan
+the comparisons together. The drawing is held in the browser tab for this
+session and stays out of the HTML and the portable review pack.
+
+To add the drawing layer to an earlier run, create a new review from its
+saved report. This reads the recorded results without running the model again.
+
+```powershell
+& $py -m ghai.realworld.coverage_review --report "$run\execution\report.json" --out "$run\review-with-drawing.html"
+```
+
+Here `$run` is the earlier run's evidence directory. The one-drawing shortcut
+records unknown reference labels and scale. It can produce a
 usable image-coordinate comparison with a `partial` result because the 3D
 conversion needs independently confirmed scale. Use the intake below for
 labelled, scaled evaluation.

@@ -1,0 +1,12 @@
+
+.source-controls { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.source-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.source-actions input[type="file"] { max-width: 225px; }
+.source-actions input[type="range"] { width: 115px; }
+.source-actions button { font-size: 12px; }
+#source-state { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.detection-summary { font-size: 12px; font-weight: 650; color: var(--ink); }
+.geometry[data-height] { cursor: grab; touch-action: none; }
+.geometry[data-dragging] { cursor: grabbing; }
+.geometry:focus-visible { outline: 3px solid #09989e; outline-offset: 2px; }
+@media (max-width: 420px) { .source-actions label:first-child { flex-wrap: wrap; } }

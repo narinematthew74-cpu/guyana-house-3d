@@ -361,7 +361,8 @@ def test_single_drawing_runs_all_arms_and_exports_unknown_truth_and_scale(repo, 
     assert list(arms) == list("ABC")
     assert code == 2 and report["status"] == "partial"
     assert all(arm["annotation"]["objects"] and arm["houseModel"] is None for arm in arms.values())
-    assert (output / "review.html").is_file()
+    html = (output / "review.html").read_text(encoding="utf-8")
+    assert 'id="source-file"' in html and "img-src blob:" in html
     verify_bundle(output / "review-pack.zip")
     assert drawing.read_bytes() == source_bytes and pin_path.read_bytes() == pin_bytes
     console = capsys.readouterr().out

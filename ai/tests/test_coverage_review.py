@@ -71,6 +71,31 @@ def test_preserves_failed_and_blocked_cases_unknown_truth_scale_and_all_recorded
     assert value["sourceRastersIncluded"] is False
 
 
+def test_source_attachment_requires_a_common_original_file_and_keeps_it_out_of_the_html():
+    report = fixture()
+    arms = report["cases"][0]["arms"]
+    for arm in arms.values():
+        arm["provenance"]["sourceHashKind"] = "original-file"
+    rendered = render_review(report)
+    data = payload(rendered)
+    alias = hashlib.sha256(("a" * 64).encode("ascii")).hexdigest()
+    assert data["cases"][0]["sourceAttachment"] == {"key": "source-" + alias, "size": [480, 320]}
+    assert data["cases"][0]["arms"]["A"]["annotationRecorded"] is True
+    assert "sourceAttachment" not in data["cases"][1]
+    assert "img-src blob:" in Document(rendered).csp
+    assert "connect-src 'none'" in Document(rendered).csp
+    assert all(value not in rendered for value in ("a" * 64, "RASTER_BYTES", "/PRIVATE/"))
+
+    arms["B"]["provenance"]["sourceSha256"] = "b" * 64
+    conflicting = render_review(report)
+    assert "sourceAttachment" not in payload(conflicting)["cases"][0]
+    assert "img-src 'none'" in Document(conflicting).csp
+    assert 'id="source-file"' not in conflicting
+
+    arms["B"]["provenance"].update(sourceSha256="a" * 64, sourceHashKind="decoded-gray-array")
+    assert "sourceAttachment" not in review_payload(report)["cases"][0]
+
+
 def test_html_is_immutable_deterministic_lf_utf8_and_verifiable_across_paths(tmp_path):
     source = tmp_path / "source.json"; source.write_text(json.dumps(fixture()))
     a, b = tmp_path / "a.html", tmp_path / "b.html"
