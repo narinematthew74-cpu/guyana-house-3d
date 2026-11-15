@@ -10,3 +10,9 @@
 .geometry[data-dragging] { cursor: grabbing; }
 .geometry:focus-visible { outline: 3px solid #09989e; outline-offset: 2px; }
 @media (max-width: 420px) { .source-actions label:first-child { flex-wrap: wrap; } }
+#room-trace-controls { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 4px; }
+#room-trace-controls p { color: var(--muted); font-size: 12px; }
+.trace-save { margin-top: 12px; }
+main:has([data-tracing]) :is(#case-summary, .outcomes, .arm-controls, .layer-controls > label) { display: none; }
+.geometry[data-room-canvas] { height: clamp(400px, 66vh, 900px); cursor: crosshair; }
+.geometry[data-room-canvas][data-dragging] { cursor: grabbing; }

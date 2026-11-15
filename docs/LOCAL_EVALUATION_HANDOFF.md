@@ -71,6 +71,25 @@ usable image-coordinate comparison with a `partial` result because the 3D
 conversion needs independently confirmed scale. Use the intake below for
 labelled, scaled evaluation.
 
+### Score rooms from a saved run
+
+After attaching the original drawing, choose **Trace rooms**. The tracing
+view hides saved predictions. Follow the inside corners in order around
+each room, then select **Finish room**. Confirm completeness once every
+room is traced and choose **Save room reference**. Save that private JSON
+file in the run's evidence directory.
+
+```powershell
+& $py -m ghai.realworld.coverage_room_reference --report "$run\execution\report.json" --reference "$run\room-reference.json" --out "$run\room-scores.json"
+```
+
+The scorer uses the saved A/B/C annotations and registered source coordinates.
+It reports matched, missed, extra, merged and split rooms for this drawing,
+including IDs for review. A match requires at least 50% polygon overlap by
+intersection over union. The original report and model inputs stay intact.
+Room scores measure extraction on one traced drawing. Scale, 3D accuracy,
+walls, doors and windows are outside this comparison.
+
 ## Select drawings and fill the intake
 
 Choose explicit paths relative to `$private`. Inside the JSON config and the

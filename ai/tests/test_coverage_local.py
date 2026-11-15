@@ -320,6 +320,7 @@ def test_single_drawing_runs_all_arms_and_exports_unknown_truth_and_scale(repo, 
     from PIL import Image, ImageDraw
     from ghai.realworld import coverage_isolation
     from ghai.realworld.coverage_review_bundle import verify_bundle
+    from ghai.realworld.coverage_room_reference import score_saved_rooms
 
     selected, digest = make_run(repo, input_size=64)
     ready_dependencies(monkeypatch)
@@ -356,15 +357,41 @@ def test_single_drawing_runs_all_arms_and_exports_unknown_truth_and_scale(repo, 
     assert case["source"] == {"path": drawing.name, "sha256": hashlib.sha256(source_bytes).hexdigest()}
     assert case["permissions"]["evaluation"] == "granted" and case["permissions"]["training"] == "unknown"
     assert set(case["labelEligibility"].values()) == {"unknown"} and case["scale"]["metresPerPixel"] is None
-    report = json.loads((output / "execution/report.json").read_text())
+    report_path = output / "execution/report.json"
+    raw_report = report_path.read_bytes()
+    report = json.loads(raw_report)
     arms = report["cases"][0]["arms"]
     assert list(arms) == list("ABC")
     assert code == 2 and report["status"] == "partial"
     assert all(arm["annotation"]["objects"] and arm["houseModel"] is None for arm in arms.values())
     html = (output / "review.html").read_text(encoding="utf-8")
     assert 'id="source-file"' in html and "img-src blob:" in html
+    assert '"roomTrace":{"documentId":' in html
     verify_bundle(output / "review-pack.zip")
     assert drawing.read_bytes() == source_bytes and pin_path.read_bytes() == pin_bytes
     console = capsys.readouterr().out
     assert all(f"Arm {arm}: walls=" in console for arm in "ABC")
     assert "source coverage=" in console
+
+    case_id = case["caseId"]
+    room = {"id": "room-1", "label": "room", "geometry": {"type": "polygon", "points": [[98, 78], [320, 78], [320, 222], [98, 222]]}}
+    reference = {"schema": "ghai.local-room-reference/1", "caseId": case_id, "allRoomsTraced": True,
+                 "annotation": {"schema": "ghx.annotation/1", "houseId": case_id, "documentId": case["sheetId"],
+                                "image": {"file": drawing.name, "width": 420, "height": 300, "sha256": case["source"]["sha256"]},
+                                "taxonomyVersion": "1.1.0", "producedBy": {"kind": "human"}, "objects": [room]}}
+    reference_path = output / "room-reference.json"
+    reference_path.write_text(json.dumps(reference))
+    scoring = score_saved_rooms(report_path, reference_path)
+    assert scoring["reportSha256"] == hashlib.sha256(raw_report).hexdigest() and scoring["roomsTraced"] == 1
+    assert all(arm["instances"]["groundTruth"] == 1 for arm in scoring["arms"].values())
+
+    reference["annotation"]["image"]["sha256"] = "0" * 64
+    reference_path.write_text(json.dumps(reference))
+    with pytest.raises(ValueError, match="image hash"):
+        score_saved_rooms(report_path, reference_path)
+    reference["annotation"]["image"]["sha256"] = case["source"]["sha256"]
+    reference["annotation"]["objects"].append({**room, "id": "duplicate-room"})
+    reference_path.write_text(json.dumps(reference))
+    with pytest.raises(ValueError, match="Duplicate room boundary"):
+        score_saved_rooms(report_path, reference_path)
+    assert report_path.read_bytes() == raw_report

@@ -283,6 +283,31 @@ def _source_attachment(arms, views):
     return {"key": first["sourceKey"], "size": [width, height]}
 
 
+def _room_trace_target(report, case_id, attachment):
+    intake = report.get("intake")
+    if report.get("mode") not in ("model", "cache") or not isinstance(intake, dict):
+        return None
+    cases = intake.get("cases")
+    if not isinstance(cases, list):
+        return None
+    hits = [case for case in cases if isinstance(case, dict) and case.get("caseId") == case_id]
+    if len(hits) != 1:
+        return None
+    case = hits[0]
+    source = case.get("source")
+    digest = source.get("sha256") if isinstance(source, dict) else None
+    if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        return None
+    if "source-" + hashlib.sha256(digest.encode("ascii")).hexdigest() != attachment["key"]:
+        return None
+    permissions = case.get("permissions")
+    if not isinstance(permissions, dict) or permissions.get("evaluation") != "granted":
+        return None
+    if not isinstance(case.get("sheetId"), str) or not case["sheetId"] or len(case["sheetId"]) > 256:
+        return None
+    return case
+
+
 def review_payload(report):
     """Validate bounded input and project only fields needed for offline inspection."""
     _finite_json(report)
@@ -338,6 +363,10 @@ def review_payload(report):
             result[-1]["sourceAttachment"] = attachment
             for name, arm in views.items():
                 arm["annotationRecorded"] = arms[name].get("annotation") is not None
+            target = _room_trace_target(report, identity, attachment)
+            if target:
+                from ..taxonomy import CURRENT_VERSION
+                result[-1]["roomTrace"] = {"documentId": target["sheetId"], "taxonomyVersion": CURRENT_VERSION}
     return {"schemaVersion": "ghai.coverage-offline-review/1", "status": _text(report.get("status"), "report status", maximum=128),
             "mode": _text(report.get("mode"), "report mode", maximum=128, default="unspecified"),
             "problems": _strings(report.get("problems"), "report problem"),
@@ -345,7 +374,7 @@ def review_payload(report):
             "sourceRastersIncluded": False, "geometryOnly": True}
 
 
-def _load(path):
+def _read_report(path):
     path = Path(path)
     with path.open("rb") as stream:
         raw = stream.read(MAX_REPORT_BYTES+1)
@@ -361,7 +390,7 @@ def _load(path):
     def invalid(value):
         raise ReviewError("Nonfinite JSON constant: " + value)
     try:
-        return review_payload(json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=invalid))
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=invalid), hashlib.sha256(raw).hexdigest()
     except (UnicodeError, json.JSONDecodeError, RecursionError) as error:
         raise ReviewError("Unreadable or excessively nested coverage report") from error
 
@@ -372,18 +401,19 @@ def _render(payload):
     # Portable v1 bundles verify the exact geometry-only renderer bytes.
     # Insert these layers only when the raw report has a verifiable original.
     attach = any(case.get("sourceAttachment") for case in payload["cases"])
-    sources = {"SOURCE_REVIEW": "", "SOURCE_CANVAS": "", "SOURCE_ARM": "", "SOURCE_STATUS": ""}
+    sources = {"SOURCE_REVIEW": "", "SOURCE_CANVAS": "", "SOURCE_ARM": "", "SOURCE_STATUS": "", "SOURCE_PANELS": ""}
     controls = ""
     if attach:
         css += (ASSETS / "source.css").read_text(encoding="utf-8")
         controls = (ASSETS / "source.html").read_text(encoding="utf-8")
         sources = {
-            "SOURCE_REVIEW": (ASSETS / "source.js").read_text(encoding="utf-8"),
+            "SOURCE_REVIEW": (ASSETS / "source.js").read_text(encoding="utf-8") + (ASSETS / "room.js").read_text(encoding="utf-8"),
             "SOURCE_CANVAS": "decorateSourceCanvas(svg,f);",
             "SOURCE_ARM": "appendDetectionSummary(body,arm);",
-            "SOURCE_STATUS": "renderSourceControls();",
+            "SOURCE_STATUS": "renderSourceControls();if(renderRoomControls()){renderPanels();return;}",
+            "SOURCE_PANELS": "if(renderReferencePanel(target))return;",
         }
-    script = re.sub(r"/\*__(SOURCE_REVIEW|SOURCE_CANVAS|SOURCE_ARM|SOURCE_STATUS)__\*/",
+    script = re.sub(r"/\*__(SOURCE_REVIEW|SOURCE_CANVAS|SOURCE_ARM|SOURCE_STATUS|SOURCE_PANELS)__\*/",
                     lambda match: sources[match.group(1)], script)
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     for character, escape in (("&", "\\u0026"), ("<", "\\u003c"), (">", "\\u003e"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
@@ -405,7 +435,8 @@ def render_review(report: dict) -> str:
 
 def generate_review(report_path, out_html) -> dict:
     """Create one immutable self-contained HTML file; retain blocked/partial cases."""
-    payload = _load(report_path)
+    report, _ = _read_report(report_path)
+    payload = review_payload(report)
     html = _render(payload)
     output = Path(out_html)
     with output.open("xb") as stream:

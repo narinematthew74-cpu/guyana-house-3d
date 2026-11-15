@@ -1,9 +1,10 @@
-const sourceLayer = {url: null, revision: 0, opacity: .7, message: ''};
+const sourceLayer = {url: null, sha256: null, revision: 0, opacity: .7, message: ''};
 
 function releaseSource() {
   ++sourceLayer.revision;
   if (sourceLayer.url) URL.revokeObjectURL(sourceLayer.url);
   sourceLayer.url = null;
+  sourceLayer.sha256 = null;
   sourceLayer.message = '';
   $('source-file').value = '';
 }
@@ -27,7 +28,7 @@ async function imageIdentity(file) {
   }
   const original = hex(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
   const alias = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(original));
-  return 'source-' + hex(alias);
+  return {sha256: original, key: 'source-' + hex(alias)};
 }
 
 async function orientedRaster(file, [width, height]) {
@@ -67,12 +68,13 @@ async function selectSource(file) {
       throw Error('Local image verification is unavailable in this browser. Open the file in a current Chrome or Edge browser.');
     }
     if (file.size === 0 || file.size > 64 * 1024 * 1024) throw Error('Choose the original image file up to 64 MiB.');
-    const key = await imageIdentity(file);
+    const {sha256, key} = await imageIdentity(file);
     if (revision !== sourceLayer.revision) return;
     if (key !== spec.key) throw Error('This file does not match the image used for this run. Choose the original file.');
     const blob = await orientedRaster(file, spec.size);
     if (revision !== sourceLayer.revision) return;
     sourceLayer.url = URL.createObjectURL(blob);
+    sourceLayer.sha256 = sha256;
     sourceLayer.message = 'Original drawing verified. Use the layer controls to inspect detections.';
     state.frame = 'source';
     state.zoom = 1;
@@ -114,7 +116,7 @@ function decorateSourceCanvas(svg, {size: [width, height]}) {
   if (sourceLayer.url && state.frame === 'source') {
     svg.append(svgEl('image', {
       href: sourceLayer.url, x: 0, y: 0, width, height,
-      opacity: sourceLayer.opacity, 'data-source-layer': '',
+      opacity: roomTrace.active ? 1 : sourceLayer.opacity, 'data-source-layer': '',
     }));
   }
   if (state.zoom <= 1) return;
@@ -123,7 +125,7 @@ function decorateSourceCanvas(svg, {size: [width, height]}) {
   svg.setAttribute('aria-label', svg.getAttribute('aria-label') + '. Pan with arrow keys.');
   let drag;
   svg.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || (roomTrace.active && !event.shiftKey)) return;
     svg.focus();
     svg.setPointerCapture(event.pointerId);
     drag = [event.clientX, event.clientY];
@@ -154,11 +156,11 @@ $('source-file').addEventListener('change', event => selectSource(event.target.f
 $('remove-source').addEventListener('click', () => {
   releaseSource();
   render();
-  $('source-file').focus();
+    $('source-file').focus();
 });
 $('source-opacity').addEventListener('input', event => {
   sourceLayer.opacity = Number(event.target.value) / 100;
   for (const layer of document.querySelectorAll('[data-source-layer]')) {
-    layer.setAttribute('opacity', sourceLayer.opacity);
+    layer.setAttribute('opacity', roomTrace.active ? 1 : sourceLayer.opacity);
   }
 });
