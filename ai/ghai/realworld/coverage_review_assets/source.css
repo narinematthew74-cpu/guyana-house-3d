@@ -16,3 +16,10 @@
 main:has([data-tracing]) :is(#case-summary, .outcomes, .arm-controls, .layer-controls > label) { display: none; }
 .geometry[data-room-canvas] { height: clamp(400px, 66vh, 900px); cursor: crosshair; }
 .geometry[data-room-canvas][data-dragging] { cursor: grabbing; }
+.room-support-controls { margin: 10px 0; }
+.room-support-legend { color: var(--muted); font-size: 12px; margin-left: 10px; }
+.room-support-legend span { font-weight: bold; }
+.support-flagged { color: #a3263b; }
+.support-uncertain { color: #8c510e; }
+.room-support-summary { font-size: 12px; color: var(--muted); }
+main:has([data-tracing]) .room-support-controls { display: none; }

@@ -90,6 +90,22 @@ intersection over union. The original report and model inputs stay intact.
 Room scores measure extraction on one traced drawing. Scale, 3D accuracy,
 walls, doors and windows are outside this comparison.
 
+### Inspect exterior room candidates
+
+```powershell
+& $py -m ghai.realworld.coverage_review --report "$run\execution\report.json" --room-support --out "$run\review-room-support.html"
+```
+
+The optional overlay uses the saved wall bands and their enclosed interiors.
+It keeps separate enclosed wings and annexes. A red outline means the room
+is outside all bounded interiors and clear of predicted walls and processing
+edges. Amber marks an outside candidate near walls or a processing edge.
+The overlay abstains when enclosure evidence accounts for less than half of
+the detected room area or the saved wall evidence cannot be used. These are
+review cues. The saved detections, counts and production importer keep their
+original behavior. An open addition or wall the model missed can still
+require review.
+
 ## Select drawings and fill the intake
 
 Choose explicit paths relative to `$private`. Inside the JSON config and the

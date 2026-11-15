@@ -6,6 +6,10 @@
     <button id="trace-rooms" type="button" hidden disabled>Trace rooms</button>
   </div>
   <p id="source-state" role="status"></p>
+  <div id="room-support-controls" class="room-support-controls" hidden>
+    <label><input id="show-room-support" type="checkbox" checked>Show exterior room candidates</label>
+    <span class="room-support-legend"><span class="support-flagged">Red</span> · clear of predicted walls and edges. <span class="support-uncertain">Amber</span> · near walls or a processing edge.</span>
+  </div>
   <div id="room-trace-controls" hidden>
     <p>Click the inside corners of one room in order. Trace across its doorways, then finish the room. Repeat for every room on the drawing.</p>
     <div class="source-actions">
