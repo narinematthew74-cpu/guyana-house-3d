@@ -1,0 +1,196 @@
+# Local evaluation handoff
+
+This workflow prepares explicitly selected private drawings, checks the local
+evaluation environment, and runs the isolated A/B/C experiment. It does not
+publish a website, upload drawings, train a model, promote a checkpoint, or
+change the production importer. Keep drawings, intake files, and evaluation
+outputs in a private directory outside the checkout. A review pack also contains
+private derived geometry; removing source images does not make it anonymous.
+
+The checked-in intake remains empty. Genuine permissioned drawings, reviewed
+labels, independently confirmed scale anchors, and a compatible local checkpoint
+are still required for real recognition evidence. Constructed regression plans
+must be explicitly marked `synthetic-regression`; passing them is infrastructure
+evidence, not real-plan accuracy. Universal 100% interpretation is not established
+by this workflow.
+
+## Windows preparation
+
+Double-click `Local AI Evaluation.cmd` in the project checkout to inspect the
+existing model pin and Python environment. The launcher prints the evidence
+directory. Start the experiment after selecting drawings and preparing the
+manifest below.
+
+Open PowerShell at the repository root. Use the existing approved Python
+environment; the example below uses the backend environment documented by this
+repository. Set the private paths to locations you control:
+
+```powershell
+$repo = (Get-Location).Path
+$py = Join-Path $repo 'backend\.venv\Scripts\python.exe'
+$env:PYTHONPATH = Join-Path $repo 'ai'
+$private = 'C:\GuyanaHouse-private\drawings'
+$evidence = 'C:\GuyanaHouse-private\evaluation'
+$protocol = Join-Path $repo 'ai\experiments\coverage-isolation-v1\protocol.json'
+```
+
+The Python environment needs the existing experiment dependencies declared in
+`ai/requirements-experiments.txt`; live model execution also needs its existing
+compatible PyTorch runtime. Inspection reports missing dependencies without
+installing them. Dependency setup is a separate environment operation. These
+commands do not run `Train AI.cmd` or download a model.
+
+## Select drawings and fill the intake
+
+Choose explicit paths relative to `$private`. Inside the JSON config and the
+`--files` arguments, use forward slashes even on Windows:
+
+```powershell
+& $py -m ghai.realworld.coverage_intake --private-root $private --files 'house/original.png' 'house/updated.png' --cohort-id 'own-plans-development-v1' --out "$evidence\intake-template-01"
+```
+
+Alternatively, `--directory 'house'` selects supported files immediately inside
+that one directory. It never traverses subdirectories. Selection is limited to
+100 rasters and a directory to 512 immediate entries; exceeding a limit blocks
+instead of truncating the selection. PNG, JPEG, single-frame TIFF, BMP and WebP
+are supported. Unsupported entries are listed in `discovery.notSelected`.
+PDFs and multi-page images require a separately authorized explicit page export;
+this tool neither converts them nor treats them as evaluated drawings.
+
+The first command deliberately exits **2 / blocked** and writes:
+
+| File | Purpose |
+|---|---|
+| `intake-config.json` | Editable source selection and explicit metadata. Case IDs are assigned technical identifiers; families and facts remain unset. |
+| `cohort-manifest.json` | Valid empty draft while any selected case is unfinished. |
+| `readiness.json` | Every selected case, pending metadata, input checks, and the existing manifest validator's result. |
+
+No source pixels are opened while evaluation permission is unknown or denied.
+Templates do not classify a drawing as genuine, guess independent families, or
+grant rights. Copy `intake-config.json` to a working file such as
+`$evidence\intake-edited.json`, then edit each case:
+
+| Field | Required decision |
+|---|---|
+| `familyId` | One building/design family. Keep originals, updates, floors and recaptures of the same design together. Unknown relationships need review; different filenames do not prove independence. |
+| `sourceGroup` | Explicit source/drafter group. Related groups cannot cross evaluation splits. |
+| `kind` | Explicit `genuine` or `synthetic-regression`. No default is supplied. |
+| `sheetId`, `floorId`, `viewId` | Explicit sheet, floor and view identities. These are source identities, not inferred equivalence or a promise of combined multi-floor reconstruction. |
+| `permissions` | Evaluation, annotation, training and redistribution each independently `granted`, `denied` or `unknown`. Grant only uses already authorized by the owner. This experiment never trains or redistributes inputs. |
+| `labelEligibility` | Keep each of `room`, `wall`, `door`, `window` as `unknown` unless the supplied reference completely labels that class, including verified absence. |
+| `scale` | Keep null/unknown unless a positive prepared-sheet metres-per-pixel value has an independently confirmed anchor and written evidence. Do not substitute source-image scale through a perspective transform. |
+| `split`, `priorExposure` | Default development/unknown is diagnostic evidence. `final` requires explicitly unseen exposure and family/source/hash separation. The showcase house is exposed development evidence. |
+
+Set evaluation permission to `granted` only when authorized. An optional
+`annotation` is `{"path":"labels/reference.json","sha256":null}` and also
+requires annotation permission. Use existing `ghx.annotation/1` / `SheetAnnotation`
+JSON in EXIF-oriented source pixels. The annotation must validate, match
+`sheetId`, and contain `image.sha256` matching the selected source plus its
+oriented dimensions. Intake never rewrites labels or fills missing source
+identity into a reference. Supplying an annotation does not automatically mark
+any class complete.
+
+Asset `sha256` may remain null for the first authorized fingerprint. The output
+config records the verified hash. A later run with that hash blocks if bytes
+change instead of silently updating the expected identity. Sources are limited
+to 64 MiB and 12,000,000 pixels; reference JSON is limited to 8 MiB. No drawing is
+resized or copied. An explicit excluded record needs predeclared asset hashes;
+its bytes are never opened or processed.
+
+To prepare a reference that needs its source hash, first finalize the source
+with `annotation: null` and all class labels unknown. Use that verified source
+hash when preparing the independent annotation, then submit a copied config
+with the annotation path and its authorized use. Do not change labels merely
+to make the intake ready.
+
+Finalize into a **new** directory:
+
+```powershell
+& $py -m ghai.realworld.coverage_intake --private-root $private --config "$evidence\intake-edited.json" --out "$evidence\intake-ready-01"
+$manifest = "$evidence\intake-ready-01\cohort-manifest.json"
+```
+
+Use the manifest only when `readiness.json` says `ready`. If any selected row is
+unfinished or fails checks, the manifest intentionally contains zero cases and
+readiness retains **all** selected rows. This prevents a completed subset from
+appearing to be the entire selection. Unknown labels and scale can remain
+explicitly unknown in a ready intake: they make their corresponding quality or
+metric reconstruction results unavailable, rather than proving correctness.
+
+## Inspect, then run the experiment
+
+Inspection reads only the specified repository's existing
+`ai/runs/active-model.json`, its selected run's `model.pt` and `run.json`, the
+explicit protocol, and optional supplied manifest/root. It never searches for a
+newer run, selects an unrelated checkpoint, or edits the pin. Model metadata,
+channel order, network input size and file hashes must agree with the frozen
+protocol. Inspection readiness does not prove that PyTorch can load or execute
+the checkpoint.
+
+```powershell
+& $py -m ghai.realworld.coverage_local inspect --repo-root $repo --protocol $protocol --manifest $manifest --private-root $private --out "$evidence\inspect-01"
+& $py -m ghai.realworld.coverage_local run --repo-root $repo --protocol $protocol --manifest $manifest --private-root $private --out "$evidence\run-01"
+```
+
+If the pin is unavailable, supply both `--checkpoint 'C:\private-models\run-id'`
+and `--checkpoint-sha256 '64-hex-character-model.pt-hash'` to either command. The
+directory must contain the completed compatible `run.json` and `model.pt`. Obtain
+the checkpoint and expected hash from the model owner; do not create a fake pin
+or substitute arbitrary weights. A missing checkpoint/runtime is a recorded
+blocker, not permission to download or train one. `--mode oracle` and `--mode cache`
+are existing research controls requiring their own explicitly prepared manifest
+assets; this raster intake does not manufacture masks, predictions or caches.
+
+Every output directory is new. Retain exit code 2, blocked/partial cases,
+conversion failures and unknown metrics in the evidence. A finished process is
+not a passing accuracy evaluation. The local wrapper records input fingerprints
+before/after; add `--protect-file 'C:\private-projects\house.json'` for each
+specific saved project file whose unchanged bytes should also be checked. It
+does not discover project directories automatically.
+
+| Output | Review purpose |
+|---|---|
+| `inspection.json` | Pin/checkpoint, dependency, protocol and supplied intake checks. |
+| `local-run.json` | Engine invocation/exit status, input integrity and artifact receipts. |
+| `execution/report.json` | Research case results, A/B/C replay evidence, failures and metric denominators. |
+| `review.html` | Local interactive report when generated successfully. |
+| `review-pack.zip` | Sanitized offline geometry review with integrity hashes; still private derived house geometry. |
+
+Judge paired results only where classes and both arms are eligible. Retain
+per-family regressions and failed-case denominators. Unknown reference classes
+are never empty negative truth; unknown scale can leave extraction inspectable
+while metric reconstruction remains unavailable. Oracle masks establish
+downstream control behavior, not neural accuracy.
+
+## Return a review pack without source drawings
+
+Do not send `intake-config.json`, the local manifest/readiness, raw execution
+caches, source drawings, or original annotation files as a routine review pack.
+The dedicated pack retains allowlisted geometry/status/metric evidence and an
+offline viewer. It strips source rasters, original source names and filesystem
+paths, but house geometry itself remains private and may identify a property.
+Share the pack only with authorized reviewers through an approved private
+channel. Nothing in these commands uploads or publishes it.
+
+Verify a returned pack before unpacking to a new directory:
+
+```powershell
+& $py -m ghai.realworld.coverage_review_bundle --verify "$evidence\run-01\review-pack.zip"
+& $py -m ghai.realworld.coverage_review_bundle --unpack "$evidence\run-01\review-pack.zip" --directory "$evidence\review-unpacked-01"
+```
+
+Verification checks this bounded pack format, entry hashes, JSON policy and the
+supported offline renderer. It detects accidental modification; hashes alone do
+not authenticate the sender. Open the verified `review.html` locally. Preserve
+the pack receipt and the run status with any review feedback.
+
+## Local regression checks
+
+```powershell
+& $py -m pytest ai/tests/test_coverage_intake.py ai/tests/test_coverage_local.py ai/tests/test_coverage_review_bundle.py -q
+```
+
+These tests use constructed local fixtures to check authorization, bounds,
+immutability and evidence handling. They do not supply missing genuine drawings,
+train a model, or establish a recognition accuracy percentage. Real local
+checkpoint execution and Windows runtime verification remain separate evidence.

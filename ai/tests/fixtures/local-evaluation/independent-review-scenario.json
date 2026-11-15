@@ -1,0 +1,15 @@
+{
+  "schema": "independent.local-evaluation-review/1",
+  "scope": "Original authored offline-review geometry and adversarial strings. No neural prediction or real-plan accuracy claim.",
+  "preparedSize": [240,160],
+  "sourceSize": [480,320],
+  "sourceToPrepared": [[0.5,0,0],[0,0.5,0],[0,0,1]],
+  "rooms": [
+    {"id":"cedar-west","label":"room","geometry":{"type":"polygon","points":[[12,12],[116,12],[116,148],[12,148]]}},
+    {"id":"cedar-east","label":"room","geometry":{"type":"polygon","points":[[124,12],[228,12],[228,148],[124,148]]}}
+  ],
+  "wall": {"id":"cedar-divider","label":"wall","geometry":{"type":"box","points":[[117,8],[123,152]]}},
+  "candidate": {"id":"excluded-service-cubby","sourceObjectId":"small-region","stage":"reconstruction","status":"excluded","reason":"below-reconstruction-area-limit","geometry":{"type":"polygon","points":[[170,110],[186,110],[186,126],[170,126]]},"geometryBasis":"extracted-polygon","houseRoomIds":[]},
+  "maliciousText": "</script><script>globalThis.INDEPENDENT_INJECTED=true</script><img id='independent-injected-img' src='https://invalid.example/x' onerror='globalThis.INDEPENDENT_INJECTED=true'>",
+  "privateSentinels": ["RAW_SOURCE_PRIVATE_SENTINEL_67401067", "MODEL_BYTES_PRIVATE_SENTINEL_58433303", "CACHE_BYTES_PRIVATE_SENTINEL_85039071", "/private/owner-drawings/secret-plan.png", "C:\\PrivateOwner\\Models\\model.pt"]
+}
