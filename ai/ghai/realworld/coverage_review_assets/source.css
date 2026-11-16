@@ -1,0 +1,26 @@
+
+.source-controls { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.source-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.source-actions input[type="file"] { max-width: 225px; }
+.source-actions input[type="range"] { width: 115px; }
+.source-actions button { font-size: 12px; }
+#source-state { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.detection-summary { font-size: 12px; font-weight: 650; color: var(--ink); }
+.geometry[data-height] { cursor: grab; touch-action: none; }
+.geometry[data-dragging] { cursor: grabbing; }
+.geometry:focus-visible { outline: 3px solid #09989e; outline-offset: 2px; }
+@media (max-width: 420px) { .source-actions label:first-child { flex-wrap: wrap; } }
+#room-trace-controls { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 4px; }
+#room-trace-controls p { color: var(--muted); font-size: 12px; }
+.trace-save { margin-top: 12px; }
+main:has([data-tracing]) :is(#case-summary, .outcomes, .arm-controls, .layer-controls > label) { display: none; }
+.geometry[data-room-canvas] { height: clamp(400px, 66vh, 900px); cursor: crosshair; }
+.geometry[data-room-canvas][data-dragging] { cursor: grabbing; }
+.room-support-controls { margin: 10px 0; }
+.room-support-legend { color: var(--muted); font-size: 12px; margin-left: 10px; }
+.room-support-legend span { font-weight: bold; }
+.support-flagged { color: #a3263b; }
+.support-uncertain { color: #8c510e; }
+.split-proposed { color: #06784a; }
+.room-support-summary { font-size: 12px; color: var(--muted); }
+main:has([data-tracing]) .room-support-controls { display: none; }

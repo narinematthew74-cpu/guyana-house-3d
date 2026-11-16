@@ -1,0 +1,35 @@
+<div id="source-controls" class="source-controls" hidden>
+  <div class="source-actions">
+    <label for="source-file">Original drawing <input id="source-file" type="file" accept="image/*,.tif,.tiff,.bmp" aria-describedby="source-state"></label>
+    <label for="source-opacity">Drawing opacity <input id="source-opacity" type="range" min="0" max="100" value="70" disabled></label>
+    <button id="remove-source" type="button" disabled>Remove drawing</button>
+    <button id="trace-rooms" type="button" hidden disabled>Trace rooms</button>
+  </div>
+  <p id="source-state" role="status"></p>
+  <div id="room-support-controls" class="room-support-controls" hidden>
+    <label><input id="show-room-support" type="checkbox" checked>Show exterior room candidates</label>
+    <span class="room-support-legend"><span class="support-flagged">Red</span> · clear of predicted walls and edges. <span class="support-uncertain">Amber</span> · near walls or a processing edge.</span>
+  </div>
+  <div id="room-recovery-controls" class="room-support-controls" hidden>
+    <label><input id="show-room-recovery" type="checkbox" checked>Show proposed room splits</label>
+    <span class="room-support-legend"><span class="split-proposed">Green</span> · room partition for review.</span>
+  </div>
+  <div id="sheet-screening-controls" class="room-support-controls" hidden>
+    <label><input id="apply-sheet-screening" type="checkbox" checked>Preview without sheet annotation candidates</label>
+    <span class="room-support-legend">Uses supplied sheet regions. Toggle to compare with the saved result.</span>
+  </div>
+  <div id="room-trace-controls" hidden>
+    <p>Click the inside corners of one room in order. Trace across its doorways, then finish the room. Repeat for every room on the drawing.</p>
+    <div class="source-actions">
+      <button id="finish-room" type="button">Finish room</button>
+      <button id="undo-corner" type="button">Undo corner</button>
+      <button id="undo-room" type="button">Undo last room</button>
+      <button id="exit-room-trace" type="button">Back to comparison</button>
+    </div>
+    <div class="source-actions trace-save">
+      <label><input id="all-rooms-traced" type="checkbox">I traced every room on this drawing</label>
+      <button id="save-room-reference" type="button" disabled>Save room reference</button>
+    </div>
+    <p id="room-trace-status" role="status"></p>
+  </div>
+</div>
