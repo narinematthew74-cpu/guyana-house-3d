@@ -24,7 +24,18 @@ def _load_reference(path):
         raw = stream.read(MAX_REFERENCE_BYTES + 1)
     if len(raw) > MAX_REFERENCE_BYTES:
         raise ReviewError("Room reference exceeds 2 MiB")
-    record = json.loads(raw)
+    def unique(pairs):
+        record = {}
+        for key, value in pairs:
+            if key in record:
+                raise ReviewError("Duplicate JSON key in room reference")
+            record[key] = value
+        return record
+
+    def invalid(value):
+        raise ReviewError(f"Nonfinite JSON constant in room reference: {value}")
+
+    record = json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
     if not isinstance(record, dict) or record.get("schema") != REFERENCE_SCHEMA or record.get("allRoomsTraced") is not True:
         raise ReviewError("A complete human room reference is required")
     annotation = record.get("annotation")
@@ -48,8 +59,8 @@ def _load_reference(path):
     return record.get("caseId"), annotation, hashlib.sha256(raw).hexdigest()
 
 
-def score_saved_rooms(report_path, reference_path):
-    """Rescore extraction only. Original report and model files are read-only."""
+def _bound_room_reference(report_path, reference_path):
+    """Load and bind the complete reference to the saved intake and registration."""
     report, report_sha = _read_report(report_path)
     view = review_payload(report)
     case_id, annotation, reference_sha = _load_reference(reference_path)
@@ -68,9 +79,14 @@ def score_saved_rooms(report_path, reference_path):
         raise ReviewError("Saved comparison is missing a protocol fingerprint")
     case = {**case, "protocolSha256": protocol_sha,
             "labelEligibility": {label: "complete" if label == "room" else "unknown" for label in CLASSES}}
+    return case, annotation, saved, viewed, report_sha, reference_sha
+
+
+def _score_room_arms(case, annotation, arms):
+    """Score only extraction for the supplied variants of the saved annotations."""
     # Conversion results are deliberately excluded. Image-coordinate truth is
     # enough to score extraction and supplies no independent physical scale.
-    arms = {name: {**arm, "houseModel": None} for name, arm in saved["arms"].items() if name in ARMS}
+    arms = {name: {**arm, "houseModel": None} for name, arm in arms.items() if name in ARMS}
     scored = evaluate_case(case, annotation, arms)
     truth = scored["reference"]["room"]
     if not truth["eligible"]:
@@ -82,7 +98,14 @@ def score_saved_rooms(report_path, reference_path):
         results[name] = {"status": room["status"], "instances": room["instances"], "roomOverlap": room["roomOverlap"]}
         if "metricError" in arm:
             results[name]["reason"] = arm["metricError"]
-    return {"schema": "ghai.local-room-scores/1", "caseId": case_id, "kind": viewed["kind"],
+    return truth, results
+
+
+def score_saved_rooms(report_path, reference_path):
+    """Rescore extraction only. Original report and model files are read-only."""
+    case, annotation, saved, viewed, report_sha, reference_sha = _bound_room_reference(report_path, reference_path)
+    truth, results = _score_room_arms(case, annotation, saved["arms"])
+    return {"schema": "ghai.local-room-scores/1", "caseId": case["caseId"], "kind": viewed["kind"],
             "reportSha256": report_sha, "referenceSha256": reference_sha, "roomsTraced": truth["count"],
             "matchIoUThreshold": .5, "arms": results}
 

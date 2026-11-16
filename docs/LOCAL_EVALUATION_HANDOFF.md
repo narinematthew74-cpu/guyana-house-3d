@@ -276,6 +276,69 @@ are never empty negative truth; unknown scale can leave extraction inspectable
 while metric reconstruction remains unavailable. Oracle masks establish
 downstream control behavior, not neural accuracy.
 
+## Evaluate saved room previews against a complete reference
+
+Trace every room from the private source with the prediction layers hidden, then
+export the existing `ghai.local-room-reference/1` JSON. If you also reviewed
+dimension strings, title blocks or other sheet markings, supply independently
+authored `ghai.sheet-notes/1` regions in the same EXIF-oriented source pixels.
+Use the raw `execution/report.json` from the original run and a new output path:
+
+```powershell
+& $py -m ghai.realworld.coverage_room_evaluation --report "$evidence\run-01\execution\report.json" --reference "$evidence\run-01\room-reference.json" --sheet-notes "$evidence\run-01\sheet-notes.json" --out "$evidence\room-evaluation-01.json"
+```
+
+Omit `--sheet-notes` to compare baseline and room recovery alone. Pass
+`--synthetic-regression` for a known generated plan if its saved report carries
+a different kind. The output records both the saved kind and the synthetic
+override. The command binds the reference and notes to the saved source hash,
+dimensions, and registration. The owner reviews the source and attests to
+the completeness of the room reference and the contents of any sheet notes.
+
+Arm A is the saved crop control. The command compares the saved detections with
+three room-only previews for B and C. Recovery applies corroborated split
+proposals. Screening withholds candidates supported by the authored sheet notes
+and the paired geometry checks. Combined applies both on the original saved
+geometry. If both methods target the same room, the combined preview keeps that
+room and records the conflict while applying other nonconflicting changes.
+The command reads the saved annotation geometry, reference and optional notes.
+The output retains matched, missed, and extra room counts and F1 at IoU 0.50,
+the underlying IDs, per-arm decisions, and hashes of the exact input and code
+files. These metrics measure room extraction in prepared-sheet pixels.
+
+Use `--batch` to select further drawing/reference pairs. Each `id` identifies a
+request in this batch, so independent quick runs may retain their same saved
+`caseId`. Relative paths resolve from the batch file's directory. Absolute local
+paths also work. Set `sheetNotes` to null when no notes are available:
+
+```json
+{
+  "schema": "ghai.local-room-evaluation-request/1",
+  "cases": [
+    {
+      "id": "drawing-01",
+      "report": "run-01/execution/report.json",
+      "reference": "run-01/room-reference.json",
+      "sheetNotes": "run-01/sheet-notes.json",
+      "syntheticRegression": false
+    }
+  ]
+}
+```
+
+```powershell
+& $py -m ghai.realworld.coverage_room_evaluation --batch "$evidence\room-evaluation-request.json" --out "$evidence\room-evaluation-batch-01.json"
+```
+
+Exit 2 indicates blocked or partial work. A valid request still produces the
+available comparison rows and the reasons for failed or unavailable variants.
+`unchanged` means no eligible change was applied. `not-requested` identifies an
+omitted notes input and has no score. Reading a malformed or mismatched evidence
+file blocks the relevant comparison. The summary lists repeated source hashes
+and observed family IDs alongside the individual results. Review each drawing's
+gains and losses before comparing results across independent, permissioned
+designs.
+
 ## Return a review pack without source drawings
 
 Do not send `intake-config.json`, the local manifest/readiness, raw execution
