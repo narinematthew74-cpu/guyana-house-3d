@@ -339,6 +339,55 @@ and observed family IDs alongside the individual results. Review each drawing's
 gains and losses before comparing results across independent, permissioned
 designs.
 
+## Export an editable house from a saved drawing
+
+Use a raw local coverage report and a dimension you can verify on the original
+drawing. Save an anchors JSON file with the case ID, source hash and source size
+from the saved report. Mark the dimension's two endpoints on the oriented
+original image. Choose endpoints on the drawing that represent the stated
+physical distance. The first example is 36 ft between points 1,800 pixels apart
+and the perpendicular measurement is 30 ft over 1,500 pixels:
+
+```json
+{
+  "schema": "ghai.coverage-house-anchors/1",
+  "caseId": "local-0001",
+  "sourceSha256": "replace-with-the-64-character-saved-source-hash",
+  "sourceSize": [2500, 2260],
+  "coordinateFrame": "exif-oriented-source-pixels",
+  "geometryBasis": "undistorted-sheet",
+  "dimensions": [
+    {"length": "36ft", "endpoints": [[330, 300], [2130, 300]]},
+    {"length": "30ft", "endpoints": [[330, 300], [330, 1800]]}
+  ]
+}
+```
+
+Supply an explicit unit. The exporter supports one to eight dimensions, with
+two nonparallel dimensions providing a useful cross-check. The dimensions must
+agree within 2% in the prepared sheet. This workflow accepts an undistorted
+plan with translation, rotation, or uniform scaling in its saved registration.
+For a photo with perspective or uneven scaling, produce a square scan or a
+digital drawing and evaluate that source first. The geometry basis is a fact
+declared by the reviewer. The exporter checks it against the saved registration.
+
+```powershell
+& $py -m ghai.realworld.coverage_house_export --report "$evidence\run-01\execution\report.json" --anchors "$evidence\anchors.json" --name "House draft" --out "$evidence\house-draft.project.json"
+```
+
+The default uses A, the saved crop result. Choose `--arm B` or `--arm C` only
+when you want that specific raw result. Pass `--synthetic-regression` for a
+known generated source if an earlier run recorded a different kind. The output
+contains editable walls, rooms, doors and windows where the saved recognition
+and converter could recover them. The project records the chosen arm, scale
+anchors, input fingerprints, conversion warnings, and any assumed roof or
+heights under `project.coverageExport`. A blocked export exits with code 2 and
+reports the reason. Use a fresh `.project.json` output path for each export.
+
+Open **Editor → Projects → Import** and choose the result. Use the editor to
+review the geometry and check its dimensions, then save your edits as a local
+project.
+
 ## Return a review pack without source drawings
 
 Do not send `intake-config.json`, the local manifest/readiness, raw execution
