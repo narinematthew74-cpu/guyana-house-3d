@@ -502,7 +502,7 @@ def main(argv=None):
     try:
         receipt = generate_review(args.report, args.out, room_support=args.room_support,
                                   room_recovery=args.room_recovery, sheet_notes_path=args.sheet_notes)
-    except (OSError, ReviewError) as error:
+    except (OSError, ValueError) as error:
         print(json.dumps({"status": "blocked", "error": str(error)}))
         return 2
     print(json.dumps({"status": "created", **receipt}))

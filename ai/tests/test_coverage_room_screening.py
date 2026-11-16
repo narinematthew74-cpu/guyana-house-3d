@@ -1,6 +1,8 @@
 import copy
 import hashlib
 import json
+import subprocess
+import sys
 
 import pytest
 
@@ -68,3 +70,28 @@ def test_screening_rejects_unbound_or_unbounded_annotations(fault):
         notes["regions"][0]["geometry"]["points"][0][0] = 10**400
     with pytest.raises(ReviewError):
         screen_pair(crop, full, notes)
+
+
+def test_cli_reports_invalid_matching_notes_as_blocked(tmp_path):
+    crop, full, notes = paired_example()
+    for arm in (crop, full):
+        arm["status"] = "conversion-failed"
+        arm["annotation"]["image"] = {"width": 480, "height": 320}
+        arm["recognitionTrace"].update(schemaVersion="ghai.recognition-trace/1", coordinateFrame="prepared-sheet-pixels",
+                                       sourceCoordinateFrame="exif-oriented-source-pixels", preparedSize=[480, 320],
+                                       counts={key: 0 for key in ("rawComponents", "afterMorphology", "afterClosure", "extracted", "normalized", "reconstructed")},
+                                       candidates=[], omittedCandidates=0, notes=[])
+    report = tmp_path / "report.json"
+    report.write_text(json.dumps({"schemaVersion": "ghai.coverage-isolation-report/1", "researchOnly": True,
+                                  "status": "partial", "cases": [{"caseId": "sheet-test", "kind": "synthetic-regression",
+                                                                  "status": "partial", "arms": {"A": crop, "C": full}}]}))
+    notes["regions"][0]["geometry"]["points"][0][0] = 10**400
+    notes_path = tmp_path / "notes.json"
+    notes_path.write_text(json.dumps(notes))
+    output = tmp_path / "review.html"
+    invocation = subprocess.run([sys.executable, "-m", "ghai.realworld.coverage_review", "--report", str(report),
+                                 "--sheet-notes", str(notes_path), "--out", str(output)], capture_output=True, text=True,
+                                timeout=15)
+    assert invocation.returncode == 2 and not output.exists() and not invocation.stderr
+    error = json.loads(invocation.stdout)
+    assert error["status"] == "blocked" and "unbounded" in error["error"]
