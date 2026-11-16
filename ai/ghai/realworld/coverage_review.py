@@ -117,7 +117,7 @@ def _geometry(value, size, budget, *, maximum=1000):
     if budget[0] > MAX_TOTAL_POINTS:
         raise ReviewError("Saved geometry exceeds the total point limit")
     for point in points:
-        if not isinstance(point, list) or len(point) != 2 or any(type(n) not in (int, float) or not math.isfinite(n) or abs(n) > MAX_DIMENSION for n in point):
+        if not isinstance(point, list) or len(point) != 2 or any(type(n) not in (int, float) or abs(n) > MAX_DIMENSION or not math.isfinite(n) for n in point):
             raise ReviewError("Invalid or unbounded saved geometry coordinates")
         if size and not (0 <= point[0] <= size[0] and 0 <= point[1] <= size[1]):
             raise ReviewError("Saved geometry lies outside its declared drawing frame")
@@ -401,22 +401,23 @@ def _render(payload):
     # Portable v1 bundles verify the exact geometry-only renderer bytes.
     # Insert these layers only when the raw report has a verifiable original.
     attach = any(case.get("sourceAttachment") for case in payload["cases"])
-    sources = {"SOURCE_REVIEW": "", "SOURCE_CANVAS": "", "SOURCE_ARM": "", "SOURCE_STATUS": "", "SOURCE_PANELS": "", "SOURCE_ROOM_SUPPORT": ""}
+    sources = {"SOURCE_REVIEW": "", "SOURCE_CANVAS": "", "SOURCE_ARM": "", "SOURCE_STATUS": "", "SOURCE_PANELS": "",
+               "SOURCE_ROOM_SUPPORT": "", "SOURCE_SCREEN_FILTER": ""}
     controls = ""
     if attach:
         css += (ASSETS / "source.css").read_text(encoding="utf-8")
         controls = (ASSETS / "source.html").read_text(encoding="utf-8")
         sources = {
             "SOURCE_REVIEW": "\n".join((ASSETS / asset).read_text(encoding="utf-8")
-                                       for asset in ("source.js", "room.js", "room_support.js", "room_recovery.js")),
+                                       for asset in ("source.js", "room.js", "room_support.js", "room_recovery.js", "room_screening.js")),
             "SOURCE_CANVAS": "decorateSourceCanvas(svg,f);",
-            "SOURCE_ARM": "appendDetectionSummary(body,arm);appendRoomSupportSummary(body,arm);appendRoomRecoverySummary(body,arm);",
-            "SOURCE_STATUS": "renderSourceControls();renderRoomSupportControls();renderRoomRecoveryControls();if(renderRoomControls()){renderPanels();return;}",
+            "SOURCE_ARM": "appendDetectionSummary(body,arm);appendRoomSupportSummary(body,arm);appendRoomRecoverySummary(body,arm);appendSheetScreeningSummary(body,arm);",
+            "SOURCE_STATUS": "renderSourceControls();renderRoomSupportControls();renderRoomRecoveryControls();renderSheetScreeningControls();if(renderRoomControls()){renderPanels();return;}",
             "SOURCE_PANELS": "if(renderReferencePanel(target))return;",
             "SOURCE_ROOM_SUPPORT": "drawRoomSupport(svg,arm,matrix);drawRoomRecovery(svg,arm,matrix);",
+            "SOURCE_SCREEN_FILTER": "&&(object.label!=='room'||!roomScreened(arm,object.id))",
         }
-    script = re.sub(r"/\*__(SOURCE_REVIEW|SOURCE_CANVAS|SOURCE_ARM|SOURCE_STATUS|SOURCE_PANELS|SOURCE_ROOM_SUPPORT)__\*/",
-                    lambda match: sources[match.group(1)], script)
+    script = re.sub(r"/\*__(SOURCE_[A-Z_]+)__\*/", lambda match: sources[match.group(1)], script)
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     for character, escape in (("&", "\\u0026"), ("<", "\\u003c"), (">", "\\u003e"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
         encoded = encoded.replace(character, escape)
@@ -435,7 +436,7 @@ def render_review(report: dict) -> str:
     return _render(review_payload(report))
 
 
-def generate_review(report_path, out_html, *, room_support=False, room_recovery=False) -> dict:
+def generate_review(report_path, out_html, *, room_support=False, room_recovery=False, sheet_notes_path=None) -> dict:
     """Create one immutable self-contained HTML file; retain blocked/partial cases."""
     report, _ = _read_report(report_path)
     payload = review_payload(report)
@@ -464,6 +465,23 @@ def generate_review(report_path, out_html, *, room_support=False, room_recovery=
                     compared += 1
         if not compared:
             raise ReviewError("Room split review requires verified registration for a saved crop and a whole-sheet or tiled result")
+    if sheet_notes_path is not None:
+        from .coverage_room_screening import screen_pair
+
+        notes, _ = _read_report(sheet_notes_path)
+        if not isinstance(notes, dict):
+            raise ReviewError("Sheet annotations must be a JSON object")
+        compared = 0
+        for case, raw in zip(payload["cases"], report["cases"]):
+            crop = raw["arms"].get("A")
+            if not case.get("sourceAttachment") or not crop or (crop.get("provenance") or {}).get("sourceSha256") != notes.get("sourceSha256"):
+                continue
+            for name in ("B", "C"):
+                if name in case["arms"]:
+                    case["arms"][name]["sheetScreening"] = screen_pair(crop, raw["arms"][name], notes)
+                    compared += 1
+        if not compared:
+            raise ReviewError("Sheet annotations do not match a saved comparison with verified registration")
     html = _render(payload)
     output = Path(out_html)
     with output.open("xb") as stream:
@@ -479,9 +497,11 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--room-support", action="store_true", help="Add local research flags based on saved wall and room geometry")
     parser.add_argument("--room-recovery", action="store_true", help="Show proposed room partitions from paired saved wall evidence")
+    parser.add_argument("--sheet-notes", help="Apply source-bound authored sheet annotations in a local room preview")
     args = parser.parse_args(argv)
     try:
-        receipt = generate_review(args.report, args.out, room_support=args.room_support, room_recovery=args.room_recovery)
+        receipt = generate_review(args.report, args.out, room_support=args.room_support,
+                                  room_recovery=args.room_recovery, sheet_notes_path=args.sheet_notes)
     except (OSError, ReviewError) as error:
         print(json.dumps({"status": "blocked", "error": str(error)}))
         return 2

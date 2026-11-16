@@ -126,6 +126,27 @@ own. The preview reads saved geometry and runs no AI inference. A proposal
 represents a testable room boundary using existing wall evidence and requires
 independent checking before use.
 
+### Preview with authored sheet annotations
+
+```powershell
+& $py -m ghai.realworld.coverage_review --report "$run\execution\report.json" --room-recovery --sheet-notes "$run\sheet-notes.json" --out "$run\review-sheet-notes.html"
+```
+
+Use a `ghai.sheet-notes/1` JSON object with `sourceSha256`, `sourceSize`
+as `[width, height]`, `coordinateFrame` set to `exif-oriented-source-pixels`,
+and a `regions` array. Each region contains a unique `id`, a `kind`
+(`dimension`, `title_block`, `legend`, `north_arrow`, `note`, or `sheet_frame`),
+and a `geometry` object with a `type` of `polygon` or `box` and `points` in the
+original image. Identify the regions from the drawing itself. Include the
+separate dimension, legend, or title region where the drawing establishes it.
+
+The preview looks for candidates with at least 60% of their area and an
+interior point inside the union of the supplied regions. Both saved runs
+need usable wall enclosures. Overlap with a bounded wall interior, proximity
+to recorded access, or a processing edge protects a candidate. The checkbox
+restores the saved detections for comparison. The experiment uses the
+supplied annotations and displays a read-only preview of saved detections.
+
 ## Select drawings and fill the intake
 
 Choose explicit paths relative to `$private`. Inside the JSON config and the

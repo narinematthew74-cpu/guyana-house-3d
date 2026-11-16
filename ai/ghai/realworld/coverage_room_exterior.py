@@ -54,6 +54,11 @@ def _reason(room, enclosed_fraction, walls, frame, tolerance, reliable):
     return "flagged", "outside-enclosures-without-nearby-walls"
 
 
+def _bounded_wall_pockets(bands):
+    components = [bands] if bands.geom_type == "Polygon" else bands.geoms
+    return [Polygon(ring) for component in components for ring in component.interiors]
+
+
 def analyze_arm(arm):
     """Read an arm's detections. Keep every detection, including flagged rooms."""
     objects = (arm.get("annotation") or {}).get("objects", [])
@@ -71,10 +76,9 @@ def analyze_arm(arm):
 
     processed, short_side = frame
     bands = union_all(list(walls.values()))
-    components = [bands] if bands.geom_type == "Polygon" else bands.geoms
     # Keep every enclosed pocket. A bounding rectangle or convex hull would
     # hide courtyard cutouts and erase real detached building components.
-    pockets = [Polygon(ring) for component in components for ring in component.interiors]
+    pockets = _bounded_wall_pockets(bands)
     enclosure = union_all(pockets)
     areas = {key: room.intersection(enclosure).area for key, room in rooms.items()}
     total = sum(room.area for room in rooms.values())

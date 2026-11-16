@@ -17,6 +17,7 @@ function appendRoomRecoverySummary(body, arm) {
 function drawRoomRecovery(svg, arm, matrix) {
   if (!$('show-room-recovery').checked || !includedClass('room')) return;
   for (const proposal of arm.roomRecovery?.proposals || []) {
+    if (roomScreened(arm, proposal.parentId)) continue;
     for (const part of proposal.parts) shape(svg, part.geometry, matrix, '#06784a', 'region', true);
   }
 }

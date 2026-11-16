@@ -18,7 +18,7 @@ function appendRoomSupportSummary(body, arm) {
 function drawRoomSupport(svg, arm, matrix) {
   if (!$('show-room-support').checked || !state.objects || !includedClass('room') || arm.roomSupport?.status !== 'available') return;
   for (const object of arm.objects) {
-    if (object.label !== 'room' || !Object.hasOwn(arm.roomSupport.rooms, object.id)) continue;
+    if (object.label !== 'room' || roomScreened(arm, object.id) || !Object.hasOwn(arm.roomSupport.rooms, object.id)) continue;
     const room = arm.roomSupport.rooms[object.id];
     if (!room.outsideBoundedInteriors) continue;
     const colour = room.status === 'flagged' ? '#a3263b' : '#ad640f';
