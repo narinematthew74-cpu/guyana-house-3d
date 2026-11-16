@@ -407,12 +407,13 @@ def _render(payload):
         css += (ASSETS / "source.css").read_text(encoding="utf-8")
         controls = (ASSETS / "source.html").read_text(encoding="utf-8")
         sources = {
-            "SOURCE_REVIEW": "\n".join((ASSETS / asset).read_text(encoding="utf-8") for asset in ("source.js", "room.js", "room_support.js")),
+            "SOURCE_REVIEW": "\n".join((ASSETS / asset).read_text(encoding="utf-8")
+                                       for asset in ("source.js", "room.js", "room_support.js", "room_recovery.js")),
             "SOURCE_CANVAS": "decorateSourceCanvas(svg,f);",
-            "SOURCE_ARM": "appendDetectionSummary(body,arm);appendRoomSupportSummary(body,arm);",
-            "SOURCE_STATUS": "renderSourceControls();renderRoomSupportControls();if(renderRoomControls()){renderPanels();return;}",
+            "SOURCE_ARM": "appendDetectionSummary(body,arm);appendRoomSupportSummary(body,arm);appendRoomRecoverySummary(body,arm);",
+            "SOURCE_STATUS": "renderSourceControls();renderRoomSupportControls();renderRoomRecoveryControls();if(renderRoomControls()){renderPanels();return;}",
             "SOURCE_PANELS": "if(renderReferencePanel(target))return;",
-            "SOURCE_ROOM_SUPPORT": "drawRoomSupport(svg,arm,matrix);",
+            "SOURCE_ROOM_SUPPORT": "drawRoomSupport(svg,arm,matrix);drawRoomRecovery(svg,arm,matrix);",
         }
     script = re.sub(r"/\*__(SOURCE_REVIEW|SOURCE_CANVAS|SOURCE_ARM|SOURCE_STATUS|SOURCE_PANELS|SOURCE_ROOM_SUPPORT)__\*/",
                     lambda match: sources[match.group(1)], script)
@@ -434,7 +435,7 @@ def render_review(report: dict) -> str:
     return _render(review_payload(report))
 
 
-def generate_review(report_path, out_html, *, room_support=False) -> dict:
+def generate_review(report_path, out_html, *, room_support=False, room_recovery=False) -> dict:
     """Create one immutable self-contained HTML file; retain blocked/partial cases."""
     report, _ = _read_report(report_path)
     payload = review_payload(report)
@@ -450,6 +451,19 @@ def generate_review(report_path, out_html, *, room_support=False) -> dict:
                 annotated += 1
         if not annotated:
             raise ReviewError("Room support review requires a raw saved run with verified source registration")
+    if room_recovery:
+        from .coverage_room_recovery import propose_pair
+
+        compared = 0
+        for case, raw in zip(payload["cases"], report["cases"]):
+            if not case.get("sourceAttachment") or "A" not in raw["arms"]:
+                continue
+            for name in ("B", "C"):
+                if name in case["arms"]:
+                    case["arms"][name]["roomRecovery"] = propose_pair(raw["arms"]["A"], raw["arms"][name])
+                    compared += 1
+        if not compared:
+            raise ReviewError("Room split review requires verified registration for a saved crop and a whole-sheet or tiled result")
     html = _render(payload)
     output = Path(out_html)
     with output.open("xb") as stream:
@@ -464,9 +478,10 @@ def main(argv=None):
     parser.add_argument("--report", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--room-support", action="store_true", help="Add local research flags based on saved wall and room geometry")
+    parser.add_argument("--room-recovery", action="store_true", help="Show proposed room partitions from paired saved wall evidence")
     args = parser.parse_args(argv)
     try:
-        receipt = generate_review(args.report, args.out, room_support=args.room_support)
+        receipt = generate_review(args.report, args.out, room_support=args.room_support, room_recovery=args.room_recovery)
     except (OSError, ReviewError) as error:
         print(json.dumps({"status": "blocked", "error": str(error)}))
         return 2

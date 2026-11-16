@@ -106,6 +106,26 @@ review cues. The saved detections, counts and production importer keep their
 original behavior. An open addition or wall the model missed can still
 require review.
 
+### Preview corroborated room splits
+
+```powershell
+& $py -m ghai.realworld.coverage_review --report "$run\execution\report.json" --room-recovery --out "$run\review-room-splits.html"
+```
+
+Green outlines show proposed partitions of a whole-sheet or tiled room.
+The preview requires the same source bytes, registration, model and protocol
+as the crop. It uses two distinct room detections from the crop and requires
+the receiving result's aligned walls to support at least 60% of the shared
+separator span. A detected open passage along the proposed cut blocks that
+cut. The two pieces must preserve at least 95% of the parent area and each
+overlap its crop room at 0.60 IoU or more. Additional area outside the crop
+can stay attached to the larger room.
+
+Toggle **Saved annotation geometry** to inspect the green proposal on its
+own. The preview reads saved geometry and runs no AI inference. A proposal
+represents a testable room boundary using existing wall evidence and requires
+independent checking before use.
+
 ## Select drawings and fill the intake
 
 Choose explicit paths relative to `$private`. Inside the JSON config and the
